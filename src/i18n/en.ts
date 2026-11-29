@@ -1,4 +1,15 @@
 const en = {
+	external_link_guard: {
+		title: "You're leaving Familiar",
+		description:
+			"This website is outside Familiar and will open in a new tab. Check the address before continuing.",
+		destination: "Destination website",
+		safety_title: "Keep your account safe",
+		safety_description:
+			"Familiar staff will never ask you to contact them outside the app. Never share your password or verification codes, or send money to someone claiming to be our support team.",
+		stay: "Stay on Familiar",
+		continue: "Continue to website",
+	},
 	error_preview: {
 		title: "Error page preview",
 		description: "Choose an example to see the error screen.",
@@ -18,6 +29,11 @@ const en = {
 		home: "Back to home",
 		back: "Go back",
 		sign_in: "Sign in",
+		profile_not_found: {
+			title: "User not found",
+			description:
+				"We couldn't find an account with this username. The username may have changed, or the account may no longer be available.",
+		},
 		not_found: {
 			title: "This page couldn't be found",
 			description:
@@ -317,6 +333,12 @@ const en = {
 		},
 	},
 	accessibility: {
+		guide_title: "Focus reading guide",
+		guide_help:
+			"Dim the page above and below a clear reading strip. It follows your pointer, touch, or keyboard focus. Press Esc or use the exit button to turn it off.",
+		guide_height: "Reading strip height",
+		guide_pixels: "{{height}} px",
+		guide_exit: "Exit reading guide",
 		reading: "Reading",
 		save_hint:
 			"Changes apply when you save and are remembered in this browser.",
@@ -380,6 +402,10 @@ const en = {
 			description:
 				"Request a password reset for your Familiar account and regain access securely.",
 		},
+		reset_password: {
+			title: "Choose a new password",
+			description: "Set a new password for your Familiar account using your secure reset link.",
+		},
 		email_confirmed: {
 			title: "Email confirmation",
 			description:
@@ -420,9 +446,9 @@ const en = {
 				"Read and manage your private conversations and commission messages on Familiar.",
 		},
 		dashboard: {
-			title: "Artist dashboard",
+			title: "Dashboard",
 			description:
-				"Manage your Familiar artist account, commissions, services, and request forms.",
+				"Manage your Familiar profile, portfolio, and creator workspace.",
 		},
 		dashboard_requests: {
 			title: "Commission requests",
@@ -515,9 +541,9 @@ const en = {
 			keywords: "art, familiar, commission",
 		},
 		home: {
-			title: "Home",
+			title: "Closed beta",
 			description:
-				"Share your art, build a portfolio, and connect with artists and clients on Familiar.",
+				"Familiar is in closed beta testing. A creative space for sharing your work and connecting with others, currently available by invitation.",
 		},
 		profile: {
 			title: "Profile (@{{username}})",
@@ -622,7 +648,10 @@ const en = {
 				title: "Please verify your email",
 				description: "We sent a confirmation link to the email address below.",
 				waiting:
-					"Open the link in the email. This page will update automatically, and you may also check again manually.",
+					"Open the email link, then return here. If it opened on another site or device, select Check again.",
+				sign_in: "Already confirmed? Sign in here",
+				sign_in_required: "Sign in here to finish setting up your account.",
+				check_failed: "We couldn't check your confirmation. Try again or sign in.",
 				verified_title: "Email confirmed",
 				verified_description:
 					"Your account is ready. You can safely close this page.",
@@ -650,17 +679,47 @@ const en = {
 		email_confirmed: {
 			title: "Your email has been confirmed",
 			description:
-				"You can close this tab and return to the registration page. It will update automatically.",
+				"Return to your registration page to finish signing in, or continue on this site.",
 			continue: "Continue to Familiar",
 		},
 		forgot: {
 			cta: "Forgot your password?",
+			sending: "Sending reset link…",
+			sent_title: "Check your inbox",
+			sent_description: "If an account exists with this email, you'll receive a reset link shortly. Open it in this browser and have your current password ready.",
+			try_another: "Use another email",
+			send_failed: "We couldn't send the reset link. Please try again shortly.",
 			title: "Forgot password?",
 			register_question: "Don't have an account?",
 			description: "Enter your email to reset your password",
 			submit: "Send reset link",
 			back_to_login: "Back to Login",
 			reset_password: "Reset Password",
+		},
+		reset: {
+			title: "Choose a new password",
+			description: "Enter your current password to confirm the change, then choose a new one.",
+			current: "Current password",
+			new_password: "New password",
+			current_required: "Enter your current password.",
+			requirements: "Use at least 6 characters.",
+			mismatch: "The passwords don't match.",
+			same_password: "Choose a password different from your current one.",
+			weak_password: "Choose a stronger password with a longer, unique mix of characters.",
+			incorrect_current: "Check your current password and try again.",
+			failed: "We couldn't update your password. Please try again or request a new reset link.",
+			submit: "Update password",
+			saving: "Updating password…",
+			success_title: "Password updated",
+			success: "Your password has been updated. You can use your new password to sign in.",
+			checking: "Checking your reset link…",
+			invalid_title: "This reset link couldn't be verified",
+			invalid_description: "Open the latest reset email in the browser where you requested it. If the link has expired or was already used, request a new one.",
+			request_link: "Request a new link",
+			code: "Verification code",
+			code_sent: "We sent a verification code to your account email. Enter it below to confirm the change.",
+			enter_code: "Enter the verification code from your email.",
+			invalid_code: "The verification code is invalid or expired. Check the latest email and try again.",
 		},
 		email: {
 			label: "Email",
@@ -747,8 +806,17 @@ const en = {
 	},
 	pages: {
 		home: {
-			title: "Home",
-			description: "Page is under construction.",
+			title: "A new home for your creativity.",
+			description: "Familiar is currently in closed beta testing. We're building a space for creators to share their work, connect, and feel at home.",
+			beta: "Closed beta",
+			sign_in: "Sign in",
+			invitation: "I have an invitation",
+			profile: "Go to my profile",
+			invitation_only: "Access is currently by invitation only.",
+			welcome_back: "Thanks for being part of our early community.",
+			brand_note: "Made for your creative side.",
+			testing_title: "A work in progress, shaped together.",
+			testing_description: "Features may change, and you might find a few rough edges. Your feedback helps us make Familiar better.",
 		},
 	},
 	states: {
@@ -795,6 +863,8 @@ const en = {
 					title: "New folder",
 				},
 				catalogs: "Portfolio folders",
+				scroll_left: "Scroll folders left",
+				scroll_right: "Scroll folders right",
 				label: "Portfolio folder",
 				items: "{{count}} posts",
 				items_one: "{{count}} post",
@@ -855,9 +925,27 @@ const en = {
 					deleting: "Deleting...",
 					confirm: "Delete",
 				},
+				remove_from_folder: {
+					title: "Remove from folder?",
+					description: "Remove this post from “{{folder}}”? It will stay in your portfolio and other folders.",
+					confirm: "Remove",
+					removing: "Removing...",
+					success: "Post removed from folder.",
+					error: "We couldn't remove this post from the folder. Please try again.",
+				},
 				edit_coming_soon: "Edit feature coming soon!",
 				manage: {
 					edit: "Edit post",
+					edit_description: "Update this post's title, description, and visibility.",
+					edit_success: "Post updated.",
+					move: "Move to folder",
+					move_description: "Choose a folder. The post will be removed from its other folders.",
+					move_success: "Post moved to folder.",
+					destination: "Destination folder",
+					choose_folder: "Choose a folder",
+					no_folders: "Create a folder in your portfolio first, then move this post here.",
+					save_error: "We couldn't save the changes. Please try again.",
+					move_partial: "The post is in the selected folder, but couldn't be removed from every other folder. Retry to finish the move.",
 					delete: "Delete post",
 					copy_link_success: "Link copied to clipboard",
 					copy_link: "Copy link",
@@ -1727,6 +1815,28 @@ const en = {
 	commissions: {
 		"create-new": "Create commission",
 	},
+	dashboard_workspace: {
+		title: "Dashboard",
+		workspace: "Your workspace",
+		overview: "Overview",
+		navigation: "Dashboard sections",
+		account: "Your account",
+		settings: "Account settings",
+		loading: "Loading your dashboard…",
+		sign_in_title: "Your workspace is waiting",
+		sign_in_description: "Sign in to manage your profile, portfolio, and creator tools.",
+		creator_only: "Creator tools",
+		creator_only_description: "Commission management is available to creator accounts. You can still manage your profile from the overview.",
+		welcome: "Welcome back, {{name}}",
+		description: "A place to manage your profile, share your work, and keep your creative projects in order.",
+		open_portfolio: "Open portfolio",
+		edit_profile: "Edit profile",
+		manage_work: "Manage your work",
+		requests_description: "Review incoming commission requests and follow their progress.",
+		services_description: "Create and update the services you offer to clients.",
+		forms_description: "Build reusable forms to collect the details you need for commissions.",
+		settings_description: "Update your profile, preferences, and account details.",
+	},
 	commission_request_from: "From",
 	common: {
 		cancel: "Cancel",
@@ -1833,6 +1943,12 @@ const en = {
 		},
 	},
 	ui: {
+		image_zoom: {
+			open: "Enlarge {{image}}",
+			close_image: "Close enlarged image",
+			avatar: "{{name}}'s profile picture",
+			unavailable: "This image couldn't be loaded.",
+		},
 		add_to_portfolio: "Add to portfolio",
 		empty_portfolio_owner_description:
 			"Share your first artwork or organize your portfolio with a folder.",
