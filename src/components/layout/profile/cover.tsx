@@ -1,11 +1,16 @@
 import { useMemo } from "react";
+import { ImageZoom } from "@/components/ui/image-zoom";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getUserAccentStylesFromHex } from "@/lib/colors";
+import { PROFILE_COVER_CLASS_NAME as PROFILE_COVER_ASPECT_CLASS_NAME } from "@/lib/image-crop";
+import { cn } from "@/lib/utils";
 import type { TUserResponse } from "@/types/user";
 import { useTranslation } from "react-i18next";
 
-const PROFILE_COVER_CLASS_NAME =
-	"relative h-48 w-full overflow-hidden rounded-none ring-1 ring-ring/30 md:h-72 lg:rounded-3xl";
+const PROFILE_COVER_CLASS_NAME = cn(
+	"relative w-full overflow-hidden rounded-none ring-1 ring-ring/30 lg:rounded-3xl",
+	PROFILE_COVER_ASPECT_CLASS_NAME,
+);
 
 const imageCache = new Map<string, Promise<void> | true>();
 
@@ -43,19 +48,23 @@ function ProfileCover({ user }: { user: TUserResponse }) {
 		() => getUserAccentStylesFromHex(user.accentColor),
 		[user.accentColor, t],
 	);
+	const alt = t("ui.value0_cover", { value0: user.username });
 
 	return (
 		<div className={PROFILE_COVER_CLASS_NAME} style={coverBgStyle}>
 			{/* TODO: add webm (animated) support */}
 			{user.coverPath && (
-				<img
+				<ImageZoom
 					src={user.coverPath}
-					alt={t("ui.value0_cover", {
-						defaultValue: "{{value0}} cover",
-						value0: user.username,
-					})}
-					className="h-full w-full object-cover"
-				/>
+					alt={alt}
+					className="block size-full rounded-[inherit]"
+				>
+					<img
+						src={user.coverPath}
+						alt={alt}
+						className="h-full w-full object-cover"
+					/>
+				</ImageZoom>
 			)}
 		</div>
 	);
