@@ -898,7 +898,7 @@ export function ProfilePortfolio({
 												tab: "portfolio",
 												folderSlug: folder.id,
 											}}
-											className="block h-full rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+											className="block h-full cursor-inherit rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
 										>
 											<FolderCard
 												folder={folder}
