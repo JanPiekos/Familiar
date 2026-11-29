@@ -18,6 +18,7 @@ import {
 	DropdownMenuSeparator,
 	DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { ImageZoom } from "@/components/ui/image-zoom";
 import { Skeleton, SkeletonText } from "@/components/ui/skeleton";
 import { usePostConversationDirect } from "@/hooks/chat/use-chat";
 import { useAvailableFeeds } from "@/hooks/feed/use-available-feeds";
@@ -37,6 +38,9 @@ import { ProfileSocials } from "./socials";
 
 const CHARACTER_SKELETON_ITEMS = createStaticList("character-skeleton", 10);
 const COMMISSION_SKELETON_ITEMS = createStaticList("commission-skeleton", 2);
+const PROFILE_COLUMNS_CLASS_NAME = "flex flex-1 flex-col gap-4 lg:flex-row";
+const PROFILE_SIDEBAR_COLUMN_CLASS_NAME =
+	"min-w-0 shrink-0 lg:w-72 xl:w-80";
 
 // Temporary stubs for missing components
 const FollowButton = ({
@@ -244,8 +248,8 @@ export function UserProfileSkeleton({ user }: { user?: TUserProfile } = {}) {
 				)}
 			</div>
 			<div className="flex min-h-0 flex-1 flex-col">
-				<div className="flex flex-1 flex-col gap-4 lg:flex-row lg:gap-8">
-					<div className="shrink-0 lg:w-72">
+				<div className={PROFILE_COLUMNS_CLASS_NAME}>
+					<div className={PROFILE_SIDEBAR_COLUMN_CLASS_NAME}>
 						<UserInfoSkeleton
 							isMe={isMe}
 							hasQueue={hasQueue}
@@ -354,8 +358,8 @@ export default function UserProfile({
 				{!isMe && <UserProfileMoreMenu user={user} />}
 			</div>
 			<div className="flex min-h-0 flex-1 flex-col">
-				<div className="flex flex-1 flex-col gap-4 lg:flex-row lg:gap-8">
-					<div className="shrink-0 lg:w-72">
+				<div className={PROFILE_COLUMNS_CLASS_NAME}>
+					<div className={PROFILE_SIDEBAR_COLUMN_CLASS_NAME}>
 						<UserProfileSidebar user={user} isMe={isMe} isSuspended={false} />
 					</div>
 
@@ -479,7 +483,16 @@ export function UserProfileSidebar({
 		<>
 			<aside className="-mt-12 h-fit flex flex-col gap-3 max-lg:px-4 lg:sticky lg:top-20 lg:-mt-16 lg:pb-10 lg:pl-4">
 				<div className="relative z-10 flex flex-row items-start justify-between gap-4 lg:flex-col lg:justify-start">
-					<UserAvatar user={user} isHuge hasOutline />
+					<ImageZoom
+						src={user.avatarPath}
+						alt={t("ui.image_zoom.avatar", {
+							name: user.displayName || user.username,
+						})}
+						circle
+						className="self-start"
+					>
+						<UserAvatar user={user} isHuge hasOutline />
+					</ImageZoom>
 
 					{/* Mobile actions */}
 					{/* <div className="flex w-fit max-w-full shrink-0 gap-2 self-end sm:hidden">

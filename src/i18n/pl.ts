@@ -1,6 +1,17 @@
 import type en from "./en";
 
 const pl = {
+	external_link_guard: {
+		title: "Opuszczasz Familiar",
+		description:
+			"Ta strona znajduje się poza Familiar i otworzy się w nowej karcie. Sprawdź adres, zanim przejdziesz dalej.",
+		destination: "Strona docelowa",
+		safety_title: "Zadbaj o bezpieczeństwo konta",
+		safety_description:
+			"Zespół Familiar nigdy nie poprosi Cię o kontakt poza aplikacją. Nie udostępniaj hasła ani kodów weryfikacyjnych i nie wysyłaj pieniędzy osobom podszywającym się pod naszą pomoc techniczną.",
+		stay: "Zostań w Familiar",
+		continue: "Przejdź do strony",
+	},
 	error_preview: {
 		title: "Podgląd stron błędów",
 		description: "Wybierz przykład, aby zobaczyć stronę błędu.",
@@ -20,6 +31,11 @@ const pl = {
 		home: "Strona główna",
 		back: "Wróć",
 		sign_in: "Zaloguj się",
+		profile_not_found: {
+			title: "Nie znaleziono użytkownika",
+			description:
+				"Nie znaleźliśmy konta o tej nazwie. Nazwa mogła się zmienić lub konto nie jest już dostępne.",
+		},
 		not_found: {
 			title: "Nie udało się znaleźć tej strony",
 			description:
@@ -325,6 +341,12 @@ const pl = {
 		},
 	},
 	accessibility: {
+		guide_title: "Pasek skupienia podczas czytania",
+		guide_help:
+			"Przyciemnij stronę nad i pod wyraźnym paskiem tekstu. Pasek podąża za kursorem, dotykiem lub fokusem klawiatury. Naciśnij Esc lub przycisk wyjścia, aby go wyłączyć.",
+		guide_height: "Wysokość paska czytania",
+		guide_pixels: "{{height}} px",
+		guide_exit: "Wyłącz pasek czytania",
 		reading: "Czytanie",
 		save_hint:
 			"Zmiany zostaną zastosowane po zapisaniu i zapamiętane w tej przeglądarce.",
@@ -388,6 +410,10 @@ const pl = {
 			description:
 				"Poproś o zresetowanie hasła do konta Familiar i bezpiecznie odzyskaj dostęp.",
 		},
+		reset_password: {
+			title: "Wybierz nowe hasło",
+			description: "Ustaw nowe hasło do konta Familiar, korzystając z bezpiecznego linku resetującego.",
+		},
 		email_confirmed: {
 			title: "Potwierdzenie adresu e-mail",
 			description:
@@ -427,9 +453,9 @@ const pl = {
 				"Czytaj prywatne rozmowy i wiadomości dotyczące zleceń oraz zarządzaj nimi w Familiar.",
 		},
 		dashboard: {
-			title: "Panel artysty",
+			title: "Panel",
 			description:
-				"Zarządzaj kontem artysty, zleceniami, usługami i formularzami zapytań w Familiar.",
+				"Zarządzaj profilem, portfolio i swoją przestrzenią twórcy w Familiar.",
 		},
 		dashboard_requests: {
 			title: "Zapytania o zlecenia",
@@ -522,9 +548,9 @@ const pl = {
 			keywords: "sztuka, familiar, zlecenia",
 		},
 		home: {
-			title: "Strona główna",
+			title: "Zamknięta beta",
 			description:
-				"Udostępniaj prace, twórz portfolio oraz poznawaj artystów i klientów w Familiar.",
+				"Familiar jest w fazie zamkniętych testów beta. Przestrzeń dla twórców do dzielenia się pracami i nawiązywania kontaktów, dostępna obecnie z zaproszeniem.",
 		},
 		profile: {
 			title: "Profil (@{{username}})",
@@ -630,7 +656,10 @@ const pl = {
 				title: "Potwierdź swój adres e-mail",
 				description: "Wysłaliśmy link potwierdzający na poniższy adres e-mail.",
 				waiting:
-					"Otwórz link z wiadomości. Ta strona zaktualizuje się automatycznie, możesz też sprawdzić ponownie ręcznie.",
+					"Otwórz link z wiadomości i wróć tutaj. Jeśli otworzył się na innej stronie lub urządzeniu, wybierz Sprawdź ponownie.",
+				sign_in: "E-mail potwierdzony? Zaloguj się tutaj",
+				sign_in_required: "Zaloguj się tutaj, aby dokończyć konfigurację konta.",
+				check_failed: "Nie udało się sprawdzić potwierdzenia. Spróbuj ponownie lub zaloguj się.",
 				verified_title: "Adres e-mail potwierdzony",
 				verified_description:
 					"Twoje konto jest gotowe. Możesz bezpiecznie zamknąć tę stronę.",
@@ -658,17 +687,47 @@ const pl = {
 		email_confirmed: {
 			title: "Twój adres e-mail został potwierdzony",
 			description:
-				"Możesz zamknąć tę kartę i wrócić do strony rejestracji. Zaktualizuje się ona automatycznie.",
+				"Wróć do strony rejestracji, aby dokończyć logowanie, lub przejdź dalej na tej stronie.",
 			continue: "Przejdź do Familiar",
 		},
 		forgot: {
 			cta: "Zapomniałeś hasła?",
+			sending: "Wysyłanie linku…",
+			sent_title: "Sprawdź skrzynkę odbiorczą",
+			sent_description: "Jeśli istnieje konto z tym adresem e-mail, wkrótce otrzymasz link do resetowania hasła. Otwórz go w tej przeglądarce i przygotuj obecne hasło.",
+			try_another: "Użyj innego adresu e-mail",
+			send_failed: "Nie udało się wysłać linku. Spróbuj ponownie za chwilę.",
 			title: "Zapomniałeś hasła?",
 			register_question: "Nie masz konta?",
 			description: "Wprowadź swój email, aby zresetować hasło",
 			submit: "Wyślij link resetowania",
 			back_to_login: "Wróć do Logowania",
 			reset_password: "Resetuj Hasło",
+		},
+		reset: {
+			title: "Wybierz nowe hasło",
+			description: "Wpisz obecne hasło, aby potwierdzić zmianę, a następnie wybierz nowe.",
+			current: "Obecne hasło",
+			new_password: "Nowe hasło",
+			current_required: "Wpisz obecne hasło.",
+			requirements: "Użyj co najmniej 6 znaków.",
+			mismatch: "Hasła nie są takie same.",
+			same_password: "Wybierz hasło inne niż obecne.",
+			weak_password: "Wybierz silniejsze hasło z dłuższą, unikalną kombinacją znaków.",
+			incorrect_current: "Sprawdź obecne hasło i spróbuj ponownie.",
+			failed: "Nie udało się zmienić hasła. Spróbuj ponownie lub poproś o nowy link do resetowania.",
+			submit: "Zmień hasło",
+			saving: "Zmienianie hasła…",
+			success_title: "Hasło zostało zmienione",
+			success: "Hasło zostało zmienione. Możesz używać nowego hasła podczas logowania.",
+			checking: "Sprawdzanie linku…",
+			invalid_title: "Nie udało się zweryfikować linku",
+			invalid_description: "Otwórz najnowszy link w przeglądarce, z której wysłano prośbę o zmianę hasła. Jeśli link wygasł lub został już użyty, poproś o nowy.",
+			request_link: "Wyślij nowy link",
+			code: "Kod weryfikacyjny",
+			code_sent: "Wysłaliśmy kod weryfikacyjny na adres e-mail Twojego konta. Wpisz go poniżej, aby potwierdzić zmianę.",
+			enter_code: "Wpisz kod weryfikacyjny z wiadomości e-mail.",
+			invalid_code: "Kod jest nieprawidłowy lub wygasł. Sprawdź najnowszą wiadomość i spróbuj ponownie.",
 		},
 		email: {
 			label: "Email",
@@ -757,8 +816,17 @@ const pl = {
 	},
 	pages: {
 		home: {
-			title: "Strona główna",
-			description: "Strona w trakcie renowacji.",
+			title: "Nowe miejsce dla Twojej kreatywności.",
+			description: "Familiar jest obecnie w fazie zamkniętych testów beta. Tworzymy przestrzeń, w której twórcy mogą dzielić się swoimi pracami, nawiązywać kontakty i czuć się jak u siebie.",
+			beta: "Zamknięta beta",
+			sign_in: "Zaloguj się",
+			invitation: "Mam zaproszenie",
+			profile: "Przejdź do mojego profilu",
+			invitation_only: "Dostęp jest obecnie możliwy tylko z zaproszeniem.",
+			welcome_back: "Dziękujemy, że jesteś częścią naszej społeczności testerów.",
+			brand_note: "Z myślą o Twojej kreatywności.",
+			testing_title: "Tworzymy Familiar razem z Tobą.",
+			testing_description: "Funkcje mogą się zmieniać, a niektóre elementy wciąż wymagają dopracowania. Twoje opinie pomagają nam rozwijać Familiar.",
 		},
 	},
 	states: {
@@ -805,6 +873,8 @@ const pl = {
 					title: "Nowy folder",
 				},
 				catalogs: "Foldery portfolio",
+				scroll_left: "Przewiń foldery w lewo",
+				scroll_right: "Przewiń foldery w prawo",
 				label: "Folder portfolio",
 				items: "{{count}} postów",
 				items_one: "{{count}} post",
@@ -1760,6 +1830,28 @@ const pl = {
 	commissions: {
 		"create-new": "Utwórz ofertę",
 	},
+	dashboard_workspace: {
+		title: "Panel",
+		workspace: "Twoja przestrzeń",
+		overview: "Przegląd",
+		navigation: "Sekcje panelu",
+		account: "Twoje konto",
+		settings: "Ustawienia konta",
+		loading: "Ładowanie Twojego panelu…",
+		sign_in_title: "Twoja przestrzeń czeka",
+		sign_in_description: "Zaloguj się, aby zarządzać profilem, portfolio i narzędziami twórcy.",
+		creator_only: "Narzędzia twórcy",
+		creator_only_description: "Zarządzanie zleceniami jest dostępne dla kont twórców. Nadal możesz zarządzać swoim profilem z poziomu przeglądu.",
+		welcome: "Witaj ponownie, {{name}}",
+		description: "Zarządzaj profilem, dziel się swoją twórczością i miej swoje projekty pod kontrolą.",
+		open_portfolio: "Otwórz portfolio",
+		edit_profile: "Edytuj profil",
+		manage_work: "Zarządzaj twórczością",
+		requests_description: "Przeglądaj przychodzące zapytania o zlecenia i śledź ich postępy.",
+		services_description: "Twórz i aktualizuj oferty dla swoich klientów.",
+		forms_description: "Twórz szablony formularzy, aby zbierać informacje potrzebne do zleceń.",
+		settings_description: "Zaktualizuj profil, preferencje i dane konta.",
+	},
 	commission_request_from: "Od",
 	common: {
 		cancel: "Anuluj",
@@ -1866,6 +1958,12 @@ const pl = {
 		},
 	},
 	ui: {
+		image_zoom: {
+			open: "Powiększ {{image}}",
+			close_image: "Zamknij powiększony obraz",
+			avatar: "Zdjęcie profilowe użytkownika {{name}}",
+			unavailable: "Nie udało się wczytać tego obrazu.",
+		},
 		add_to_portfolio: "Dodaj do portfolio",
 		empty_portfolio_owner_description:
 			"Udostępnij pierwszą pracę lub uporządkuj portfolio za pomocą folderu.",
