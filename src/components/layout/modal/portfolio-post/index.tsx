@@ -9,7 +9,7 @@ import {
 	ShieldAlert,
 	Trash2,
 } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import {
@@ -21,16 +21,7 @@ import {
 	OutlineSend,
 } from "@/components/icons/icons";
 import { EmptyPage } from "@/components/layout/empty-page";
-import {
-	AlertDialog,
-	AlertDialogAction,
-	AlertDialogCancel,
-	AlertDialogContent,
-	AlertDialogDescription,
-	AlertDialogFooter,
-	AlertDialogHeader,
-	AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
+import { AlertDialog } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import {
 	DropdownMenu,
@@ -39,6 +30,7 @@ import {
 	DropdownMenuSeparator,
 	DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { ImageZoom } from "@/components/ui/image-zoom";
 import { Spinner } from "@/components/ui/spinner";
 import {
 	useArtistPortfolioPost,
@@ -49,6 +41,9 @@ import { cn } from "@/lib/utils";
 import { useAuth } from "@/providers/auth";
 import { ContentWarningOverlay } from "../../content-warning-overlay";
 import User from "../../profile/user";
+import { PostConfirmationContent } from "./post-confirmation-content";
+import { PostManagementDialog } from "./post-management-dialog";
+import { UserIdentityContent } from "../../profile/user";
 import { PostViewerLayout } from "./post-viewer-layout";
 import { PostWarningsDialog } from "./post-warnings-dialog";
 
@@ -76,7 +71,7 @@ function usePortfolioPostController({
 	onDeleted?: () => void;
 }) {
 	const { t, i18n } = useTranslation();
-	const { user: currentUser } = useAuth();
+	const { user: currentUser, isPending: isAuthPending } = useAuth();
 	const queryClient = useQueryClient();
 	const requestedUsername = username || currentUser?.username || "";
 
@@ -84,18 +79,38 @@ function usePortfolioPostController({
 		data: post,
 		isPending: isPostPending,
 		isError: isPostError,
-	} = useArtistPortfolioPost(requestedUsername, postId);
+	} = useArtistPortfolioPost(requestedUsername, postId, {
+		viewer: currentUser,
+		enabled: !isAuthPending,
+	});
 	const { user: profileUser, isPending: isUserPending } = useUserByUsername(
 		post ? requestedUsername : "",
 	);
 
-	const isError = isPostError || !requestedUsername;
+	const isError = !isAuthPending && (isPostError || !requestedUsername);
 	const isPending =
-		!isError && (isPostPending || Boolean(post && isUserPending));
+		!isError &&
+		(isAuthPending || isPostPending || Boolean(post && isUserPending));
 
 	const deletePostMutation = useDeletePortfolioPost();
 
 	const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+	const [editDialogOpen, setEditDialogOpen] = useState(false);
+	const deleteRequest = useRef<{
+		active: boolean;
+		onExited?: () => void;
+	} | null>(null);
+	// biome-ignore lint/correctness/useExhaustiveDependencies: Changing posts or profiles cancels completion of the old view's deletion.
+	useEffect(
+		() => () => {
+			const pending = deleteRequest.current;
+			if (pending) {
+				pending.active = false;
+				pending.onExited?.();
+			}
+		},
+		[postId, requestedUsername],
+	);
 	const [warningsDialogOpen, setWarningsDialogOpen] = useState(false);
 	const [activeMediaIndex, setActiveMediaIndex] = useState(0);
 	const [liked, setLiked] = useState(false);
@@ -104,6 +119,7 @@ function usePortfolioPostController({
 	useEffect(() => {
 		setActiveMediaIndex(0);
 		setWarningsDialogOpen(false);
+		setEditDialogOpen(false);
 	}, [postId]);
 
 	useEffect(() => {
@@ -177,8 +193,19 @@ function usePortfolioPostController({
 	};
 
 	const handleDelete = async () => {
+		if (
+			deleteRequest.current ||
+			!deleteDialogOpen ||
+			deletePostMutation.isPending
+		)
+			return;
+		const pending: { active: boolean; onExited?: () => void } = {
+			active: true,
+		};
+		deleteRequest.current = pending;
 		try {
 			await deletePostMutation.mutateAsync(postId);
+			if (!pending.active) return;
 
 			toast.success(
 				t(
@@ -187,7 +214,10 @@ function usePortfolioPostController({
 				),
 			);
 
-			setDeleteDialogOpen(false);
+			await new Promise<void>((resolve) => {
+				pending.onExited = resolve;
+				setDeleteDialogOpen(false);
+			});
 
 			await Promise.all([
 				queryClient.invalidateQueries({
@@ -198,11 +228,14 @@ function usePortfolioPostController({
 				}),
 			]);
 
-			onDeleted?.();
+			if (pending.active) onDeleted?.();
 		} catch {
-			toast.error(
-				t("components.portfolio.post.delete.error", "Failed to delete post"),
-			);
+			if (pending.active)
+				toast.error(
+					t("components.portfolio.post.delete.error", "Failed to delete post"),
+				);
+		} finally {
+			if (deleteRequest.current === pending) deleteRequest.current = null;
 		}
 	};
 
@@ -216,6 +249,8 @@ function usePortfolioPostController({
 		deletePostMutation,
 		deleteDialogOpen,
 		setDeleteDialogOpen,
+		editDialogOpen,
+		setEditDialogOpen,
 		warningsDialogOpen,
 		setWarningsDialogOpen,
 		activeMediaIndex,
@@ -234,6 +269,7 @@ function usePortfolioPostController({
 		goToPreviousMedia,
 		goToNextMedia,
 		handleDelete,
+		finishDeleteExit: () => deleteRequest.current?.onExited?.(),
 	};
 }
 
@@ -244,7 +280,9 @@ function PostHeader({ controller }: { controller: Controller }) {
 
 	return (
 		<div className="flex min-w-0 items-center gap-3">
-			<User avatarSize="default" user={profileUser} />
+			{profileUser && (
+				<UserIdentityContent avatarSize="default" user={profileUser} />
+			)}
 		</div>
 	);
 }
@@ -254,6 +292,7 @@ function PostMoreMenuItems({ controller }: { controller: Controller }) {
 		t,
 		canManagePost,
 		setDeleteDialogOpen,
+		setEditDialogOpen,
 		setWarningsDialogOpen,
 		post,
 		profileUser,
@@ -262,17 +301,7 @@ function PostMoreMenuItems({ controller }: { controller: Controller }) {
 	if (canManagePost) {
 		return (
 			<>
-				<DropdownMenuItem
-					disabled
-					onSelect={() => {
-						toast.info(
-							t(
-								"components.portfolio.post.edit_coming_soon",
-								"Edit feature coming soon!",
-							),
-						);
-					}}
-				>
+				<DropdownMenuItem onSelect={() => setEditDialogOpen(true)}>
 					<Edit2 className="size-4" />
 					{t("components.portfolio.post.manage.edit", "Edit post")}
 				</DropdownMenuItem>
@@ -364,7 +393,10 @@ function PostMedia({
 			key={post.id}
 			warnings={post.contentWarnings}
 			variant={preview ? "compact" : "default"}
-			hideButtonClassName={preview ? "right-3 top-3 size-10" : undefined}
+			hideButtonClassName={cn(
+				preview && "right-3 size-10",
+				images.length > 1 ? "top-9" : preview && "top-3",
+			)}
 			className="size-full"
 		>
 			<div
@@ -383,12 +415,18 @@ function PostMedia({
 							className="size-full object-contain"
 						/>
 					) : (
-						<img
+						<ImageZoom
 							key={currentMedia.id}
 							src={currentMediaPath}
 							alt={`${displayTitle} — ${activeMediaIndex + 1}`}
-							className="size-full object-contain"
-						/>
+							className="size-full"
+						>
+							<img
+								src={currentMediaPath}
+								alt={`${displayTitle} — ${activeMediaIndex + 1}`}
+								className="size-full object-contain"
+							/>
+						</ImageZoom>
 					)
 				) : (
 					<div className="flex size-full min-h-75 items-center justify-center px-6 text-center text-white/70">
@@ -403,49 +441,62 @@ function PostMedia({
 
 				{images.length > 1 && (
 					<>
-						<Button
-							type="button"
-							variant="secondary"
-							size="icon-xl"
-							aria-label={t(
-								"components.portfolio.post.previous_media",
-								"Previous image",
-							)}
-							className="absolute left-4 top-1/2 z-10 -translate-y-1/2"
-							onClick={goToPreviousMedia}
-						>
-							<OutlineChevronLeft className="size-5" />
-						</Button>
+						<div className="pointer-events-none absolute inset-0 z-10 flex items-center justify-between px-4">
+							<Button
+								type="button"
+								variant="secondary"
+								size="icon-xl"
+								aria-label={t(
+									"components.portfolio.post.previous_media",
+									"Previous image",
+								)}
+								className="pointer-events-auto active:translate-y-0!"
+								onClick={goToPreviousMedia}
+							>
+								<OutlineChevronLeft className="size-5" />
+							</Button>
 
-						<Button
-							type="button"
-							variant="secondary"
-							size="icon-xl"
-							aria-label={t(
-								"components.portfolio.post.next_media",
-								"Next image",
-							)}
-							className="absolute right-4 top-1/2 z-10 -translate-y-1/2"
-							onClick={goToNextMedia}
-						>
-							<OutlineChevronRight className="size-5" />
-						</Button>
+							<Button
+								type="button"
+								variant="secondary"
+								size="icon-xl"
+								aria-label={t(
+									"components.portfolio.post.next_media",
+									"Next image",
+								)}
+								className="pointer-events-auto active:translate-y-0!"
+								onClick={goToNextMedia}
+							>
+								<OutlineChevronRight className="size-5" />
+							</Button>
+						</div>
 
-						<div className="absolute bottom-4 left-1/2 z-10 flex -translate-x-1/2 items-center gap-1.5 rounded-full bg-black/35 px-2.5 py-2 backdrop-blur-sm">
+						<div
+							aria-hidden="true"
+							className="pointer-events-none absolute inset-x-0 top-0 z-10 h-16 bg-linear-to-b from-black/45 to-transparent"
+						/>
+						<div className="absolute left-1/2 top-0 z-10 flex w-3/4 -translate-x-1/2 gap-1">
 							{images.map((image, index) => (
 								<button
 									key={image.id || index}
 									type="button"
+									aria-current={index === activeMediaIndex ? "true" : undefined}
 									aria-label={t("ui.show_image_value0", {
 										defaultValue: "Show image {{value0}}",
 										value0: index + 1,
 									})}
-									className={cn(
-										"size-1.5 rounded-full bg-white/50 transition-all",
-										index === activeMediaIndex && "w-4 bg-white",
-									)}
+									className="group/indicator flex h-8 min-w-0 flex-1 cursor-pointer items-center rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-white"
 									onClick={() => setActiveMediaIndex(index)}
-								/>
+								>
+									<span
+										aria-hidden="true"
+										className={cn(
+											"h-0.75 w-full rounded-full bg-white/35 transition-colors group-hover/indicator:bg-white/70 motion-reduce:transition-none",
+											index === activeMediaIndex &&
+												"bg-white group-hover/indicator:bg-white",
+										)}
+									/>
+								</button>
 							))}
 						</div>
 					</>
@@ -584,6 +635,20 @@ function PostActions({ controller }: { controller: Controller }) {
 	);
 }
 
+function EditPostDialog({ controller }: { controller: Controller }) {
+	const { post, canManagePost, editDialogOpen, setEditDialogOpen } = controller;
+	if (!post || !canManagePost || !editDialogOpen) return null;
+	return (
+		<PostManagementDialog
+			key={post.id}
+			post={post}
+			action="edit"
+			folders={[]}
+			onClose={() => setEditDialogOpen(false)}
+		/>
+	);
+}
+
 function DeletePostDialog({ controller }: { controller: Controller }) {
 	const {
 		t,
@@ -591,43 +656,36 @@ function DeletePostDialog({ controller }: { controller: Controller }) {
 		setDeleteDialogOpen,
 		deletePostMutation,
 		handleDelete,
+		finishDeleteExit,
+		post,
 	} = controller;
 
 	return (
-		<AlertDialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
-			<AlertDialogContent>
-				<AlertDialogHeader>
-					<AlertDialogTitle>
-						{t("components.portfolio.post.delete.title", "Delete post?")}
-					</AlertDialogTitle>
-
-					<AlertDialogDescription>
-						{t(
-							"components.portfolio.post.delete.description",
-							"Are you sure you want to delete this post? This action cannot be undone.",
-						)}
-					</AlertDialogDescription>
-				</AlertDialogHeader>
-
-				<AlertDialogFooter>
-					<AlertDialogCancel>
-						{t("components.portfolio.post.delete.cancel", "Cancel")}
-					</AlertDialogCancel>
-
-					<AlertDialogAction
-						disabled={deletePostMutation.isPending}
-						onClick={(event) => {
-							event.preventDefault();
-							void handleDelete();
-						}}
-						className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
-					>
-						{deletePostMutation.isPending
-							? t("components.portfolio.post.delete.deleting", "Deleting...")
-							: t("components.portfolio.post.delete.confirm", "Delete")}
-					</AlertDialogAction>
-				</AlertDialogFooter>
-			</AlertDialogContent>
+		<AlertDialog
+			open={deleteDialogOpen}
+			onOpenChange={(open) => {
+				if (!deletePostMutation.isPending) setDeleteDialogOpen(open);
+			}}
+		>
+			<PostConfirmationContent
+				title={t("components.portfolio.post.delete.title", "Delete post?")}
+				description={t(
+					"components.portfolio.post.delete.description",
+					"Are you sure you want to delete this post? This action cannot be undone.",
+				)}
+				postTitle={post?.title}
+				icon={<Trash2 className="size-5" />}
+				disabled={deletePostMutation.isPending || !deleteDialogOpen}
+				confirmText={
+					deletePostMutation.isPending
+						? t("components.portfolio.post.delete.deleting", "Deleting...")
+						: t("components.portfolio.post.delete.confirm", "Delete")
+				}
+				onConfirm={() => {
+					void handleDelete();
+				}}
+				onCloseAutoFocus={finishDeleteExit}
+			/>
 		</AlertDialog>
 	);
 }
@@ -711,6 +769,7 @@ export function PortfolioPostModal({
 			/>
 
 			<DeletePostDialog controller={controller} />
+			<EditPostDialog controller={controller} />
 			{controller.canManagePost && controller.warningsDialogOpen && (
 				<PostWarningsDialog
 					post={post}
@@ -767,7 +826,10 @@ export function PortfolioPostPage({
 								variant="secondary"
 								size="icon-xl"
 								aria-label={t("ui.back", "Back")}
-								className="absolute left-4 top-4 z-30"
+								className={cn(
+									"absolute left-4 z-30",
+									controller.images.length > 1 ? "top-9" : "top-4",
+								)}
 								onClick={onBack}
 							>
 								<ArrowLeft className="size-5" />
@@ -814,6 +876,7 @@ export function PortfolioPostPage({
 			</main>
 
 			<DeletePostDialog controller={controller} />
+			<EditPostDialog controller={controller} />
 			{controller.canManagePost && controller.warningsDialogOpen && (
 				<PostWarningsDialog
 					post={post}
