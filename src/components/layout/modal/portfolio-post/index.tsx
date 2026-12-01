@@ -40,7 +40,6 @@ import { useUserByUsername } from "@/hooks/user/use-user";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/providers/auth";
 import { ContentWarningOverlay } from "../../content-warning-overlay";
-import User from "../../profile/user";
 import { PostConfirmationContent } from "./post-confirmation-content";
 import { PostManagementDialog } from "./post-management-dialog";
 import { UserIdentityContent } from "../../profile/user";

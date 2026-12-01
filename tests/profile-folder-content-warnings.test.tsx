@@ -2,10 +2,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
 	act,
 	cleanup,
-	fireEvent,
 	render,
 	screen,
-	waitFor,
 	within,
 } from "@testing-library/react";
 import {
@@ -21,7 +19,7 @@ import { I18nextProvider } from "react-i18next";
 import en from "@/i18n/en";
 import pl from "@/i18n/pl";
 const state = vi.hoisted(() => ({ update: vi.fn(), tags: vi.fn() }));
-vi.mock("@/api/commisions/index", () => ({ getTags: () => state.tags() }));
+vi.mock("@/api/commissions", () => ({ getTags: () => state.tags() }));
 vi.mock("@/hooks/ui/use-mobile", () => ({
 	useIsMobile: () => false,
 	useIsTablet: () => false,
@@ -46,8 +44,6 @@ vi.mock("@/components/layout/filter-bar", () => ({ FilterBar: () => null }));
 vi.mock("@/components/layout/profile/feed/profile-feed", () => ({
 	ProfileFeed: () => null,
 }));
-import { ContentWarningOverlay } from "@/components/layout/content-warning-overlay";
-import { PortfolioFeedItem } from "@/components/layout/feed/item";
 import { ProfilePortfolio } from "@/components/layout/profile/feed/portfolio";
 import { normalizePortfolioPost } from "@/api/portfolio/posts/normalize-post";
 const tag = {

@@ -1,6 +1,6 @@
 import { Typography } from "@heroui/react";
 import { Link } from "@tanstack/react-router";
-import { Bookmark, CheckCircle2, Pause, Play, Star } from "lucide-react";
+import { Pause, Play } from "lucide-react";
 import {
 	type Dispatch,
 	type ReactNode,

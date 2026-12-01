@@ -1,11 +1,13 @@
 {
-  "include": ["**/*.ts", "**/*.tsx"],
+  "include": ["src", "tests", "vite.config.ts", "vitest.config.ts"],
   "compilerOptions": {
     "target": "ES2023",
     "jsx": "react-jsx",
     "module": "ESNext",
-    "baseUrl": ".",
-    "paths": { "@/*": ["./src/*"] },
+    "paths": {
+      "@/*": ["./src/*"],
+      "src/*": ["./src/*"]
+    },
     "lib": ["ES2023", "DOM", "DOM.Iterable"],
     "types": ["vite/client"],
 

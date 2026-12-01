@@ -41,7 +41,6 @@ import {
 	TabsTrigger,
 } from "src/components/ui/tabs";
 import { cn } from "src/lib/utils";
-import { Badge } from "@/components/ui/badge";
 import { numberFilterOperators } from "../core/operators";
 import type {
 	Column,
@@ -631,8 +630,6 @@ function useFilterOptionsState<TData, TType extends "option" | "multiOption">(
 		[column, filter],
 	);
 	const [options, setOptions] = useState(initialOptions);
-
-	const filterValuesStr = JSON.stringify(filter?.values);
 
 	useEffect(() => {
 		const selectedValues = filter?.values ?? [];

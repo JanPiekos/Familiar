@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { CalendarIcon, CreditCard, Flag, ListFilterIcon } from "lucide-react";
 import { useCallback, useMemo, useReducer } from "react";
 import type { DateFilterOperator } from "@/components/data-table-filter/core/types";
-import { CommissionForm } from "@/components/layout/commision/commission-form";
+import { CommissionForm } from "@/components/commissions/editor/commission-form";
 import { DashboardHeader } from "@/components/layout/dashboard/header";
 import {
 	type DateRangeValue,
@@ -11,7 +11,7 @@ import {
 	type FilterValue,
 	type ManagedFilterValue,
 } from "@/components/layout/filter-bar";
-import { RequestDetailsModal } from "@/components/layout/modal/my-requests";
+import { RequestDetailsModal } from "@/components/commissions/requests/details/request-details-dialog";
 import {
 	getPaymentFilterValue,
 	getPaymentStatus,
@@ -20,8 +20,8 @@ import {
 	matchSingleOrMulti,
 	type RequestItem,
 	stageLabel,
-} from "@/components/layout/requests/my/helpers";
-import { RequestList } from "@/components/layout/requests/my/list";
+} from "@/components/commissions/requests/helpers";
+import { RequestList } from "@/components/commissions/requests/list";
 import {
 	OutlineCheck,
 	OutlineClock03,
@@ -821,9 +821,6 @@ function CreateCommissionDialog({
 
 	return (
 		<CommissionForm
-			username={user.username || user.userId}
-			tab="commissions"
-			artistId={user.userId}
 			onClose={() => onOpenChange(false)}
 		/>
 	);

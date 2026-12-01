@@ -32,7 +32,7 @@ import UserAvatar from "./avatar";
 import { ProfileBadge } from "./badge";
 import { ProfileBio } from "./bio";
 import { ProfileCover, ProfileCoverSkeleton } from "./cover";
-import { PortfolioContentSkeleton } from "./feed/portfolio-sekeleton";
+import { PortfolioContentSkeleton } from "@/components/layout/profile/feed/portfolio-skeleton";
 import { ProfileDetailsContent } from "./profile-details";
 import { ProfileSocials } from "./socials";
 
@@ -365,7 +365,6 @@ export default function UserProfile({
 
 					<div className="flex min-w-0 flex-1 flex-col">
 						<UserProfileMainContent
-							user={user}
 							isSuspended={false}
 							isMe={isMe}
 							activeTab={activeTab}
@@ -739,18 +738,16 @@ export function UserProfileSidebar({
 }
 
 function UserFeeds({
-	user,
 	isMe,
 	children,
 }: {
-	user: TUserProfile;
 	isMe: boolean;
 	children?: React.ReactNode;
 	activeTab?: string;
 	onTabChange?: (tab: string) => void;
 }) {
 	const { t } = useTranslation();
-	const availableFeeds = useAvailableFeeds(user, isMe);
+	const availableFeeds = useAvailableFeeds(isMe);
 
 	if (availableFeeds.length === 0) {
 		return (
@@ -792,14 +789,12 @@ function UserFeeds({
 }
 
 function UserProfileMainContent({
-	user,
 	isMe,
 	isSuspended,
 	children,
 	activeTab,
 	onTabChange,
 }: {
-	user: TUserProfile;
 	isMe: boolean;
 	isSuspended: boolean;
 	children?: React.ReactNode;
@@ -810,7 +805,6 @@ function UserProfileMainContent({
 		<main className="flex min-h-0 min-w-0 flex-1 flex-col pt-0">
 			{!isSuspended && (
 				<UserFeeds
-					user={user}
 					isMe={isMe}
 					activeTab={activeTab}
 					onTabChange={onTabChange}

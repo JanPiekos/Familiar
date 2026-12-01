@@ -1,5 +1,4 @@
 import { Typography } from "@heroui/react";
-import { ArrowRight } from "lucide-react";
 import { useMemo } from "react";
 import { OutlineArrowRight } from "@/components/icons/icons";
 import { Button } from "@/components/ui/button";

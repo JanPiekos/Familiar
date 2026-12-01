@@ -65,7 +65,7 @@ vi.mock("@/components/layout/profile/user", async (importOriginal) => ({
 		</div>
 	),
 }));
-vi.mock("@/api/commisions/index", () => ({ getTags: async () => [] }));
+vi.mock("@/api/commissions", () => ({ getTags: async () => [] }));
 import {
 	PortfolioPostModal,
 	PortfolioPostPage,

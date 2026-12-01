@@ -49,34 +49,3 @@ export const SolidUser: React.FC<IconProps> = ({
 		/>
 	</svg>
 );
-
-export const DuotoneUser: React.FC<IconProps> = ({
-	className,
-	size = 24,
-	style,
-}) => (
-	<svg
-		width={size}
-		height={size}
-		viewBox="0 0 24 24"
-		fill="none"
-		xmlns="http://www.w3.org/2000/svg"
-		style={style}
-		className={getIconClassName(className)}
-	>
-		<title>User</title>
-		<path
-			fillRule="evenodd"
-			clipRule="evenodd"
-			opacity={0.5}
-			d="M4 19a5 5 0 0 1 5-5h6a5 5 0 0 1 5 5 3 3 0 0 1-3 3H7a3 3 0 0 1-3-3Z"
-			fill="currentColor"
-		/>
-		<path
-			fillRule="evenodd"
-			clipRule="evenodd"
-			d="M12 2a5 5 0 1 0 0 10 5 5 0 0 0 0-10Z"
-			fill="currentColor"
-		/>
-	</svg>
-);

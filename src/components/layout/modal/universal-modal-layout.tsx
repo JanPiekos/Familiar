@@ -1,4 +1,4 @@
-import { DialogPortal } from "@radix-ui/react-dialog";
+import { Dialog as DialogPrimitive } from "radix-ui";
 import type { MouseEvent, ReactNode } from "react";
 import { useCallback, useRef, useState } from "react";
 import {
@@ -245,7 +245,7 @@ export function UniversalModalLayout({
 
 	return (
 		<Dialog open={open} onOpenChange={onOpenChange}>
-			<DialogPortal>
+			<DialogPrimitive.Portal>
 				<Button
 					variant="ghost"
 					size="icon"
@@ -255,7 +255,7 @@ export function UniversalModalLayout({
 				>
 					<OutlineClose className="size-7" />
 				</Button>
-			</DialogPortal>
+			</DialogPrimitive.Portal>
 
 			<DialogContent
 				ref={contentRef}

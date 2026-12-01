@@ -49,34 +49,3 @@ export const SolidTwitter: React.FC<IconProps> = ({
 		/>
 	</svg>
 );
-
-export const DuotoneTwitter: React.FC<IconProps> = ({
-	className,
-	size = 24,
-	style,
-}) => (
-	<svg
-		width={size}
-		height={size}
-		viewBox="0 0 24 24"
-		fill="none"
-		xmlns="http://www.w3.org/2000/svg"
-		style={style}
-		className={getIconClassName(className)}
-	>
-		<title>Twitter</title>
-		<path
-			fillRule="evenodd"
-			clipRule="evenodd"
-			opacity={0.5}
-			d="M20 8.002V8l1.875-2.023a.48.48 0 0 0-.415-.802l-2.35.31a4 4 0 0 0-6.823 4.007C12.894 11 11.557 13.5 9 16c-1.136 1.11-4.054 1.411-6.442 1.193-.465-.043-.757.487-.397.784C4.163 19.637 6.94 20 9.5 20 16 20 20.499 14.501 20 8.002Z"
-			fill="currentColor"
-		/>
-		<path
-			fillRule="evenodd"
-			clipRule="evenodd"
-			d="M9 16C4.447 14.635 2.382 9.542 3.556 5.622c.127-.427.703-.404.903-.006C6.208 9.086 9.77 9.5 12.5 9.5c6 0 4.5 8.9-3.5 6.5Z"
-			fill="currentColor"
-		/>
-	</svg>
-);

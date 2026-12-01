@@ -1,5 +1,5 @@
-import { Chip, ScrollShadow, Typography } from "@heroui/react";
-import { Check, Download, MessageCircle, Tag, X } from "lucide-react";
+import { ScrollShadow, Typography } from "@heroui/react";
+import { Download, MessageCircle, Tag } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { OutlineChat, OutlineClose, SolidStar } from "@/components/icons/icons";
 import { EmptyPage } from "@/components/layout/empty-page";
@@ -16,7 +16,6 @@ import {
 import {
 	InputGroup,
 	InputGroupAddon,
-	InputGroupInput,
 	InputGroupNumberInput,
 } from "@/components/ui/input-group";
 import { MarkdownDisplay } from "@/components/ui/markdown-display";

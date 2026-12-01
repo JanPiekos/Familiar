@@ -6,7 +6,7 @@ import { toast } from "sonner";
 
 import type { DateFilterOperator } from "@/components/data-table-filter/core/types";
 import { ConfirmDialog } from "@/components/layout/confirm-dialog";
-import { FormTemplateModal } from "@/components/layout/commision/form-template-modal";
+import { FormTemplateModal } from "@/components/commissions/editor/form-template-modal";
 import { DashboardHeader } from "@/components/layout/dashboard/header";
 import {
 	type DateRangeValue,

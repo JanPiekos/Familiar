@@ -1,4 +1,4 @@
-import { Surface, Typography } from "@heroui/react";
+import { Typography } from "@heroui/react";
 import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { OutlineArrowRight, SolidLogoText } from "@/components/icons/icons";

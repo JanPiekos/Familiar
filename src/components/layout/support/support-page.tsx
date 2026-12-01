@@ -1,13 +1,11 @@
 import { Typography } from "@heroui/react";
 import {
-    BadgeCheck,
-    Film,
-    Folder,
-    HeartHandshake,
-    Image as ImageIcon,
-    LayoutGrid,
-    Palette,
-    Shapes,
+	Film,
+	Folder,
+	Image as ImageIcon,
+	LayoutGrid,
+	Palette,
+	Shapes,
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
@@ -27,7 +25,7 @@ import {
     TabsTrigger,
 } from "@/components/ui/tabs";
 import { cn } from "@/lib/utils";
-import { OutlineCheckmarkSeal, OutlineHeart, SolidCheckmarkSeal } from "@/components/icons/icons";
+import { OutlineCheckmarkSeal, OutlineHeart } from "@/components/icons/icons";
 
 export function SupportPage() {
     const { t } = useTranslation();

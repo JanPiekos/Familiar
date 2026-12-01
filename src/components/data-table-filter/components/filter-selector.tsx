@@ -2,7 +2,6 @@ import {
 	ArrowRightIcon,
 	ChevronLeft,
 	ChevronRightIcon,
-	FilterIcon,
 } from "lucide-react";
 import React, {
 	isValidElement,
@@ -75,7 +74,6 @@ function FilterSelectorInner<TData>({
 		? filters.find((f) => f.columnId === property)
 		: undefined;
 
-	const hasFilters = filters.length > 0;
 	const isDateProperty = column?.type === "date";
 
 	useEffect(() => {
@@ -159,8 +157,6 @@ function FilterSelectorInner<TData>({
 									filters={filters}
 									columns={columns}
 									actions={actions}
-									strategy={strategy}
-									locale={locale}
 								/>
 							</CommandGroup>
 						</CommandList>
@@ -280,8 +276,6 @@ interface QuickSearchFiltersProps<TData> {
 	filters: FiltersState;
 	columns: Column<TData>[];
 	actions: DataTableFilterActions;
-	strategy: FilterStrategy;
-	locale?: Locale;
 }
 
 export const QuickSearchFilters = memo(
@@ -293,8 +287,6 @@ function QuickSearchFiltersComponent<TData>({
 	filters,
 	columns,
 	actions,
-	strategy,
-	locale = "en",
 }: QuickSearchFiltersProps<TData>) {
 	const cols = useMemo(
 		() =>

@@ -1,17 +1,11 @@
 import { Surface } from "@heroui/react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import {
-	Archive,
 	CalendarIcon,
-	Edit2,
-	ExternalLink,
 	GripVertical,
-	LinkIcon,
 	ListFilterIcon,
-	MoreHorizontal,
-	Trash,
 } from "lucide-react";
-import { useCallback, useMemo, useReducer, useState } from "react";
+import { useMemo, useReducer, useState } from "react";
 import { toast } from "sonner";
 import type { DateFilterOperator } from "@/components/data-table-filter/core/types";
 import {
@@ -21,7 +15,7 @@ import {
 	OutlinePlus,
 	OutlineTrash,
 } from "@/components/icons/icons";
-import { CommissionForm } from "@/components/layout/commision/commission-form";
+import { CommissionForm } from "@/components/commissions/editor/commission-form";
 import { ConfirmDialog } from "@/components/layout/confirm-dialog";
 import { DashboardHeader } from "@/components/layout/dashboard/header";
 import {
@@ -31,7 +25,7 @@ import {
 	type FilterValue,
 	type ManagedFilterValue,
 } from "@/components/layout/filter-bar";
-import { matchSingleOrMulti } from "@/components/layout/requests/my/helpers";
+import { matchSingleOrMulti } from "@/components/commissions/requests/helpers";
 import {
 	Sortable,
 	SortableItem,
@@ -47,9 +41,7 @@ import {
 	SelectValue,
 } from "@/components/ui/select";
 import {
-	useDeleteCommission,
 	useMyCommissions,
-	usePublishCommission,
 	useUpdateCommission,
 } from "@/hooks/commissions/use-commissions";
 import { cn } from "@/lib/utils";
@@ -387,12 +379,10 @@ function DashboardServices() {
 	);
 
 	const { user } = useAuth();
-	const { data: pageData, isPending } = useMyCommissions(
+	const { data: pageData } = useMyCommissions(
 		state.page - 1,
 		ITEMS_PER_PAGE,
 	);
-	const deleteMutation = useDeleteCommission();
-	const publishMutation = usePublishCommission();
 	const updateMutation = useUpdateCommission();
 
 	const commissions = pageData?.content ?? [];
@@ -455,13 +445,6 @@ function DashboardServices() {
 			toast.error(t("ui.failed_to_update_status", "Failed to update status"));
 		}
 	};
-
-	const totalPages = Math.max(1, pageData?.totalPages ?? 1);
-	const totalItems = pageData?.totalElements ?? 0;
-	const currentPage = (pageData?.number ?? state.page - 1) + 1;
-	const startItem =
-		totalItems === 0 ? 0 : (currentPage - 1) * ITEMS_PER_PAGE + 1;
-	const endItem = Math.min(currentPage * ITEMS_PER_PAGE, totalItems);
 
 	return (
 		<div className="flex flex-1 flex-col h-full bg-muted/40">
@@ -581,7 +564,7 @@ function DashboardServices() {
 												getItemValue={(item) => item.id}
 											>
 												<div className="flex flex-col gap-2">
-													{items.map((item, index) => (
+													{items.map((item) => (
 														<SortableItem key={item.id} value={item.id}>
 															<ServiceCategoryItem
 																key={item.id}
@@ -620,9 +603,6 @@ function DashboardServices() {
 
 			{state.isCreateModalOpen && user && (
 				<CommissionForm
-					username={user.username || user.userId}
-					tab="commissions"
-					artistId={user.userId}
 					onClose={() => {
 						dispatch({ type: "setCreateModalOpen", open: false });
 					}}
@@ -631,9 +611,6 @@ function DashboardServices() {
 
 			{state.isEditModalOpen && state.selectedCommissionId && user && (
 				<CommissionForm
-					username={user.username || user.userId}
-					tab="commissions"
-					artistId={user.userId}
 					commissionId={state.selectedCommissionId}
 					onClose={() => {
 						dispatch({ type: "closeEditModal" });

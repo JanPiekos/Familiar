@@ -49,34 +49,3 @@ export const SolidHeart: React.FC<IconProps> = ({
 		/>
 	</svg>
 );
-
-export const DuotoneHeart: React.FC<IconProps> = ({
-	className,
-	size = 24,
-	style,
-}) => (
-	<svg
-		width={size}
-		height={size}
-		viewBox="0 0 24 24"
-		fill="none"
-		xmlns="http://www.w3.org/2000/svg"
-		style={style}
-		className={getIconClassName(className)}
-	>
-		<title>Heart</title>
-		<path
-			fillRule="evenodd"
-			clipRule="evenodd"
-			d="M10 20h4a2 2 0 1 1-4 0Z"
-			fill="currentColor"
-		/>
-		<path
-			fillRule="evenodd"
-			clipRule="evenodd"
-			opacity={0.5}
-			d="M21.878 7.79c.08.391.122.796.122 1.21 0 7.351-6.671 10.806-9.116 11.825a2.284 2.284 0 0 1-1.768 0 18.486 18.486 0 0 1-1.093-.499C7.108 18.881 2 15.432 2 9a6 6 0 0 1 10-4.472A5.978 5.978 0 0 1 16 3a6.003 6.003 0 0 1 5.878 4.79Z"
-			fill="currentColor"
-		/>
-	</svg>
-);

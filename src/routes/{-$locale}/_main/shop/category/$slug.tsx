@@ -1,6 +1,6 @@
 import { Typography } from "@heroui/react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { ArrowLeft, ListFilterIcon } from "lucide-react";
+import { ListFilterIcon } from "lucide-react";
 import { useMemo, useState } from "react";
 import { OutlineArrowLeft } from "@/components/icons/icons";
 import { EmptyPage } from "@/components/layout/empty-page";

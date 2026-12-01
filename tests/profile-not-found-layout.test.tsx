@@ -27,9 +27,6 @@ vi.mock("@/hooks/ui/use-mobile", () => ({
 	useIsTablet: () => false,
 }));
 vi.mock("@/components/layout/footer", () => ({ default: () => null }));
-vi.mock("@/components/layout/floating-toolbar", () => ({
-	default: () => null,
-}));
 
 afterEach(() => {
 	cleanup();

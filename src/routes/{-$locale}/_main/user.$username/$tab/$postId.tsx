@@ -4,8 +4,8 @@ import {
 	useNavigate,
 } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
-import { CommissionForm } from "@/components/layout/commision/commission-form";
-import { CommissionModal } from "@/components/layout/modal/commission";
+import { CommissionForm } from "@/components/commissions/editor/commission-form";
+import { CommissionModal } from "@/components/commissions/commission-dialog";
 import {
 	PortfolioPostModal,
 	PortfolioPostPage,
@@ -153,9 +153,6 @@ function CommissionRoute({
 
 		return (
 			<CommissionForm
-				username={username}
-				tab={tab}
-				artistId={user.userId}
 				onClose={handleClose}
 			/>
 		);

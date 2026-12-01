@@ -10,7 +10,7 @@ import {
 } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
-import { getTags } from "@/api/commisions/index";
+import { getTags } from "@/api/commissions";
 import type { CatalogResponse } from "@/api/portfolio/catalogs/catalog-types";
 import type {
 	CreatePortfolioPostRequest,

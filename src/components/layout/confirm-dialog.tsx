@@ -9,7 +9,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { Loader2 } from "lucide-react";
-import { ReactNode } from "react";
+import type { ReactNode } from "react";
 import { OutlineClose } from "../icons/icons";
 import appI18n from "@/lib/i18n";
 import { useTranslation } from "react-i18next";

@@ -49,28 +49,3 @@ export const SolidStar: React.FC<IconProps> = ({
 		/>
 	</svg>
 );
-
-export const DuotoneStar: React.FC<IconProps> = ({
-	className,
-	size = 24,
-	style,
-}) => (
-	<svg
-		width={size}
-		height={size}
-		viewBox="0 0 24 24"
-		fill="none"
-		xmlns="http://www.w3.org/2000/svg"
-		style={style}
-		className={getIconClassName(className)}
-	>
-		<title>Star</title>
-		<path
-			fillRule="evenodd"
-			clipRule="evenodd"
-			opacity={0.5}
-			d="M10.61 2.938c.504-1.252 2.276-1.252 2.781 0L15.33 7.74a.5.5 0 0 0 .422.311l4.867.397c1.32.108 1.862 1.747.868 2.622l-3.692 3.247a.5.5 0 0 0-.158.483l1.18 5.367c.295 1.341-1.216 2.34-2.334 1.544l-4.192-2.984a.5.5 0 0 0-.58 0L7.52 21.712c-1.118.796-2.63-.204-2.335-1.545l1.18-5.367a.5.5 0 0 0-.158-.483L2.514 11.07c-.994-.875-.451-2.514.868-2.622l4.867-.397a.5.5 0 0 0 .423-.311l1.937-4.802Z"
-			fill="currentColor"
-		/>
-	</svg>
-);

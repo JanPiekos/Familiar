@@ -3,7 +3,6 @@ import { useTranslation } from "react-i18next";
 import {
 	OutlineCheck,
 	OutlineChevronDown,
-	OutlineChevronRight,
 	OutlineClearNight,
 	OutlineMonitor,
 	OutlineSunny,
@@ -20,7 +19,6 @@ import {
 	PopoverContent,
 	PopoverTrigger,
 } from "@/components/ui/popover";
-import { Elevated } from "@/lib/elevated";
 import { cn } from "@/lib/utils";
 import { useTheme } from "@/providers/theme";
 

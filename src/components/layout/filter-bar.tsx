@@ -3,7 +3,7 @@ import { Search } from "lucide-react";
 import type React from "react";
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
-import { useDataTableFilters } from "@/components/data-table-filter";
+import { useDataTableFilters } from "@/components/data-table-filter/hooks/use-data-table-filters";
 import { ActiveFilters } from "@/components/data-table-filter/components/active-filters";
 import { FilterActions } from "@/components/data-table-filter/components/filter-actions";
 import { FilterSelector } from "@/components/data-table-filter/components/filter-selector";

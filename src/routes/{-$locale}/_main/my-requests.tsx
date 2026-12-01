@@ -6,18 +6,18 @@ import {
 	type FilterValue,
 	type ManagedFilterValue,
 } from "@/components/layout/filter-bar";
-import { RequestDetailsModal } from "@/components/layout/modal/my-requests";
+import { RequestDetailsModal } from "@/components/commissions/requests/details/request-details-dialog";
 import {
 	ITEMS_PER_PAGE,
 	type RequestItem,
-} from "@/components/layout/requests/my/helpers";
-import { useFilteredMyRequests } from "@/components/layout/requests/my/use-filtered-requests";
+} from "@/components/commissions/requests/helpers";
+import { useFilteredMyRequests } from "@/components/commissions/requests/use-filtered-requests";
 import {
 	INITIAL_PAGE_STATE,
 	myRequestsPageReducer,
-} from "@/components/layout/requests/my/page-state";
-import { useMyRequestFilterGroups } from "@/components/layout/requests/my/page-filters";
-import { RequestList } from "@/components/layout/requests/my/list";
+} from "@/components/commissions/requests/page-state";
+import { useMyRequestFilterGroups } from "@/components/commissions/requests/page-filters";
+import { RequestList } from "@/components/commissions/requests/list";
 import { useMyCommissionRequests } from "@/hooks/commissions/use-commissions";
 import { useTranslation } from "react-i18next";
 

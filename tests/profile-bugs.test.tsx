@@ -10,7 +10,6 @@ const state = vi.hoisted(() => ({
 	send: vi.fn(),
 }));
 
-vi.mock("@heroui/react", () => ({ Typography: { Paragraph: ({ children }: any) => <p>{children}</p> } }));
 vi.mock("react-i18next", async (importOriginal) => ({ ...await importOriginal<typeof import("react-i18next")>(), useTranslation: () => ({ t: (_key: string, fallback: string) => fallback, i18n: { language: "en" } }) }));
 vi.mock("@/providers/auth", () => ({ useAuth: () => ({ user: { userId: state.viewer, username: state.viewer === "author" ? "real-author" : "viewer" } }) }));
 vi.mock("@/hooks/portfolio/use-portfolio", () => ({
@@ -61,8 +60,9 @@ describe("post attribution", () => {
 	it("loads a direct post link without a username and allows its actual owner to manage it", () => {
 		state.viewer = "author";
 		renderPost();
-		expect((screen.getByText("Delete post") as HTMLButtonElement).disabled).toBe(false);
-		expect((screen.getByText("Edit post") as HTMLButtonElement).disabled).toBe(true);
+		for (const name of ["Edit post", "Delete post"]) {
+			expect((screen.getByRole("button", { name }) as HTMLButtonElement).disabled).toBe(false);
+		}
 		for (const name of ["Like", "Comment", "Share", "Bookmark"]) {
 			const button = screen.getByRole("button", { name }) as HTMLButtonElement;
 			expect(button.disabled).toBe(true);

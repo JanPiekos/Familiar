@@ -55,34 +55,3 @@ export const SolidInstagram: React.FC<IconProps> = ({
 		/>
 	</svg>
 );
-
-export const DuotoneInstagram: React.FC<IconProps> = ({
-	className,
-	size = 24,
-	style,
-}) => (
-	<svg
-		width={size}
-		height={size}
-		viewBox="0 0 24 24"
-		fill="none"
-		xmlns="http://www.w3.org/2000/svg"
-		style={style}
-		className={getIconClassName(className)}
-	>
-		<title>Instagram</title>
-		<path
-			fillRule="evenodd"
-			clipRule="evenodd"
-			opacity={0.5}
-			d="M22 12c0 5.523-4.477 10-10 10S2 17.523 2 12 6.477 2 12 2s10 4.477 10 10Z"
-			fill="currentColor"
-		/>
-		<path
-			fillRule="evenodd"
-			clipRule="evenodd"
-			d="M15.474 21.38c-.355-2.53-.947-4.826-1.78-6.997-2.038.988-4.317 2.715-7.452 5.794a10.054 10.054 0 0 1-1.516-1.314c3.293-3.247 5.807-5.188 8.19-6.324a32.278 32.278 0 0 0-.99-1.964c-2.805.884-6.003 1.35-9.926 1.417 0-.687.07-1.357.203-2.005 3.461-.074 6.262-.474 8.686-1.187-1.125-1.805-2.444-3.587-3.96-5.421a9.95 9.95 0 0 1 1.882-.86c1.53 1.88 2.87 3.727 4.016 5.616 2.156-.852 4.067-2.002 5.974-3.466.49.455.935.959 1.326 1.503-1.984 1.535-4.007 2.779-6.298 3.716.337.63.654 1.267.949 1.913 2.267-.718 4.498-.793 7.173-.8a10.118 10.118 0 0 1 0 2c-2.585.01-4.502.082-6.394.652a33.277 33.277 0 0 1 1.8 6.793 9.965 9.965 0 0 1-1.883.934Z"
-			fill="currentColor"
-		/>
-	</svg>
-);

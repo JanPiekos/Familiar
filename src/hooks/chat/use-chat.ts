@@ -17,16 +17,16 @@ import type {
 	TSendChatMessageVariables,
 } from "@/api/chat/chat-types";
 import { uploadMediaAndGetJobIds } from "@/api/media/media";
-import type { TPagableQuery } from "@/types/pagable";
+import type { TPaginationQuery } from "@/types/pagination";
 
 export const chatQueryKeys = {
 	all: ["chat"] as const,
 	conversationsRoot: () => ["chat", "conversations"] as const,
-	conversations: (params: TPagableQuery) =>
+	conversations: (params: TPaginationQuery) =>
 		["chat", "conversations", params] as const,
 	messagesRoot: (conversationId: string) =>
 		["chat", "messages", conversationId] as const,
-	messages: (conversationId: string, params: TPagableQuery) =>
+	messages: (conversationId: string, params: TPaginationQuery) =>
 		["chat", "messages", conversationId, params] as const,
 	messagesSince: (conversationId: string, after: Date) =>
 		[
@@ -38,7 +38,7 @@ export const chatQueryKeys = {
 		] as const,
 };
 
-export function useGetChatConversations(params: TPagableQuery) {
+export function useGetChatConversations(params: TPaginationQuery) {
 	const query = useQuery<TChatConversationPage, Error>({
 		queryKey: chatQueryKeys.conversations(params),
 		queryFn: () => getChatConversations(params),
@@ -54,7 +54,7 @@ export function useGetChatConversations(params: TPagableQuery) {
 
 export function useGetChatMessages(
 	conversationId: string | null | undefined,
-	params: TPagableQuery,
+	params: TPaginationQuery,
 ) {
 	const query = useQuery<TChatMessagePage, Error>({
 		queryKey: chatQueryKeys.messages(conversationId ?? "", params),

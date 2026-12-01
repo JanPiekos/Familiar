@@ -49,28 +49,3 @@ export const SolidCheck: React.FC<IconProps> = ({
 		/>
 	</svg>
 );
-
-export const DuotoneCheck: React.FC<IconProps> = ({
-	className,
-	size = 24,
-	style,
-}) => (
-	<svg
-		width={size}
-		height={size}
-		viewBox="0 0 24 24"
-		fill="none"
-		xmlns="http://www.w3.org/2000/svg"
-		style={style}
-		className={getIconClassName(className)}
-	>
-		<title>Check</title>
-		<path
-			fillRule="evenodd"
-			clipRule="evenodd"
-			opacity={0.5}
-			d="M18.555 5.168a1 1 0 0 1 .277 1.387l-8 12a1 1 0 0 1-1.54.152l-3-3a1 1 0 1 1 1.415-1.414l2.138 2.137 7.323-10.985a1 1 0 0 1 1.387-.277Z"
-			fill="currentColor"
-		/>
-	</svg>
-);

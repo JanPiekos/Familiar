@@ -3,7 +3,6 @@ import { useTranslation } from "react-i18next";
 import {
 	OutlineCheck,
 	OutlineChevronDown,
-	OutlineChevronRight,
 } from "@/components/icons/icons";
 import { Button } from "@/components/ui/button";
 import {
@@ -19,7 +18,6 @@ import {
 	PopoverContent,
 	PopoverTrigger,
 } from "@/components/ui/popover";
-import { Elevated } from "@/lib/elevated";
 import { STRIPE_SUPPORTED_CURRENCIES } from "@/lib/stripe-currencies";
 import { cn } from "@/lib/utils";
 import { useCurrency } from "@/providers/currency";

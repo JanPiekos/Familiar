@@ -1,5 +1,5 @@
 import { ApiFetchError, apiFetch } from "@/lib/fetch";
-import type { TPagableQuery } from "@/types/pagable";
+import type { TPaginationQuery } from "@/types/pagination";
 
 import type {
 	TChatConversation,
@@ -9,7 +9,7 @@ import type {
 	TSendChatMessageRequest,
 } from "./chat-types";
 
-export async function getChatConversations(params: TPagableQuery) {
+export async function getChatConversations(params: TPaginationQuery) {
 	return apiFetch<TChatConversationPage>("chat/conversations", {
 		params,
 	});
@@ -17,7 +17,7 @@ export async function getChatConversations(params: TPagableQuery) {
 
 export async function getChatMessages(
 	conversationId: string,
-	params: TPagableQuery,
+	params: TPaginationQuery,
 ) {
 	return apiFetch<TChatMessagePage>(
 		`chat/conversations/${conversationId}/messages`,

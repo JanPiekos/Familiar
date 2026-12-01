@@ -22,7 +22,7 @@ import { packAppend, type Tile, toPixels } from "@/lib/bento";
 import { cn } from "@/lib/utils";
 
 import { PortfolioFeedItem } from "../../feed/item";
-import { PortfolioGridSkeleton } from "./portfolio-sekeleton";
+import { PortfolioGridSkeleton } from "./portfolio-skeleton";
 
 interface ProfileFeedProps {
 	emptyActions?: ReactNode;
