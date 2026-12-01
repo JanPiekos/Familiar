@@ -29,7 +29,10 @@ import { cn } from "@/lib/utils";
 import type { TUserProfile } from "@/types/user";
 import UserAvatar from "./avatar";
 
+import type { ProfileBadgeId } from "@/lib/profile-badges";
+
 export interface ProfileEditorValues {
+	featured_badges?: ProfileBadgeId[];
 	avatar_url?: string;
 	cover_url?: string;
 	display_name: string;

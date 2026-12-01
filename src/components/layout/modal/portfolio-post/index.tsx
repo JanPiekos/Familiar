@@ -40,6 +40,8 @@ import { useAuth } from "@/providers/auth";
 import { ContentWarningOverlay } from "../../content-warning-overlay";
 import { PostConfirmationContent } from "./post-confirmation-content";
 import { PostManagementDialog } from "./post-management-dialog";
+import { BadgeNameMarks } from "../../profile/badge-showcase";
+import { useProfileBadges } from "@/hooks/user/use-profile-badges";
 import { UserIdentityContent } from "../../profile/user";
 import { PostViewerLayout } from "./post-viewer-layout";
 import { PostWarningsDialog } from "./post-warnings-dialog";
@@ -274,11 +276,16 @@ type Controller = ReturnType<typeof usePortfolioPostController>;
 
 function PostHeader({ controller }: { controller: Controller }) {
 	const { profileUser } = controller;
+	const { selected } = useProfileBadges(profileUser);
 
 	return (
 		<div className="flex min-w-0 items-center gap-3">
 			{profileUser && (
-				<UserIdentityContent avatarSize="default" user={profileUser} />
+				<UserIdentityContent
+					avatarSize="default"
+					user={profileUser}
+					nameAdornment={<BadgeNameMarks ids={selected} compact />}
+				/>
 			)}
 		</div>
 	);

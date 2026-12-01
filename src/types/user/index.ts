@@ -56,7 +56,7 @@ export type TUserResponse = {
 export type TUserProfile = TUserResponse;
 
 export type UserIdentity = Pick<TUserResponse, "displayName" | "username"> &
-	Partial<Pick<TUserResponse, "accentColor" | "avatarPath" | "userId">>;
+	Partial<Pick<TUserResponse, "accentColor" | "avatarPath" | "userId" | "isPremium">>;
 
 // export type User = {
 // 	uuid: UUID;

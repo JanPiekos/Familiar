@@ -34,6 +34,7 @@ import {
 import UserAvatar from "./avatar";
 
 type UserButtonContentProps = {
+	nameAdornment?: ReactNode;
 	user: UserIdentity;
 	showInfo?: boolean;
 	showAvatar?: boolean;
@@ -47,6 +48,7 @@ type UserButtonContentProps = {
 
 function UserButtonContent({
 	user,
+	nameAdornment,
 	showInfo = true,
 	showAvatar = true,
 	showUsername = true,
@@ -69,16 +71,19 @@ function UserButtonContent({
 			) : null}
 
 			{showInfo ? (
-				<div className="flex w-fit flex-col items-start text-left">
-					<span
-						className={cn(
-							"w-full truncate text-sm font-medium",
-							status === "active"
-								? "text-accent-foreground"
-								: "text-foreground",
-						)}
-					>
-						{user.displayName || t("ui.unknown", "Unknown")}
+				<div className="flex min-w-0 max-w-full flex-col items-start text-left">
+					<span className="flex max-w-full items-center gap-1.5">
+						<span
+							className={cn(
+								"min-w-0 truncate text-sm font-medium",
+								status === "active"
+									? "text-accent-foreground"
+									: "text-foreground",
+							)}
+						>
+							{user.displayName || t("ui.unknown", "Unknown")}
+						</span>
+						{nameAdornment}
 					</span>
 
 					{description ? (
