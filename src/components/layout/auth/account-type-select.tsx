@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import { SolidCheck } from "@/components/icons/icons";
+import { IconCheckmark1 } from "@central-icons-react/round-filled-radius-3-stroke-2/IconCheckmark1";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import type { AccountTypeSelectorProps } from "@/types/auth/form/account-type-selector";
@@ -99,7 +99,7 @@ export function AccountTypeSelector({
 									aria-hidden
 								>
 									{selected && (
-										<SolidCheck
+										<IconCheckmark1
 											size={13}
 											className={
 												"absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 text-blue-50 dark:text-blue-950"

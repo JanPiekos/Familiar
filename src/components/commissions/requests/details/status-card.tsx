@@ -1,6 +1,6 @@
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
-import { OutlineWarning } from "@/components/icons/icons";
+import { IconExclamationTriangle } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconExclamationTriangle";
 
 type StatusCardProps = {
 	icon: React.ElementType;
@@ -106,7 +106,7 @@ export function DangerActionCard({
 		<div className="rounded-[24px] border border-destructive/60 dark:border-destructive/40 bg-card p-2">
 			<div className="flex items-start gap-3">
 				<div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-destructive/10 text-destructive">
-					<OutlineWarning className="size-4" />
+					<IconExclamationTriangle className="size-4" />
 				</div>
 
 				<div className="min-w-0 flex-1">

@@ -1,7 +1,8 @@
 import type { ReactNode } from "react";
 import { memo } from "react";
 import { useTranslation } from "react-i18next";
-import { OutlineCalendar, OutlineClose } from "@/components/icons/icons";
+import { IconCalendarDays } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconCalendarDays";
+import { IconCrossLarge } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconCrossLarge";
 import { Button } from "@/components/ui/button";
 import {
 	DialogClose,
@@ -58,7 +59,7 @@ export const ProfileDetailsContent = memo(function ProfileDetailsContent({
 						className="-mr-2"
 						aria-label={t("ui.close")}
 					>
-						<OutlineClose aria-hidden="true" />
+						<IconCrossLarge aria-hidden="true" />
 					</Button>
 				</DialogClose>
 			</header>
@@ -83,7 +84,7 @@ export const ProfileDetailsContent = memo(function ProfileDetailsContent({
 					</div>
 					{joinDate && (
 						<p className="mt-4 flex items-center gap-2 text-xs text-muted-foreground">
-							<OutlineCalendar aria-hidden="true" className="size-4 shrink-0" />
+							<IconCalendarDays aria-hidden="true" className="size-4 shrink-0" />
 							<span>
 								{t("components.profile.details.joined")} {joinDate}
 							</span>

@@ -8,9 +8,9 @@ import {
 	AlertDialogFooter,
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
-import { Loader2 } from "lucide-react";
+import { IconCrossLarge } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconCrossLarge";
+import { IconLoadingCircle } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconLoadingCircle";
 import type { ReactNode } from "react";
-import { OutlineClose } from "../icons/icons";
 import appI18n from "@/lib/i18n";
 import { useTranslation } from "react-i18next";
 
@@ -64,7 +64,7 @@ export function ConfirmDialog({
 							aria-label={t("ui.close", "Close")}
 							disabled={isPending}
 						>
-							<OutlineClose />
+							<IconCrossLarge />
 						</AlertDialogCancel>
 					</div>
 					<AlertDialogDescription className="text-base">
@@ -83,7 +83,7 @@ export function ConfirmDialog({
 					>
 						{isPending ? (
 							<>
-								<Loader2 className="animate-spin" />
+								<IconLoadingCircle className="animate-spin" />
 								{confirmText}
 							</>
 						) : (

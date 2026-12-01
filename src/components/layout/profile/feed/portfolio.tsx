@@ -3,7 +3,11 @@ import {
 	usePublishPortfolioCreation,
 } from "@/components/layout/profile/portfolio-creation";
 import { Link, useLocation, useNavigate } from "@tanstack/react-router";
-import { Edit2, Folder, MoreHorizontal, Tag, Trash2 } from "lucide-react";
+import { IconDotGrid1x3Horizontal } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconDotGrid1x3Horizontal";
+import { IconFolder1 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconFolder1";
+import { IconPencil } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconPencil";
+import { IconTag } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconTag";
+import { IconTrashCan } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconTrashCan";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type {
@@ -428,7 +432,7 @@ export function ProfilePortfolio({
 				id: "tags",
 				label: t("components.portfolio.filters.tags", "Tags"),
 				type: "multiselect",
-				icon: Tag,
+				icon: IconTag,
 				getItemValue: (post) => post.tags ?? [],
 				options: availableTags.map((tag) => ({
 					id: tag,
@@ -442,7 +446,7 @@ export function ProfilePortfolio({
 				id: "folders",
 				label: t("components.portfolio.filters.folders", "Folders"),
 				type: "multiselect",
-				icon: Folder,
+				icon: IconFolder1,
 				getItemValue: (post) => post.catalogIds ?? [],
 				options: folderFilterOptions,
 			});
@@ -575,7 +579,7 @@ export function ProfilePortfolio({
 				<DropdownMenu>
 					<DropdownMenuTrigger asChild>
 						<Button variant="ghost" size="icon-xl">
-							<MoreHorizontal className="size-5" />
+							<IconDotGrid1x3Horizontal className="size-5" />
 							<span className="sr-only">
 								{t("ui.manage_folder", "Manage folder")}
 							</span>
@@ -584,7 +588,7 @@ export function ProfilePortfolio({
 
 					<DropdownMenuContent align="end">
 						<DropdownMenuItem onClick={() => setRenameCatalogOpen(true)}>
-							<Edit2 />
+							<IconPencil />
 							{t("components.portfolio.folder.manage.rename", "Rename folder")}
 						</DropdownMenuItem>
 
@@ -594,7 +598,7 @@ export function ProfilePortfolio({
 							variant="destructive"
 							onClick={() => setDeleteCatalogOpen(true)}
 						>
-							<Trash2 />
+							<IconTrashCan />
 							{t("components.portfolio.folder.manage.delete", "Delete folder")}
 						</DropdownMenuItem>
 					</DropdownMenuContent>

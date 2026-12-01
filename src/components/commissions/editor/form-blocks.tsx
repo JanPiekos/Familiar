@@ -4,7 +4,8 @@ import {
 	type FieldValues,
 	type Path,
 } from "react-hook-form";
-import { OutlineClose } from "@/components/icons/icons";
+import { IconCalendarDays } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconCalendarDays";
+import { IconCrossLarge } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconCrossLarge";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
 	Field,
@@ -32,7 +33,6 @@ import {
 	PopoverTrigger,
 } from "@/components/ui/popover";
 import { Calendar } from "@/components/ui/calendar";
-import { Calendar as CalendarIcon } from "lucide-react";
 import { format } from "date-fns";
 import * as React from "react";
 import { z } from "zod";
@@ -242,7 +242,7 @@ export function StaticDateInput({
 								aria-label={t("ui.select_date", "Select date")}
 								disabled={disabled}
 							>
-								<CalendarIcon />
+								<IconCalendarDays />
 								<span className="sr-only">
 									{t("ui.select_date", "Select date")}
 								</span>
@@ -539,7 +539,7 @@ export function StaticCheckboxGroup({
 							className="items-start"
 						>
 							{isUnavailable ? (
-								<OutlineClose
+								<IconCrossLarge
 									size={16}
 									className="cursor-not-allowed text-muted-foreground/70"
 								/>
@@ -824,7 +824,7 @@ export function FormCheckboxGroup<T extends FieldValues>({
 										className="items-start"
 									>
 										{isUnavailable ? (
-											<OutlineClose
+											<IconCrossLarge
 												size={16}
 												className="cursor-not-allowed text-muted-foreground/70"
 											/>

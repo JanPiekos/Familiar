@@ -1,15 +1,17 @@
-import { Flag, FolderInput, FolderMinus, ImageOff, Images } from "lucide-react";
+import { IconBubble2 } from "@central-icons-react/round-filled-radius-3-stroke-2/IconBubble2";
+import { IconCirclePlaceholderOff } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconCirclePlaceholderOff";
+import { IconDotGrid1x3Horizontal } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconDotGrid1x3Horizontal";
+import { IconFlag1 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconFlag1";
+import { IconFolderDelete } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconFolderDelete";
+import { IconHeart } from "@central-icons-react/round-filled-radius-3-stroke-2/IconHeart";
+import { IconImages2 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconImages2";
+import { IconMoveFolderInside } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconMoveFolderInside";
+import { IconPencil } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconPencil";
+import { IconTrashCan } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconTrashCan";
 import { type CSSProperties, memo, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import type { PortfolioPostResponse } from "@/api/portfolio/posts/post-types";
-import {
-	OutlineEdit,
-	OutlineMore,
-	OutlineTrash,
-	SolidChat,
-	SolidHeart,
-} from "@/components/icons/icons";
 import type { PostManagementAction } from "@/components/layout/modal/portfolio-post/post-management-dialog";
 import { ContentWarningOverlay } from "@/components/layout/content-warning-overlay";
 import { Button } from "@/components/ui/button";
@@ -133,7 +135,7 @@ export const PortfolioFeedItem = memo(function PortfolioFeedItem({
 					) : (
 						<div className="flex size-full flex-col items-center justify-center gap-2 bg-muted/30 p-4 text-center">
 							<div className="flex size-10 items-center justify-center rounded-full bg-muted text-muted-foreground">
-								<ImageOff aria-hidden="true" className="size-5" />
+								<IconCirclePlaceholderOff aria-hidden="true" className="size-5" />
 							</div>
 							<p className="line-clamp-2 max-w-36 text-xs font-medium leading-snug text-muted-foreground">
 								{post.title ||
@@ -146,7 +148,7 @@ export const PortfolioFeedItem = memo(function PortfolioFeedItem({
 
 			{hasMedia && hasMultipleImages && !hasContentWarnings ? (
 				<div className="pointer-events-none absolute left-2 top-2 z-20 flex size-8 items-center justify-center rounded-full bg-black/50 text-white backdrop-blur-sm">
-					<Images aria-hidden="true" className="size-3.5" />
+					<IconImages2 aria-hidden="true" className="size-3.5" />
 				</div>
 			) : null}
 
@@ -162,11 +164,11 @@ export const PortfolioFeedItem = memo(function PortfolioFeedItem({
 					)}
 				>
 					<div className="flex items-center gap-1.5 text-sm font-semibold">
-						<SolidHeart className="size-5 fill-white" />
+						<IconHeart className="size-5" />
 						<span>{formatCount(likeCount)}</span>
 					</div>
 					<div className="flex items-center gap-1.5 text-sm font-semibold">
-						<SolidChat className="size-5 fill-white" />
+						<IconBubble2 className="size-5" />
 						<span>{formatCount(commentCount)}</span>
 					</div>
 				</div>
@@ -212,7 +214,7 @@ export const PortfolioFeedItem = memo(function PortfolioFeedItem({
 							)}
 							onClick={(event) => event.stopPropagation()}
 						>
-							<OutlineMore />
+							<IconDotGrid1x3Horizontal />
 						</Button>
 					</DropdownMenuTrigger>
 					<DropdownMenuContent
@@ -228,7 +230,7 @@ export const PortfolioFeedItem = memo(function PortfolioFeedItem({
 										onManagePost?.(post, "edit");
 									}}
 								>
-									<OutlineEdit />
+									<IconPencil />
 									{t("components.portfolio.post.manage.edit")}
 								</DropdownMenuItem>
 								<DropdownMenuItem
@@ -238,7 +240,7 @@ export const PortfolioFeedItem = memo(function PortfolioFeedItem({
 										onManagePost?.(post, "move");
 									}}
 								>
-									<FolderInput />
+									<IconMoveFolderInside />
 									{t("components.portfolio.post.manage.move")}
 								</DropdownMenuItem>
 								{onRemoveFromCatalog && (
@@ -249,7 +251,7 @@ export const PortfolioFeedItem = memo(function PortfolioFeedItem({
 											onRemoveFromCatalog(p.id);
 										}}
 									>
-										<FolderMinus />
+										<IconFolderDelete />
 										{t("components.profile.portfolio.manage.remove")}
 									</DropdownMenuItem>
 								)}
@@ -262,7 +264,7 @@ export const PortfolioFeedItem = memo(function PortfolioFeedItem({
 										onManagePost?.(post, "delete");
 									}}
 								>
-									<OutlineTrash />
+									<IconTrashCan />
 									{t("components.portfolio.post.manage.delete")}
 								</DropdownMenuItem>
 							</>
@@ -271,7 +273,7 @@ export const PortfolioFeedItem = memo(function PortfolioFeedItem({
 								disabled
 								title={t("components.portfolio.post.report_coming_soon")}
 							>
-								<Flag />
+								<IconFlag1 />
 								{t("components.portfolio.post.manage.report")}
 							</DropdownMenuItem>
 						)}

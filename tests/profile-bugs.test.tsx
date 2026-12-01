@@ -21,11 +21,7 @@ vi.mock("@/hooks/user/use-user", () => ({
 	useUserById: (id: string) => { state.authorQuery(id); return { user: { userId: id, username: "real-author", displayName: "Real author" }, isPending: false }; },
 	useUserByUsername: (username: string) => ({ user: username ? { userId: "author", username, displayName: "Real author" } : undefined, isPending: false }),
 }));
-vi.mock("@/components/icons/icons", () => ({
-	OutlineBookmark: () => null, OutlineChat: () => null,
-	OutlineChevronLeft: () => null, OutlineChevronRight: () => null,
-	OutlineHeart: () => null, OutlineSend: () => null, OutlineClose: () => null,
-}));
+
 vi.mock("@/components/layout/profile/avatar", () => ({ default: () => null }));
 vi.mock("@/components/layout/empty-page", () => ({ EmptyPage: ({ title }: any) => <div>{title}</div> }));
 vi.mock("@/components/layout/modal/universal-modal-layout", () => ({ UniversalModalLayout: () => null }));

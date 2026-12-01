@@ -1,10 +1,8 @@
 import { useTranslation } from "react-i18next";
 
-import {
-	OutlineCheckmarkSeal,
-	OutlineMail,
-	OutlineRefreshCw,
-} from "@/components/icons/icons";
+import { IconArrowRotateClockwise } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconArrowRotateClockwise";
+import { IconCheckCircle2 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconCheckCircle2";
+import { IconEmail1 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconEmail1";
 import { EmptyPage } from "@/components/layout/empty-page";
 import { Button } from "@/components/ui/button";
 
@@ -29,7 +27,7 @@ export function RegisterStepVerifyEmail({
 
 	return (
 		<EmptyPage
-			icon={isVerified ? OutlineCheckmarkSeal : OutlineMail}
+			icon={isVerified ? IconCheckCircle2 : IconEmail1}
 			title={
 				isVerified
 					? t("auth.register.verify.verified_title", "Email confirmed")
@@ -71,7 +69,7 @@ export function RegisterStepVerifyEmail({
 						onClick={onCheck}
 						disabled={isChecking}
 					>
-						<OutlineRefreshCw
+						<IconArrowRotateClockwise
 							className={isChecking ? "animate-spin" : undefined}
 						/>
 						{t("auth.register.verify.check_again", "Check again")}

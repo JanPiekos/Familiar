@@ -5,17 +5,15 @@ import {
 	useLocation,
 	useNavigate,
 } from "@tanstack/react-router";
-import {
-	BrushIcon,
-	CodeIcon,
-	CpuIcon,
-	GamepadIcon,
-	LayoutGridIcon,
-	ListFilterIcon,
-	MusicIcon,
-	TypeIcon,
-	VideoIcon,
-} from "lucide-react";
+import { IconAudio } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconAudio";
+import { IconBrush } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconBrush";
+import { IconChip } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconChip";
+import { IconCode } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconCode";
+import { IconGamepad } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconGamepad";
+import { IconLayoutGrid1 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconLayoutGrid1";
+import { IconSettingsSliderThree } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconSettingsSliderThree";
+import { IconText1 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconText1";
+import { IconVideo } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconVideo";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { EmptyPage } from "@/components/layout/empty-page";
@@ -72,7 +70,7 @@ function ShopPage() {
 				id: "categoryId",
 				label: t("ui.category", "Category"),
 				type: "select",
-				icon: ListFilterIcon,
+				icon: IconSettingsSliderThree,
 				getItemValue: (item) => item.categoryId,
 				options: categoryOptions,
 			},
@@ -137,20 +135,20 @@ function ShopPage() {
 			.map((cat) => {
 				// Map a predefined icon based on category name (or fallback to a default)
 				const iconMap: Record<string, React.ElementType> = {
-					"Art & Design": BrushIcon,
-					"Digital Art": BrushIcon,
-					"Traditional Art": BrushIcon,
-					Handcraft: BrushIcon,
-					Animation: VideoIcon,
-					"Pixel Art": LayoutGridIcon,
-					Development: CodeIcon,
-					"Audio & Music": MusicIcon,
-					Gaming: GamepadIcon,
-					Writing: TypeIcon,
-					"Video & Animation": VideoIcon,
-					Tech: CpuIcon,
+					"Art & Design": IconBrush,
+					"Digital Art": IconBrush,
+					"Traditional Art": IconBrush,
+					Handcraft: IconBrush,
+					Animation: IconVideo,
+					"Pixel Art": IconLayoutGrid1,
+					Development: IconCode,
+					"Audio & Music": IconAudio,
+					Gaming: IconGamepad,
+					Writing: IconText1,
+					"Video & Animation": IconVideo,
+					Tech: IconChip,
 				};
-				const Icon = iconMap[cat.name] || LayoutGridIcon;
+				const Icon = iconMap[cat.name] || IconLayoutGrid1;
 
 				// Include items belonging to the main category OR any of its subcategories
 				const validIds = new Set<string>();

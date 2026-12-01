@@ -1,14 +1,12 @@
-import {
-	LoaderCircle,
-	Minus,
-	Monitor,
-	Plus,
-	RotateCcw,
-	RotateCw,
-	Smartphone,
-	Tablet,
-	X,
-} from "lucide-react";
+import { IconArrowRotateClockwise } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconArrowRotateClockwise";
+import { IconArrowRotateCounterClockwise } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconArrowRotateCounterClockwise";
+import { IconCrossLarge } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconCrossLarge";
+import { IconLoadingCircle } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconLoadingCircle";
+import { IconMinusLarge } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconMinusLarge";
+import { IconPhone } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconPhone";
+import { IconPlusLarge } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconPlusLarge";
+import { IconStudioDisplay } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconStudioDisplay";
+import { IconTablet } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconTablet";
 import { useEffect, useId, useRef, useState } from "react";
 import Cropper from "react-easy-crop";
 import "react-easy-crop/react-easy-crop.css";
@@ -194,7 +192,7 @@ export function ProfileImageCropDialog({
 						disabled={busy}
 						onClick={onCancel}
 					>
-						<X />
+						<IconCrossLarge />
 					</Button>
 				</header>
 				<div className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain bg-muted/25">
@@ -207,10 +205,10 @@ export function ProfileImageCropDialog({
 								{COVER_GUIDES.map((guide) => {
 									const Icon =
 										guide.id === "desktop"
-											? Monitor
+											? IconStudioDisplay
 											: guide.id === "tablet"
-												? Tablet
-												: Smartphone;
+												? IconTablet
+												: IconPhone;
 									return (
 										<Button
 											key={guide.id}
@@ -328,7 +326,7 @@ export function ProfileImageCropDialog({
 								role="status"
 								aria-label={t("image_crop.loading")}
 							>
-								<LoaderCircle className="size-6 animate-spin" />
+								<IconLoadingCircle className="size-6 animate-spin" />
 							</div>
 						)}
 					</div>
@@ -344,7 +342,7 @@ export function ProfileImageCropDialog({
 									disabled={disabled || zoom <= 1}
 									onClick={() => setZoom(Math.max(1, zoom - 0.1))}
 								>
-									<Minus />
+									<IconMinusLarge />
 								</Button>
 								<Slider
 									min={1}
@@ -376,7 +374,7 @@ export function ProfileImageCropDialog({
 									disabled={disabled || zoom >= 4}
 									onClick={() => setZoom(Math.min(4, zoom + 0.1))}
 								>
-									<Plus />
+									<IconPlusLarge />
 								</Button>
 							</div>
 							<div className="flex gap-2">
@@ -393,7 +391,7 @@ export function ProfileImageCropDialog({
 										setCrop({ x: 0, y: 0 });
 									}}
 								>
-									<RotateCw />
+									<IconArrowRotateClockwise />
 								</Button>
 								<Button
 									type="button"
@@ -405,7 +403,7 @@ export function ProfileImageCropDialog({
 									disabled={disabled}
 									onClick={reset}
 								>
-									<RotateCcw />
+									<IconArrowRotateCounterClockwise />
 								</Button>
 							</div>
 						</div>
@@ -460,7 +458,7 @@ export function ProfileImageCropDialog({
 						aria-busy={busy}
 						onClick={() => void apply()}
 					>
-						{busy && <LoaderCircle className="animate-spin" />}
+						{busy && <IconLoadingCircle className="animate-spin" />}
 						{t("image_crop.apply")}
 					</Button>
 				</footer>

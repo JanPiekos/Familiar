@@ -1,14 +1,12 @@
-import { Upload } from "lucide-react";
+import { IconArrowOutOfBox } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconArrowOutOfBox";
+import { IconChainLink1 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconChainLink1";
+import { IconDiscord } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconDiscord";
+import { IconEmail1 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconEmail1";
+import { IconInstagram } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconInstagram";
+import { IconSend } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconSend";
+import { IconTwitter } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconTwitter";
+import { IconUser } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconUser";
 import type { Control } from "react-hook-form";
-import {
-	OutlineDiscord,
-	OutlineInstagram,
-	OutlineLink,
-	OutlineMail,
-	OutlineSend,
-	OutlineTwitter,
-	OutlineUser,
-} from "@/components/icons/icons";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
 	Field,
@@ -70,7 +68,7 @@ export function CommissionRequestFields({
 								</FieldLabel>
 								<InputGroup className="h-12">
 									<InputGroupAddon>
-										<OutlineUser />
+										<IconUser />
 									</InputGroupAddon>
 									<InputGroupInput
 										id={field.name}
@@ -101,7 +99,7 @@ export function CommissionRequestFields({
 								<Field>
 									<InputGroup className="h-12 bg-secondary/30">
 										<InputGroupAddon>
-											<OutlineMail />
+											<IconEmail1 />
 										</InputGroupAddon>
 										<InputGroupInput
 											placeholder={t("ui.your_email_com", "your@email.com")}
@@ -129,7 +127,7 @@ export function CommissionRequestFields({
 									<Field>
 										<InputGroup className="h-12">
 											<InputGroupAddon>
-												<OutlineDiscord />
+												<IconDiscord />
 											</InputGroupAddon>
 											<InputGroupInput
 												placeholder={t("ui.username", "username")}
@@ -147,7 +145,7 @@ export function CommissionRequestFields({
 									<Field>
 										<InputGroup className="h-12">
 											<InputGroupAddon>
-												<OutlineTwitter />
+												<IconTwitter />
 											</InputGroupAddon>
 											<InputGroupInput placeholder="Twitter" {...field} />
 										</InputGroup>
@@ -162,7 +160,7 @@ export function CommissionRequestFields({
 									<Field>
 										<InputGroup className="h-12">
 											<InputGroupAddon>
-												<OutlineInstagram />
+												<IconInstagram />
 											</InputGroupAddon>
 											<InputGroupInput placeholder="Instagram" {...field} />
 										</InputGroup>
@@ -177,7 +175,7 @@ export function CommissionRequestFields({
 									<Field>
 										<InputGroup className="h-12">
 											<InputGroupAddon>
-												<OutlineSend className="-mt-1" />
+												<IconSend className="-mt-1" />
 											</InputGroupAddon>
 											<InputGroupInput placeholder="Telegram" {...field} />
 										</InputGroup>
@@ -204,11 +202,11 @@ export function CommissionRequestFields({
 
 						<div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
 							<div className="flex h-12 items-center justify-center gap-2 rounded-full border border-dashed text-muted-foreground text-sm hover:bg-muted/50 cursor-pointer">
-								<OutlineLink className="size-4" />{" "}
+								<IconChainLink1 className="size-4" />{" "}
 								{t("ui.link_a_file", "Link a file")}
 							</div>
 							<div className="flex h-12 items-center justify-center gap-2 rounded-full border border-dashed text-muted-foreground text-sm hover:bg-muted/50 cursor-pointer">
-								<Upload className="size-4" />{" "}
+								<IconArrowOutOfBox className="size-4" />{" "}
 								{t("ui.upload_file", "Upload file")}
 							</div>
 						</div>

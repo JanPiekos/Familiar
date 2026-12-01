@@ -1,11 +1,9 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import {
-	OutlineEye,
-	OutlineEyeOff,
-	OutlineLock,
-	OutlineMail,
-} from "@/components/icons/icons";
+import { IconEmail1 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconEmail1";
+import { IconEyeOpen } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconEyeOpen";
+import { IconEyeSlash } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconEyeSlash";
+import { IconLock } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconLock";
 import { Button } from "@/components/ui/button";
 import {
 	Form,
@@ -51,7 +49,9 @@ function LoginForm({ onSuccess, onForgot }: LoginFormProps) {
 		}
 	};
 
-	const passwordToggleLabel = showPassword ? "Hide password" : "Show password";
+	const passwordToggleLabel = showPassword
+		? t("auth.password.hide", "Hide password")
+		: t("auth.password.show", "Show password");
 
 	return (
 		<Form {...form}>
@@ -79,7 +79,7 @@ function LoginForm({ onSuccess, onForgot }: LoginFormProps) {
 									<FormControl>
 										<InputGroup>
 											<InputGroupAddon aria-hidden="true">
-												<OutlineMail />
+												<IconEmail1 />
 											</InputGroupAddon>
 
 											<InputGroupInput
@@ -111,7 +111,7 @@ function LoginForm({ onSuccess, onForgot }: LoginFormProps) {
 									<FormControl>
 										<InputGroup>
 											<InputGroupAddon aria-hidden="true">
-												<OutlineLock />
+												<IconLock />
 											</InputGroupAddon>
 
 											<InputGroupInput
@@ -134,9 +134,9 @@ function LoginForm({ onSuccess, onForgot }: LoginFormProps) {
 													}
 												>
 													{showPassword ? (
-														<OutlineEyeOff aria-hidden="true" />
+														<IconEyeSlash aria-hidden="true" />
 													) : (
-														<OutlineEye aria-hidden="true" />
+														<IconEyeOpen aria-hidden="true" />
 													)}
 												</InputGroupButton>
 											</InputGroupAddon>

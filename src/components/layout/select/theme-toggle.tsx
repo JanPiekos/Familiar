@@ -1,12 +1,10 @@
 import React from "react";
 import { useTranslation } from "react-i18next";
-import {
-	OutlineCheck,
-	OutlineChevronDown,
-	OutlineClearNight,
-	OutlineMonitor,
-	OutlineSunny,
-} from "@/components/icons/icons";
+import { IconCheckmark1 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconCheckmark1";
+import { IconChevronBottom } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconChevronBottom";
+import { IconMoon } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconMoon";
+import { IconStudioDisplay } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconStudioDisplay";
+import { IconSun } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconSun";
 import { Button } from "@/components/ui/button";
 import {
 	Command,
@@ -29,22 +27,22 @@ export function useThemeOptions() {
 		{
 			value: "light",
 			label: t("components.theme_switcher.light", "Light"),
-			icon: OutlineSunny,
+			icon: IconSun,
 		},
 		{
 			value: "dark",
 			label: t("components.theme_switcher.dark", "Dark"),
-			icon: OutlineClearNight,
+			icon: IconMoon,
 		},
 		{
 			value: "oled",
 			label: t("components.theme_switcher.oled", "OLED"),
-			icon: OutlineClearNight,
+			icon: IconMoon,
 		},
 		{
 			value: "system",
 			label: t("components.theme_switcher.system", "System"),
-			icon: OutlineMonitor,
+			icon: IconStudioDisplay,
 		},
 	] as const;
 }
@@ -78,7 +76,7 @@ export default function ThemeToggle() {
 					) : (
 						t("components.theme_switcher.toggle", "Toggle theme")
 					)}
-					<OutlineChevronDown className="ml-auto size-4" />
+					<IconChevronBottom className="ml-auto size-4" />
 				</Button>
 			</PopoverTrigger>
 			<PopoverContent align="end" className="w-[150px] p-0 overflow-hidden">
@@ -96,7 +94,7 @@ export default function ThemeToggle() {
 								>
 									<theme.icon />
 									{theme.label}
-									<OutlineCheck
+									<IconCheckmark1
 										className={cn(
 											"ml-auto size-4",
 											userTheme === theme.value ? "opacity-100" : "opacity-0",

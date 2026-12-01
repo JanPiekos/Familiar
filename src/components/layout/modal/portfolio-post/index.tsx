@@ -1,25 +1,23 @@
 import { Typography } from "@heroui/react";
 import { useQueryClient } from "@tanstack/react-query";
-import {
-	ArrowLeft,
-	Copy,
-	Edit2,
-	Flag,
-	MoreHorizontal,
-	ShieldAlert,
-	Trash2,
-} from "lucide-react";
+import { IconArrowLeft } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconArrowLeft";
+import { IconBookmark as FilledIconBookmark } from "@central-icons-react/round-filled-radius-3-stroke-2/IconBookmark";
+import { IconHeart as FilledIconHeart } from "@central-icons-react/round-filled-radius-3-stroke-2/IconHeart";
+import { IconBookmark } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconBookmark";
+import { IconBubble2 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconBubble2";
+import { IconChevronLeft } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconChevronLeft";
+import { IconChevronRight } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconChevronRight";
+import { IconDotGrid1x3Horizontal } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconDotGrid1x3Horizontal";
+import { IconFlag1 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconFlag1";
+import { IconHeart } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconHeart";
+import { IconPencil } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconPencil";
+import { IconSend } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconSend";
+import { IconShieldCrossed } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconShieldCrossed";
+import { IconSquareBehindSquare1 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconSquareBehindSquare1";
+import { IconTrashCan } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconTrashCan";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
-import {
-	OutlineBookmark,
-	OutlineChat,
-	OutlineChevronLeft,
-	OutlineChevronRight,
-	OutlineHeart,
-	OutlineSend,
-} from "@/components/icons/icons";
 import { EmptyPage } from "@/components/layout/empty-page";
 import { AlertDialog } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
@@ -301,12 +299,12 @@ function PostMoreMenuItems({ controller }: { controller: Controller }) {
 		return (
 			<>
 				<DropdownMenuItem onSelect={() => setEditDialogOpen(true)}>
-					<Edit2 className="size-4" />
+					<IconPencil className="size-4" />
 					{t("components.portfolio.post.manage.edit", "Edit post")}
 				</DropdownMenuItem>
 
 				<DropdownMenuItem onSelect={() => setWarningsDialogOpen(true)}>
-					<ShieldAlert className="size-4" />
+					<IconShieldCrossed className="size-4" />
 					{t("components.portfolio.post.warnings.title")}
 				</DropdownMenuItem>
 				<DropdownMenuSeparator />
@@ -317,7 +315,7 @@ function PostMoreMenuItems({ controller }: { controller: Controller }) {
 						setDeleteDialogOpen(true);
 					}}
 				>
-					<Trash2 className="size-4" />
+					<IconTrashCan className="size-4" />
 					{t("components.portfolio.post.manage.delete", "Delete post")}
 				</DropdownMenuItem>
 			</>
@@ -342,7 +340,7 @@ function PostMoreMenuItems({ controller }: { controller: Controller }) {
 					// );
 				}}
 			>
-				<Copy className="size-4" />
+				<IconSquareBehindSquare1 className="size-4" />
 				{t("components.portfolio.post.manage.copy_link", "Copy link")}
 			</DropdownMenuItem>
 			<DropdownMenuSeparator />
@@ -358,7 +356,7 @@ function PostMoreMenuItems({ controller }: { controller: Controller }) {
 					);
 				}}
 			>
-				<Flag className="size-4" />
+				<IconFlag1 className="size-4" />
 				{t("components.portfolio.post.manage.report", "Report post")}
 			</DropdownMenuItem>
 		</>
@@ -452,7 +450,7 @@ function PostMedia({
 								className="pointer-events-auto active:translate-y-0!"
 								onClick={goToPreviousMedia}
 							>
-								<OutlineChevronLeft className="size-5" />
+								<IconChevronLeft className="size-5" />
 							</Button>
 
 							<Button
@@ -466,7 +464,7 @@ function PostMedia({
 								className="pointer-events-auto active:translate-y-0!"
 								onClick={goToNextMedia}
 							>
-								<OutlineChevronRight className="size-5" />
+								<IconChevronRight className="size-5" />
 							</Button>
 						</div>
 
@@ -549,6 +547,8 @@ function PostActions({ controller }: { controller: Controller }) {
 		setBookmarked,
 		displayedLikeCount,
 	} = controller;
+	const HeartIcon = liked ? FilledIconHeart : IconHeart;
+	const BookmarkIcon = bookmarked ? FilledIconBookmark : IconBookmark;
 
 	return (
 		<div className="bg-background">
@@ -570,7 +570,7 @@ function PostActions({ controller }: { controller: Controller }) {
 						)}
 						onClick={() => setLiked((current) => !current)}
 					>
-						<OutlineHeart className={cn("size-6", liked && "fill-current")} />
+						<HeartIcon className="size-6" />
 					</Button>
 
 					<Button
@@ -581,7 +581,7 @@ function PostActions({ controller }: { controller: Controller }) {
 						aria-label={t("components.portfolio.post.comment", "Comment")}
 						className="rounded-full"
 					>
-						<OutlineChat className="size-6" />
+						<IconBubble2 className="size-6" />
 					</Button>
 
 					<Button
@@ -592,7 +592,7 @@ function PostActions({ controller }: { controller: Controller }) {
 						aria-label={t("components.portfolio.post.share", "Share")}
 						className="rounded-full"
 					>
-						<OutlineSend className="size-6" />
+						<IconSend className="size-6" />
 					</Button>
 				</div>
 
@@ -612,9 +612,7 @@ function PostActions({ controller }: { controller: Controller }) {
 					className="ml-auto rounded-full"
 					onClick={() => setBookmarked((current) => !current)}
 				>
-					<OutlineBookmark
-						className={cn("size-6", bookmarked && "fill-current")}
-					/>
+					<BookmarkIcon className="size-6" />
 				</Button>
 			</div>
 
@@ -673,7 +671,7 @@ function DeletePostDialog({ controller }: { controller: Controller }) {
 					"Are you sure you want to delete this post? This action cannot be undone.",
 				)}
 				postTitle={post?.title}
-				icon={<Trash2 className="size-5" />}
+				icon={<IconTrashCan className="size-5" />}
 				disabled={deletePostMutation.isPending || !deleteDialogOpen}
 				confirmText={
 					deletePostMutation.isPending
@@ -831,7 +829,7 @@ export function PortfolioPostPage({
 								)}
 								onClick={onBack}
 							>
-								<ArrowLeft className="size-5" />
+								<IconArrowLeft className="size-5" />
 							</Button>
 						)}
 
@@ -851,7 +849,7 @@ export function PortfolioPostPage({
 										className="ml-auto rounded-full"
 										aria-label={t("ui.more", "More")}
 									>
-										<MoreHorizontal className="size-5" />
+										<IconDotGrid1x3Horizontal className="size-5" />
 									</Button>
 								</DropdownMenuTrigger>
 

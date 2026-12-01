@@ -1975,6 +1975,12 @@ const en = {
 		},
 	},
 	ui: {
+		open_chat: "Open chat",
+		remove_attachment: "Remove attachment",
+		views_label: "Views",
+		delete_category: "Delete category",
+		edit_service: "Edit service",
+		view_service: "View service",
 		image_zoom: {
 			open: "Enlarge {{image}}",
 			close_image: "Close enlarged image",

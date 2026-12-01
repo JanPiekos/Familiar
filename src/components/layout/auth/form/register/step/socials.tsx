@@ -7,7 +7,7 @@ import {
 } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import type { RegistrationSocialPlatform } from "@/api/auth/auth-types";
-import { OutlineTrash } from "@/components/icons/icons";
+import { IconTrashCan } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconTrashCan";
 import { Button } from "@/components/ui/button";
 import {
 	FormControl,
@@ -254,7 +254,7 @@ export function RegisterStepSocials({ control }: RegisterStepSocialsProps) {
 											)}
 											onClick={() => removeSocial(platform)}
 										>
-											<OutlineTrash />
+											<IconTrashCan />
 										</Button>
 									</div>
 

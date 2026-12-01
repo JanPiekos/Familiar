@@ -1,6 +1,7 @@
 import { memo } from "react";
 import { useTranslation } from "react-i18next";
-import { SolidCheckmarkSeal, SolidCrown } from "@/components/icons/icons";
+import { IconCrown } from "@central-icons-react/round-filled-radius-3-stroke-2/IconCrown";
+import { IconSubscriptionTick2 } from "@central-icons-react/round-filled-radius-3-stroke-2/IconSubscriptionTick2";
 import { Dialog, DialogTrigger } from "@/components/ui/dialog";
 import {
 	Tooltip,
@@ -21,14 +22,14 @@ const ProfileBadge = memo(function ProfileBadge({
 		user.isVerified
 			? {
 					label: t("components.profile.badges.verified", "Verified"),
-					icon: SolidCheckmarkSeal,
-					className: "text-primary",
+					icon: IconSubscriptionTick2,
+					className: "text-sky-700 dark:text-sky-300",
 				}
 			: null,
 		user.isPremium
 			? {
 					label: t("components.profile.badges.supporter", "Supporter"),
-					icon: SolidCrown,
+					icon: IconCrown,
 					className: "text-amber-500",
 				}
 			: null,
@@ -46,7 +47,7 @@ const ProfileBadge = memo(function ProfileBadge({
 						return (
 							<Tooltip key={badge.label}>
 								<TooltipTrigger asChild>
-									<DialogTrigger className="outline-none">
+									<DialogTrigger aria-label={badge.label} className="outline-none">
 										<Icon className={`size-[1.25em] ${badge.className}`} />
 									</DialogTrigger>
 								</TooltipTrigger>

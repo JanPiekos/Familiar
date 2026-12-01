@@ -1,13 +1,12 @@
+import { useTranslation } from "react-i18next";
 import NumberFlow from "@number-flow/react";
 import type { MouseEvent } from "react";
 import { memo, useCallback, useEffect, useRef, useState } from "react";
-import {
-	OutlineBookmark,
-	OutlineEye,
-	OutlineHeart,
-	SolidBookmark,
-	SolidHeart,
-} from "@/components/icons/icons";
+import { IconBookmark as FilledIconBookmark } from "@central-icons-react/round-filled-radius-3-stroke-2/IconBookmark";
+import { IconBookmark } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconBookmark";
+import { IconEyeOpen } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconEyeOpen";
+import { IconHeart as FilledIconHeart } from "@central-icons-react/round-filled-radius-3-stroke-2/IconHeart";
+import { IconHeart } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconHeart";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
@@ -21,10 +20,12 @@ export const ViewIndicator = memo(function ViewIndicator({
 	shouldAnimate?: boolean;
 	variant?: "overlay" | "default";
 }) {
+	const { t } = useTranslation();
 	const isOverlay = variant === "overlay";
 	return (
 		<div className="flex items-center">
 			<Button
+				aria-label={t("ui.views_label")}
 				variant="ghost"
 				size={"icon"}
 				disabled
@@ -34,7 +35,7 @@ export const ViewIndicator = memo(function ViewIndicator({
 				)}
 				style={{ transition: "none" }}
 			>
-				<OutlineEye />
+				<IconEyeOpen />
 			</Button>
 			<div
 				className={cn(
@@ -144,7 +145,7 @@ export const LikeButton = memo(function LikeButton({
 				onClick={handleLikeClick}
 				style={{ transition: "none" }}
 			>
-				{liked ? <SolidHeart className="text-danger" /> : <OutlineHeart />}
+				{liked ? <FilledIconHeart className="text-danger" /> : <IconHeart />}
 			</Button>
 			{Boolean(showLikesCount) && (
 				<div
@@ -215,7 +216,7 @@ export const BookmarkButton = memo(function BookmarkButton({
 			onClick={handleBookmarkClick}
 			style={{ transition: "none" }}
 		>
-			{bookmarked ? <SolidBookmark /> : <OutlineBookmark />}
+			{bookmarked ? <FilledIconBookmark /> : <IconBookmark />}
 		</Button>
 	);
 });

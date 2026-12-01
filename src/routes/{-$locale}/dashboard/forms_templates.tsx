@@ -1,6 +1,12 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Surface } from "@heroui/react";
-import { CalendarIcon, Loader2, Plus, Search } from "lucide-react";
+import { IconCalendarDays } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconCalendarDays";
+import { IconClock3OClock } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconClock3OClock";
+import { IconLoadingCircle } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconLoadingCircle";
+import { IconMagnifyingGlass } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconMagnifyingGlass";
+import { IconPencil } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconPencil";
+import { IconPlusLarge } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconPlusLarge";
+import { IconTrashCan } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconTrashCan";
 import { useCallback, useMemo, useReducer } from "react";
 import { toast } from "sonner";
 
@@ -15,11 +21,6 @@ import {
 	type FilterValue,
 	type ManagedFilterValue,
 } from "@/components/layout/filter-bar";
-import {
-	OutlineClock03,
-	OutlineEdit,
-	OutlineTrash,
-} from "@/components/icons/icons";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -96,7 +97,7 @@ const FORM_TEMPLATE_FILTER_GROUPS: FilterGroup<FormTemplateItem>[] = [
 			return appI18n.t("ui.last_updated", "Last updated");
 		},
 		type: "date",
-		icon: CalendarIcon,
+		icon: IconCalendarDays,
 		getItemValue: (template) =>
 			new Date(template.updatedAt || template.createdAt || 0),
 	},
@@ -524,7 +525,7 @@ function FormsHeader({ onCreate }: { onCreate: () => void }) {
 			title={t("ui.form_templates", "Form Templates")}
 			actions={
 				<Button onClick={onCreate} className="gap-2" size="xl">
-					<Plus className="size-4" />
+					<IconPlusLarge className="size-4" />
 					<span className="hidden sm:inline">
 						{t("ui.new_template", "New Template")}
 					</span>
@@ -537,7 +538,7 @@ function FormsHeader({ onCreate }: { onCreate: () => void }) {
 function TemplatesLoadingState() {
 	return (
 		<div className="flex h-40 items-center justify-center">
-			<Loader2 className="size-8 animate-spin text-muted-foreground" />
+			<IconLoadingCircle className="size-8 animate-spin text-muted-foreground" />
 		</div>
 	);
 }
@@ -689,7 +690,7 @@ function EmptyTemplatesState({ onCreate }: { onCreate: () => void }) {
 			</p>
 
 			<Button onClick={onCreate} className="mt-6 gap-2">
-				<Plus className="size-4" />
+				<IconPlusLarge className="size-4" />
 				{t("ui.create_template", "Create Template")}
 			</Button>
 		</Surface>
@@ -701,7 +702,7 @@ function NoMatchingTemplatesState() {
 	return (
 		<Surface className="flex h-[280px] flex-col items-center justify-center rounded-[28px] border text-center">
 			<div className="mb-4 flex size-12 items-center justify-center rounded-2xl border bg-muted/50">
-				<Search className="size-5 text-muted-foreground" />
+				<IconMagnifyingGlass className="size-5 text-muted-foreground" />
 			</div>
 			<h3 className="text-base font-semibold">
 				{t("ui.no_matching_templates", "No matching templates")}
@@ -786,7 +787,7 @@ function TemplateCardHeader({ template }: { template: FormTemplateItem }) {
 						{template.name}
 					</h3>
 					<p className="mt-1 flex items-center gap-1.5 text-xs text-muted-foreground">
-						<OutlineClock03 className="size-3.5" />
+						<IconClock3OClock className="size-3.5" />
 						{t("ui.updated", "Updated")}{" "}
 						{formatRelativeDate(template.updatedAt)}
 					</p>
@@ -858,7 +859,7 @@ function TemplateCardActions({
 	return (
 		<div className="mt-auto flex w-full justify-end gap-2 pt-6">
 			<Button size="xl" variant="ghost" onClick={onEdit}>
-				<OutlineEdit />
+				<IconPencil />
 				{t("ui.edit", "Edit")}
 			</Button>
 
@@ -868,7 +869,7 @@ function TemplateCardActions({
 				onClick={onDelete}
 				disabled={deleteDisabled}
 			>
-				<OutlineTrash />
+				<IconTrashCan />
 				{t("ui.delete", "Delete")}
 			</Button>
 		</div>

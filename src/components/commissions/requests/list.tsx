@@ -3,9 +3,11 @@ import {
 	getCoreRowModel,
 	useReactTable,
 } from "@tanstack/react-table";
-import { Download, Flag } from "lucide-react";
+import { IconBubble2 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconBubble2";
+import { IconFileZip } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconFileZip";
+import { IconFlag1 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconFlag1";
+import { IconImport } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconImport";
 import { useMemo } from "react";
-import { OutlineChat, OutlineFileArchive } from "@/components/icons/icons";
 import { DataGridColumnHeader } from "@/components/reui/data-grid/data-grid-column-header";
 import { DataGridList } from "@/components/reui/data-grid/data-grid-list";
 import { Button } from "@/components/ui/button";
@@ -207,7 +209,7 @@ function RequestTimelineCell({ request }: { request: RequestListItem }) {
 					{timeline.primary}
 				</p>
 				<p className="flex items-center gap-1.5 text-xs leading-5 text-muted-foreground">
-					<Flag className="size-3 shrink-0" />
+					<IconFlag1 className="size-3 shrink-0" />
 					<span className="line-clamp-2">{timeline.secondary}</span>
 				</p>
 			</div>
@@ -244,7 +246,7 @@ function RequestRowActions({
 						// TODO: invoice action
 					}}
 				>
-					<Download className="mr-2 size-4" />
+					<IconImport className="mr-2 size-4" />
 					{t("ui.invoice", "Invoice")}
 				</Button>
 			) : (
@@ -298,6 +300,7 @@ function RequestRowActions({
 			{status !== TCommissionRequestStatus.Pending &&
 				status !== TCommissionRequestStatus.Cancelled && (
 					<Button
+						aria-label={t("ui.open_chat")}
 						disabled
 						size="icon-lg"
 						variant="ghost"
@@ -306,12 +309,13 @@ function RequestRowActions({
 							onAction?.("chat", request);
 						}}
 					>
-						<OutlineChat />
+						<IconBubble2 />
 					</Button>
 				)}
 
 			{status === TCommissionRequestStatus.Cancelled && (
 				<Button
+					aria-label={t("ui.archive_this_request")}
 					disabled
 					size="icon-lg"
 					variant="destructive"
@@ -320,7 +324,7 @@ function RequestRowActions({
 						// TODO: archive action
 					}}
 				>
-					<OutlineFileArchive />
+					<IconFileZip />
 				</Button>
 			)}
 		</div>

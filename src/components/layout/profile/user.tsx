@@ -1,11 +1,9 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
-import {
-	OutlineLogout,
-	OutlineSettings,
-	OutlineUser,
-} from "@/components/icons/icons";
+import { IconArrowBoxLeft } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconArrowBoxLeft";
+import { IconSettingsGear1 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconSettingsGear1";
+import { IconUser } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconUser";
 import { Button } from "@/components/ui/button";
 import {
 	Drawer,
@@ -231,7 +229,7 @@ export default function User({
 	const menuItems = [
 		{
 			label: t("ui.profile", "Profile"),
-			icon: <OutlineUser />,
+			icon: <IconUser />,
 			to: localizePath(`/user/${resolvedUser.username || ""}`, locale),
 		},
 	];
@@ -263,7 +261,7 @@ export default function User({
 				className="w-full justify-start gap-3 rounded-xl px-3"
 				onClick={handleOpenSettings}
 			>
-				<OutlineSettings />
+				<IconSettingsGear1 />
 				<span>{t("ui.settings", "Settings")}</span>
 			</Button>
 			<Separator className="my-2" />
@@ -279,7 +277,7 @@ export default function User({
 					setOpen(false);
 				}}
 			>
-				<OutlineLogout />
+				<IconArrowBoxLeft />
 				<span>{t("ui.logout", "Logout")}</span>
 			</Button>
 		</nav>
@@ -336,7 +334,7 @@ export default function User({
 					</DropdownMenuGroup>
 
 					<DropdownMenuItem onSelect={handleOpenSettings}>
-						<OutlineSettings />
+						<IconSettingsGear1 />
 						{t("ui.settings", "Settings")}
 					</DropdownMenuItem>
 
@@ -351,7 +349,7 @@ export default function User({
 							setOpen(false);
 						}}
 					>
-						<OutlineLogout />
+						<IconArrowBoxLeft />
 						{t("ui.logout", "Logout")}
 					</DropdownMenuItem>
 				</DropdownMenuContent>

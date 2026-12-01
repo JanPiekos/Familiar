@@ -1,15 +1,13 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import {
-	FileImageIcon,
-	FileTextIcon,
-	FilmIcon,
-	Paperclip,
-	XIcon,
-} from "lucide-react";
+import { IconCrossLarge } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconCrossLarge";
+import { IconFileJpg } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconFileJpg";
+import { IconFileText } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconFileText";
+import { IconPaperclip1 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconPaperclip1";
+import { IconSend } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconSend";
+import { IconVideoRoll } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconVideoRoll";
 import { useEffect, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 
-import { OutlineSend } from "@/components/icons/assets/user_interface/send";
 import {
 	Attachment,
 	AttachmentAction,
@@ -198,7 +196,7 @@ export function MessageComposer({
 									onClick={() => fileInputRef.current?.click()}
 									aria-label={t("ui.attach_media", "Attach media")}
 								>
-									<Paperclip data-icon="inline-start" />
+									<IconPaperclip1 data-icon="inline-start" />
 								</InputGroupButton>
 							</InputGroupAddon>
 
@@ -241,7 +239,7 @@ export function MessageComposer({
 									className="size-9 rounded-full bg-accent text-accent-foreground hover:bg-accent/90"
 									aria-label={t("ui.send_message", "Send message")}
 								>
-									<OutlineSend data-icon="inline-start" />
+									<IconSend data-icon="inline-start" />
 								</InputGroupButton>
 							</InputGroupAddon>
 						</InputGroup>
@@ -304,11 +302,11 @@ function SelectedMediaAttachment({
 			) : (
 				<AttachmentMedia>
 					{isVideo ? (
-						<FilmIcon />
+						<IconVideoRoll />
 					) : isImage ? (
-						<FileImageIcon />
+						<IconFileJpg />
 					) : (
-						<FileTextIcon />
+						<IconFileText />
 					)}
 				</AttachmentMedia>
 			)}
@@ -330,7 +328,7 @@ function SelectedMediaAttachment({
 					disabled={isUploading}
 					onClick={onRemove}
 				>
-					<XIcon />
+					<IconCrossLarge />
 				</AttachmentAction>
 			</AttachmentActions>
 		</Attachment>

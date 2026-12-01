@@ -1,9 +1,10 @@
-import { OutlineClose } from "@/components/icons/icons";
+import { IconCrossLarge } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconCrossLarge";
+import { IconImport } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconImport";
+import { IconSquareArrowTopRight } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconSquareArrowTopRight";
 import { Button } from "@/components/ui/button";
 import type { TCommission, TCommissionRequest } from "@/types/commissions";
 import { Surface } from "@heroui/react";
 import { Link } from "@tanstack/react-router";
-import { Download, ExternalLink } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 export type RequestSectionMedia = {
@@ -210,7 +211,7 @@ export function RequestSectionCard({
 														target="_blank"
 														rel="noreferrer"
 													>
-														<ExternalLink className="size-4" />
+														<IconSquareArrowTopRight className="size-4" />
 													</Link>
 												</Button>
 											) : null}
@@ -221,18 +222,19 @@ export function RequestSectionCard({
 													size="icon-lg"
 													aria-label={t("ui.download_file", "Download file")}
 												>
-													<Download className="size-4" />
+													<IconImport className="size-4" />
 												</Button>
 											) : null}
 
 											{onRemoveMedia ? (
 												<Button
+													aria-label={t("ui.remove_attachment")}
 													size="icon-lg"
 													variant="destructive"
 													className="shadow-sm"
 													onClick={() => onRemoveMedia(media.id)}
 												>
-													<OutlineClose />
+													<IconCrossLarge />
 												</Button>
 											) : null}
 										</div>

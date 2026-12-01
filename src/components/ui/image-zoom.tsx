@@ -8,7 +8,7 @@ import {
 	useState,
 } from "react";
 import { useTranslation } from "react-i18next";
-import { OutlineClose } from "@/components/icons/icons";
+import { IconCrossLarge } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconCrossLarge";
 import { cn } from "@/lib/utils";
 import { Button } from "./button";
 import {
@@ -166,7 +166,7 @@ export function ImageZoom({
 							aria-label={t("ui.close")}
 							className="image-zoom-close fixed top-[max(1rem,env(safe-area-inset-top))] right-[max(1rem,env(safe-area-inset-right))] z-10 size-11 bg-black/60 text-white hover:bg-white/15 hover:text-white lg:size-10"
 						>
-							<OutlineClose aria-hidden="true" />
+							<IconCrossLarge aria-hidden="true" />
 						</Button>
 					</DialogPrimitive.Close>
 					<DialogPrimitive.Close asChild>

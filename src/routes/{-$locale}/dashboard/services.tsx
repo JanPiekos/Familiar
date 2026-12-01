@@ -1,20 +1,16 @@
 import { Surface } from "@heroui/react";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import {
-	CalendarIcon,
-	GripVertical,
-	ListFilterIcon,
-} from "lucide-react";
+import { IconCalendarDays } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconCalendarDays";
+import { IconChainLink1 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconChainLink1";
+import { IconDotGrid2x3 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconDotGrid2x3";
+import { IconImages1 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconImages1";
+import { IconPencil } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconPencil";
+import { IconPlusLarge } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconPlusLarge";
+import { IconSettingsSliderThree } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconSettingsSliderThree";
+import { IconTrashCan } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconTrashCan";
 import { useMemo, useReducer, useState } from "react";
 import { toast } from "sonner";
 import type { DateFilterOperator } from "@/components/data-table-filter/core/types";
-import {
-	OutlineEdit,
-	OutlineImage,
-	OutlineLink,
-	OutlinePlus,
-	OutlineTrash,
-} from "@/components/icons/icons";
 import { CommissionForm } from "@/components/commissions/editor/commission-form";
 import { ConfirmDialog } from "@/components/layout/confirm-dialog";
 import { DashboardHeader } from "@/components/layout/dashboard/header";
@@ -112,7 +108,7 @@ const SERVICE_FILTER_GROUPS: FilterGroup<TCommission>[] = [
 			return appI18n.t("ui.status", "Status");
 		},
 		type: "select",
-		icon: ListFilterIcon,
+		icon: IconSettingsSliderThree,
 		getItemValue: (commission) => commission.commissionStatus,
 		options: [
 			{
@@ -153,7 +149,7 @@ const SERVICE_FILTER_GROUPS: FilterGroup<TCommission>[] = [
 			return appI18n.t("ui.created_date", "Created date");
 		},
 		type: "date",
-		icon: CalendarIcon,
+		icon: IconCalendarDays,
 		getItemValue: (commission) => new Date(commission.createdAt),
 	},
 ];
@@ -457,7 +453,7 @@ function DashboardServices() {
 					</h1>
 					<div className="flex items-center gap-3">
 						<Button size="xl" variant="secondary">
-							<OutlinePlus />
+							<IconPlusLarge />
 							{t("ui.category", "Category")}
 						</Button>
 						<Button
@@ -466,7 +462,7 @@ function DashboardServices() {
 								dispatch({ type: "setCreateModalOpen", open: true })
 							}
 						>
-							<OutlinePlus />
+							<IconPlusLarge />
 							{t("ui.service", "Service")}
 						</Button>
 					</div>
@@ -535,11 +531,11 @@ function DashboardServices() {
 														dispatch({ type: "setCreateModalOpen", open: true })
 													}
 												>
-													<OutlinePlus /> {t("ui.service", "Service")}
+													<IconPlusLarge /> {t("ui.service", "Service")}
 												</Button>
 
-												<Button variant={"destructive_ghost"} size="icon-lg">
-													<OutlineTrash />
+												<Button aria-label={t("ui.delete_category")} variant={"destructive_ghost"} size="icon-lg">
+													<IconTrashCan />
 												</Button>
 												<SortableItemHandle
 													className={cn(
@@ -550,7 +546,7 @@ function DashboardServices() {
 														"cursor-grab hover:bg-transparent",
 													)}
 												>
-													<GripVertical className="size-4 text-muted-foreground" />
+													<IconDotGrid2x3 className="size-4 text-muted-foreground" />
 												</SortableItemHandle>
 											</div>
 										</div>
@@ -670,7 +666,7 @@ function ServiceCategoryItem({
 						/>
 					) : (
 						<div className="h-full w-full flex items-center justify-center text-muted-foreground/50">
-							<OutlineImage className="size-6" />
+							<IconImages1 className="size-6" />
 						</div>
 					)}
 				</div>
@@ -729,25 +725,27 @@ function ServiceCategoryItem({
 				)}
 
 				<div className="flex items-center gap-1 text-muted-foreground ml-4">
-					<Button variant="ghost" size="icon-lg" onClick={onEdit}>
-						<OutlineEdit />
+					<Button aria-label={t("ui.edit_service")} variant="ghost" size="icon-lg" onClick={onEdit}>
+						<IconPencil />
 					</Button>
 					<Button variant="ghost" size="icon-lg" asChild>
 						<Link
+							aria-label={t("ui.view_service")}
 							to={
 								`/${user?.username || user?.userId}/commissions/${item.id}` as string
 							}
 						>
-							<OutlineLink />
+							<IconChainLink1 />
 						</Link>
 					</Button>
 					{item.commissionStatus !== TCommissionStatus.Archived && (
 						<Button
+							aria-label={t("ui.archive_service")}
 							variant={"destructive_ghost"}
 							size="icon-lg"
 							onClick={onArchive}
 						>
-							<OutlineTrash />
+							<IconTrashCan />
 						</Button>
 					)}
 					<SortableItemHandle
@@ -759,7 +757,7 @@ function ServiceCategoryItem({
 							"cursor-grab hover:bg-transparent",
 						)}
 					>
-						<GripVertical />
+						<IconDotGrid2x3 />
 					</SortableItemHandle>
 				</div>
 			</div>

@@ -4,15 +4,15 @@ import {
 	DialogHeader,
 	DialogTitle,
 } from "@/components/ui/dialog";
-import { Check } from "lucide-react";
-import type { LucideIcon } from "lucide-react";
+import type { IconComponent } from "@/components/icons/icons-props";
+import { IconCheckmark1 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconCheckmark1";
 import { cn } from "@/lib/utils";
 
 export interface InfoOption {
 	id: string;
 	label: string;
 	description: string;
-	icon?: LucideIcon;
+	icon?: IconComponent;
 	tooltip?: string;
 }
 
@@ -79,7 +79,7 @@ export function InfoSelectionModal({
 
 								{isSelected && (
 									<div className="flex size-5 shrink-0 items-center justify-center rounded-full bg-primary/20 text-primary">
-										<Check className="size-3" />
+										<IconCheckmark1 className="size-3" />
 									</div>
 								)}
 							</div>

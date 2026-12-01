@@ -1,4 +1,4 @@
-import { OutlineArrowLeft } from "@/components/icons/icons";
+import { IconArrowLeft } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconArrowLeft";
 import { defineLifeline, type LifelineMilestones } from "@/lib/lifeline-data";
 import appI18n from "@/lib/i18n";
 
@@ -23,7 +23,7 @@ const ROADMAP_ENTRIES: RoadmapEntry[] = [
 			id: "commission-messaging",
 			badges: [
 				{
-					icon: OutlineArrowLeft,
+					icon: IconArrowLeft,
 					get label() {
 						return appI18n.t("ui.messaging", "Messaging");
 					},
@@ -64,7 +64,7 @@ const ROADMAP_ENTRIES: RoadmapEntry[] = [
 			id: "delivery-revisions",
 			badges: [
 				{
-					icon: OutlineArrowLeft,
+					icon: IconArrowLeft,
 					get label() {
 						return appI18n.t("ui.delivery", "Delivery");
 					},
@@ -95,7 +95,7 @@ const ROADMAP_ENTRIES: RoadmapEntry[] = [
 			id: "discovery",
 			badges: [
 				{
-					icon: OutlineArrowLeft,
+					icon: IconArrowLeft,
 					get label() {
 						return appI18n.t("ui.discovery", "Discovery");
 					},
@@ -181,7 +181,7 @@ const ROADMAP_ENTRIES: RoadmapEntry[] = [
 			id: "mobile-experience",
 			badges: [
 				{
-					icon: OutlineArrowLeft,
+					icon: IconArrowLeft,
 					get label() {
 						return appI18n.t("ui.mobile", "Mobile");
 					},

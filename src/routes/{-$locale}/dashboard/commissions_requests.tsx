@@ -1,5 +1,12 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { CalendarIcon, CreditCard, Flag, ListFilterIcon } from "lucide-react";
+import { IconCalendarDays } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconCalendarDays";
+import { IconCheckmark1 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconCheckmark1";
+import { IconClock3OClock } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconClock3OClock";
+import { IconCreditCard1 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconCreditCard1";
+import { IconCrossLarge } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconCrossLarge";
+import { IconFlag1 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconFlag1";
+import { IconPlusLarge } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconPlusLarge";
+import { IconSettingsSliderThree } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconSettingsSliderThree";
 import { useCallback, useMemo, useReducer } from "react";
 import type { DateFilterOperator } from "@/components/data-table-filter/core/types";
 import { CommissionForm } from "@/components/commissions/editor/commission-form";
@@ -22,12 +29,6 @@ import {
 	stageLabel,
 } from "@/components/commissions/requests/helpers";
 import { RequestList } from "@/components/commissions/requests/list";
-import {
-	OutlineCheck,
-	OutlineClock03,
-	OutlineClose,
-	OutlinePlus,
-} from "@/components/icons/icons";
 import { Button } from "@/components/ui/button";
 import { useIncomingCommissionRequests } from "@/hooks/commissions/use-commissions";
 import { useAuth } from "@/providers/auth";
@@ -120,7 +121,7 @@ const REQUEST_FILTER_GROUPS: FilterGroup<RequestItem>[] = [
 			return appI18n.t("ui.status", "Status");
 		},
 		type: "select",
-		icon: ListFilterIcon,
+		icon: IconSettingsSliderThree,
 		getItemValue: (request) => request.status,
 		options: [
 			{
@@ -155,7 +156,7 @@ const REQUEST_FILTER_GROUPS: FilterGroup<RequestItem>[] = [
 			return appI18n.t("ui.payment", "Payment");
 		},
 		type: "select",
-		icon: CreditCard,
+		icon: IconCreditCard1,
 		getItemValue: (request) => getPaymentFilterValue(request),
 		options: [
 			{
@@ -163,28 +164,28 @@ const REQUEST_FILTER_GROUPS: FilterGroup<RequestItem>[] = [
 				get label() {
 					return appI18n.t("ui.pending", "Pending");
 				},
-				icon: OutlineClock03,
+				icon: IconClock3OClock,
 			},
 			{
 				id: TPaymentStatus.Completed,
 				get label() {
 					return appI18n.t("ui.paid", "Paid");
 				},
-				icon: OutlineCheck,
+				icon: IconCheckmark1,
 			},
 			{
 				id: TPaymentStatus.Failed,
 				get label() {
 					return appI18n.t("ui.failed", "Failed");
 				},
-				icon: OutlineClose,
+				icon: IconCrossLarge,
 			},
 			{
 				id: TPaymentStatus.Refunded,
 				get label() {
 					return appI18n.t("ui.refunded", "Refunded");
 				},
-				icon: OutlineClose,
+				icon: IconCrossLarge,
 			},
 		],
 	},
@@ -194,7 +195,7 @@ const REQUEST_FILTER_GROUPS: FilterGroup<RequestItem>[] = [
 			return appI18n.t("ui.timeline", "Timeline");
 		},
 		type: "select",
-		icon: Flag,
+		icon: IconFlag1,
 		getItemValue: (request) => getRequestTimelineFilterValue(request),
 		options: [
 			{
@@ -241,7 +242,7 @@ const REQUEST_FILTER_GROUPS: FilterGroup<RequestItem>[] = [
 			return appI18n.t("ui.submitted_date", "Submitted date");
 		},
 		type: "date",
-		icon: CalendarIcon,
+		icon: IconCalendarDays,
 		getItemValue: (request) => new Date(request.createdAt),
 	},
 ];
@@ -727,7 +728,7 @@ function DashboardCommissionsRequestsPage({
 								dispatch({ type: "setCreateModalOpen", open: true })
 							}
 						>
-							<OutlinePlus className="size-4 mr-2" />
+							<IconPlusLarge className="size-4 mr-2" />
 							<span className="hidden sm:inline">
 								{t("ui.create_commission", "Create Commission")}
 							</span>

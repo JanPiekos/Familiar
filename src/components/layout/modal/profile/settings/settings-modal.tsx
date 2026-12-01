@@ -6,17 +6,20 @@ import { PasswordUpdateForm } from "@/components/layout/auth/form/password";
 import { useForm } from "@tanstack/react-form";
 import { useRouter } from "@tanstack/react-router";
 import type { TFunction } from "i18next";
-import {
-	Accessibility,
-	Bell,
-	Globe,
-	KeyRound,
-	Link2,
-	Palette,
-	Shield,
-	UserRound,
-	X,
-} from "lucide-react";
+import { IconBell } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconBell";
+import { IconChainLink2 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconChainLink2";
+import { IconCheckmark1 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconCheckmark1";
+import { IconChevronBottom } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconChevronBottom";
+import { IconCirclePerson } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconCirclePerson";
+import { IconColorPalette } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconColorPalette";
+import { IconCrossLarge } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconCrossLarge";
+import { IconGlobe } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconGlobe";
+import { IconKey1 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconKey1";
+import { IconMoon } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconMoon";
+import { IconShield } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconShield";
+import { IconStudioDisplay } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconStudioDisplay";
+import { IconSun } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconSun";
+import { IconUser } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconUser";
 import {
 	type ComponentType,
 	type CSSProperties,
@@ -26,13 +29,6 @@ import {
 } from "react";
 import { useTranslation } from "react-i18next";
 import { useUpdateProfile } from "@/hooks/user/use-update-profile";
-import {
-	OutlineCheck,
-	OutlineChevronDown,
-	OutlineClearNight,
-	OutlineMonitor,
-	OutlineSunny,
-} from "@/components/icons/icons";
 import type { ProfileEditorValues } from "@/components/layout/profile/profile-editor";
 import { SettingsProfileEditor } from "@/components/layout/profile/settings-profile-editor";
 import { Button } from "@/components/ui/button";
@@ -143,7 +139,7 @@ function getSettingsNavigation(t: TFunction): SettingsNavigationItem[] {
 				"settings.navigation.profile.description",
 				"Public profile information",
 			),
-			icon: UserRound,
+			icon: IconUser,
 		},
 		{
 			id: "account",
@@ -152,7 +148,7 @@ function getSettingsNavigation(t: TFunction): SettingsNavigationItem[] {
 				"settings.navigation.account.description",
 				"Email, password and account access",
 			),
-			icon: KeyRound,
+			icon: IconKey1,
 		},
 		{
 			id: "appearance",
@@ -161,7 +157,7 @@ function getSettingsNavigation(t: TFunction): SettingsNavigationItem[] {
 				"settings.navigation.appearance.description",
 				"Theme and interface preferences",
 			),
-			icon: Palette,
+			icon: IconColorPalette,
 		},
 		{
 			id: "notifications",
@@ -170,7 +166,7 @@ function getSettingsNavigation(t: TFunction): SettingsNavigationItem[] {
 				"settings.navigation.notifications.description",
 				"Control when we notify you",
 			),
-			icon: Bell,
+			icon: IconBell,
 		},
 		{
 			id: "privacy",
@@ -179,7 +175,7 @@ function getSettingsNavigation(t: TFunction): SettingsNavigationItem[] {
 				"settings.navigation.privacy.description",
 				"Manage profile visibility",
 			),
-			icon: Shield,
+			icon: IconShield,
 		},
 		{
 			id: "language",
@@ -188,7 +184,7 @@ function getSettingsNavigation(t: TFunction): SettingsNavigationItem[] {
 				"settings.navigation.language.description",
 				"Language, region and formatting",
 			),
-			icon: Globe,
+			icon: IconGlobe,
 		},
 		{
 			id: "accessibility",
@@ -197,7 +193,7 @@ function getSettingsNavigation(t: TFunction): SettingsNavigationItem[] {
 				"settings.navigation.accessibility.description",
 				"Motion and visual preferences",
 			),
-			icon: Accessibility,
+			icon: IconCirclePerson,
 		},
 		{
 			id: "connections",
@@ -206,7 +202,7 @@ function getSettingsNavigation(t: TFunction): SettingsNavigationItem[] {
 				"settings.navigation.connections.description",
 				"Manage external services",
 			),
-			icon: Link2,
+			icon: IconChainLink2,
 		},
 	];
 }
@@ -263,7 +259,7 @@ export function UserSettingsModal({
 							className="rounded-full bg-background ring-1 ring-border"
 							aria-label={t("settings.dialog.close", "Close settings dialog")}
 						>
-							<X aria-hidden="true" />
+							<IconCrossLarge aria-hidden="true" />
 						</Button>
 					</DialogClose>
 					<Kbd className="hidden bg-background/90 xl:inline-flex">
@@ -1025,7 +1021,7 @@ function LanguageSettings({
 									</FieldLabel>
 									<InputGroup>
 										<InputGroupAddon>
-											<Globe />
+											<IconGlobe />
 										</InputGroupAddon>
 										<InputGroupInput
 											disabled
@@ -1058,7 +1054,7 @@ function LanguageSettings({
 									</FieldLabel>
 									<InputGroup>
 										<InputGroupAddon>
-											<Globe />
+											<IconGlobe />
 										</InputGroupAddon>
 										<InputGroupInput
 											disabled
@@ -1114,7 +1110,7 @@ function SettingsLanguageSelect() {
 					) : (
 						t("components.language_switcher.select", "Select language")
 					)}
-					<OutlineChevronDown data-icon="inline-end" />
+					<IconChevronBottom data-icon="inline-end" />
 				</Button>
 			</PopoverTrigger>
 			<PopoverContent
@@ -1156,7 +1152,7 @@ function SettingsLanguageSelect() {
 										{language.flag}
 									</span>
 									{language.label}
-									<OutlineCheck
+									<IconCheckmark1
 										className={cn(
 											"ml-auto",
 											i18n.language.startsWith(language.value)
@@ -1182,22 +1178,22 @@ function SettingsThemeSelect() {
 		{
 			value: "light",
 			label: t("components.theme_switcher.light", "Light"),
-			icon: OutlineSunny,
+			icon: IconSun,
 		},
 		{
 			value: "dark",
 			label: t("components.theme_switcher.dark", "Dark"),
-			icon: OutlineClearNight,
+			icon: IconMoon,
 		},
 		{
 			value: "oled",
 			label: t("components.theme_switcher.oled", "OLED"),
-			icon: OutlineClearNight,
+			icon: IconMoon,
 		},
 		{
 			value: "system",
 			label: t("components.theme_switcher.system", "System"),
-			icon: OutlineMonitor,
+			icon: IconStudioDisplay,
 		},
 	] as const;
 	const selectedTheme = themes.find((theme) => theme.value === userTheme);
@@ -1221,7 +1217,7 @@ function SettingsThemeSelect() {
 					) : (
 						t("components.theme_switcher.toggle", "Select theme")
 					)}
-					<OutlineChevronDown data-icon="inline-end" />
+					<IconChevronBottom data-icon="inline-end" />
 				</Button>
 			</PopoverTrigger>
 			<PopoverContent align="end" className="w-44 overflow-hidden p-0">
@@ -1239,7 +1235,7 @@ function SettingsThemeSelect() {
 								>
 									<theme.icon />
 									{theme.label}
-									<OutlineCheck
+									<IconCheckmark1
 										className={cn(
 											"ml-auto",
 											userTheme === theme.value ? "opacity-100" : "opacity-0",

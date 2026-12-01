@@ -1,12 +1,10 @@
 import { Link, useLocation } from "@tanstack/react-router";
-import {
-	BriefcaseBusiness,
-	FileText,
-	Images,
-	Inbox,
-	LayoutDashboard,
-	Settings,
-} from "lucide-react";
+import { IconFileText } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconFileText";
+import { IconImages2 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconImages2";
+import { IconInboxChecked } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconInboxChecked";
+import { IconLayoutDashboard } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconLayoutDashboard";
+import { IconSettingsGear1 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconSettingsGear1";
+import { IconSuitcaseWork } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconSuitcaseWork";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { localizePath, stripLocaleFromPathname } from "@/lib/i18n";
@@ -33,24 +31,24 @@ export function DashboardNavigation({
 		{
 			path: "/dashboard",
 			label: t("dashboard_workspace.overview"),
-			icon: LayoutDashboard,
+			icon: IconLayoutDashboard,
 		},
 		...(user?.roles.includes(TRoles.Artist)
 			? [
 					{
 						path: "/dashboard/commissions_requests",
 						label: t("ui.commissions_requests"),
-						icon: Inbox,
+						icon: IconInboxChecked,
 					},
 					{
 						path: "/dashboard/services",
 						label: t("ui.services"),
-						icon: BriefcaseBusiness,
+						icon: IconSuitcaseWork,
 					},
 					{
 						path: "/dashboard/forms_templates",
 						label: t("ui.forms"),
-						icon: FileText,
+						icon: IconFileText,
 					},
 				]
 			: []),
@@ -94,7 +92,7 @@ export function DashboardNavigation({
 						className="justify-start rounded-2xl"
 					>
 						<Link to={localizePath(`/user/${user.username}`, i18n.language)}>
-							<Images aria-hidden="true" />
+							<IconImages2 aria-hidden="true" />
 							{t("ui.portfolio")}
 						</Link>
 					</Button>
@@ -106,7 +104,7 @@ export function DashboardNavigation({
 					className="justify-start rounded-2xl"
 				>
 					<Link to={localizePath("/settings/profile", i18n.language)}>
-						<Settings aria-hidden="true" />
+						<IconSettingsGear1 aria-hidden="true" />
 						{t("dashboard_workspace.settings")}
 					</Link>
 				</Button>

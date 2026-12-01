@@ -1,7 +1,8 @@
 import { Typography } from "@heroui/react";
 import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
-import { OutlineArrowRight, SolidLogoText } from "@/components/icons/icons";
+import { IconArrowRight } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconArrowRight";
+import { SolidLogoText } from "@/components/icons/assets/logo/logo_text";
 import { Elevated } from "@/lib/elevated";
 import { localizePath } from "@/lib/i18n";
 
@@ -154,7 +155,7 @@ function LinkContent({ label }: { label: string }) {
 		<>
 			{label}
 
-			<OutlineArrowRight
+			<IconArrowRight
 				size={12}
 				className="-translate-x-2 -rotate-45 opacity-0 transition-all duration-150 group-focus-within:translate-x-0 group-focus-within:rotate-0 group-focus-within:opacity-100 group-hover:translate-x-0 group-hover:rotate-0 group-hover:opacity-100"
 			/>

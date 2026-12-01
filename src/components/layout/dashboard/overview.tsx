@@ -1,13 +1,11 @@
 import { Surface } from "@heroui/react";
 import { Link } from "@tanstack/react-router";
-import {
-	ArrowUpRight,
-	BriefcaseBusiness,
-	FileText,
-	Images,
-	Inbox,
-	Settings,
-} from "lucide-react";
+import { IconArrowUpRight } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconArrowUpRight";
+import { IconFileText } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconFileText";
+import { IconImages2 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconImages2";
+import { IconInboxChecked } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconInboxChecked";
+import { IconSettingsGear1 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconSettingsGear1";
+import { IconSuitcaseWork } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconSuitcaseWork";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { localizePath } from "@/lib/i18n";
@@ -32,19 +30,19 @@ export function DashboardOverviewContent({ user }: { user: TUserResponse }) {
 					title: t("ui.commissions_requests"),
 					description: t("dashboard_workspace.requests_description"),
 					path: "/dashboard/commissions_requests",
-					icon: Inbox,
+					icon: IconInboxChecked,
 				},
 				{
 					title: t("ui.services"),
 					description: t("dashboard_workspace.services_description"),
 					path: "/dashboard/services",
-					icon: BriefcaseBusiness,
+					icon: IconSuitcaseWork,
 				},
 				{
 					title: t("ui.forms"),
 					description: t("dashboard_workspace.forms_description"),
 					path: "/dashboard/forms_templates",
-					icon: FileText,
+					icon: IconFileText,
 				},
 			]
 		: [
@@ -52,7 +50,7 @@ export function DashboardOverviewContent({ user }: { user: TUserResponse }) {
 					title: t("dashboard_workspace.settings"),
 					description: t("dashboard_workspace.settings_description"),
 					path: "/settings/profile",
-					icon: Settings,
+					icon: IconSettingsGear1,
 				},
 			];
 	return (
@@ -91,7 +89,7 @@ export function DashboardOverviewContent({ user }: { user: TUserResponse }) {
 								<Link
 									to={localizePath(`/user/${user.username}`, i18n.language)}
 								>
-									<Images aria-hidden="true" />
+									<IconImages2 aria-hidden="true" />
 									{t("dashboard_workspace.open_portfolio")}
 								</Link>
 							</Button>
@@ -125,7 +123,7 @@ export function DashboardOverviewContent({ user }: { user: TUserResponse }) {
 											className="size-5 text-foreground"
 										/>
 									</div>
-									<ArrowUpRight
+									<IconArrowUpRight
 										aria-hidden="true"
 										className="size-4 text-muted-foreground"
 									/>

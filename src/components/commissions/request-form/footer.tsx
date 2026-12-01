@@ -1,4 +1,5 @@
-import { OutlineArrowLeft, OutlineCheck } from "@/components/icons/icons";
+import { IconArrowLeft } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconArrowLeft";
+import { IconCheckmark1 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconCheckmark1";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/providers/auth";
 import { useTranslation } from "react-i18next";
@@ -39,21 +40,21 @@ export function CommissionRequestFooter({
 				</span>
 				<div className="flex flex-wrap gap-x-4 gap-y-2">
 					<div className="flex items-center gap-1.5">
-						<OutlineCheck
+						<IconCheckmark1
 							size={14}
 							className="rounded-full bg-primary p-0.5 text-primary-foreground"
 						/>
 						<span>{t("ui.track_requests", "Track requests")}</span>
 					</div>
 					<div className="flex items-center gap-1.5">
-						<OutlineCheck
+						<IconCheckmark1
 							size={14}
 							className="rounded-full bg-primary p-0.5 text-primary-foreground"
 						/>
 						<span>{t("ui.follow_artists", "Follow artists")}</span>
 					</div>
 					<div className="flex items-center gap-1.5">
-						<OutlineCheck
+						<IconCheckmark1
 							size={14}
 							className="rounded-full bg-primary p-0.5 text-primary-foreground"
 						/>
@@ -65,7 +66,7 @@ export function CommissionRequestFooter({
 				{!currentUser ? (
 					<>
 						<Button variant="ghost" size="xl" onClick={onBack} type="button">
-							<OutlineArrowLeft />
+							<IconArrowLeft />
 							{t("ui.back", "Back")}
 						</Button>
 						<Button disabled size="xl" className="flex-1" type="button">
@@ -86,7 +87,7 @@ export function CommissionRequestFooter({
 				) : (
 					<>
 						<Button variant="ghost" size="xl" onClick={onBack} type="button">
-							<OutlineArrowLeft />
+							<IconArrowLeft />
 							{t("ui.back", "Back")}
 						</Button>
 						<Button

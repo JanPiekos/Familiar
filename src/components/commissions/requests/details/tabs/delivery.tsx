@@ -1,7 +1,9 @@
 import UserAvatar from "@/components/layout/profile/avatar";
 import type { TUserProfile } from "@/types/user";
 import { Surface } from "@heroui/react";
-import { ChevronDown, Star, ThumbsUp } from "lucide-react";
+import { IconChevronBottom } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconChevronBottom";
+import { IconStar } from "@central-icons-react/round-filled-radius-3-stroke-2/IconStar";
+import { IconThumbsUp } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconThumbsUp";
 import { useTranslation } from "react-i18next";
 
 export function DeliveryTab({ artist }: { artist: TUserProfile }) {
@@ -21,7 +23,7 @@ export function DeliveryTab({ artist }: { artist: TUserProfile }) {
 							<UserAvatar user={artist} />
 						</div>
 						<div className="flex items-center gap-2">
-							<ThumbsUp className="size-4 text-emerald-600 dark:text-emerald-400" />
+							<IconThumbsUp className="size-4 text-emerald-600 dark:text-emerald-400" />
 							<span className="text-sm font-semibold text-emerald-700 dark:text-emerald-400">
 								{t("ui.recommend", "Recommend")}
 							</span>
@@ -68,17 +70,17 @@ export function DeliveryTab({ artist }: { artist: TUserProfile }) {
 					<div className="mb-3 flex items-center gap-2">
 						<div className="flex items-center gap-0.5">
 							{[1, 2, 3, 4, 5].map((star) => (
-								<Star
+								<IconStar
 									key={star}
-									className="size-4 fill-amber-400 text-amber-400"
+									className="size-4 text-amber-400"
 								/>
 							))}
 						</div>
 						<span className="text-xs text-muted-foreground">
 							{t("ui.recent", "Recent")}
 						</span>
-						<button className="ml-auto text-muted-foreground hover:text-foreground">
-							<ChevronDown className="size-4" />
+						<button aria-label={t("ui.view_details")} className="ml-auto text-muted-foreground hover:text-foreground">
+							<IconChevronBottom className="size-4" />
 						</button>
 					</div>
 					<div className="mb-3 flex flex-wrap gap-1.5">

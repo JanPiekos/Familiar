@@ -1,24 +1,18 @@
 import { Surface } from "@heroui/react";
 import { Link } from "@tanstack/react-router";
-import {
-	AlertTriangle,
-	Check,
-	CircleDollarSign,
-	Download,
-	Plus,
-	X,
-} from "lucide-react";
+import { IconBubble2 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconBubble2";
+import { IconCheckmark1 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconCheckmark1";
+import { IconClock3OClock } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconClock3OClock";
+import { IconCrossLarge } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconCrossLarge";
+import { IconDollar } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconDollar";
+import { IconExclamationTriangle } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconExclamationTriangle";
+import { IconFileZip } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconFileZip";
+import { IconImport } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconImport";
+import { IconPlusLarge } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconPlusLarge";
+import { IconQuestionmarkCircle } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconQuestionmarkCircle";
+import { IconSparklesThree } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconSparklesThree";
 import { useMemo, useState, type ElementType, type ReactNode } from "react";
 import { MarkdownDisplay } from "@/components/ui/markdown-display";
-import {
-	OutlineAI,
-	OutlineChat,
-	OutlineCheck,
-	OutlineClock03,
-	OutlineClose,
-	OutlineFileArchive,
-	OutlineQestionMarkCrFr,
-} from "@/components/icons/icons";
 import {
 	TabSelector,
 	type TabItem,
@@ -200,7 +194,7 @@ function getOverviewStatus({
 }): OverviewStatus {
 	if (isCancelled) {
 		return {
-			icon: OutlineClose,
+			icon: IconCrossLarge,
 			tone: "danger",
 			title: appI18n.t("ui.request_cancelled", "Request cancelled"),
 			description: appI18n.t(
@@ -212,7 +206,7 @@ function getOverviewStatus({
 
 	if (shouldShowPayButton) {
 		return {
-			icon: CircleDollarSign,
+			icon: IconDollar,
 			tone: "warning",
 			title: appI18n.t("ui.payment_required", "Payment required"),
 			description:
@@ -230,7 +224,7 @@ function getOverviewStatus({
 
 	if (requestStatus === TCommissionRequestStatus.Pending) {
 		return {
-			icon: OutlineClock03,
+			icon: IconClock3OClock,
 			tone: "default",
 			title:
 				viewType === "artist"
@@ -261,7 +255,7 @@ function getOverviewStatus({
 
 	if (requestStatus === TCommissionRequestStatus.Accepted) {
 		return {
-			icon: OutlineCheck,
+			icon: IconCheckmark1,
 			tone: "success",
 			title: appI18n.t("ui.accepted", "Accepted"),
 			description:
@@ -286,7 +280,7 @@ function getOverviewStatus({
 
 	if (requestStatus === TCommissionRequestStatus.In_Progress) {
 		return {
-			icon: OutlineAI,
+			icon: IconSparklesThree,
 			tone: "accent",
 			title: appI18n.t("ui.work_in_progress", "Work in progress"),
 			description:
@@ -311,7 +305,7 @@ function getOverviewStatus({
 
 	if (requestStatus === TCommissionRequestStatus.Delivered) {
 		return {
-			icon: OutlineCheck,
+			icon: IconCheckmark1,
 			tone: "accent",
 			title:
 				viewType === "artist"
@@ -331,7 +325,7 @@ function getOverviewStatus({
 	}
 
 	return {
-		icon: OutlineClock03,
+		icon: IconClock3OClock,
 		tone: "default",
 		title: appI18n.t("ui.request_updated", "Request updated"),
 		description: appI18n.t(
@@ -517,16 +511,17 @@ function ModalTabs({
 			/>
 			<div className="flex items-center gap-2">
 				<Button disabled variant="ghost">
-					<OutlineQestionMarkCrFr />
+					<IconQuestionmarkCircle />
 					{t("ui.help", "Help")}
 				</Button>
 				<Button
+					aria-label={t("ui.close")}
 					variant="ghost"
 					size="icon"
 					className="hidden lg:flex"
 					onClick={() => onOpenChange(false)}
 				>
-					<OutlineClose />
+					<IconCrossLarge />
 				</Button>
 			</div>
 		</div>
@@ -714,7 +709,7 @@ function ArchiveRequestButton() {
 				// TODO: handle archive
 			}}
 		>
-			<OutlineFileArchive className="size-4" />
+			<IconFileZip className="size-4" />
 			{t("ui.hold_to_archive", "Hold to archive")}
 		</Button>
 	);
@@ -779,8 +774,10 @@ function UnknownSidebarUser({ viewType }: { viewType: ViewType }) {
 }
 
 function ChatButton() {
+	const { t } = useTranslation();
 	return (
 		<Button
+			aria-label={t("ui.open_chat")}
 			disabled
 			variant="secondary"
 			size="icon-lg"
@@ -791,7 +788,7 @@ function ChatButton() {
 				// TODO: handle chat
 			}}
 		>
-			<OutlineChat />
+			<IconBubble2 />
 		</Button>
 	);
 }
@@ -931,9 +928,9 @@ function AllowedUseItem({ item }: { item: (typeof ALLOWED_USES)[number] }) {
 	return (
 		<div className="flex items-center gap-3">
 			{item.allowed ? (
-				<Check className="size-4 text-emerald-600 dark:text-emerald-400" />
+				<IconCheckmark1 className="size-4 text-emerald-600 dark:text-emerald-400" />
 			) : (
-				<X className="size-4 text-muted-foreground" />
+				<IconCrossLarge className="size-4 text-muted-foreground" />
 			)}
 			<span
 				className={cn(
@@ -997,7 +994,7 @@ function DeliveryFileRow({
 				})}
 				className="flex size-9 items-center justify-center rounded-xl border border-border/70 bg-background text-muted-foreground shadow-sm hover:bg-muted hover:text-primary"
 			>
-				<Download className="size-4" />
+				<IconImport className="size-4" />
 			</button>
 		</div>
 	);
@@ -1066,7 +1063,7 @@ function VerifiedMediaThumb({
 			/>
 			{index === 0 && (
 				<div className="absolute left-1.5 top-1.5 flex size-5 items-center justify-center rounded-full bg-emerald-500">
-					<Check className="size-3 text-white" />
+					<IconCheckmark1 className="size-3 text-white" />
 				</div>
 			)}
 		</div>
@@ -1109,7 +1106,7 @@ function VerifiedMediaWarning({ viewType }: { viewType: ViewType }) {
 	const { t } = useTranslation();
 	return (
 		<div className="mb-4 flex items-center gap-2 rounded-2xl border border-amber-500/20 bg-amber-500/10 px-4 py-3">
-			<AlertTriangle className="size-4 text-amber-600 dark:text-amber-400" />
+			<IconExclamationTriangle className="size-4 text-amber-600 dark:text-amber-400" />
 			<span className="text-xs text-amber-700 dark:text-amber-400">
 				{viewType === "artist"
 					? t(
@@ -1139,7 +1136,7 @@ function TaggedCharactersCard() {
 				type="button"
 				className="flex items-center gap-2 rounded-xl border border-border/70 bg-background px-4 py-2.5 text-sm font-medium text-primary shadow-sm transition-colors hover:bg-muted"
 			>
-				<Plus className="size-4" />
+				<IconPlusLarge className="size-4" />
 				{t("ui.add", "Add")}
 			</button>
 			<p className="mt-4 text-[11px] text-muted-foreground">

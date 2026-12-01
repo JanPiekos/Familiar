@@ -1,12 +1,10 @@
 import { Skeleton as BoneyardSkeleton } from "boneyard-js/react";
 import type { TFunction } from "i18next";
-import {
-	CircleAlert,
-	Inbox,
-	type LucideIcon,
-	MessageCircle,
-	Search,
-} from "lucide-react";
+import type { IconComponent } from "@/components/icons/icons-props";
+import { IconBubble2 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconBubble2";
+import { IconExclamationCircle } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconExclamationCircle";
+import { IconInboxChecked } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconInboxChecked";
+import { IconMagnifyingGlass } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconMagnifyingGlass";
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { EmptyPage } from "@/components/layout/empty-page";
@@ -103,7 +101,7 @@ function SidebarConversationScroller({
 	conversations: ChatSidebarConversation[];
 	emptyDescription: string;
 	emptyTitle: string;
-	emptyIcon: LucideIcon;
+	emptyIcon: IconComponent;
 	error: Error | null;
 	isPending: boolean;
 	onSelectConversation: (conversationId: string) => void;
@@ -150,7 +148,7 @@ function SidebarConversationScroller({
 								"ui.could_not_load_conversations",
 								"Could not load conversations.",
 							)}
-							icon={CircleAlert}
+							icon={IconExclamationCircle}
 							description={t(
 								"ui.check_console_for_more_details",
 								"Check console for more details.",
@@ -258,7 +256,7 @@ export function ChatSidebar({
 				<div className="flex flex-col gap-3 p-3 pb-0">
 					<InputGroup className="h-11 rounded-xl">
 						<InputGroupAddon align="inline-start">
-							<Search />
+							<IconMagnifyingGlass />
 						</InputGroupAddon>
 
 						<InputGroupInput
@@ -304,7 +302,7 @@ export function ChatSidebar({
 						activeConversationId={activeConversationId}
 						conversations={filteredDirectConversations}
 						emptyTitle={directEmptyState.title}
-						emptyIcon={searchQuery.trim() ? Search : MessageCircle}
+						emptyIcon={searchQuery.trim() ? IconMagnifyingGlass : IconBubble2}
 						emptyDescription={directEmptyState.description}
 						error={error}
 						isPending={isPending}
@@ -320,7 +318,7 @@ export function ChatSidebar({
 						activeConversationId={activeConversationId}
 						conversations={filteredRequestConversations}
 						emptyTitle={requestEmptyState.title}
-						emptyIcon={searchQuery.trim() ? Search : Inbox}
+						emptyIcon={searchQuery.trim() ? IconMagnifyingGlass : IconInboxChecked}
 						emptyDescription={requestEmptyState.description}
 						error={error}
 						isPending={isPending}

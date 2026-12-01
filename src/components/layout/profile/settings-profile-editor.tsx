@@ -16,7 +16,8 @@ import {
 import { PROFILE_COVER_CLASS_NAME } from "@/lib/image-crop";
 import { cn } from "@/lib/utils";
 import { profileSettingsSchema } from "@/schemas/user/profile";
-import { OutlineAt, OutlineUser } from "@/components/icons/icons";
+import { IconAt } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconAt";
+import { IconUser } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconUser";
 import type { ProfileEditorValues } from "@/components/layout/profile/profile-editor";
 import UserAvatar from "@/components/layout/profile/avatar";
 import { ProfileImageMenu } from "./profile-image-menu";
@@ -275,7 +276,7 @@ export function SettingsProfileEditor({
 															</FieldLabel>
 															<InputGroup>
 																<InputGroupAddon>
-																	<OutlineUser />
+																	<IconUser />
 																</InputGroupAddon>
 																<InputGroupInput
 																	disabled
@@ -316,7 +317,7 @@ export function SettingsProfileEditor({
 															</FieldLabel>
 															<InputGroup>
 																<InputGroupAddon>
-																	<OutlineAt />
+																	<IconAt />
 																</InputGroupAddon>
 																<InputGroupInput
 																	disabled

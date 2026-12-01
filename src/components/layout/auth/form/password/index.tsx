@@ -1,4 +1,6 @@
-import { Eye, EyeOff, LockKeyhole } from "lucide-react";
+import { IconEyeOpen } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconEyeOpen";
+import { IconEyeSlash } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconEyeSlash";
+import { IconLock } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconLock";
 import { type FormEvent, useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
@@ -115,7 +117,7 @@ export function PasswordUpdateForm({
 						</label>
 						<InputGroup>
 							<InputGroupAddon>
-								<LockKeyhole aria-hidden="true" />
+								<IconLock aria-hidden="true" />
 							</InputGroupAddon>
 							<InputGroupInput
 								id={`${id}-${name}`}
@@ -147,9 +149,9 @@ export function PasswordUpdateForm({
 									}
 								>
 									{visible[name] ? (
-										<EyeOff aria-hidden="true" />
+										<IconEyeSlash aria-hidden="true" />
 									) : (
-										<Eye aria-hidden="true" />
+										<IconEyeOpen aria-hidden="true" />
 									)}
 								</InputGroupButton>
 							</InputGroupAddon>

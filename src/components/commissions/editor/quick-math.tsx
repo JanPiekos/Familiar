@@ -1,4 +1,4 @@
-import { OutlineReceipt } from "@/components/icons/icons";
+import { IconReceiptBill } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconReceiptBill";
 import { cn } from "@/lib/utils";
 import { useTranslation } from "react-i18next";
 
@@ -38,7 +38,7 @@ export function QuickMath({
 			)}
 		>
 			<div className="mb-6 flex items-center gap-2 text-muted-foreground">
-				<OutlineReceipt className="size-5" />
+				<IconReceiptBill className="size-5" />
 				<h3 className="font-semibold">{t("ui.quick_math", "Quick math")}</h3>
 				<span className="ml-auto text-xs opacity-70">
 					{t("ui.internal_reference_use_only", "Internal reference use only")}

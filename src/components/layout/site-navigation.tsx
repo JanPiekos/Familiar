@@ -1,8 +1,11 @@
 import { Link, useLocation } from "@tanstack/react-router";
-import { FileText, ListChecks, Settings } from "lucide-react";
+import { IconChecklist } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconChecklist";
+import { IconFileText } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconFileText";
+import { IconHome as FilledIconHome } from "@central-icons-react/round-filled-radius-3-stroke-2/IconHome";
+import { IconHome } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconHome";
+import { IconSettingsGear1 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconSettingsGear1";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { OutlineHome, SolidHome } from "@/components/icons/icons";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { localizePath, stripLocaleFromPathname } from "@/lib/i18n";
@@ -31,9 +34,9 @@ export function SiteNavigationLinks({
 			path: "/",
 			label: t("header.navigation.home", "Home"),
 			icon: isActive("/") ? (
-				<SolidHome aria-hidden="true" />
+				<FilledIconHome aria-hidden="true" />
 			) : (
-				<OutlineHome aria-hidden="true" />
+				<IconHome aria-hidden="true" />
 			),
 		},
 	];
@@ -41,23 +44,23 @@ export function SiteNavigationLinks({
 		primary.push({
 			path: "/my-requests",
 			label: t("ui.requests", "Requests"),
-			icon: <ListChecks aria-hidden="true" />,
+			icon: <IconChecklist aria-hidden="true" />,
 		});
 	const dashboard: NavigationItem[] = [
 		{
 			path: "/dashboard/commissions_requests",
 			label: t("ui.commissions_requests", "Commissions Requests"),
-			icon: <ListChecks aria-hidden="true" />,
+			icon: <IconChecklist aria-hidden="true" />,
 		},
 		{
 			path: "/dashboard/services",
 			label: t("ui.services", "Services"),
-			icon: <Settings aria-hidden="true" />,
+			icon: <IconSettingsGear1 aria-hidden="true" />,
 		},
 		{
 			path: "/dashboard/forms_templates",
 			label: t("ui.forms", "Forms"),
-			icon: <FileText aria-hidden="true" />,
+			icon: <IconFileText aria-hidden="true" />,
 		},
 	];
 	const renderLinks = (items: NavigationItem[]) =>

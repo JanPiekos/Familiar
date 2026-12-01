@@ -1,4 +1,4 @@
-import { FileTextIcon } from "lucide-react";
+import { IconFileText } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconFileText";
 import { type SyntheticEvent, useState } from "react";
 import type { TChatMessageAttachment } from "@/api/chat/chat-types";
 import { Bubble, BubbleContent } from "@/components/ui/bubble";
@@ -55,7 +55,7 @@ export function MessageAttachmentBubble({
 					<Bubble align={align} variant={isMine ? "default" : "secondary"}>
 						<BubbleContent className="flex min-w-64 items-center gap-3 p-3">
 							<div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-background/60 text-muted-foreground ring-1 ring-border">
-								<FileTextIcon className="size-5" />
+								<IconFileText className="size-5" />
 							</div>
 
 							<div className="min-w-0 flex-1">

@@ -1,27 +1,21 @@
 import { useQueryClient } from "@tanstack/react-query";
-import {
-	AlertTriangle,
-	ArrowLeft,
-	Check,
-	ChevronLeft,
-	ChevronRight,
-	Eye,
-	FileImage,
-	FileText,
-	Globe,
-	ImageIcon,
-	Loader2,
-	Plus,
-	Trash2,
-	Type,
-} from "lucide-react";
+import { IconArrowLeft } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconArrowLeft";
+import { IconCheckmark1 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconCheckmark1";
+import { IconChevronLeft } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconChevronLeft";
+import { IconChevronRight } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconChevronRight";
+import { IconCrossLarge } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconCrossLarge";
+import { IconExclamationTriangle } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconExclamationTriangle";
+import { IconEyeOpen } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconEyeOpen";
+import { IconFileJpg } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconFileJpg";
+import { IconFileText } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconFileText";
+import { IconGlobe } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconGlobe";
+import { IconImages1 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconImages1";
+import { IconLoadingCircle } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconLoadingCircle";
+import { IconPlusLarge } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconPlusLarge";
+import { IconText1 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconText1";
+import { IconTrashCan } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconTrashCan";
 import { useEffect, useMemo, useReducer, useRef, useState } from "react";
 import { toast } from "sonner";
-import {
-	OutlineChevronRight,
-	OutlineClose,
-	OutlineTrash,
-} from "@/components/icons/icons";
 import CurrencySelect from "@/components/layout/select/currency";
 import {
 	Stepper,
@@ -150,7 +144,7 @@ const NAV_ITEMS: Array<{
 				"Title, pricing, category & forms",
 			);
 		},
-		icon: FileText,
+		icon: IconFileText,
 	},
 	{
 		key: "media",
@@ -160,7 +154,7 @@ const NAV_ITEMS: Array<{
 		get description() {
 			return appI18n.t("ui.showcase_your_work", "Showcase your work");
 		},
-		icon: ImageIcon,
+		icon: IconImages1,
 	},
 	{
 		key: "review",
@@ -170,7 +164,7 @@ const NAV_ITEMS: Array<{
 		get description() {
 			return appI18n.t("ui.review_and_publish", "Review and publish");
 		},
-		icon: Eye,
+		icon: IconEyeOpen,
 	},
 ];
 
@@ -414,7 +408,7 @@ function CommissionFormSidebar({
 						size={"lg"}
 						className="w-full"
 					>
-						<OutlineTrash />
+						<IconTrashCan />
 						{t("ui.delete_commission", "Delete commission")}
 					</Button>
 				)}
@@ -445,7 +439,7 @@ function MediaCard({
 				/>
 			) : (
 				<div className="flex h-full w-full items-center justify-center bg-muted">
-					<FileImage className="size-8 text-muted-foreground opacity-50" />
+					<IconFileJpg className="size-8 text-muted-foreground opacity-50" />
 				</div>
 			)}
 
@@ -460,6 +454,7 @@ function MediaCard({
 			{/* Actions */}
 			<div className="absolute right-2 top-2 flex gap-1 opacity-0 transition-opacity group-hover:opacity-100">
 				<button
+					aria-label={t("ui.remove_attachment")}
 					type="button"
 					disabled={disabled}
 					onClick={(e) => {
@@ -468,7 +463,7 @@ function MediaCard({
 					}}
 					className="flex size-7 items-center justify-center rounded-md bg-destructive/80 text-white backdrop-blur-md transition-colors hover:bg-destructive disabled:opacity-50"
 				>
-					<Trash2 className="size-3.5" />
+					<IconTrashCan className="size-3.5" />
 				</button>
 			</div>
 
@@ -910,8 +905,8 @@ export function CommissionForm({
 					onValueChange={(v) => patchState({ activeTab: NAV_ITEMS[v - 1].key })}
 					orientation="vertical"
 					indicators={{
-						completed: <Check className="size-3.5" />,
-						loading: <Loader2 className="size-3.5 animate-spin" />,
+						completed: <IconCheckmark1 className="size-3.5" />,
+						loading: <IconLoadingCircle className="size-3.5 animate-spin" />,
 					}}
 					className="flex flex-1 overflow-hidden w-full flex-row"
 				>
@@ -946,7 +941,7 @@ export function CommissionForm({
 									aria-label={t("ui.close", "Close")}
 									disabled={isBusy}
 								>
-									<OutlineClose />
+									<IconCrossLarge />
 								</Button>
 							</div>
 						</header>
@@ -963,7 +958,7 @@ export function CommissionForm({
 													</Label>
 													<InputGroup>
 														<InputGroupAddon>
-															<Type className="size-4" />
+															<IconText1 className="size-4" />
 														</InputGroupAddon>
 														<InputGroupInput
 															id="commission-title"
@@ -1004,7 +999,7 @@ export function CommissionForm({
 																	{selectedCategoryLabel ||
 																		t("ui.select_category", "Select category")}
 																</span>
-																<OutlineChevronRight className="rotate-90 text-muted-foreground" />
+																<IconChevronRight className="rotate-90 text-muted-foreground" />
 															</Button>
 														</PopoverTrigger>
 														<PopoverContent
@@ -1044,7 +1039,7 @@ export function CommissionForm({
 																				}
 																				className="cursor-pointer font-medium text-muted-foreground"
 																			>
-																				<ChevronLeft className="mr-2 size-4" />
+																				<IconChevronLeft className="mr-2 size-4" />
 																				{activeCategoryLabel
 																					? t("ui.back_from_value0", {
 																							defaultValue:
@@ -1083,7 +1078,7 @@ export function CommissionForm({
 																					</span>
 																				</div>
 																				<div className="ml-2 flex items-center gap-1">
-																					<Check
+																					<IconCheckmark1
 																						className={cn(
 																							"size-4",
 																							state.categoryId ===
@@ -1140,7 +1135,7 @@ export function CommissionForm({
 																						</span>
 																					</div>
 																					<div className="ml-2 flex items-center gap-1">
-																						<Check
+																						<IconCheckmark1
 																							className={cn(
 																								"size-4",
 																								selected
@@ -1149,7 +1144,7 @@ export function CommissionForm({
 																							)}
 																						/>
 																						{option.children.length > 0 ? (
-																							<ChevronRight className="size-4 text-muted-foreground" />
+																							<IconChevronRight className="size-4 text-muted-foreground" />
 																						) : null}
 																					</div>
 																				</CommandItem>
@@ -1227,7 +1222,7 @@ export function CommissionForm({
 
 												{isTemplatesPending ? (
 													<div className="flex items-center justify-center p-4">
-														<Loader2 className="size-5 animate-spin text-muted-foreground" />
+														<IconLoadingCircle className="size-5 animate-spin text-muted-foreground" />
 													</div>
 												) : (
 													<Select
@@ -1353,7 +1348,7 @@ export function CommissionForm({
 									<div className="flex flex-col gap-6">
 										<div className="flex items-start gap-3 rounded-xl border border-sky-500/20 bg-sky-500/5 p-4">
 											<div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-sky-500/15">
-												<ImageIcon className="size-4 text-sky-600 dark:text-sky-400" />
+												<IconImages1 className="size-4 text-sky-600 dark:text-sky-400" />
 											</div>
 											<div>
 												<h4 className="text-sm font-medium text-sky-700 dark:text-sky-100">
@@ -1390,7 +1385,7 @@ export function CommissionForm({
 													}}
 												/>
 												<div className="flex size-12 items-center justify-center rounded-2xl border bg-background">
-													<FileImage className="size-5 text-muted-foreground" />
+													<IconFileJpg className="size-5 text-muted-foreground" />
 												</div>
 												<div>
 													<p className="font-medium text-sm">
@@ -1449,7 +1444,7 @@ export function CommissionForm({
 																event.currentTarget.value = "";
 															}}
 														/>
-														<Plus className="mb-1 size-5" />
+														<IconPlusLarge className="mb-1 size-5" />
 														<span className="text-xs">
 															{t("ui.add_more", "Add more")}
 														</span>
@@ -1552,7 +1547,7 @@ export function CommissionForm({
 															)}
 														>
 															{item.done ? (
-																<Check className="size-3" />
+																<IconCheckmark1 className="size-3" />
 															) : (
 																<div className="size-1.5 rounded-full bg-muted-foreground/50" />
 															)}
@@ -1573,7 +1568,7 @@ export function CommissionForm({
 										</div>
 
 										<div className="flex items-start gap-3 rounded-xl bg-warning/10 p-4">
-											<AlertTriangle className="mt-0.5 size-4 shrink-0 text-warning" />
+											<IconExclamationTriangle className="mt-0.5 size-4 shrink-0 text-warning" />
 											<div>
 												<p className="font-medium text-sm text-warning">
 													{t(
@@ -1601,7 +1596,7 @@ export function CommissionForm({
 								onClick={goPrev}
 								disabled={currentStepIndex === 0 || isBusy}
 							>
-								<ArrowLeft className="size-4" />
+								<IconArrowLeft className="size-4" />
 								{t("ui.back", "Back")}
 							</Button>
 
@@ -1613,7 +1608,7 @@ export function CommissionForm({
 									disabled={isBusy}
 								>
 									{t("ui.continue", "Continue")}
-									<ChevronRight />
+									<IconChevronRight />
 								</Button>
 							) : (
 								<Button
@@ -1623,7 +1618,7 @@ export function CommissionForm({
 									onClick={handleSubmit}
 									disabled={!canPublish || isBusy}
 								>
-									{isBusy ? <Loader2 className="animate-spin" /> : <Globe />}
+									{isBusy ? <IconLoadingCircle className="animate-spin" /> : <IconGlobe />}
 									{isEditMode
 										? t("ui.save_changes", "Save changes")
 										: t("ui.publish_commission", "Publish commission")}

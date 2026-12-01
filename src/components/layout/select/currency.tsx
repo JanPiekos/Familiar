@@ -1,9 +1,7 @@
 import React from "react";
 import { useTranslation } from "react-i18next";
-import {
-	OutlineCheck,
-	OutlineChevronDown,
-} from "@/components/icons/icons";
+import { IconCheckmark1 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconCheckmark1";
+import { IconChevronBottom } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconChevronBottom";
 import { Button } from "@/components/ui/button";
 import {
 	Command,
@@ -300,7 +298,7 @@ export default function CurrencySelect({
 					>
 						{selectedCurrency.name} ({selectedCurrency.symbol})
 					</span>
-					<OutlineChevronDown data-icon="inline-end" />
+					<IconChevronBottom data-icon="inline-end" />
 				</Button>
 			</PopoverTrigger>
 			<PopoverContent
@@ -348,7 +346,7 @@ export default function CurrencySelect({
 										<span className="min-w-0 truncate text-muted-foreground">
 											{currency.name} ({currency.symbol})
 										</span>
-										<OutlineCheck
+										<IconCheckmark1
 											className={cn(
 												"ml-auto",
 												selected ? "opacity-100" : "opacity-0",

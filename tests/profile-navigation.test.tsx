@@ -8,7 +8,7 @@ import {
 	RouterProvider,
 	Outlet,
 } from "@tanstack/react-router";
-vi.mock("@/components/icons/icons", () => ({ OutlineUser: () => null }));
+
 vi.mock("@/components/layout/empty-page", () => ({ EmptyPage: () => null }));
 vi.mock("@/components/layout/profile/facehash-favicon", () => ({
 	FacehashFavicon: () => null,

@@ -1,7 +1,10 @@
 import { ScrollShadow, Typography } from "@heroui/react";
-import { Download, MessageCircle, Tag } from "lucide-react";
+import { IconBubble2 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconBubble2";
+import { IconCrossLarge } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconCrossLarge";
+import { IconImport } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconImport";
+import { IconStar } from "@central-icons-react/round-filled-radius-3-stroke-2/IconStar";
+import { IconTag } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconTag";
 import { useTranslation } from "react-i18next";
-import { OutlineChat, OutlineClose, SolidStar } from "@/components/icons/icons";
 import { EmptyPage } from "@/components/layout/empty-page";
 import User from "@/components/layout/profile/user";
 import { Badge } from "@/components/ui/badge";
@@ -143,7 +146,7 @@ export function ShopItemModal({
 										variant="secondary"
 										className="bg-fuchsia-100 text-fuchsia-600 dark:bg-fuchsia-950/50 dark:text-fuchsia-400 hover:bg-fuchsia-100 dark:hover:bg-fuchsia-950/50 px-2 py-0.5 w-fit"
 									>
-										<Tag className="size-3 mr-1" />
+										<IconTag className="size-3 mr-1" />
 										{item.discountPct}
 										{t("ui.off", "% off")}
 									</Badge>
@@ -153,7 +156,7 @@ export function ShopItemModal({
 
 								<div className="flex items-center gap-4 text-sm font-medium text-muted-foreground">
 									<div className="flex items-center gap-1">
-										<SolidStar className="size-4 text-yellow-500 fill-yellow-500" />
+										<IconStar className="size-4 text-yellow-500" />
 										<Typography.Paragraph size={"sm"}>
 											{item.rating.toFixed(1)}
 										</Typography.Paragraph>
@@ -162,7 +165,7 @@ export function ShopItemModal({
 										</Typography.Paragraph>
 									</div>
 									<div className="flex items-center gap-1.5">
-										<Tag className="size-4" />
+										<IconTag className="size-4" />
 										<Typography.Paragraph
 											size={"sm"}
 											className="text-muted-foreground"
@@ -200,13 +203,13 @@ export function ShopItemModal({
 											variant="secondary"
 											className="bg-transparent border-none text-fuchsia-500 p-0 font-bold"
 										>
-											<Tag className="size-4 mr-1.5" />
+											<IconTag className="size-4 mr-1.5" />
 											{t("ui.was", "Was")} {item.currencyCode}{" "}
 											{item.originalPrice?.toFixed(2)} ({item.discountPct}
 											{t("ui.off_1a3fb5", "% off)")}
 										</Badge>
 										<div className="flex items-center gap-1.5 text-muted-foreground ml-2">
-											<MessageCircle className="size-4" />
+											<IconBubble2 className="size-4" />
 											<span>
 												{item.author.username} {t("ui.suggests", "suggests")}{" "}
 												{item.currencyCode} {item.price.toFixed(2)}
@@ -266,7 +269,7 @@ export function ShopItemModal({
 									</Field>
 
 									<Field orientation="horizontal" className="items-start">
-										<OutlineClose
+										<IconCrossLarge
 											size={16}
 											className="cursor-not-allowed text-muted-foreground/70"
 										/>
@@ -296,7 +299,7 @@ export function ShopItemModal({
 								className="flex items-start gap-4 p-4 rounded-2xl"
 							>
 								<div className="p-2 rounded-full bg-blue-100 text-blue-600 dark:bg-blue-900/30 dark:text-blue-400">
-									<Download className="size-5" />
+									<IconImport className="size-5" />
 								</div>
 								<div className="flex flex-col gap-1 flex-1">
 									<h4 className="font-semibold">
@@ -353,12 +356,13 @@ export function ShopItemModal({
 										{t("ui.buy_now", "Buy now")}
 									</Button>
 									<Button
+										aria-label={t("ui.open_chat")}
 										disabled
 										size="icon-xl"
 										variant="secondary"
 										className="shrink-0"
 									>
-										<OutlineChat />
+										<IconBubble2 />
 									</Button>
 								</div>
 								<Button

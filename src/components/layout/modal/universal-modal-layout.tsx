@@ -1,12 +1,10 @@
 import { Dialog as DialogPrimitive } from "radix-ui";
 import type { MouseEvent, ReactNode } from "react";
 import { useCallback, useRef, useState } from "react";
-import {
-	OutlineBookmark,
-	OutlineClose,
-	OutlineMore,
-	SolidBookmark,
-} from "@/components/icons/icons";
+import { IconBookmark as FilledIconBookmark } from "@central-icons-react/round-filled-radius-3-stroke-2/IconBookmark";
+import { IconBookmark } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconBookmark";
+import { IconCrossLarge } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconCrossLarge";
+import { IconDotGrid1x3Horizontal } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconDotGrid1x3Horizontal";
 import { useLocalAction } from "@/components/layout/feed/ctas";
 import { Button } from "@/components/ui/button";
 import {
@@ -152,7 +150,7 @@ export function UniversalModalLayout({
 					aria-label={t("ui.more_options", "More options")}
 					className="rounded-full"
 				>
-					<OutlineMore />
+					<IconDotGrid1x3Horizontal />
 				</Button>
 			</DropdownMenuTrigger>
 
@@ -184,7 +182,7 @@ export function UniversalModalLayout({
 								className="rounded-full"
 								onClick={() => onOpenChange(false)}
 							>
-								<OutlineClose />
+								<IconCrossLarge />
 							</Button>
 
 							<div className="min-w-0 flex-1 px-2">{detailsHeaderContent}</div>
@@ -206,7 +204,7 @@ export function UniversalModalLayout({
 										)}
 										onClick={handleBookmarkClick}
 									>
-										{bookmarked ? <SolidBookmark /> : <OutlineBookmark />}
+										{bookmarked ? <FilledIconBookmark /> : <IconBookmark />}
 									</Button>
 								)}
 
@@ -253,7 +251,7 @@ export function UniversalModalLayout({
 					className="fixed right-4 top-4 z-60 rounded-full text-white hover:bg-white/15 hover:text-white"
 					onClick={() => onOpenChange(false)}
 				>
-					<OutlineClose className="size-7" />
+					<IconCrossLarge className="size-7" />
 				</Button>
 			</DialogPrimitive.Portal>
 
@@ -345,7 +343,7 @@ export function UniversalModalLayout({
 										)}
 										onClick={handleBookmarkClick}
 									>
-										{bookmarked ? <SolidBookmark /> : <OutlineBookmark />}
+										{bookmarked ? <FilledIconBookmark /> : <IconBookmark />}
 									</Button>
 								)}
 

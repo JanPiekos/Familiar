@@ -9,7 +9,7 @@ import {
 import type * as React from "react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { OutlineChevronDown } from "../icons/icons";
+import { IconChevronBottom } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconChevronBottom";
 import { useTranslation } from "react-i18next";
 
 function MessageScrollerProvider(
@@ -108,7 +108,7 @@ function MessageScrollerButton({
 		>
 			{children ?? (
 				<>
-					<OutlineChevronDown />
+					<IconChevronBottom />
 					<span className="sr-only">
 						{direction === "end"
 							? t("ui.scroll_to_end", "Scroll to end")

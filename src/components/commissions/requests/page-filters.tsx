@@ -1,10 +1,11 @@
-import { CalendarIcon, CreditCard, Flag, ListFilterIcon } from "lucide-react";
+import { IconCalendarDays } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconCalendarDays";
+import { IconCheckmark1 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconCheckmark1";
+import { IconClock3OClock } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconClock3OClock";
+import { IconCreditCard1 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconCreditCard1";
+import { IconCrossLarge } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconCrossLarge";
+import { IconFlag1 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconFlag1";
+import { IconSettingsSliderThree } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconSettingsSliderThree";
 import { useMemo } from "react";
-import {
-	OutlineCheck,
-	OutlineClock03,
-	OutlineClose,
-} from "@/components/icons/icons";
 import type { FilterGroup } from "@/components/layout/filter-bar";
 import {
 	getPaymentFilterValue,
@@ -24,7 +25,7 @@ export function useMyRequestFilterGroups() {
 				id: "status",
 				label: t("ui.status", "Status"),
 				type: "select",
-				icon: ListFilterIcon,
+				icon: IconSettingsSliderThree,
 				getItemValue: (request) => request.status,
 				options: [
 					{
@@ -57,28 +58,28 @@ export function useMyRequestFilterGroups() {
 				id: "payment",
 				label: t("ui.payment", "Payment"),
 				type: "select",
-				icon: CreditCard,
+				icon: IconCreditCard1,
 				getItemValue: (request) => getPaymentFilterValue(request),
 				options: [
 					{
 						id: TPaymentStatus.Pending,
 						label: t("ui.pending", "Pending"),
-						icon: OutlineClock03,
+						icon: IconClock3OClock,
 					},
 					{
 						id: TPaymentStatus.Completed,
 						label: t("ui.paid", "Paid"),
-						icon: OutlineCheck,
+						icon: IconCheckmark1,
 					},
 					{
 						id: TPaymentStatus.Failed,
 						label: t("ui.failed", "Failed"),
-						icon: OutlineClose,
+						icon: IconCrossLarge,
 					},
 					{
 						id: TPaymentStatus.Refunded,
 						label: t("ui.refunded", "Refunded"),
-						icon: OutlineClose,
+						icon: IconCrossLarge,
 					},
 				],
 			},
@@ -86,7 +87,7 @@ export function useMyRequestFilterGroups() {
 				id: "timeline",
 				label: t("ui.timeline", "Timeline"),
 				type: "select",
-				icon: Flag,
+				icon: IconFlag1,
 				getItemValue: (request) => getRequestTimelineFilterValue(request),
 				options: [
 					{
@@ -104,7 +105,7 @@ export function useMyRequestFilterGroups() {
 				id: "submittedDate",
 				label: t("ui.submitted_date", "Submitted date"),
 				type: "date",
-				icon: CalendarIcon,
+				icon: IconCalendarDays,
 				getItemValue: (request) => new Date(request.createdAt),
 			},
 		],

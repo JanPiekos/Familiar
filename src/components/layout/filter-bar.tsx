@@ -1,5 +1,5 @@
 import { ScrollShadow } from "@heroui/react";
-import { Search } from "lucide-react";
+import { IconMagnifyingGlass } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconMagnifyingGlass";
 import type React from "react";
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
@@ -582,7 +582,7 @@ export function FilterBar<TData>({
 				<div className="min-w-32 flex-1">
 					<InputGroup className="h-11 w-full lg:h-10">
 						<InputGroupAddon>
-							<Search className="mt-0! size-5" />
+							<IconMagnifyingGlass className="mt-0! size-5" />
 						</InputGroupAddon>
 						<InputGroupInput
 							className="h-full text-base md:text-base"

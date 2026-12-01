@@ -1,4 +1,4 @@
-import { Check } from "lucide-react";
+import { IconCheckmark1 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconCheckmark1";
 import {
 	Stepper,
 	StepperIndicator,
@@ -93,7 +93,7 @@ export function RequestStatusStepper({
 										className="group flex shrink-0 flex-col items-center gap-1"
 									>
 										<StepperIndicator>
-											{isCompleted ? <Check className="size-3" /> : stepNumber}
+											{isCompleted ? <IconCheckmark1 className="size-3" /> : stepNumber}
 										</StepperIndicator>
 
 										<StepperTitle className="text-[11px]">

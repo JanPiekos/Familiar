@@ -7,7 +7,7 @@ import {
 	waitFor,
 } from "@testing-library/react";
 import { createInstance } from "i18next";
-import { Tag } from "lucide-react";
+import { IconTag } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconTag";
 import { useState } from "react";
 import { I18nextProvider } from "react-i18next";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -27,7 +27,7 @@ const groups: FilterGroup<(typeof rows)[number]>[] = [
 		id: "tags",
 		label: "Tags",
 		type: "multiselect",
-		icon: Tag,
+		icon: IconTag,
 		getItemValue: (row) => row.tags,
 		options: [
 			{ id: "horror", label: "Horror" },

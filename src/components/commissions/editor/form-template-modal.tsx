@@ -1,30 +1,24 @@
 import { Surface } from "@heroui/react";
 import { memo, useState } from "react";
 import { useFieldArray, useFormContext, useWatch } from "react-hook-form";
-import {
-	AlignLeft,
-	Calendar,
-	CheckSquare,
-	CircleDot,
-	GripVertical,
-	Hash,
-	List,
-	Loader2,
-	Plus,
-	Type,
-} from "lucide-react";
+import { IconAlignmentLeft } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconAlignmentLeft";
+import { IconCalendarDays } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconCalendarDays";
+import { IconCheckmark1 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconCheckmark1";
+import { IconCircleRecord } from "@central-icons-react/round-filled-radius-3-stroke-2/IconCircleRecord";
+import { IconCrossLarge } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconCrossLarge";
+import { IconDotGrid2x3 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconDotGrid2x3";
+import { IconEyeOpen } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconEyeOpen";
+import { IconHashtag } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconHashtag";
+import { IconListBullets } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconListBullets";
+import { IconLoadingCircle } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconLoadingCircle";
+import { IconPlusLarge } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconPlusLarge";
+import { IconSquareCheck } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconSquareCheck";
+import { IconSquareChecklist } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconSquareChecklist";
+import { IconText1 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconText1";
+import { IconTrashCan } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconTrashCan";
 import { toast } from "sonner";
 import { ConfirmDialog } from "@/components/layout/confirm-dialog";
 import { CommissionRequestModal } from "../request-form/request-dialog";
-import {
-	OutlineCalendar,
-	OutlineCheck,
-	OutlineClose,
-	OutlineEye,
-	OutlineListBoxes,
-	OutlinePlus,
-	OutlineTrash,
-} from "@/components/icons/icons";
 import {
 	Sortable,
 	SortableItem,
@@ -95,14 +89,14 @@ const TYPE_LABELS: Record<string, string> = {
 	SELECT: "Dropdown",
 };
 
-const TYPE_ICONS: Record<string, typeof Type> = {
-	TEXT_INPUT: Type,
-	TEXTAREA: AlignLeft,
-	NUMBER_INPUT: Hash,
-	DATE_INPUT: Calendar,
-	RADIO: CircleDot,
-	CHECKBOX: CheckSquare,
-	SELECT: List,
+const TYPE_ICONS: Record<string, typeof IconText1> = {
+	TEXT_INPUT: IconText1,
+	TEXTAREA: IconAlignmentLeft,
+	NUMBER_INPUT: IconHashtag,
+	DATE_INPUT: IconCalendarDays,
+	RADIO: IconCircleRecord,
+	CHECKBOX: IconSquareCheck,
+	SELECT: IconListBullets,
 };
 
 interface FormTemplateModalProps {
@@ -337,13 +331,14 @@ function DeleteOptionAction({
 	return (
 		<>
 			<Button
+				aria-label={t("ui.delete_option")}
 				variant="destructive"
 				size="icon-xl"
 				type="button"
 				onClick={() => setIsDeleteOpen(true)}
 				disabled={isBusy}
 			>
-				<OutlineTrash />
+				<IconTrashCan />
 			</Button>
 
 			<ConfirmDialog
@@ -401,7 +396,7 @@ const OptionItem = memo(function OptionItem({
 		<SortableItem value={option.id} className="outline-none" tabIndex={-1}>
 			<div className="flex items-start gap-2">
 				<SortableItemHandle className="mt-3 cursor-grab text-muted-foreground hover:text-foreground">
-					<GripVertical className="size-4" />
+					<IconDotGrid2x3 className="size-4" />
 				</SortableItemHandle>
 
 				<HiddenOptionValueField
@@ -473,7 +468,7 @@ function FieldRequiredSwitch({
 }
 
 function FieldTypeBadge({ fieldType }: { fieldType: string }) {
-	const Icon = TYPE_ICONS[fieldType] || Type;
+	const Icon = TYPE_ICONS[fieldType] || IconText1;
 
 	return (
 		<Badge variant="secondary" size="sm">
@@ -496,13 +491,14 @@ function DeleteFieldAction({
 	return (
 		<>
 			<Button
+				aria-label={t("ui.delete_field")}
 				variant="destructive"
 				size="icon-xl"
 				onClick={() => setIsDeleteOpen(true)}
 				disabled={isBusy}
 				type="button"
 			>
-				<OutlineTrash />
+				<IconTrashCan />
 			</Button>
 
 			<ConfirmDialog
@@ -538,7 +534,7 @@ function FieldHeader({
 		<div className="flex items-center justify-between">
 			<div className="flex items-center gap-3">
 				<SortableItemHandle className="cursor-grab text-muted-foreground hover:text-foreground">
-					<GripVertical className="size-4" />
+					<IconDotGrid2x3 className="size-4" />
 				</SortableItemHandle>
 				<FieldRequiredSwitch fieldIndex={fieldIndex} isBusy={isBusy} />
 				<FieldTypeBadge fieldType={fieldType} />
@@ -737,7 +733,7 @@ function FieldOptionsSection({
 				onClick={() => append(buildDefaultOption(optionFields.length + 1))}
 				disabled={isBusy}
 			>
-				<Plus /> {t("ui.add_option", "Add Option")}
+				<IconPlusLarge /> {t("ui.add_option", "Add Option")}
 			</Button>
 		</div>
 	);
@@ -879,7 +875,7 @@ function TemplateSidebarActions({
 			>
 				{isBusy ? (
 					<span className="flex items-center gap-2">
-						<Loader2 className="size-4 animate-spin" />{" "}
+						<IconLoadingCircle className="size-4 animate-spin" />{" "}
 						{t("ui.saving", "Saving…")}
 					</span>
 				) : (
@@ -921,7 +917,7 @@ function AddFieldMenu({
 		<DropdownMenu>
 			<DropdownMenuTrigger asChild>
 				<Button variant="secondary" disabled={isBusy} type="button">
-					<OutlinePlus />
+					<IconPlusLarge />
 					{t("ui.add_field", "Add Field")}
 				</Button>
 			</DropdownMenuTrigger>
@@ -929,43 +925,43 @@ function AddFieldMenu({
 			<DropdownMenuContent align="end" className="w-48">
 				<FieldTypeMenuItem
 					type="TEXT_INPUT"
-					icon={<Type />}
+					icon={<IconText1 />}
 					label={t("ui.short_text", "Short Text")}
 					onAdd={onAdd}
 				/>
 				<FieldTypeMenuItem
 					type="TEXTAREA"
-					icon={<AlignLeft />}
+					icon={<IconAlignmentLeft />}
 					label={t("ui.long_text", "Long Text")}
 					onAdd={onAdd}
 				/>
 				<FieldTypeMenuItem
 					type="NUMBER_INPUT"
-					icon={<Hash />}
+					icon={<IconHashtag />}
 					label={t("ui.number", "Number")}
 					onAdd={onAdd}
 				/>
 				<FieldTypeMenuItem
 					type="DATE_INPUT"
-					icon={<OutlineCalendar />}
+					icon={<IconCalendarDays />}
 					label={t("ui.date", "Date")}
 					onAdd={onAdd}
 				/>
 				<FieldTypeMenuItem
 					type="RADIO"
-					icon={<CircleDot />}
+					icon={<IconCircleRecord />}
 					label={t("ui.radio_buttons", "Radio Buttons")}
 					onAdd={onAdd}
 				/>
 				<FieldTypeMenuItem
 					type="CHECKBOX"
-					icon={<OutlineCheck />}
+					icon={<IconCheckmark1 />}
 					label={t("ui.checkboxes", "Checkboxes")}
 					onAdd={onAdd}
 				/>
 				<FieldTypeMenuItem
 					type="SELECT"
-					icon={<OutlineListBoxes />}
+					icon={<IconSquareChecklist />}
 					label={t("ui.dropdown", "Dropdown")}
 					onAdd={onAdd}
 				/>
@@ -1002,20 +998,21 @@ function FieldsTopbar({
 					type="button"
 					onClick={onPreview}
 				>
-					<OutlineEye />
+					<IconEyeOpen />
 					{t("ui.preview", "Preview")}
 				</Button>
 
 				<AddFieldMenu isBusy={isBusy} onAdd={onAddField} />
 
 				<Button
+					aria-label={t("ui.close")}
 					variant="ghost"
 					size="icon"
 					disabled={isBusy}
 					onClick={onClose}
 					type="button"
 				>
-					<OutlineClose />
+					<IconCrossLarge />
 				</Button>
 			</div>
 		</div>
@@ -1027,7 +1024,7 @@ function EmptyFieldsState() {
 	return (
 		<div className="flex h-full flex-col items-center justify-center rounded-lg border border-dashed p-8 text-center text-sm text-muted-foreground">
 			<div className="mb-4 rounded-full bg-muted p-3">
-				<Plus className="size-6" />
+				<IconPlusLarge className="size-6" />
 			</div>
 			<p>{t("ui.no_fields_added_yet", "No fields added yet.")}</p>
 			<p>

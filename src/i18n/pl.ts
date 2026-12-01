@@ -1990,6 +1990,12 @@ const pl = {
 		},
 	},
 	ui: {
+		open_chat: "Otwórz czat",
+		remove_attachment: "Usuń załącznik",
+		views_label: "Wyświetlenia",
+		delete_category: "Usuń kategorię",
+		edit_service: "Edytuj usługę",
+		view_service: "Zobacz usługę",
 		image_zoom: {
 			open: "Powiększ {{image}}",
 			close_image: "Zamknij powiększony obraz",

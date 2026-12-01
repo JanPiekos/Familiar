@@ -1,4 +1,5 @@
-import { OutlineArrowLeft, OutlineClose } from "@/components/icons/icons";
+import { IconArrowLeft } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconArrowLeft";
+import { IconCrossLarge } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconCrossLarge";
 import { Button } from "@/components/ui/button";
 import {
 	DialogClose,
@@ -22,8 +23,8 @@ export function CommissionRequestHeader({
 	return (
 		<div className="z-20 flex shrink-0 items-center justify-between border-b bg-background p-4">
 			<div className="flex items-center gap-2">
-				<Button variant="ghost" size="icon" onClick={onBack} type="button">
-					<OutlineArrowLeft />
+				<Button aria-label={t("ui.back")} variant="ghost" size="icon" onClick={onBack} type="button">
+					<IconArrowLeft />
 				</Button>
 				<DialogTitle className="flex items-center gap-2">
 					{t("ui.commission_request_b8445a", "Commission Request")}
@@ -42,8 +43,8 @@ export function CommissionRequestHeader({
 				</DialogDescription>
 			</div>
 			<DialogClose asChild>
-				<Button variant={"ghost"} size={"icon"} type="button">
-					<OutlineClose />
+				<Button aria-label={t("ui.close")} variant={"ghost"} size={"icon"} type="button">
+					<IconCrossLarge />
 				</Button>
 			</DialogClose>
 		</div>

@@ -1,7 +1,8 @@
 import type { ChangeEvent } from "react";
 import { useRef } from "react";
 import { useTranslation } from "react-i18next";
-import { OutlineEdit, OutlineTrash } from "@/components/icons/icons";
+import { IconPencil } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconPencil";
+import { IconTrashCan } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconTrashCan";
 import { Button } from "@/components/ui/button";
 import {
 	DropdownMenu,
@@ -62,10 +63,10 @@ export function ProfileImageMenu({
 					>
 						{isAvatar ? (
 							<span className="absolute inset-x-0 bottom-0 flex h-8 items-center justify-center bg-black/50 text-white backdrop-blur-sm">
-								<OutlineEdit />
+								<IconPencil />
 							</span>
 						) : (
-							<OutlineEdit />
+							<IconPencil />
 						)}
 					</Button>
 				</DropdownMenuTrigger>
@@ -77,7 +78,7 @@ export function ProfileImageMenu({
 						disabled={disabled}
 						onSelect={() => inputRef.current?.click()}
 					>
-						<OutlineEdit />
+						<IconPencil />
 						{changeLabel}
 					</DropdownMenuItem>
 					{hasImage && (
@@ -86,7 +87,7 @@ export function ProfileImageMenu({
 							variant="destructive"
 							onSelect={onRemove}
 						>
-							<OutlineTrash />
+							<IconTrashCan />
 							{removeLabel}
 						</DropdownMenuItem>
 					)}

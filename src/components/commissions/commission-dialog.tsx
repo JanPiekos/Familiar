@@ -1,16 +1,14 @@
 import { ScrollShadow } from "@heroui/react";
-import type { LucideIcon } from "lucide-react";
-import {
-	MessageCircle,
-	PartyPopper,
-	RefreshCw,
-	Sparkles,
-	ThumbsUp,
-	Zap,
-} from "lucide-react";
+import type { IconComponent } from "@/components/icons/icons-props";
+import { IconArrowRotateClockwise } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconArrowRotateClockwise";
+import { IconBubble2 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconBubble2";
+import { IconCelebrate } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconCelebrate";
+import { IconLightningBolt } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconLightningBolt";
+import { IconSparklesThree } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconSparklesThree";
+import { IconStar } from "@central-icons-react/round-filled-radius-3-stroke-2/IconStar";
+import { IconThumbsUp } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconThumbsUp";
 import { useReducer } from "react";
 import { useTranslation } from "react-i18next";
-import { OutlineChat, SolidStar } from "@/components/icons/icons";
 import {
 	type TabItem,
 	TabSelector,
@@ -72,7 +70,7 @@ type InfoSelectionOption = {
 	id: string;
 	label: string;
 	description: string;
-	icon: LucideIcon;
+	icon: IconComponent;
 };
 
 const INITIAL_COMMISSION_MODAL_UI_STATE: CommissionModalUiState = {
@@ -576,13 +574,14 @@ function CommissionFooterActions({
 					<Tooltip>
 						<TooltipTrigger asChild>
 							<Button
+								aria-label={t("ui.open_chat")}
 								type="button"
 								variant="secondary"
 								size="icon-xl"
 								className="shrink-0"
 								disabled
 							>
-								<OutlineChat />
+								<IconBubble2 />
 							</Button>
 						</TooltipTrigger>
 						<TooltipContent>
@@ -670,7 +669,7 @@ function getInfoSelectionOptions(
 				description: t(
 					"components.profile.commissions.modal.service.custom.description",
 				),
-				icon: Sparkles,
+				icon: IconSparklesThree,
 			},
 			{
 				id: "personalized_ych",
@@ -678,7 +677,7 @@ function getInfoSelectionOptions(
 				description: t(
 					"components.profile.commissions.modal.service.ych.description",
 				),
-				icon: RefreshCw,
+				icon: IconArrowRotateClockwise,
 			},
 		];
 	}
@@ -693,7 +692,7 @@ function getInfoSelectionOptions(
 				description: t(
 					"components.profile.commissions.modal.service.communication.description",
 				),
-				icon: MessageCircle,
+				icon: IconBubble2,
 			},
 			{
 				id: "surprise_me",
@@ -701,7 +700,7 @@ function getInfoSelectionOptions(
 				description: t(
 					"components.profile.commissions.modal.service.surprise.description",
 				),
-				icon: PartyPopper,
+				icon: IconCelebrate,
 			},
 		];
 	}
@@ -713,7 +712,7 @@ function getInfoSelectionOptions(
 			description: t(
 				"components.profile.commissions.modal.service.proposal.description",
 			),
-			icon: ThumbsUp,
+			icon: IconThumbsUp,
 		},
 		{
 			id: "instant_order",
@@ -721,7 +720,7 @@ function getInfoSelectionOptions(
 			description: t(
 				"components.profile.commissions.modal.service.instant.description",
 			),
-			icon: Zap,
+			icon: IconLightningBolt,
 		},
 	];
 }
@@ -799,7 +798,7 @@ export function CommissionModal({
 		{
 			id: "reviews",
 			label: reviewStats.formatted,
-			icon: SolidStar,
+			icon: IconStar,
 			disabled: true,
 		},
 	];

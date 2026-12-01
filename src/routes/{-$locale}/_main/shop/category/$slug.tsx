@@ -1,8 +1,8 @@
 import { Typography } from "@heroui/react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { ListFilterIcon } from "lucide-react";
+import { IconArrowLeft } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconArrowLeft";
+import { IconSettingsSliderThree } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconSettingsSliderThree";
 import { useMemo, useState } from "react";
-import { OutlineArrowLeft } from "@/components/icons/icons";
 import { EmptyPage } from "@/components/layout/empty-page";
 import {
 	FilterBar,
@@ -118,7 +118,7 @@ function CategoryPage() {
 				id: "categoryId",
 				label: t("ui.subcategory", "Subcategory"),
 				type: "select",
-				icon: ListFilterIcon,
+				icon: IconSettingsSliderThree,
 				getItemValue: (item) => item.categoryId,
 				options: subcategoryOptions,
 			},
@@ -138,7 +138,7 @@ function CategoryPage() {
 						})
 					}
 				>
-					<OutlineArrowLeft />
+					<IconArrowLeft />
 					{t("ui.back_to_shop", "Back to shop")}
 				</Button>
 				<EmptyPage title={t("ui.category_not_found", "Category not found")} />
@@ -150,6 +150,7 @@ function CategoryPage() {
 		<div className="flex h-full flex-1 flex-col gap-6 px-5 lg:px-0 pb-5">
 			<div className="flex items-center gap-4">
 				<Button
+					aria-label={t("ui.back_to_shop")}
 					variant="ghost"
 					size="icon"
 					onClick={() =>
@@ -159,7 +160,7 @@ function CategoryPage() {
 						})
 					}
 				>
-					<OutlineArrowLeft />
+					<IconArrowLeft />
 				</Button>
 				<Typography.Heading level={2}>
 					{currentCategory?.name || t("ui.category", "Category")}

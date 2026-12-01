@@ -1,13 +1,13 @@
 import { Typography } from "@heroui/react";
 import { useNavigate, useParams } from "@tanstack/react-router";
-import { Flag, Share, UserLock } from "lucide-react";
+import { IconChevronRight } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconChevronRight";
+import { IconDotGrid1x3Horizontal } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconDotGrid1x3Horizontal";
+import { IconFlag1 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconFlag1";
+import { IconShareOs } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconShareOs";
+import { IconUser } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconUser";
+import { IconUserKey } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconUserKey";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
-import {
-	OutlineChevronRight,
-	OutlineMore,
-	OutlineUser,
-} from "@/components/icons/icons";
 import { EmptyPage } from "@/components/layout/empty-page";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogTrigger } from "@/components/ui/dialog";
@@ -299,7 +299,7 @@ function UserProfileMoreMenu({ user }: { user: TUserProfile }) {
 					className="bg-background/80 backdrop-blur-sm hover:bg-background"
 					aria-label={t("components.profile.actions.more", "More actions")}
 				>
-					<OutlineMore />
+					<IconDotGrid1x3Horizontal />
 				</Button>
 			</DropdownMenuTrigger>
 
@@ -310,7 +310,7 @@ function UserProfileMoreMenu({ user }: { user: TUserProfile }) {
 						void shareProfile();
 					}}
 				>
-					<Share />
+					<IconShareOs />
 					{t("components.profile.actions.share_profile", "Share Profile")}
 				</DropdownMenuItem>
 				<DropdownMenuSeparator />
@@ -319,7 +319,7 @@ function UserProfileMoreMenu({ user }: { user: TUserProfile }) {
 					onClick={handleReportUser}
 					variant="destructive"
 				>
-					<Flag />
+					<IconFlag1 />
 					{t("components.profile.actions.report_user", "Report")}
 				</DropdownMenuItem>
 				<DropdownMenuItem
@@ -327,7 +327,7 @@ function UserProfileMoreMenu({ user }: { user: TUserProfile }) {
 					variant="destructive"
 					onClick={handleBlockUser}
 				>
-					<UserLock />
+					<IconUserKey />
 					{t("components.profile.actions.block_user", "Block user")}
 				</DropdownMenuItem>
 			</DropdownMenuContent>
@@ -722,7 +722,7 @@ export function UserProfileSidebar({
 							>
 								{t("components.profile.info.about_me", "About me")}
 
-								<OutlineChevronRight />
+								<IconChevronRight />
 							</Button>
 						</DialogTrigger>
 
@@ -753,7 +753,7 @@ function UserFeeds({
 		return (
 			<div className="flex h-full min-h-0 flex-1 flex-col items-center justify-center">
 				<EmptyPage
-					icon={OutlineUser}
+					icon={IconUser}
 					title={t("components.profile.feeds.empty.title")}
 					description={t("components.profile.feeds.empty.description")}
 				/>

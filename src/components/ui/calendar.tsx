@@ -1,8 +1,6 @@
-import {
-	ChevronDownIcon,
-	ChevronLeftIcon,
-	ChevronRightIcon,
-} from "lucide-react";
+import { IconChevronBottom } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconChevronBottom";
+import { IconChevronLeft } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconChevronLeft";
+import { IconChevronRight } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconChevronRight";
 import * as React from "react";
 import {
 	type DayButton,
@@ -148,7 +146,7 @@ function Calendar({
 				Chevron: ({ className, orientation, ...props }) => {
 					if (orientation === "left") {
 						return (
-							<ChevronLeftIcon
+							<IconChevronLeft
 								className={cn("cn-rtl-flip size-4", className)}
 								{...props}
 							/>
@@ -157,7 +155,7 @@ function Calendar({
 
 					if (orientation === "right") {
 						return (
-							<ChevronRightIcon
+							<IconChevronRight
 								className={cn("cn-rtl-flip size-4", className)}
 								{...props}
 							/>
@@ -165,7 +163,7 @@ function Calendar({
 					}
 
 					return (
-						<ChevronDownIcon className={cn("size-4", className)} {...props} />
+						<IconChevronBottom className={cn("size-4", className)} {...props} />
 					);
 				},
 				DayButton: ({ ...props }) => (

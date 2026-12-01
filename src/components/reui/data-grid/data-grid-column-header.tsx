@@ -1,5 +1,5 @@
 import type { Column } from "@tanstack/react-table";
-import { PinOffIcon } from "lucide-react";
+import { IconUnpin } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconUnpin";
 import { type HTMLAttributes, memo, type ReactNode } from "react";
 import {
 	getColumnHeaderLabel,
@@ -137,7 +137,7 @@ function DataGridColumnHeaderInner<TData, TValue>({
 							value0: resolvedTitle,
 						})}
 					>
-						<PinOffIcon className="size-3.5! opacity-50!" aria-hidden="true" />
+						<IconUnpin className="size-3.5! opacity-50!" aria-hidden="true" />
 					</Button>
 				)}
 			</div>

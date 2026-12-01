@@ -3,20 +3,18 @@ import {
 	useLocation,
 	useRouter,
 } from "@tanstack/react-router";
-import {
-	ArrowLeft,
-	ArrowRight,
-	Clock3,
-	FileQuestion,
-	Home,
-	Info,
-	LockKeyhole,
-	RefreshCw,
-	ServerCrash,
-	ShieldAlert,
-	Unplug,
-	WifiOff,
-} from "lucide-react";
+import { IconArrowLeft } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconArrowLeft";
+import { IconArrowRight } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconArrowRight";
+import { IconArrowRotateClockwise } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconArrowRotateClockwise";
+import { IconCircleInfo } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconCircleInfo";
+import { IconClock3OClock } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconClock3OClock";
+import { IconHome } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconHome";
+import { IconLock } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconLock";
+import { IconOffline } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconOffline";
+import { IconPageSearch } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconPageSearch";
+import { IconServer } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconServer";
+import { IconShieldCrossed } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconShieldCrossed";
+import { IconWifiNoSignal } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconWifiNoSignal";
 import { useEffect, useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { SolidLogo } from "@/components/icons/assets/logo/logo";
@@ -26,18 +24,18 @@ import { getPageError, type PageErrorKind } from "@/lib/page-error";
 import { cn } from "@/lib/utils";
 
 const icons = {
-	not_found: FileQuestion,
-	unauthorized: LockKeyhole,
-	forbidden: ShieldAlert,
-	rate_limit: Clock3,
-	timeout: Clock3,
-	unavailable: Unplug,
-	server: ServerCrash,
-	request: FileQuestion,
-	network: WifiOff,
-	update: RefreshCw,
-	unknown: ServerCrash,
-} satisfies Record<PageErrorKind, typeof ServerCrash>;
+	not_found: IconPageSearch,
+	unauthorized: IconLock,
+	forbidden: IconShieldCrossed,
+	rate_limit: IconClock3OClock,
+	timeout: IconClock3OClock,
+	unavailable: IconOffline,
+	server: IconServer,
+	request: IconPageSearch,
+	network: IconWifiNoSignal,
+	update: IconArrowRotateClockwise,
+	unknown: IconServer,
+} satisfies Record<PageErrorKind, typeof IconServer>;
 
 export function ErrorPage({
 	error,
@@ -143,7 +141,7 @@ export function ErrorPage({
 						<Button asChild size="2xl">
 							<a href={localizePath("/auth/login", locale)}>
 								{t("error_pages.sign_in")}
-								<ArrowRight aria-hidden="true" />
+								<IconArrowRight aria-hidden="true" />
 							</a>
 						</Button>
 					) : issue.retryable && (onRetry || issue.kind === "update") ? (
@@ -153,7 +151,7 @@ export function ErrorPage({
 							disabled={retrying}
 							onClick={retry}
 						>
-							<RefreshCw
+							<IconArrowRotateClockwise
 								aria-hidden="true"
 								className={cn(
 									retrying && "animate-spin motion-reduce:animate-none",
@@ -176,13 +174,13 @@ export function ErrorPage({
 						}
 					>
 						<a href={home}>
-							<Home aria-hidden="true" />
+							<IconHome aria-hidden="true" />
 							{t("error_pages.home")}
 						</a>
 					</Button>
 				</div>
 				<div className="mt-7 flex w-full items-start gap-3 rounded-2xl border bg-secondary/30 p-4 text-left">
-					<Info
+					<IconCircleInfo
 						aria-hidden="true"
 						className="mt-0.5 size-4 shrink-0 text-muted-foreground"
 					/>
@@ -198,7 +196,7 @@ export function ErrorPage({
 						className="mt-4"
 						onClick={onBack}
 					>
-						<ArrowLeft aria-hidden="true" />
+						<IconArrowLeft aria-hidden="true" />
 						{t("error_pages.back")}
 					</Button>
 				)}

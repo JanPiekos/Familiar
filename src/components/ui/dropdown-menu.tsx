@@ -1,9 +1,7 @@
-import {
-	CheckIcon,
-	ChevronRightIcon,
-	CircleIcon,
-	SearchIcon,
-} from "lucide-react";
+import { IconCheckmark1 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconCheckmark1";
+import { IconChevronRight } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconChevronRight";
+import { IconCircle } from "@central-icons-react/round-filled-radius-3-stroke-2/IconCircle";
+import { IconMagnifyingGlass } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconMagnifyingGlass";
 import { DropdownMenu as DropdownMenuPrimitive } from "radix-ui";
 import type * as React from "react";
 import { cn } from "src/lib/utils";
@@ -105,7 +103,7 @@ function DropdownMenuInput({
 }: React.ComponentProps<"input">) {
 	return (
 		<DropdownMenuInputWrapper>
-			<SearchIcon className="size-4 shrink-0 opacity-50" />
+			<IconMagnifyingGlass className="size-4 shrink-0 opacity-50" />
 			<input
 				data-slot="dropdown-menu-input"
 				className={cn(
@@ -176,7 +174,7 @@ function DropdownMenuCheckboxItem({
 		>
 			<span className="pointer-events-none absolute left-3 flex size-4 items-center justify-center">
 				<DropdownMenuPrimitive.ItemIndicator>
-					<CheckIcon className="size-4" />
+					<IconCheckmark1 className="size-4" />
 				</DropdownMenuPrimitive.ItemIndicator>
 			</span>
 			{children}
@@ -222,9 +220,9 @@ function DropdownMenuRadioItem({
 			>
 				<DropdownMenuPrimitive.ItemIndicator>
 					{indicator === "check" ? (
-						<CheckIcon className="size-4" />
+						<IconCheckmark1 className="size-4" />
 					) : (
-						<CircleIcon className="size-2 fill-current" />
+						<IconCircle className="size-2" />
 					)}
 				</DropdownMenuPrimitive.ItemIndicator>
 			</span>
@@ -306,7 +304,7 @@ function DropdownMenuSubTrigger({
 			{...props}
 		>
 			{children}
-			<ChevronRightIcon className="ml-auto size-4" />
+			<IconChevronRight className="ml-auto size-4" />
 		</DropdownMenuPrimitive.SubTrigger>
 	);
 }
