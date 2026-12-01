@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { PROFILE_BADGE_IDS, PROFILE_BADGE_LIMIT } from "@/lib/profile-badges";
 
 const username = z
 	.string()
@@ -23,6 +24,15 @@ export const profileFieldsSchema = z.object({
 });
 
 export const profileSettingsSchema = profileFieldsSchema.extend({
+	// Local preview preference; never included in the third-party API payload.
+	featured_badges: z
+		.array(z.enum(PROFILE_BADGE_IDS))
+		.max(PROFILE_BADGE_LIMIT)
+		.refine(
+			(ids) => new Set(ids).size === ids.length,
+			"Choose each badge only once.",
+		)
+		.optional(),
 	bio: bio.optional(),
 	avatar_url: z.string().optional(),
 	cover_url: z.string().optional(),

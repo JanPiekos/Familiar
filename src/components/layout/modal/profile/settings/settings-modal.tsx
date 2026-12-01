@@ -28,6 +28,8 @@ import {
 	useState,
 } from "react";
 import { useTranslation } from "react-i18next";
+import { equalProfileBadges, type ProfileBadgeId } from "@/lib/profile-badges";
+import { useProfileBadges } from "@/hooks/user/use-profile-badges";
 import { useUpdateProfile } from "@/hooks/user/use-update-profile";
 import type { ProfileEditorValues } from "@/components/layout/profile/profile-editor";
 import { SettingsProfileEditor } from "@/components/layout/profile/settings-profile-editor";
@@ -218,12 +220,14 @@ const EMPTY_PROFILE_VALUES: ProfileEditorValues = {
 
 function getProfileEditorValues(
 	user?: TUserResponse | null,
+	badges?: ProfileBadgeId[],
 ): ProfileEditorValues {
 	if (!user) {
 		return EMPTY_PROFILE_VALUES;
 	}
 
 	return {
+		featured_badges: badges,
 		avatar_url: user.avatarPath ?? "",
 		cover_url: user.coverPath ?? "",
 		display_name: user.displayName,
@@ -308,9 +312,10 @@ export function UserSettingsPanel({
 	const navigation = useMemo(() => getSettingsNavigation(t), [t]);
 	const [activeSection, setActiveSection] =
 		useState<SettingsSection>("profile");
+	const badgePreferences = useProfileBadges(user);
 	const profileInitialValues = useMemo(
-		() => getProfileEditorValues(user),
-		[user, t],
+		() => getProfileEditorValues(user, badgePreferences.selected),
+		[user, badgePreferences.selected],
 	);
 	const accountEmail = authEmail ?? "";
 	const updateProfile = useUpdateProfile();
@@ -322,7 +327,16 @@ export function UserSettingsPanel({
 			values,
 			initialValues,
 		});
-		return saved ? getProfileEditorValues(saved) : null;
+		const badgesChanged = !equalProfileBadges(values.featured_badges, initialValues.featured_badges);
+		if (badgesChanged) {
+			try {
+				badgePreferences.save(values.featured_badges ?? []);
+			} catch {
+				throw new Error(t("profile_badges.save_failed"));
+			}
+		}
+		if (saved) return getProfileEditorValues(saved, values.featured_badges);
+		return badgesChanged ? values : null;
 	};
 
 	const activeItem =
@@ -463,6 +477,7 @@ export function UserSettingsPanel({
 						<SettingsSectionContent
 							section={activeSection}
 							profileInitialValues={profileInitialValues}
+							badgeUser={user}
 							accountEmail={accountEmail}
 							onProfileSubmit={saveProfile}
 							onSave={onSave}
@@ -511,12 +526,14 @@ export function UserSettingsPanel({
 }
 
 function SettingsSectionContent({
+	badgeUser,
 	section,
 	profileInitialValues,
 	accountEmail,
 	onProfileSubmit,
 	onSave,
 }: {
+	badgeUser?: TUserResponse | null;
 	section: SettingsSection;
 	profileInitialValues: ProfileEditorValues;
 	accountEmail: string;
@@ -527,6 +544,7 @@ function SettingsSectionContent({
 		case "profile":
 			return (
 				<ProfileSettings
+					badgeUser={badgeUser}
 					initialValues={profileInitialValues}
 					onSubmit={onProfileSubmit}
 				/>
@@ -559,6 +577,7 @@ function SettingsSectionContent({
 }
 
 interface ProfileSettingsProps {
+	badgeUser?: TUserResponse | null;
 	initialValues?: ProfileEditorValues;
 	onSubmit?: (
 		values: ProfileEditorValues,
@@ -571,11 +590,13 @@ interface ProfileSettingsProps {
 }
 
 export function ProfileSettings({
+	badgeUser,
 	initialValues,
 	onSubmit,
 }: ProfileSettingsProps) {
 	return (
 		<SettingsProfileEditor
+			badgeUser={badgeUser}
 			initialValues={initialValues}
 			bioClassName="min-h-32"
 			onSubmit={onSubmit}
