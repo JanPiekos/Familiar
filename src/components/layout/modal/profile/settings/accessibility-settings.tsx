@@ -211,7 +211,8 @@ export function AccessibilitySettings({
 			<Button
 				type="button"
 				variant="outline"
-				className="h-auto min-h-10 max-w-full whitespace-normal lg:min-h-9"
+				size="responsive-xl"
+				className="h-auto! min-h-10 max-w-full whitespace-normal lg:min-h-9"
 				onClick={() => setDraft({ ...DEFAULT_ACCESSIBILITY })}
 			>
 				{t("accessibility.reset")}
@@ -235,15 +236,10 @@ function PreferenceSelect({
 	options: { value: string; label: string }[];
 }) {
 	return (
-		<div className="space-y-2">
+		<div className="flex flex-col gap-2">
 			<label htmlFor={id} className="text-sm font-medium">
 				{label}
 			</label>
-			{description && (
-				<p id={`${id}-help`} className="text-sm text-muted-foreground">
-					{description}
-				</p>
-			)}
 			<Select value={value} onValueChange={onChange}>
 				<SelectTrigger
 					id={id}
@@ -264,6 +260,11 @@ function PreferenceSelect({
 					))}
 				</SelectContent>
 			</Select>
+			{description && (
+				<p id={`${id}-help`} className="text-sm text-muted-foreground">
+					{description}
+				</p>
+			)}
 		</div>
 	);
 }
