@@ -53,9 +53,12 @@ function setup() {
 	const open = vi.fn((event: MouseEvent) => event.preventDefault());
 	const { container, rerender } = render(
 		<PortfolioFolderStrip>
-			<a href="/folder/1" onClick={open}>
-				Folder 1
-			</a>
+			<div role="group" aria-label="Folder 1" tabIndex={-1}>
+				<a href="/folder/1" onClick={open}>
+					Folder 1
+				</a>
+				<button type="button">Manage folder</button>
+			</div>
 		</PortfolioFolderStrip>,
 	);
 	const row = container.querySelector<HTMLDivElement>(
@@ -278,5 +281,9 @@ it("removes arrows when folders fit and respects reduced motion for arrow scroll
 	metrics.width = metrics.contentWidth;
 	row.scrollLeft = 0;
 	act(() => resize([], {} as ResizeObserver));
-	await waitFor(() => expect(screen.queryAllByRole("button")).toHaveLength(0));
+	await waitFor(() =>
+		expect(
+			screen.queryAllByRole("button", { name: /Scroll folders/ }),
+		).toHaveLength(0),
+	);
 });
