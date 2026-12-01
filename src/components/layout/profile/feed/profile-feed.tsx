@@ -272,7 +272,7 @@ export function ProfileFeed({
 		}
 
 		const cell = Math.max(0, (width - (cols - 1) * GAP) / cols);
-		return toPixels(placed, cell, GAP);
+		return toPixels(placed, cell, GAP, cols);
 	}, [cols, placed, width, t]);
 
 	const { compactNodes, compactContainerHeight } = useMemo(() => {
@@ -284,7 +284,7 @@ export function ProfileFeed({
 			0,
 			(width - (compactColumnCount - 1) * GAP) / compactColumnCount,
 		);
-		const layout = toPixels(compactPlaced, cell, GAP);
+		const layout = toPixels(compactPlaced, cell, GAP, compactColumnCount);
 
 		return {
 			compactNodes: layout.nodes,
@@ -301,7 +301,7 @@ export function ProfileFeed({
 			0,
 			(width - (TABLET_COLUMN_COUNT - 1) * GAP) / TABLET_COLUMN_COUNT,
 		);
-		const layout = toPixels(tabletPlaced, cell, GAP);
+		const layout = toPixels(tabletPlaced, cell, GAP, TABLET_COLUMN_COUNT);
 
 		return {
 			tabletNodes: layout.nodes,

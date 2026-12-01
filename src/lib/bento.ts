@@ -701,36 +701,84 @@ export function toPixels(
 	placedTiles: readonly PlacedTile[],
 	cellSize: number,
 	gapSize: number,
+	columnCount: number,
 ): PixelLayout {
-	const safeCellSize = Math.max(0, cellSize);
+	const gap = Math.max(0, gapSize);
+	const pitch = Math.max(0, cellSize) + gap;
+	const gridWidth = columnCount * pitch - gap;
+	const ordered = placedTiles
+		.map((item, index) => ({ ...item, index }))
+		.sort((a, b) => a.y - b.y || a.x - b.x);
+	const nodes = new Array<PixelNode>(ordered.length);
+	let top = 0;
 
-	const safeGapSize = Math.max(0, gapSize);
+	function place(
+		item: (typeof ordered)[number],
+		left: number,
+		y: number,
+		width: number,
+		height: number,
+	) {
+		nodes[item.index] = {
+			key: item.tile.id,
+			tile: item.tile,
+			style: { position: "absolute", left, top: y, width, height },
+		};
+	}
 
-	const toOffsetPx = (index: number): number =>
-		index * (safeCellSize + safeGapSize);
+	// A horizontal cut that crosses no tile separates independent parts of the
+	// mosaic. A gap in one part should never change the shapes in a full one.
+	let start = 0;
+	while (start < ordered.length) {
+		const firstRow = ordered[start].y;
+		let bottom = firstRow;
+		let area = 0;
+		let end = start;
+		do {
+			const item = ordered[end++];
+			bottom = Math.max(bottom, item.y + item.heightUnit);
+			area += item.widthUnit * item.heightUnit;
+		} while (end < ordered.length && ordered[end].y < bottom);
 
-	const toSpanPx = (span: number): number =>
-		span * safeCellSize + (span - 1) * safeGapSize;
+		const bandHeight = bottom - firstRow;
+		if (area === bandHeight * columnCount) {
+			for (const item of ordered.slice(start, end)) {
+				place(
+					item,
+					item.x * pitch,
+					top + (item.y - firstRow) * pitch,
+					item.widthUnit * pitch - gap,
+					item.heightUnit * pitch - gap,
+				);
+			}
+			top += bandHeight * pitch;
+		} else {
+			// In a sparse band, share a row height and scale each tile by its
+			// packed aspect ratio. Subtract the gutters before dividing the width.
+			let rowStart = start;
+			while (rowStart < end) {
+				let rowEnd = rowStart;
+				let preferredWidth = 0;
+				let aspectSum = 0;
+				do {
+					const item = ordered[rowEnd++];
+					preferredWidth += item.widthUnit;
+					aspectSum += item.widthUnit / item.heightUnit;
+				} while (rowEnd < end && preferredWidth < columnCount);
 
-	const nodes: PixelNode[] = placedTiles.map((placedTile) => ({
-		key: placedTile.tile.id,
-		tile: placedTile.tile,
-		style: {
-			position: "absolute",
-			left: toOffsetPx(placedTile.x),
-			top: toOffsetPx(placedTile.y),
-			width: toSpanPx(placedTile.widthUnit),
-			height: toSpanPx(placedTile.heightUnit),
-		},
-	}));
+				const height = (gridWidth - (rowEnd - rowStart - 1) * gap) / aspectSum;
+				let left = 0;
+				for (const item of ordered.slice(rowStart, rowEnd)) {
+					const width = height * (item.widthUnit / item.heightUnit);
+					place(item, left, top, width, height);
+					left += width + gap;
+				}
+				top += height + gap;
+				rowStart = rowEnd;
+			}
+		}
+		start = end;
+	}
 
-	const totalRows =
-		placedTiles.length > 0
-			? Math.max(...placedTiles.map((tile) => tile.y + tile.heightUnit))
-			: 0;
-
-	return {
-		nodes,
-		containerHeight: totalRows > 0 ? toSpanPx(totalRows) : 0,
-	};
+	return { nodes, containerHeight: nodes.length ? top - gap : 0 };
 }

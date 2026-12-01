@@ -3,6 +3,7 @@ import {
 	bucketFromDimensions,
 	packAppend,
 	toPixels,
+	type PixelLayout,
 	type PlacedTile,
 	type Tile,
 } from "@/lib/bento";
@@ -37,6 +38,39 @@ function expectValidLayout(placed: PlacedTile[], columns: number) {
 	}
 }
 
+function expectFilledBounds(layout: PixelLayout, width: number) {
+	const rectangles = layout.nodes.map(({ style }) => {
+		const left = Number(style.left);
+		const top = Number(style.top);
+		const right = left + Number(style.width);
+		const bottom = top + Number(style.height);
+		expect(right).toBeGreaterThan(left);
+		expect(bottom).toBeGreaterThan(top);
+		return { left, top, right, bottom };
+	});
+	const edges = [
+		...new Set(rectangles.flatMap(({ top, bottom }) => [top, bottom])),
+	].sort((a, b) => a - b);
+	expect(edges[0]).toBe(0);
+	expect(edges.at(-1)).toBeCloseTo(layout.containerHeight);
+
+	// Between any two tile edges, the visible tiles must meet from left to right.
+	for (let band = 1; band < edges.length; band += 1) {
+		if (edges[band] - edges[band - 1] < 1e-7) continue;
+		const y = (edges[band - 1] + edges[band]) / 2;
+		const visible = rectangles.filter(
+			(rect) => rect.top < y && y < rect.bottom,
+		);
+		visible.sort((a, b) => a.left - b.left);
+		let edge = 0;
+		for (const rect of visible) {
+			expect(rect.left).toBeCloseTo(edge);
+			edge = rect.right;
+		}
+		expect(edge).toBeCloseTo(width);
+	}
+}
+
 describe("adaptive bento squares", () => {
 	it.each([
 		["2026-10-26T12:00:00Z", "2026-10-20T12:00:00Z"],
@@ -60,11 +94,7 @@ describe("adaptive bento squares", () => {
 			expectValidLayout(placed, 4);
 			expect(posts).toEqual(original);
 			expect(square.tile.cover).toEqual(original[1].cover);
-			const layout = toPixels(placed, 200, 1);
-			expect(
-				layout.nodes.find((node) => node.key === "square")?.style,
-			).toMatchObject({ width: 401, height: 401 });
-			expect(layout.containerHeight).toBe(602);
+			expectFilledBounds(toPixels(placed, 200, 0, 4), 800);
 		},
 	);
 
@@ -104,7 +134,7 @@ describe("adaptive bento squares", () => {
 		expect(square.tile).toEqual(original[1]);
 		expect(posts).toEqual(original);
 		expectValidLayout(placed, 2);
-		expect(toPixels(placed, 180, 1).containerHeight).toBe(904);
+		expect(toPixels(placed, 180, 1, 2).containerHeight).toBe(904);
 	});
 
 	it("shrinks enlarged squares again when new posts need their space", () => {
@@ -134,7 +164,7 @@ describe("adaptive bento squares", () => {
 			),
 		).toBe(true);
 		expectValidLayout(dense, 4);
-		expect(toPixels(dense, 200, 1).containerHeight).toBe(602);
+		expect(toPixels(dense, 200, 1, 4).containerHeight).toBe(602);
 	});
 
 	it("keeps a complete row of squares compact", () => {
@@ -145,8 +175,47 @@ describe("adaptive bento squares", () => {
 		expect(
 			placed.every((item) => item.widthUnit === 1 && item.heightUnit === 1),
 		).toBe(true);
-		expect(toPixels(placed, 200, 1).containerHeight).toBe(200);
+		const layout = toPixels(placed, 200, 1, 4);
+		expect(layout.containerHeight).toBe(200);
+		for (const [index, node] of layout.nodes.entries()) {
+			expect(node.style).toMatchObject({
+				left: index * 201,
+				top: 0,
+				width: 200,
+				height: 200,
+			});
+		}
 		expectValidLayout(placed, 4);
+	});
+
+	it("fills the right edge above two large squares with one-pixel gutters", () => {
+		const posts = [
+			tile("first-square", 800, 800, "2026-10-26"),
+			tile("landscape", 1600, 800, "2026-10-19"),
+			tile("bottom-left", 800, 800, "2026-10-12"),
+			tile("bottom-right", 800, 800, "2026-10-05"),
+		];
+		const layout = toPixels(packAppend([], posts, 4), 219.25, 1, 4);
+		const [first, landscape, left, right] = posts.map(
+			(post) => layout.nodes.find((node) => node.key === post.id)!.style,
+		);
+		expect(first).toMatchObject({ left: 0, top: 0 });
+		expect(landscape).toMatchObject({ top: 0, height: first.height });
+		expect(Number(first.width) / Number(first.height)).toBeCloseTo(1);
+		expect(Number(landscape.width) / Number(landscape.height)).toBeCloseTo(2);
+		expect(Number(landscape.left) - Number(first.width)).toBeCloseTo(1);
+		expect(Number(landscape.left) + Number(landscape.width)).toBeCloseTo(880);
+		expect(left).toMatchObject({ left: 0, width: 439.5, height: 439.5 });
+		expect(right).toMatchObject({
+			left: 440.5,
+			top: left.top,
+			width: 439.5,
+			height: 439.5,
+		});
+		expect(Number(left.top) - Number(first.height)).toBeCloseTo(1);
+		expect(Number(left.top) + Number(left.height)).toBeCloseTo(
+			layout.containerHeight,
+		);
 	});
 
 	it("preserves existing tiles when appending posts", () => {
@@ -174,7 +243,7 @@ describe("adaptive bento squares", () => {
 	});
 
 	it.each([1, 2, 3, 4])(
-		"keeps mixed layouts in bounds without overlaps at %i columns",
+		"covers the entire grid without overlaps at %i columns",
 		(columns) => {
 			const shapes = [
 				[800, 800],
@@ -192,6 +261,11 @@ describe("adaptive bento squares", () => {
 					expect(placed).toHaveLength(count);
 					expect(new Set(placed.map((item) => item.tile.id)).size).toBe(count);
 					expectValidLayout(placed, columns);
+					const layout = toPixels(placed, 111.25, 0, columns);
+					expect(layout.nodes.map((node) => node.key).sort()).toEqual(
+						posts.map((post) => post.id).sort(),
+					);
+					expectFilledBounds(layout, columns * 111.25);
 					if (columns === 1)
 						expect(
 							placed.every(
