@@ -18,6 +18,7 @@ dist-ssr/
 *.local
 
 # Tooling / configs
+/.trae
 .tanstack/
 .wrangler/
 __unconfig*
@@ -25,15 +26,6 @@ boneyard.config.json
 todos.json
 
 # Project specific
-/agents
-/skills
 /src/api/docs/
 src/api/api-docs.json
-skills-lock.json
-
-# Trae / Heroui
-/.trae
-.heroui-docs/
-# heroui-agents-md
-
 src/routeTree.gen.ts

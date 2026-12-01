@@ -64,19 +64,12 @@ export function PortfolioFolderStrip({
 			const edges = `${left > 0}:${right > 0}`;
 			if (edges !== previousEdges) {
 				previousEdges = edges;
+				const links = content.querySelectorAll<HTMLAnchorElement>("a[href]");
 				if (!left && document.activeElement === leftButtonRef.current) {
-					(
-						content.children[
-							rtl ? content.children.length - 1 : 0
-						] as HTMLElement
-					)?.focus({ preventScroll: true });
+					links[rtl ? links.length - 1 : 0]?.focus({ preventScroll: true });
 				}
 				if (!right && document.activeElement === rightButtonRef.current) {
-					(
-						content.children[
-							rtl ? 0 : content.children.length - 1
-						] as HTMLElement
-					)?.focus({ preventScroll: true });
+					links[rtl ? 0 : links.length - 1]?.focus({ preventScroll: true });
 				}
 				setCanScroll({ left: left > 0, right: right > 0 });
 			}
