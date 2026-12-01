@@ -146,9 +146,9 @@ export function BadgeTooltip({
 			<TooltipTrigger asChild>{children}</TooltipTrigger>
 			<TooltipContent
 				side="top"
-				sideOffset={4}
+				variant="popover"
 				collisionPadding={8}
-				className="max-w-64 text-xs"
+				className="max-w-[min(18rem,calc(100vw-2rem))]"
 			>
 				<p className="font-semibold">{label}</p>
 				<p className="mt-1 leading-relaxed text-muted-foreground">

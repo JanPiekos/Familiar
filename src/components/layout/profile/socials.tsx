@@ -212,9 +212,8 @@ export function ProfileSocials({ socials }: { socials: UserSocials }) {
 						<TooltipContent
 							side="top"
 							align="start"
-							sideOffset={8}
+							variant="popover"
 							aria-label={url.href}
-							className="max-w-[min(24rem,calc(100vw-2rem))] rounded-xl border border-border bg-popover px-3 py-2 text-left text-sm leading-relaxed text-popover-foreground shadow-lg [overflow-wrap:anywhere] [&_svg]:bg-popover [&_svg]:fill-popover"
 						>
 							<strong className="font-semibold">{url.host}</strong>
 							<span>{suffix}</span>
