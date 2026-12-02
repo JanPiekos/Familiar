@@ -13,6 +13,7 @@ import {
 	DropdownMenuSubContent,
 	DropdownMenuSubTrigger,
 } from "@/components/ui/dropdown-menu";
+import { LanguageFlag } from "@/components/ui/language-flag";
 import { MENU_ITEM_LAYOUT_CLASS_NAME } from "@/components/ui/menu-styles";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { languages } from "@/lib/i18n";
@@ -61,11 +62,7 @@ type PreferenceOption = { label: string; flag?: string };
 function OptionLabel({ option }: { option?: PreferenceOption }) {
 	return (
 		<span className="inline-flex items-center gap-2">
-			{option?.flag && (
-				<span className="shrink-0 text-lg leading-none" aria-hidden="true">
-					{option.flag}
-				</span>
-			)}
+			{option?.flag && <LanguageFlag flag={option.flag} />}
 			{option?.label}
 		</span>
 	);

@@ -64,6 +64,7 @@ import {
 	InputGroupAddon,
 	InputGroupInput,
 } from "@/components/ui/input-group";
+import { LanguageFlag } from "@/components/ui/language-flag";
 import {
 	Popover,
 	PopoverContent,
@@ -1183,9 +1184,7 @@ function SettingsLanguageSelect() {
 				>
 					{selectedLanguage ? (
 						<>
-							<span className="text-lg" aria-hidden="true">
-								{selectedLanguage.flag}
-							</span>
+							<LanguageFlag flag={selectedLanguage.flag} />
 							<span>{selectedLanguage.label}</span>
 						</>
 					) : (
@@ -1226,12 +1225,7 @@ function SettingsLanguageSelect() {
 										);
 									}}
 								>
-									<span
-										className="mr-2 text-lg leading-none"
-										aria-hidden="true"
-									>
-										{language.flag}
-									</span>
+									<LanguageFlag flag={language.flag} />
 									{language.label}
 									<IconCheckmark1
 										className={cn(

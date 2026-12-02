@@ -12,6 +12,7 @@ import {
 	CommandItem,
 	CommandList,
 } from "@/components/ui/command";
+import { LanguageFlag } from "@/components/ui/language-flag";
 import {
 	Popover,
 	PopoverContent,
@@ -69,12 +70,11 @@ export default function LanguageSelect() {
 					variant="secondary"
 					size="xl"
 					aria-expanded={open}
+					aria-label={selectedLanguage?.label}
 				>
 					{selectedLanguage ? (
 						<>
-							<span className="text-lg" aria-hidden="true">
-								{selectedLanguage.flag}
-							</span>
+							<LanguageFlag flag={selectedLanguage.flag} />
 							<span className="hidden sm:inline-block">
 								{selectedLanguage.label}
 							</span>
@@ -113,12 +113,7 @@ export default function LanguageSelect() {
 										void handleLanguageChange(language.value);
 									}}
 								>
-									<span
-										className="mr-2 text-lg leading-none"
-										aria-hidden="true"
-									>
-										{language.flag}
-									</span>
+									<LanguageFlag flag={language.flag} />
 									{language.label}
 									<IconCheckmark1
 										className={cn(

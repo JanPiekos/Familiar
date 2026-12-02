@@ -176,6 +176,13 @@ function FooterBottom({ currentYear }: { currentYear: number }) {
 					&copy; {currentYear} {t("footer.copyright.rights")}
 				</Typography.Paragraph>
 
+				<a
+					href="/assets/twemoji/LICENSE.txt"
+					className="rounded-sm text-xs text-muted-foreground underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-ring"
+				>
+					Twemoji
+				</a>
+
 				<Typography.Paragraph
 					size={"xs"}
 					className="text-muted-foreground uppercase"

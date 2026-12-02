@@ -359,8 +359,10 @@ describe("mobile account dock", () => {
 			const english = await screen.findByRole(role, { name: "English" });
 			expect(english.getAttribute("aria-checked")).toBe("true");
 			expect(
-				within(english.closest("label") ?? english).getByText("\u{1f1fa}\u{1f1f8}"),
-			).toBeDefined();
+				within(english.closest("label") ?? english)
+					.getByAltText("")
+					.getAttribute("src"),
+			).toBe("/assets/twemoji/us.svg");
 			let search = await screen.findByRole("textbox", {
 				name: "Search languages",
 			});
@@ -389,8 +391,10 @@ describe("mobile account dock", () => {
 			fireEvent.change(search, { target: { value: "Polish" } });
 			const polish = screen.getByRole(role, { name: "Polski" });
 			expect(
-				within(polish.closest("label") ?? polish).getByText("\u{1f1f5}\u{1f1f1}"),
-			).toBeDefined();
+				within(polish.closest("label") ?? polish)
+					.getByAltText("")
+					.getAttribute("src"),
+			).toBe("/assets/twemoji/pl.svg");
 			if (compact) fireEvent.click(polish);
 			else {
 				fireEvent.keyDown(search, { key: "ArrowDown" });
