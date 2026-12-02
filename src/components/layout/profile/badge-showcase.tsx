@@ -183,7 +183,7 @@ export function BadgeNameMarks({
 				const label = t(`profile_badges.catalog.${id}.label`, badge.label);
 				const className = cn(
 					"inline-flex items-center justify-center rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring",
-					compact ? "size-5.5" : "size-7",
+					compact ? "size-5" : "size-6",
 				);
 				const emblem = <BadgeEmblem id={id} className="size-full" />;
 				return (
