@@ -59,11 +59,19 @@ function usePreferences(onLanguageChange?: () => void) {
 type Preference = ReturnType<typeof usePreferences>[number];
 type PreferenceOption = { label: string; flag?: string };
 
-function OptionLabel({ option }: { option?: PreferenceOption }) {
+function OptionLabel({
+	option,
+	className,
+}: {
+	option?: PreferenceOption;
+	className?: string;
+}) {
+	if (!option) return null;
+
 	return (
-		<span className="inline-flex items-center gap-2">
-			{option?.flag && <LanguageFlag flag={option.flag} />}
-			{option?.label}
+		<span className={cn("flex min-w-0 items-center gap-2", className)}>
+			{option.flag && <LanguageFlag flag={option.flag} />}
+			<span className="truncate">{option.label}</span>
 		</span>
 	);
 }
@@ -115,14 +123,13 @@ function PreferenceMenu({ preference }: { preference: Preference }) {
 		>
 			<DropdownMenuSubTrigger className="[&>svg:last-child]:ml-0">
 				<preference.icon />
-				{preference.label}
-				<span className="ml-auto text-xs text-muted-foreground">
-					<OptionLabel
-						option={preference.options.find(
-							(option) => option.value === preference.value,
-						)}
-					/>
-				</span>
+				<span className="min-w-0 flex-1 truncate">{preference.label}</span>
+				<OptionLabel
+					className="shrink-0 text-xs leading-4 text-muted-foreground"
+					option={preference.options.find(
+						(option) => option.value === preference.value,
+					)}
+				/>
 			</DropdownMenuSubTrigger>
 			<DropdownMenuPortal>
 				<DropdownMenuSubContent
@@ -233,14 +240,13 @@ export function AccountPreferenceControls({
 						)}
 					>
 						<preference.icon className="size-4 text-muted-foreground" />
-						{preference.label}
-						<span className="ml-auto text-xs text-muted-foreground">
-							<OptionLabel
-								option={preference.options.find(
-									(option) => option.value === preference.value,
-								)}
-							/>
-						</span>
+						<span className="min-w-0 flex-1 truncate">{preference.label}</span>
+						<OptionLabel
+							className="shrink-0 text-xs leading-4 text-muted-foreground"
+							option={preference.options.find(
+								(option) => option.value === preference.value,
+							)}
+						/>
 						<IconChevronRight className="size-4 text-muted-foreground group-open/preference:rotate-90" />
 					</summary>
 					{preference.id === "language" && (
