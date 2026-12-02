@@ -91,7 +91,7 @@ function SortableBadgeRow({
 				aria-label={t("profile_badges.drag", { name: label })}
 				className="flex size-8 shrink-0 touch-none cursor-grab items-center justify-center rounded-full text-muted-foreground/60 outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring active:cursor-grabbing pointer-coarse:size-11"
 			>
-				<IconDotGrid2x3 mode="raw" className="size-5" />
+				<IconDotGrid2x3 mode="raw" className="size-6" />
 			</button>
 			{children}
 		</li>
@@ -271,7 +271,7 @@ export function ProfileBadgePicker({
 														})}
 														className="text-muted-foreground hover:text-foreground aria-expanded:text-foreground pointer-coarse:size-11"
 													>
-														<IconDotGrid1x3HorizontalTight mode="raw" className="size-5" />
+														<IconDotGrid1x3HorizontalTight mode="raw" className="size-6" />
 													</Button>
 												</DropdownMenuTrigger>
 												<DropdownMenuContent align="end">

@@ -4,6 +4,7 @@ import {
 	usePublishPortfolioCreation,
 } from "@/components/layout/profile/portfolio-creation";
 import { Link, useLocation, useNavigate } from "@tanstack/react-router";
+import { IconDotGrid1x3HorizontalTight } from "@central-icons-react/round-filled-radius-3-stroke-2/IconDotGrid1x3HorizontalTight";
 import { IconDotGrid1x3Horizontal } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconDotGrid1x3Horizontal";
 import { IconFolder1 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconFolder1";
 import { IconPencil } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconPencil";
@@ -622,10 +623,10 @@ export function ProfilePortfolio({
 					<Button
 						type="button"
 						variant={onCard ? "outline" : "ghost"}
-						size="icon-xl"
+						size={onCard ? "icon-sm" : "icon-xl"}
 						className={
 							onCard
-								? "absolute right-2 top-8 z-20 bg-background text-foreground shadow-sm hover:bg-muted dark:bg-background dark:hover:bg-muted transition-opacity lg:size-9 lg:opacity-0 lg:group-hover/folder:opacity-100 lg:group-focus-within/folder:opacity-100 data-[state=open]:opacity-100 [@media(hover:none)]:opacity-100"
+								? "absolute right-2 top-8 z-20 bg-background text-foreground shadow-sm hover:bg-muted dark:bg-background dark:hover:bg-muted transition-opacity lg:opacity-0 lg:group-hover/folder:opacity-100 lg:group-focus-within/folder:opacity-100 data-[state=open]:opacity-100 [@media(hover:none)]:opacity-100 pointer-coarse:after:absolute pointer-coarse:after:top-1/2 pointer-coarse:after:left-1/2 pointer-coarse:after:size-11 pointer-coarse:after:-translate-x-1/2 pointer-coarse:after:-translate-y-1/2 pointer-coarse:after:rounded-full"
 								: undefined
 						}
 						aria-label={
@@ -638,7 +639,15 @@ export function ProfilePortfolio({
 						onPointerDown={(event) => event.stopPropagation()}
 						onClick={(event) => event.stopPropagation()}
 					>
-						<IconDotGrid1x3Horizontal className="size-5" />
+						{onCard ? (
+							<IconDotGrid1x3HorizontalTight
+								mode="raw"
+								className="size-5"
+								aria-hidden="true"
+							/>
+						) : (
+							<IconDotGrid1x3Horizontal aria-hidden="true" className="size-5" />
+						)}
 					</Button>
 				</DropdownMenuTrigger>
 				<DropdownMenuContent

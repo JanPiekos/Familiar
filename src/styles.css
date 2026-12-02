@@ -607,3 +607,14 @@ code {
   margin-inline-end: 0;
   padding-inline-end: 0.25rem;
 }
+
+/* A lone menu action shares its capsule radius with the surrounding surface. */
+:is([data-slot="dropdown-menu-content"], [data-slot="dropdown-menu-sub-content"]):has(
+  > [role^="menuitem"]:not([hidden], .hidden),
+  > [role="group"]:not([hidden], .hidden) > [role^="menuitem"]:not([hidden], .hidden)
+):not(:has(
+  > :nth-child(2 of :not([hidden], .hidden)),
+  > [role="group"]:not([hidden], .hidden) > :nth-child(2 of :not([hidden], .hidden))
+)) {
+  --dropdown-menu-radius: 9999px !important;
+}
