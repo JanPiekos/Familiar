@@ -180,7 +180,25 @@ describe("filter option picker", () => {
 		expect(change).toHaveBeenCalledExactlyOnceWith(
 			"tags",
 			["horror", "fantasy"],
-			"include",
+			"include any of",
 		);
+	});
+
+	it("reports checked state for quick search options", async () => {
+		await app("en");
+		fireEvent.click(screen.getByRole("button", { name: "Filter" }));
+		fireEvent.change(screen.getByPlaceholderText("Search..."), {
+			target: { value: "fan" },
+		});
+		const fantasy = await screen.findByRole("option", { name: /Fantasy/ });
+		expect(fantasy.getAttribute("aria-checked")).toBe("false");
+
+		fireEvent.click(fantasy);
+		await waitFor(() =>
+			expect(
+				screen.getByRole("option", { name: /Fantasy/ }).getAttribute("aria-checked"),
+			).toBe("true"),
+		);
+		expect(change).toHaveBeenCalledTimes(1);
 	});
 });
