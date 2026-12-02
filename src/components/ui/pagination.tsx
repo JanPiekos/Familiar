@@ -1,11 +1,9 @@
 import type * as React from "react";
 import { type Button, buttonVariants } from "src/components/ui/button";
 import { cn } from "@/lib/utils";
-import {
-	OutlineChevronLeft,
-	OutlineChevronRight,
-	OutlineMore,
-} from "../icons/icons";
+import { IconChevronLeft } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconChevronLeft";
+import { IconChevronRight } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconChevronRight";
+import { IconDotGrid1x3Horizontal } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconDotGrid1x3Horizontal";
 import { useTranslation } from "react-i18next";
 
 function Pagination({ className, ...props }: React.ComponentProps<"nav">) {
@@ -77,7 +75,7 @@ function PaginationPrevious({
 			className={cn(buttonVariants({ variant: "ghost" }), className)}
 			{...props}
 		>
-			<OutlineChevronLeft />
+			<IconChevronLeft />
 			<span className="hidden sm:block">{t("ui.previous", "Previous")}</span>
 		</PaginationLink>
 	);
@@ -96,7 +94,7 @@ function PaginationNext({
 			{...props}
 		>
 			<span className="hidden sm:block">{t("ui.next", "Next")}</span>
-			<OutlineChevronRight />
+			<IconChevronRight />
 		</PaginationLink>
 	);
 }
@@ -113,7 +111,7 @@ function PaginationEllipsis({
 			className={cn("flex size-9 items-center justify-center", className)}
 			{...props}
 		>
-			<OutlineMore className="rotate-90" />
+			<IconDotGrid1x3Horizontal className="rotate-90" />
 			<span className="sr-only">{t("ui.more_pages", "More pages")}</span>
 		</span>
 	);

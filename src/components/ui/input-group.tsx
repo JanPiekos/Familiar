@@ -14,7 +14,8 @@ import { NumericFormat, type NumericFormatProps } from "react-number-format";
 import { Button } from "src/components/ui/button";
 import { Input } from "src/components/ui/input";
 import { cn } from "src/lib/utils";
-import { OutlineChevronDown, OutlineChevronUp } from "../icons/icons";
+import { IconChevronBottom } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconChevronBottom";
+import { IconChevronTop } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconChevronTop";
 
 const inputGroupVariants = cva(
 	"group/input-group relative flex w-full items-center border border-input outline-none transition-[color,box-shadow] bg-input",
@@ -399,7 +400,7 @@ function InputGroupNumberInput({
 					onClick={handleIncrement}
 					disabled={value !== undefined && value >= max}
 				>
-					<OutlineChevronUp />
+					<IconChevronTop />
 				</Button>
 
 				<Button
@@ -411,7 +412,7 @@ function InputGroupNumberInput({
 					onClick={handleDecrement}
 					disabled={value !== undefined && value <= min}
 				>
-					<OutlineChevronDown />
+					<IconChevronBottom />
 				</Button>
 			</div>
 		</div>

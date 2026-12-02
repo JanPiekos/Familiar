@@ -1,17 +1,16 @@
 import { Typography } from "@heroui/react";
 import { Link } from "@tanstack/react-router";
-import { Bookmark, CheckCircle2, Pause, Play, Star } from "lucide-react";
+import { IconChevronLeft } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconChevronLeft";
+import { IconChevronRight } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconChevronRight";
+import { IconPause } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconPause";
+import { IconPlay } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconPlay";
+import { IconStar } from "@central-icons-react/round-filled-radius-3-stroke-2/IconStar";
 import {
 	type Dispatch,
 	type ReactNode,
 	type SetStateAction,
 	useState,
 } from "react";
-import {
-	OutlineChevronLeft,
-	OutlineChevronRight,
-	SolidStar,
-} from "@/components/icons/icons";
 import {
 	Reel,
 	ReelContent,
@@ -168,7 +167,7 @@ export function ShopItemCard({ item }: { item: MockShopItem }) {
 					<div className="flex items-center gap-1.5 text-xs text-muted-foreground">
 						{item.salesCount} {t("ui.sold", "sold")}
 						<div className="flex items-center gap-0.5 ml-auto">
-							<SolidStar className="size-3 fill-yellow-400 text-yellow-400" />
+							<IconStar className="size-3 text-yellow-400" />
 							{item.rating.toFixed(1)}
 						</div>
 					</div>
@@ -208,7 +207,7 @@ function ShopReelControls({
 					)
 				}
 			>
-				<OutlineChevronLeft />
+				<IconChevronLeft />
 			</ShopImageNavigationButton>
 
 			<ShopImageNavigationButton
@@ -223,7 +222,7 @@ function ShopReelControls({
 					)
 				}
 			>
-				<OutlineChevronRight />
+				<IconChevronRight />
 			</ShopImageNavigationButton>
 
 			{isTablet && (
@@ -290,9 +289,9 @@ function ShopAutoPlayButton({
 						: t("ui.pause_auto", "Pause auto")}
 				</span>
 				{isAutoPlayPaused ? (
-					<Play className="size-4" />
+					<IconPlay className="size-4" />
 				) : (
-					<Pause className="size-4" />
+					<IconPause className="size-4" />
 				)}
 			</Button>
 		</div>

@@ -329,7 +329,6 @@ export function getColumnOptions<TData, TType extends ColumnDataType, TVal>(
 				deps[0].map((model) =>
 					column.transformOptionFn!(model as ElementType<NonNullable<TVal>>),
 				),
-			{ key: `transform-${column.id}` },
 		);
 
 		return memoizedTransform();
@@ -349,7 +348,6 @@ export function getColumnValues<TData, TType extends ColumnDataType, TVal>(
 	const memoizedAccessor = memo(
 		() => [data],
 		() => collectAccessorValues(column, data),
-		{ key: `accessor-${column.id}` },
 	);
 
 	const raw = memoizedAccessor();
@@ -370,7 +368,6 @@ export function getColumnValues<TData, TType extends ColumnDataType, TVal>(
 					(value) =>
 						column.transformOptionFn!(value) as ElementType<NonNullable<TVal>>,
 				),
-			{ key: `transform-values-${column.id}` },
 		);
 
 		return memoizedTransform();
@@ -522,26 +519,22 @@ function createColumn<TData>(
 		() => [data, strategy, columnConfig.options],
 		([memoData, memoStrategy]) =>
 			getColumnOptions(columnConfig, memoData as any, memoStrategy as any),
-		{ key: `options-${columnConfig.id}` },
 	);
 
 	const getValues: () => ElementType<NonNullable<any>>[] = memo(
 		() => [data, strategy],
 		() => (strategy === "client" ? getColumnValues(columnConfig, data) : []),
-		{ key: `values-${columnConfig.id}` },
 	);
 
 	const getUniqueValues: () => Map<string, number> | undefined = memo(
 		() => [getValues(), strategy],
 		([values, memoStrategy]) =>
 			getFacetedUniqueValues(columnConfig, values as any, memoStrategy as any),
-		{ key: `faceted-${columnConfig.id}` },
 	);
 
 	const getMinMaxValues: () => [number, number] | undefined = memo(
 		() => [data, strategy],
 		() => getFacetedMinMaxValues(columnConfig, data, strategy),
-		{ key: `minmax-${columnConfig.id}` },
 	);
 
 	const column: Column<TData> = {

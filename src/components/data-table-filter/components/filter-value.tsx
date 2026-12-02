@@ -1,5 +1,7 @@
 import { format, isEqual } from "date-fns";
-import { ChevronLeft, ChevronRight, Ellipsis } from "lucide-react";
+import { IconChevronLeft } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconChevronLeft";
+import { IconChevronRight } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconChevronRight";
+import { IconDotGrid1x3Horizontal } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconDotGrid1x3Horizontal";
 import {
 	cloneElement,
 	isValidElement,
@@ -41,7 +43,6 @@ import {
 	TabsTrigger,
 } from "src/components/ui/tabs";
 import { cn } from "src/lib/utils";
-import { Badge } from "@/components/ui/badge";
 import { numberFilterOperators } from "../core/operators";
 import type {
 	Column,
@@ -298,7 +299,7 @@ export function FilterValueDateDisplay<TData>({
 	filter,
 }: FilterValueDisplayProps<TData, "date">) {
 	if (!filter?.values) return null;
-	if (filter.values.length === 0) return <Ellipsis className="size-4" />;
+	if (filter.values.length === 0) return <IconDotGrid1x3Horizontal className="size-4" />;
 
 	if (filter.values.length === 1) {
 		const value = filter.values[0];
@@ -317,7 +318,7 @@ export function FilterValueTextDisplay<TData>({
 }: FilterValueDisplayProps<TData, "text">) {
 	if (!filter?.values) return null;
 	if (filter.values.length === 0 || filter.values[0].trim() === "") {
-		return <Ellipsis className="size-4" />;
+		return <IconDotGrid1x3Horizontal className="size-4" />;
 	}
 
 	const value = filter.values[0];
@@ -513,7 +514,7 @@ const OptionItem = memo(function OptionItem({
 						{selectedChildrenCount}
 					</span>
 				)}
-				{isFolder && <ChevronRight className="size-4 text-muted-foreground" />}
+				{isFolder && <IconChevronRight className="size-4 text-muted-foreground" />}
 			</div>
 		</CommandItem>
 	);
@@ -632,8 +633,6 @@ function useFilterOptionsState<TData, TType extends "option" | "multiOption">(
 	);
 	const [options, setOptions] = useState(initialOptions);
 
-	const filterValuesStr = JSON.stringify(filter?.values);
-
 	useEffect(() => {
 		const selectedValues = filter?.values ?? [];
 
@@ -661,7 +660,7 @@ function useFilterOptionsState<TData, TType extends "option" | "multiOption">(
 	return options;
 }
 
-export function FloatingBackButton({ onClick }: { onClick: () => void }) {
+export function FloatingBackButton({ onClick, locale }: { onClick: () => void; locale: Locale }) {
 	const [position, setPosition] = useState<"left" | "right">("left");
 	const ref = useRef<HTMLButtonElement>(null);
 
@@ -682,6 +681,7 @@ export function FloatingBackButton({ onClick }: { onClick: () => void }) {
 	return (
 		<Button
 			ref={ref}
+			aria-label={t("back", locale)}
 			variant="outline"
 			size="icon"
 			className={cn(
@@ -690,7 +690,7 @@ export function FloatingBackButton({ onClick }: { onClick: () => void }) {
 			)}
 			onClick={onClick}
 		>
-			<ChevronLeft className="size-4" />
+			<IconChevronLeft className="size-4" />
 		</Button>
 	);
 }
@@ -731,6 +731,7 @@ export function FilterValueOptionController<TData>({
 		<>
 			{backButtonMode === "floating" && (activeFolder || onBack) && (
 				<FloatingBackButton
+					locale={locale}
 					onClick={() => {
 						if (activeFolder) setActiveFolder(null);
 						else if (onBack) onBack();
@@ -750,7 +751,7 @@ export function FilterValueOptionController<TData>({
 								}}
 								className="cursor-pointer text-muted-foreground font-medium"
 							>
-								<ChevronLeft className="size-4 mr-2" />
+								<IconChevronLeft className="size-4 mr-2" />
 								{t("back", locale) || "Back"}
 							</CommandItem>
 						</CommandGroup>
@@ -854,6 +855,7 @@ export function FilterValueMultiOptionController<TData>({
 		<>
 			{backButtonMode === "floating" && (activeFolder || onBack) && (
 				<FloatingBackButton
+					locale={locale}
 					onClick={() => {
 						if (activeFolder) setActiveFolder(null);
 						else if (onBack) onBack();
@@ -873,7 +875,7 @@ export function FilterValueMultiOptionController<TData>({
 								}}
 								className="cursor-pointer text-muted-foreground font-medium"
 							>
-								<ChevronLeft className="size-4 mr-2" />
+								<IconChevronLeft className="size-4 mr-2" />
 								{t("back", locale) || "Back"}
 							</CommandItem>
 						</CommandGroup>
@@ -1014,7 +1016,7 @@ export function FilterValueDateController<TData>({
 	return (
 		<>
 			{backButtonMode === "floating" && onBack && (
-				<FloatingBackButton onClick={onBack} />
+				<FloatingBackButton onClick={onBack} locale={locale} />
 			)}
 			<div className="flex flex-col">
 				{backButtonMode === "inside" && onBack && (
@@ -1024,7 +1026,7 @@ export function FilterValueDateController<TData>({
 							className="w-full justify-start text-muted-foreground h-8"
 							onClick={onBack}
 						>
-							<ChevronLeft className="size-4 mr-2" />
+							<IconChevronLeft className="size-4 mr-2" />
 							{t("back", locale) || "Back"}
 						</Button>
 					</div>
@@ -1056,7 +1058,7 @@ export function FilterValueTextController<TData>({
 	return (
 		<>
 			{backButtonMode === "floating" && onBack && (
-				<FloatingBackButton onClick={onBack} />
+				<FloatingBackButton onClick={onBack} locale={locale} />
 			)}
 			<Command>
 				<CommandList className="max-h-fit">
@@ -1066,7 +1068,7 @@ export function FilterValueTextController<TData>({
 								onSelect={onBack}
 								className="cursor-pointer text-muted-foreground font-medium"
 							>
-								<ChevronLeft className="size-4 mr-2" />
+								<IconChevronLeft className="size-4 mr-2" />
 								{t("back", locale) || "Back"}
 							</CommandItem>
 						</CommandGroup>
@@ -1203,7 +1205,7 @@ export function FilterValueNumberController<TData>({
 	return (
 		<>
 			{backButtonMode === "floating" && onBack && (
-				<FloatingBackButton onClick={onBack} />
+				<FloatingBackButton onClick={onBack} locale={locale} />
 			)}
 			<Command>
 				<CommandList className="w-[300px] p-2">
@@ -1213,7 +1215,7 @@ export function FilterValueNumberController<TData>({
 								onSelect={onBack}
 								className="cursor-pointer text-muted-foreground font-medium"
 							>
-								<ChevronLeft className="size-4 mr-2" />
+								<IconChevronLeft className="size-4 mr-2" />
 								{t("back", locale) || "Back"}
 							</CommandItem>
 						</CommandGroup>

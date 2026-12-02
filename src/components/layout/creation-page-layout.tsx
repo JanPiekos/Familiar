@@ -1,4 +1,4 @@
-import { ArrowLeft } from "lucide-react";
+import { IconArrowLeft } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconArrowLeft";
 import { type ReactNode, useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
@@ -36,7 +36,7 @@ export function CreationPageLayout({
 						onClick={onBack}
 						aria-label={t("ui.back", "Back")}
 					>
-						<ArrowLeft aria-hidden="true" />
+						<IconArrowLeft aria-hidden="true" />
 					</Button>
 					<h1
 						ref={heading}

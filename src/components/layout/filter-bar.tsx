@@ -1,9 +1,9 @@
 import { ScrollShadow } from "@heroui/react";
-import { Search } from "lucide-react";
+import { IconMagnifyingGlass } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconMagnifyingGlass";
 import type React from "react";
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
-import { useDataTableFilters } from "@/components/data-table-filter";
+import { useDataTableFilters } from "@/components/data-table-filter/hooks/use-data-table-filters";
 import { ActiveFilters } from "@/components/data-table-filter/components/active-filters";
 import { FilterActions } from "@/components/data-table-filter/components/filter-actions";
 import { FilterSelector } from "@/components/data-table-filter/components/filter-selector";
@@ -582,7 +582,7 @@ export function FilterBar<TData>({
 				<div className="min-w-32 flex-1">
 					<InputGroup className="h-11 w-full lg:h-10">
 						<InputGroupAddon>
-							<Search className="mt-0! size-5" />
+							<IconMagnifyingGlass className="mt-0! size-5" />
 						</InputGroupAddon>
 						<InputGroupInput
 							className="h-full text-base md:text-base"

@@ -1,4 +1,4 @@
-import type { TPagination } from "../pagable";
+import type { TPagination } from "@/types/pagination";
 import type { TPaymentStatus } from "../payment";
 import type { TTermsOfService, TTermsOfServiceAcceptance } from "../user/tos";
 

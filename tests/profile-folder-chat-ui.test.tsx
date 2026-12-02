@@ -29,7 +29,6 @@ import {
 	CreateCatalogModal,
 	RenameCatalogModal,
 } from "@/components/layout/modal/profile/portfolio/portfolio";
-import { ChatSidebar } from "@/components/layout/chat/chat-sidebar";
 
 afterEach(cleanup);
 async function language(locale = "en") {

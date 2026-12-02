@@ -7,12 +7,10 @@ import {
 	useProfileImageCrop,
 } from "./profile-image-crop-dialog";
 import { PROFILE_COVER_CLASS_NAME } from "@/lib/image-crop";
-import {
-	OutlineAt,
-	OutlineEdit,
-	OutlineTrash,
-	OutlineUser,
-} from "@/components/icons/icons";
+import { IconAt } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconAt";
+import { IconPencil } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconPencil";
+import { IconTrashCan } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconTrashCan";
+import { IconUser } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconUser";
 import { Button, buttonVariants } from "@/components/ui/button";
 import {
 	FormControl,
@@ -31,7 +29,10 @@ import { cn } from "@/lib/utils";
 import type { TUserProfile } from "@/types/user";
 import UserAvatar from "./avatar";
 
+import type { ProfileBadgeId } from "@/lib/profile-badges";
+
 export interface ProfileEditorValues {
+	featured_badges?: ProfileBadgeId[];
 	avatar_url?: string;
 	cover_url?: string;
 	display_name: string;
@@ -118,7 +119,7 @@ export function ProfileEditor({
 								"bg-surface-2 hover:bg-surface-2/90",
 							)}
 						>
-							<OutlineEdit />
+							<IconPencil />
 							<input
 								id={coverUploadId}
 								type="file"
@@ -144,7 +145,7 @@ export function ProfileEditor({
 									})
 								}
 							>
-								<OutlineTrash />
+								<IconTrashCan />
 							</Button>
 						) : null}
 					</div>
@@ -171,7 +172,7 @@ export function ProfileEditor({
 								"absolute -bottom-1 -right-1 bg-surface-3 hover:bg-surface-3/90",
 							)}
 						>
-							<OutlineEdit />
+							<IconPencil />
 							<input
 								id={avatarUploadId}
 								type="file"
@@ -209,7 +210,7 @@ export function ProfileEditor({
 							<FormControl>
 								<InputGroup>
 									<InputGroupAddon>
-										<OutlineUser />
+										<IconUser />
 									</InputGroupAddon>
 									<InputGroupInput
 										placeholder={t(
@@ -240,7 +241,7 @@ export function ProfileEditor({
 							<FormControl>
 								<InputGroup>
 									<InputGroupAddon>
-										<OutlineAt />
+										<IconAt />
 									</InputGroupAddon>
 									<InputGroupInput
 										placeholder={t("auth.username.placeholder", "Username")}

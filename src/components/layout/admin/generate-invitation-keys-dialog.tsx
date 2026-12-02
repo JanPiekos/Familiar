@@ -1,5 +1,7 @@
 import { Surface } from "@heroui/react";
-import { Copy, KeyRound, Plus } from "lucide-react";
+import { IconClipboard } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconClipboard";
+import { IconKey1 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconKey1";
+import { IconPlusLarge } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconPlusLarge";
 import { useEffect, useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
@@ -88,7 +90,7 @@ export function GenerateInvitationKeysDialog({
 									)
 								}
 							>
-								<Copy aria-hidden="true" />
+								<IconClipboard aria-hidden="true" />
 								{t("admin_keys.copy_all")}
 							</Button>
 							<Button type="button" size="2xl" onClick={onClose}>
@@ -112,7 +114,7 @@ export function GenerateInvitationKeysDialog({
 								size="2xl"
 								disabled={!valid || busy}
 							>
-								<Plus aria-hidden="true" />
+								<IconPlusLarge aria-hidden="true" />
 								{t(busy ? "admin_keys.generating" : "admin_keys.generate")}
 							</Button>
 						</>
@@ -123,7 +125,7 @@ export function GenerateInvitationKeysDialog({
 			{generated ? (
 				<div className="space-y-4 p-5 sm:p-6">
 					<p className="flex items-center gap-2 text-sm font-medium">
-						<KeyRound className="size-4" aria-hidden="true" />
+						<IconKey1 className="size-4" aria-hidden="true" />
 						{t("admin_keys.generated_count", { count: generated.length })}
 					</p>
 					<ul className="space-y-2">
@@ -148,7 +150,7 @@ export function GenerateInvitationKeysDialog({
 										)
 									}
 								>
-									<Copy aria-hidden="true" />
+									<IconClipboard aria-hidden="true" />
 								</Button>
 							</li>
 						))}

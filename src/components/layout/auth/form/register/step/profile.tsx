@@ -6,12 +6,10 @@ import {
 	useProfileImageCrop,
 } from "@/components/layout/profile/profile-image-crop-dialog";
 import { PROFILE_COVER_CLASS_NAME } from "@/lib/image-crop";
-import {
-	OutlineAt,
-	OutlineEdit,
-	OutlineTrash,
-	OutlineUser,
-} from "@/components/icons/icons";
+import { IconAt } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconAt";
+import { IconPencil } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconPencil";
+import { IconTrashCan } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconTrashCan";
+import { IconUser } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconUser";
 import { Button, buttonVariants } from "@/components/ui/button";
 import {
 	FormControl,
@@ -133,7 +131,7 @@ export function RegisterStepProfile() {
 								"bg-surface-2 hover:bg-surface-2/90",
 							)}
 						>
-							<OutlineEdit />
+							<IconPencil />
 							<input
 								id={`${uploadId}-cover`}
 								type="file"
@@ -159,7 +157,7 @@ export function RegisterStepProfile() {
 									})
 								}
 							>
-								<OutlineTrash />
+								<IconTrashCan />
 							</Button>
 						) : null}
 					</div>
@@ -184,7 +182,7 @@ export function RegisterStepProfile() {
 										className="size-full object-cover"
 									/>
 								) : (
-									<OutlineUser className="size-8 text-muted-foreground" />
+									<IconUser className="size-8 text-muted-foreground" />
 								)}
 							</div>
 
@@ -199,7 +197,7 @@ export function RegisterStepProfile() {
 									"absolute -bottom-1 -right-1 bg-surface-3 hover:bg-surface-3",
 								)}
 							>
-								<OutlineEdit />
+								<IconPencil />
 								<input
 									id={`${uploadId}-avatar`}
 									type="file"
@@ -226,7 +224,7 @@ export function RegisterStepProfile() {
 										})
 									}
 								>
-									<OutlineTrash />
+									<IconTrashCan />
 								</Button>
 							) : null}
 						</div>
@@ -268,7 +266,7 @@ export function RegisterStepProfile() {
 							<FormControl>
 								<InputGroup>
 									<InputGroupAddon>
-										<OutlineUser />
+										<IconUser />
 									</InputGroupAddon>
 									<InputGroupInput
 										placeholder={t(
@@ -294,7 +292,7 @@ export function RegisterStepProfile() {
 							<FormControl>
 								<InputGroup>
 									<InputGroupAddon>
-										<OutlineAt />
+										<IconAt />
 									</InputGroupAddon>
 									<InputGroupInput
 										placeholder={t("auth.username.placeholder", "username")}

@@ -1,4 +1,6 @@
-import { Image, Search, ShieldAlert } from "lucide-react";
+import { IconImages1 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconImages1";
+import { IconMagnifyingGlass } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconMagnifyingGlass";
+import { IconShieldCrossed } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconShieldCrossed";
 import { useEffect, useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { PortfolioPostResponse } from "@/api/portfolio/posts/post-types";
@@ -103,7 +105,7 @@ export function AddFolderPostsModal({
 			<div className="space-y-4 p-4 sm:p-6">
 				<InputGroup>
 					<InputGroupAddon>
-						<Search aria-hidden="true" />
+						<IconMagnifyingGlass aria-hidden="true" />
 					</InputGroupAddon>
 					<InputGroupInput
 						value={query}
@@ -131,7 +133,7 @@ export function AddFolderPostsModal({
 							>
 								<div className="flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-muted text-muted-foreground">
 									{sensitive ? (
-										<ShieldAlert aria-hidden="true" className="size-5" />
+										<IconShieldCrossed aria-hidden="true" className="size-5" />
 									) : src ? (
 										<img
 											src={src}
@@ -140,7 +142,7 @@ export function AddFolderPostsModal({
 											className="size-full object-cover"
 										/>
 									) : (
-										<Image aria-hidden="true" className="size-5" />
+										<IconImages1 aria-hidden="true" className="size-5" />
 									)}
 								</div>
 								<div className="min-w-0 flex-1">

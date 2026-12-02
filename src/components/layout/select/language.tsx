@@ -1,10 +1,8 @@
 import { useRouter } from "@tanstack/react-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import {
-	OutlineCheck,
-	OutlineChevronDown,
-} from "@/components/icons/icons";
+import { IconCheckmark1 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconCheckmark1";
+import { IconChevronBottom } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconChevronBottom";
 import { Button } from "@/components/ui/button";
 import {
 	Command,
@@ -84,7 +82,7 @@ export default function LanguageSelect() {
 					) : (
 						t("components.language_switcher.select", "Select language")
 					)}
-					<OutlineChevronDown data-icon="inline-end" />
+					<IconChevronBottom data-icon="inline-end" />
 				</Button>
 			</PopoverTrigger>
 
@@ -122,7 +120,7 @@ export default function LanguageSelect() {
 										{language.flag}
 									</span>
 									{language.label}
-									<OutlineCheck
+									<IconCheckmark1
 										className={cn(
 											"ml-auto",
 											selectedLanguage?.value === language.value

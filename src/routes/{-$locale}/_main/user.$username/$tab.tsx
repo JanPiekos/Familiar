@@ -1,5 +1,5 @@
 import { createFileRoute, Outlet, useLocation } from "@tanstack/react-router";
-import { OutlineReceipt } from "@/components/icons/icons";
+import { IconReceiptBill } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconReceiptBill";
 import { ErrorPage } from "@/components/layout/error-page";
 import { EmptyPage } from "@/components/layout/empty-page";
 import { ProfileCharacters } from "@/components/layout/profile/feed/characters";
@@ -122,7 +122,7 @@ export function UserFeedContent({
 			return (
 				<div className="flex h-full flex-1 flex-col items-center justify-center">
 					<EmptyPage
-						icon={OutlineReceipt}
+						icon={IconReceiptBill}
 						title={t("ui.shop", "Shop")}
 						description={t(
 							"ui.shop_feature_is_coming_soon",

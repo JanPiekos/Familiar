@@ -1,4 +1,3 @@
-import { Typography } from "@heroui/react";
 import { useForm } from "@tanstack/react-form";
 import {
 	type ChangeEvent,
@@ -15,8 +14,15 @@ import {
 } from "./profile-image-crop-dialog";
 import { PROFILE_COVER_CLASS_NAME } from "@/lib/image-crop";
 import { cn } from "@/lib/utils";
+import {
+	availableProfileBadges,
+	equalProfileBadges,
+} from "@/lib/profile-badges";
+import { ProfileBadgePicker } from "./badge-editor";
+import { BadgeNameMarks } from "./badge-showcase";
 import { profileSettingsSchema } from "@/schemas/user/profile";
-import { OutlineAt, OutlineUser } from "@/components/icons/icons";
+import { IconAt } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconAt";
+import { IconUser } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconUser";
 import type { ProfileEditorValues } from "@/components/layout/profile/profile-editor";
 import UserAvatar from "@/components/layout/profile/avatar";
 import { ProfileImageMenu } from "./profile-image-menu";
@@ -44,6 +50,7 @@ const EMPTY_PROFILE_VALUES: ProfileEditorValues = {
 };
 
 interface SettingsProfileEditorProps {
+	badgeUser?: TUserProfile | null;
 	initialValues?: ProfileEditorValues;
 	displayNameRef?: RefObject<HTMLInputElement | null>;
 	bioClassName?: string;
@@ -58,6 +65,7 @@ interface SettingsProfileEditorProps {
 }
 
 export function SettingsProfileEditor({
+	badgeUser,
 	initialValues,
 	displayNameRef,
 	bioClassName,
@@ -141,7 +149,14 @@ export function SettingsProfileEditor({
 	useEffect(() => {
 		const hasEdits = (
 			Object.keys(baselineRef.current) as Array<keyof ProfileEditorValues>
-		).some((field) => form.state.values[field] !== baselineRef.current[field]);
+		).some((field) =>
+			field === "featured_badges"
+				? !equalProfileBadges(
+						form.state.values.featured_badges,
+						baselineRef.current.featured_badges,
+					)
+				: form.state.values[field] !== baselineRef.current[field],
+		);
 		if (submittingRef.current || hasEdits) return;
 		baselineRef.current = initialValues ?? EMPTY_PROFILE_VALUES;
 		form.reset(baselineRef.current);
@@ -181,6 +196,8 @@ export function SettingsProfileEditor({
 						<form.Subscribe selector={(state) => state.values}>
 							{(values) => {
 								const previewUser = {
+									userId: badgeUser?.userId,
+									isPremium: badgeUser?.isPremium ?? false,
 									avatarPath: values.avatar_url || undefined,
 									displayName: values.display_name || "",
 									username: values.username || "",
@@ -219,7 +236,7 @@ export function SettingsProfileEditor({
 											</div>
 											<div className="pointer-events-none relative z-10 -mt-12 px-4 sm:px-6 md:px-4">
 												<div className="pointer-events-auto size-24 rounded-full ring-6 ring-surface-2">
-													<div className="relative flex size-full items-center justify-center overflow-hidden rounded-full">
+													<div className="relative flex size-full items-center justify-center rounded-full">
 														<UserAvatar user={previewUser} size="2xl" />
 														<ProfileImageMenu
 															kind="avatar"
@@ -235,24 +252,23 @@ export function SettingsProfileEditor({
 													</div>
 												</div>
 												<div className="pointer-events-auto mt-3">
-													<Typography.Paragraph
-														size="sm"
-														className="font-semibold"
-													>
+													<div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-2xl leading-tight font-semibold tracking-tight [overflow-wrap:anywhere]">
 														{values.display_name ||
 															t(
 																"settings.profile.display_name",
 																"Display name",
 															)}
-													</Typography.Paragraph>
-													<Typography.Paragraph
-														size="xs"
-														className="text-muted-foreground!"
-													>
+														{badgeUser && (
+															<BadgeNameMarks
+																ids={values.featured_badges ?? []}
+															/>
+														)}
+													</div>
+													<p className="mt-1 text-sm leading-5 text-muted-foreground [overflow-wrap:anywhere]">
 														@
 														{values.username ||
 															t("settings.profile.username", "username")}
-													</Typography.Paragraph>
+													</p>
 												</div>
 											</div>
 										</div>
@@ -275,7 +291,7 @@ export function SettingsProfileEditor({
 															</FieldLabel>
 															<InputGroup>
 																<InputGroupAddon>
-																	<OutlineUser />
+																	<IconUser />
 																</InputGroupAddon>
 																<InputGroupInput
 																	disabled
@@ -316,7 +332,7 @@ export function SettingsProfileEditor({
 															</FieldLabel>
 															<InputGroup>
 																<InputGroupAddon>
-																	<OutlineAt />
+																	<IconAt />
 																</InputGroupAddon>
 																<InputGroupInput
 																	disabled
@@ -383,6 +399,18 @@ export function SettingsProfileEditor({
 												}}
 											/>
 										</FieldGroup>
+										{badgeUser && (
+											<ProfileBadgePicker
+												value={values.featured_badges ?? []}
+												available={availableProfileBadges(badgeUser)}
+												displayName={values.display_name || values.username}
+												onChange={(ids) =>
+													form.setFieldValue("featured_badges", ids)
+												}
+												disabled={isSubmitting}
+												localPreview
+											/>
+										)}
 									</div>
 								);
 							}}

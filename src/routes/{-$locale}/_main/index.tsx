@@ -1,6 +1,8 @@
 import { Surface } from "@heroui/react";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowRight, FlaskConical, KeyRound } from "lucide-react";
+import { IconArrowRight } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconArrowRight";
+import { IconKey1 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconKey1";
+import { IconTestTube } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconTestTube";
 import { useTranslation } from "react-i18next";
 import { SolidLogo } from "@/components/icons/assets/logo/logo";
 import { Button } from "@/components/ui/button";
@@ -51,7 +53,7 @@ export function HomePage() {
 									to={localizePath(profilePath ?? "/auth/login", i18n.language)}
 								>
 									{t(profilePath ? "pages.home.profile" : "pages.home.sign_in")}
-									<ArrowRight aria-hidden="true" />
+									<IconArrowRight aria-hidden="true" />
 								</Link>
 							</Button>
 							{!profilePath && (
@@ -68,7 +70,7 @@ export function HomePage() {
 							)}
 						</div>
 						<p className="mt-4 flex items-start gap-2 text-sm leading-relaxed text-foreground/60">
-							<KeyRound aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
+							<IconKey1 aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
 							{t(
 								profilePath
 									? "pages.home.welcome_back"
@@ -107,7 +109,7 @@ export function HomePage() {
 					className="flex size-10 shrink-0 items-center justify-center rounded-full"
 					aria-hidden="true"
 				>
-					<FlaskConical className="size-5" />
+					<IconTestTube className="size-5" />
 				</Surface>
 				<div>
 					<h2 className="font-semibold text-foreground">

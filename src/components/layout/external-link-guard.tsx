@@ -1,5 +1,7 @@
 import { Surface } from "@heroui/react";
-import { ArrowUpRight, ExternalLink, ShieldCheck } from "lucide-react";
+import { IconArrowUpRight } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconArrowUpRight";
+import { IconShieldCheck } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconShieldCheck";
+import { IconSquareArrowTopRight } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconSquareArrowTopRight";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
@@ -96,7 +98,7 @@ export function ExternalLinkGuard() {
 							className="flex size-12 items-center justify-center rounded-full"
 							aria-hidden="true"
 						>
-							<ExternalLink className="size-5" />
+							<IconSquareArrowTopRight className="size-5" />
 						</Surface>
 						<AlertDialogTitle className="text-xl text-foreground">
 							{t("external_link_guard.title")}
@@ -130,7 +132,7 @@ export function ExternalLinkGuard() {
 							variant="secondary"
 							className="flex items-start gap-3 rounded-2xl border border-border p-4"
 						>
-							<ShieldCheck
+							<IconShieldCheck
 								className="mt-0.5 size-5 shrink-0"
 								aria-hidden="true"
 							/>
@@ -162,7 +164,7 @@ export function ExternalLinkGuard() {
 								}}
 							>
 								{t("external_link_guard.continue")}
-								<ArrowUpRight aria-hidden="true" />
+								<IconArrowUpRight aria-hidden="true" />
 							</AlertDialogAction>
 						</AlertDialogFooter>
 					</Surface>

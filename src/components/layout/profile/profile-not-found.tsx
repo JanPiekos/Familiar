@@ -1,5 +1,7 @@
 import { useRouter } from "@tanstack/react-router";
-import { ArrowLeft, Home, UserRoundSearch } from "lucide-react";
+import { IconArrowLeft } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconArrowLeft";
+import { IconHome } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconHome";
+import { IconUserRemove } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconUserRemove";
 import { useEffect, useId, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { EmbeddedRouteNotFoundPage } from "@/components/layout/error-page";
@@ -35,7 +37,7 @@ function MissingProfile({ username }: { username: string }) {
 			className="mx-auto flex w-full max-w-xl flex-1 flex-col items-center justify-center px-5 py-12 text-center text-foreground sm:px-8"
 		>
 			<div className="flex size-24 shrink-0 items-center justify-center rounded-full border border-dashed border-border bg-secondary/50 text-muted-foreground">
-				<UserRoundSearch className="size-10 stroke-[1.5]" aria-hidden="true" />
+				<IconUserRemove className="size-10 stroke-[1.5]" aria-hidden="true" />
 			</div>
 			<p
 				dir="auto"
@@ -61,13 +63,13 @@ function MissingProfile({ username }: { username: string }) {
 						variant="outline"
 						onClick={() => router.history.back()}
 					>
-						<ArrowLeft aria-hidden="true" />
+						<IconArrowLeft aria-hidden="true" />
 						{t("error_pages.back")}
 					</Button>
 				)}
 				<Button asChild size="2xl">
 					<a href={localizePath("/", locale)}>
-						<Home aria-hidden="true" />
+						<IconHome aria-hidden="true" />
 						{t("error_pages.home")}
 					</a>
 				</Button>

@@ -1,5 +1,5 @@
 import { cva, type VariantProps } from "class-variance-authority";
-import { PanelLeftIcon } from "lucide-react";
+import { IconSidebar } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconSidebar";
 import { Slot } from "radix-ui";
 import { Button } from "src/components/ui/button";
 import { Input } from "src/components/ui/input";
@@ -280,7 +280,7 @@ function SidebarTrigger({
 			}}
 			{...props}
 		>
-			<PanelLeftIcon />
+			<IconSidebar />
 			<span className="sr-only">
 				{t("ui.toggle_sidebar", "Toggle Sidebar")}
 			</span>

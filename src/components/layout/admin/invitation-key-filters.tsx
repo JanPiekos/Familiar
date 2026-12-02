@@ -1,4 +1,6 @@
-import { CheckCircle2, UserRound, X } from "lucide-react";
+import { IconCheckCircle2 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconCheckCircle2";
+import { IconCrossLarge } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconCrossLarge";
+import { IconUser } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconUser";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { InvitationKey } from "@/api/admin/invitation-keys";
@@ -54,7 +56,7 @@ export function InvitationKeyFilters({
 				id: "status",
 				label: t("admin_keys.status"),
 				type: "select",
-				icon: CheckCircle2,
+				icon: IconCheckCircle2,
 				getItemValue: (key) => String(key.isUsed),
 				options: [
 					{ id: "false", label: t("admin_keys.available") },
@@ -90,7 +92,7 @@ export function InvitationKeyFilters({
 								size="xl"
 								className="h-11 lg:h-10"
 							>
-								<UserRound aria-hidden="true" />
+								<IconUser aria-hidden="true" />
 								{t("admin_keys.owner")}
 							</Button>
 						</PopoverTrigger>
@@ -192,9 +194,9 @@ export function InvitationKeyFilters({
 					}}
 					aria-label={t("admin_keys.clear_owner")}
 				>
-					<UserRound aria-hidden="true" />
+					<IconUser aria-hidden="true" />
 					<span className="truncate font-mono text-xs">{owner}</span>
-					<X aria-hidden="true" />
+					<IconCrossLarge aria-hidden="true" />
 				</Button>
 			)}
 		</div>

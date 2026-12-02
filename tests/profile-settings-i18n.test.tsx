@@ -4,7 +4,6 @@ import { createInstance } from "i18next";
 import { I18nextProvider, initReactI18next } from "react-i18next";
 import en from "@/i18n/en";
 import pl from "@/i18n/pl";
-import { Pagination, PaginationNext, PaginationPrevious } from "@/components/ui/pagination";
 import { SettingsProfileEditor } from "@/components/layout/profile/settings-profile-editor";
 
 afterEach(cleanup);

@@ -1,12 +1,10 @@
 import { Link, useNavigate } from "@tanstack/react-router";
-import { ShieldCheck } from "lucide-react";
 import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
-import {
-	OutlineLogout,
-	OutlineSettings,
-	OutlineUser,
-} from "@/components/icons/icons";
+import { IconArrowBoxLeft } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconArrowBoxLeft";
+import { IconSettingsGear1 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconSettingsGear1";
+import { IconShieldCheck } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconShieldCheck";
+import { IconUser } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconUser";
 import { Button } from "@/components/ui/button";
 import {
 	Drawer,
@@ -38,6 +36,7 @@ import {
 import UserAvatar from "./avatar";
 
 type UserButtonContentProps = {
+	nameAdornment?: ReactNode;
 	user: UserIdentity;
 	showInfo?: boolean;
 	showAvatar?: boolean;
@@ -51,6 +50,7 @@ type UserButtonContentProps = {
 
 function UserButtonContent({
 	user,
+	nameAdornment,
 	showInfo = true,
 	showAvatar = true,
 	showUsername = true,
@@ -73,16 +73,19 @@ function UserButtonContent({
 			) : null}
 
 			{showInfo ? (
-				<div className="flex w-fit flex-col items-start text-left">
-					<span
-						className={cn(
-							"w-full truncate text-sm font-medium",
-							status === "active"
-								? "text-accent-foreground"
-								: "text-foreground",
-						)}
-					>
-						{user.displayName || t("ui.unknown", "Unknown")}
+				<div className="flex min-w-0 max-w-full flex-col items-start text-left">
+					<span className="flex max-w-full items-center gap-1.5">
+						<span
+							className={cn(
+								"min-w-0 truncate text-sm font-medium",
+								status === "active"
+									? "text-accent-foreground"
+									: "text-foreground",
+							)}
+						>
+							{user.displayName || t("ui.unknown", "Unknown")}
+						</span>
+						{nameAdornment}
 					</span>
 
 					{description ? (
@@ -233,14 +236,14 @@ export default function User({
 	const menuItems = [
 		{
 			label: t("ui.profile", "Profile"),
-			icon: <OutlineUser />,
+			icon: <IconUser />,
 			to: localizePath(`/user/${resolvedUser.username || ""}`, locale),
 		},
 	];
 	if (currentUser?.roles?.includes(TRoles.Admin)) {
 		menuItems.push({
 			label: t("admin_keys.title"),
-			icon: <ShieldCheck aria-hidden="true" />,
+			icon: <IconShieldCheck aria-hidden="true" />,
 			to: localizePath("/admin", locale),
 		});
 	}
@@ -272,7 +275,7 @@ export default function User({
 				className="w-full justify-start gap-3 rounded-xl px-3"
 				onClick={handleOpenSettings}
 			>
-				<OutlineSettings />
+				<IconSettingsGear1 />
 				<span>{t("ui.settings", "Settings")}</span>
 			</Button>
 			<Separator className="my-2" />
@@ -288,7 +291,7 @@ export default function User({
 					setOpen(false);
 				}}
 			>
-				<OutlineLogout />
+				<IconArrowBoxLeft />
 				<span>{t("ui.logout", "Logout")}</span>
 			</Button>
 		</nav>
@@ -345,7 +348,7 @@ export default function User({
 					</DropdownMenuGroup>
 
 					<DropdownMenuItem onSelect={handleOpenSettings}>
-						<OutlineSettings />
+						<IconSettingsGear1 />
 						{t("ui.settings", "Settings")}
 					</DropdownMenuItem>
 
@@ -360,7 +363,7 @@ export default function User({
 							setOpen(false);
 						}}
 					>
-						<OutlineLogout />
+						<IconArrowBoxLeft />
 						{t("ui.logout", "Logout")}
 					</DropdownMenuItem>
 				</DropdownMenuContent>

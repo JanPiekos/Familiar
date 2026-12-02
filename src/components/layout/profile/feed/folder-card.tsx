@@ -1,5 +1,5 @@
 import type { CatalogResponse } from "@/api/portfolio/catalogs/catalog-types";
-import { OutlineFolder } from "@/components/icons/icons";
+import { IconFolder1 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconFolder1";
 import { ContentWarningOverlay } from "@/components/layout/content-warning-overlay";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
@@ -47,7 +47,7 @@ export function FolderCard({
 						/>
 					) : (
 						<div className="flex size-full items-center justify-center bg-linear-to-br from-background/70 to-transparent">
-							<OutlineFolder
+							<IconFolder1
 								aria-hidden="true"
 								className="size-10 text-muted-foreground/60"
 							/>

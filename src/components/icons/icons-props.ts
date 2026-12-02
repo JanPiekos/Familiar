@@ -1,26 +1,8 @@
-import type { SVGProps } from "react";
+import type { CentralIconBaseProps } from "@central-icons-react/round-outlined-radius-3-stroke-2/CentralIconBase";
+import type { ComponentType } from "react";
 import { cn } from "@/lib/utils";
 
-/**
- * Interface `IconProps` extends standard SVG properties with two optional additional properties.
- * It can be used with SVG based icon components.
- *
- * @interface
- * @exports
- * @property {string} className - Optional. A CSS class name that can be used to style the SVG icon component.
- * @property {string} style - Optional. A style component
- * @property {number} size - Optional. A number that can be used to set the size of the SVG icon component. Defaults to 24.
- */
-export interface IconProps extends SVGProps<SVGSVGElement> {
-	className?: string;
-	size?: number;
-	style?: React.CSSProperties;
-}
+export type IconProps = CentralIconBaseProps;
+export type IconComponent = ComponentType<IconProps>;
 
-/**
- * Helper function to merge default icon classes with provided className
- * Automatically includes flex-shrink-0 to prevent icon shrinking
- */
-export const getIconClassName = (className?: string): string => {
-	return cn("flex-shrink-0", className);
-};
+export const getIconClassName = (className?: string) => cn("shrink-0", className);

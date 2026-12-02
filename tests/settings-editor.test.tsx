@@ -6,7 +6,7 @@ vi.mock("sonner", () => ({ toast: { loading: vi.fn(() => "save-toast"), success:
 vi.mock("react-i18next", () => ({ useTranslation: () => ({ t: (key: string, fallback?: string | Record<string, unknown>) => typeof fallback === "string" ? fallback : key }) }));
 vi.mock("@heroui/react", () => ({ Typography: { Paragraph: ({ size: _size, ...props }: any) => <p {...props} /> } }));
 vi.mock("@/components/layout/profile/avatar", () => ({ default: () => null }));
-vi.mock("@/components/icons/icons", () => ({ OutlineAt: () => null, OutlineEdit: () => null, OutlineTrash: () => null, OutlineUser: () => null }));
+
 const initialValues = { username: "hasira", display_name: "Hasira", bio: "Old bio", avatar_url: "", cover_url: "", accent_color: "" };
 function editor(onSubmit: () => Promise<void>) {
  return render(<><SettingsProfileEditor initialValues={initialValues} onSubmit={onSubmit} /><button type="submit" form="profile-settings-form">Save changes</button></>);

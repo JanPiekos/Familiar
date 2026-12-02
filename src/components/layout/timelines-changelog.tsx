@@ -2,7 +2,8 @@ import { Typography } from "@heroui/react";
 import { useTranslation } from "react-i18next";
 import { cn, dateFormat, getReleaseTranslationKey } from "@/lib/utils";
 import type { TRelease, TReleaseInput } from "@/types/release-notes";
-import { OutlineStar, SolidStar } from "../icons/icons";
+import { IconStar as FilledIconStar } from "@central-icons-react/round-filled-radius-3-stroke-2/IconStar";
+import { IconStar } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconStar";
 import { Badge } from "../ui/badge";
 import { MarkdownDisplay } from "../ui/markdown-display";
 
@@ -132,7 +133,7 @@ function ReleaseNoteItem({ release }: { release: TRelease }) {
 									size="sm"
 									aria-label={t("releaseNotes.latest", "Latest")}
 								>
-									<SolidStar aria-hidden="true" />
+									<FilledIconStar aria-hidden="true" />
 									{t("releaseNotes.latest", "Latest")}
 								</Badge>
 							)}
@@ -187,7 +188,7 @@ function ReleaseMedia({ release }: { release: TRelease }) {
 		>
 			<div className="grid size-full place-items-center p-6">
 				<figcaption className="text-center dark:mix-blend-difference">
-					<OutlineStar
+					<IconStar
 						aria-hidden="true"
 						className="mx-auto text-neutral-700 opacity-50 dark:text-neutral-300"
 					/>

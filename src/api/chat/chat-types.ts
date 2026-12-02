@@ -1,4 +1,4 @@
-import type { TPagination } from "@/types/pagable";
+import type { TPagination } from "@/types/pagination";
 
 export type TChatParticipant = {
 	userId: string;

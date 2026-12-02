@@ -1,4 +1,5 @@
-import { CheckCircle2, TriangleAlert } from "lucide-react";
+import { IconCircleCheck } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconCircleCheck";
+import { IconExclamationTriangle } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconExclamationTriangle";
 import { useEffect, useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
@@ -132,11 +133,11 @@ export function AccessibilitySettings({
 				/>
 				<div className="flex flex-wrap gap-3 text-sm">
 					<span className="inline-flex items-center gap-2">
-						<CheckCircle2 className="size-4 text-accent" />
+						<IconCircleCheck className="size-4 text-accent" />
 						{t("accessibility.sample_complete")}
 					</span>
 					<span className="inline-flex items-center gap-2">
-						<TriangleAlert className="size-4 text-destructive" />
+						<IconExclamationTriangle className="size-4 text-destructive" />
 						{t("accessibility.sample_attention")}
 					</span>
 				</div>

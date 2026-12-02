@@ -1,7 +1,7 @@
 import { memo } from "react";
 import { Button } from "src/components/ui/button";
 import { cn } from "src/lib/utils";
-import { OutlineFilterClear } from "@/components/icons/icons";
+import { IconFilter2 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconFilter2";
 import type { DataTableFilterActions } from "../core/types";
 import { type Locale, t } from "../lib/i18n";
 
@@ -25,7 +25,7 @@ function __FilterActions({
 			variant="destructive"
 			onClick={actions?.removeAllFilters}
 		>
-			<OutlineFilterClear />
+			<IconFilter2 />
 			<span className="hidden md:block">{t("clear", locale)}</span>
 		</Button>
 	);

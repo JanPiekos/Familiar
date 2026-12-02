@@ -1,9 +1,11 @@
 import { Link, useLocation } from "@tanstack/react-router";
-import { CircleUserRound, LayoutDashboard } from "lucide-react";
+import { IconBubble2 as FilledIconBubble2 } from "@central-icons-react/round-filled-radius-3-stroke-2/IconBubble2";
+import { IconBubble2 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconBubble2";
+import { IconLayoutDashboard } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconLayoutDashboard";
+import { IconPeopleCircle } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconPeopleCircle";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { SolidLogo } from "@/components/icons/assets/logo/logo";
-import { OutlineChat, SolidChat } from "@/components/icons/icons";
 import { Button } from "@/components/ui/button";
 import {
 	Drawer,
@@ -68,9 +70,9 @@ export function AccountNavigation({ className }: { className?: string }) {
 							aria-current={isChat ? "page" : undefined}
 						>
 							{isChat ? (
-								<SolidChat aria-hidden="true" />
+								<FilledIconBubble2 aria-hidden="true" />
 							) : (
-								<OutlineChat aria-hidden="true" />
+								<IconBubble2 aria-hidden="true" />
 							)}
 						</Link>
 					</Button>
@@ -93,7 +95,7 @@ export function AccountNavigation({ className }: { className?: string }) {
 									to={localizePath("/dashboard", i18n.language)}
 									aria-current={isDashboard ? "page" : undefined}
 								>
-									<LayoutDashboard
+									<IconLayoutDashboard
 										aria-hidden="true"
 										className="size-5 lg:hidden"
 									/>
@@ -153,7 +155,7 @@ function GuestNavigationMenu() {
 			size="icon-xl"
 			aria-label={t("header.navigation.account", "Account navigation")}
 		>
-			<CircleUserRound aria-hidden="true" className="size-6" />
+			<IconPeopleCircle aria-hidden="true" className="size-6" />
 		</Button>
 	);
 	if (!compact)

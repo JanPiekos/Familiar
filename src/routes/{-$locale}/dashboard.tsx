@@ -5,7 +5,8 @@ import {
 	Outlet,
 	useLocation,
 } from "@tanstack/react-router";
-import { Home, LockKeyhole } from "lucide-react";
+import { IconHome } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconHome";
+import { IconLock } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconLock";
 import { useTranslation } from "react-i18next";
 import { AccountNavigation } from "@/components/layout/account-navigation";
 import { DashboardSidebar } from "@/components/layout/dashboard/sidebar";
@@ -48,7 +49,7 @@ export function DashboardLayout() {
 					className="hidden h-10 lg:inline-flex"
 				>
 					<Link to={localizePath("/", i18n.language)}>
-						<Home aria-hidden="true" />
+						<IconHome aria-hidden="true" />
 						{t("header.navigation.home")}
 					</Link>
 				</Button>
@@ -68,7 +69,7 @@ export function DashboardLayout() {
 				</div>
 			) : !user ? (
 				<Surface className="m-auto w-full max-w-md space-y-4 rounded-3xl border p-8 text-center">
-					<LockKeyhole
+					<IconLock
 						aria-hidden="true"
 						className="mx-auto size-8 text-muted-foreground"
 					/>
@@ -92,7 +93,7 @@ export function DashboardLayout() {
 							<Outlet />
 						) : (
 							<Surface className="space-y-4 p-8 text-center">
-								<LockKeyhole
+								<IconLock
 									aria-hidden="true"
 									className="mx-auto size-8 text-muted-foreground"
 								/>

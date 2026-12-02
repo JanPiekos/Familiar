@@ -15,7 +15,7 @@ import { ApiFetchError } from "@/lib/fetch";
 import { Route as AppRoot } from "@/routes/__root";
 
 vi.mock("@/styles.css?url", () => ({ default: "/assets/app.css" }));
-vi.mock("@tanstack/react-start-server", () => ({ getCookie: () => undefined }));
+vi.mock("@tanstack/react-start/server", () => ({ getCookie: () => undefined }));
 vi.mock("@/providers/auth", () => ({
 	AuthProvider: ({ children }: { children: ReactNode }) => children,
 	useAuth: () => ({ user: null, isPending: false }),

@@ -1,8 +1,7 @@
-import { X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "src/components/ui/button";
 import { Separator } from "src/components/ui/separator";
-import { OutlineClose } from "@/components/icons/icons";
+import { IconCrossLarge } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconCrossLarge";
 import type {
 	Column,
 	ColumnDataType,
@@ -100,7 +99,7 @@ export function ActiveFilter<TData, TType extends ColumnDataType>({
 				aria-label={`${column.displayName}: ${t("clear", locale)}`}
 				onClick={() => actions.removeFilter(filter.columnId)}
 			>
-				<OutlineClose className="size-4 -translate-x-0.5" />
+				<IconCrossLarge className="size-4 -translate-x-0.5" />
 			</Button>
 		</div>
 	);

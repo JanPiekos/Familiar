@@ -26,7 +26,6 @@ import { AccessibilityEffects } from "@/providers/accessibility";
 import { AbilityProvider } from "@/providers/ability";
 import { AuthProvider } from "@/providers/auth";
 import { CurrencyProvider } from "@/providers/currency";
-// import "@/bones/registry";
 import { MotionProvider } from "@/providers/motion";
 import { ThemeProvider } from "@/providers/theme";
 import appCss from "../styles.css?url";

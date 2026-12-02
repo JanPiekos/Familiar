@@ -1,6 +1,6 @@
 "use client";
 
-import { Slot } from "@radix-ui/react-slot";
+import { Slot } from "radix-ui";
 import {
 	type ComponentPropsWithoutRef,
 	forwardRef,
@@ -44,7 +44,7 @@ const Elevated = forwardRef<HTMLDivElement, ElevatedProps>(
 		const substrate = useSurface();
 		const level = Math.min(substrate + offset, 8);
 
-		const Comp = asChild ? Slot : "div";
+		const Comp = asChild ? Slot.Root : "div";
 
 		return (
 			<SurfaceProvider value={level}>

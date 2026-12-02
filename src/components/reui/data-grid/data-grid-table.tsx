@@ -9,7 +9,9 @@ import {
 	type Table,
 } from "@tanstack/react-table";
 import { cva } from "class-variance-authority";
-import { Loader2, Pin, PinOff } from "lucide-react";
+import { IconLoadingCircle } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconLoadingCircle";
+import { IconPin } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconPin";
+import { IconUnpin } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconUnpin";
 import {
 	type CSSProperties,
 	Fragment,
@@ -1152,7 +1154,7 @@ function DataGridTableRowPin<TData>({ row }: { row: Row<TData> }) {
 				isPinned && "text-primary hover:text-primary/80",
 			)}
 		>
-			{isPinned ? <PinOff className="size-4" /> : <Pin className="size-4" />}
+			{isPinned ? <IconUnpin className="size-4" /> : <IconPin className="size-4" />}
 		</button>
 	);
 }
@@ -1241,7 +1243,7 @@ function DataGridTableBodyRows<TData>({ table }: { table: Table<TData> }) {
 			<tr>
 				<td colSpan={visibleColumns.length} className="p-8">
 					<div className="flex items-center justify-center">
-						<Loader2 className="size-5 animate-spin" />
+						<IconLoadingCircle className="size-5 animate-spin" />
 						{props.loadingMessage || t("ui.loading_2553d2", "Loading...")}
 					</div>
 				</td>

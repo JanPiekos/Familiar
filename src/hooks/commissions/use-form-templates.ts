@@ -6,7 +6,7 @@ import {
 	getFormTemplateById,
 	getFormTemplates,
 	updateFormTemplate,
-} from "@/api/commisions/form-templates";
+} from "@/api/commissions/form-templates";
 import type { FormTemplateResponse } from "@/types/commissions/templates";
 
 export function useFormTemplates() {

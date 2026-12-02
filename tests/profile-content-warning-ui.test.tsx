@@ -6,7 +6,6 @@ import {
 	render,
 	screen,
 	waitFor,
-	within,
 } from "@testing-library/react";
 import {
 	createRootRoute,
@@ -21,7 +20,7 @@ import { I18nextProvider } from "react-i18next";
 import en from "@/i18n/en";
 import pl from "@/i18n/pl";
 const state = vi.hoisted(() => ({ update: vi.fn(), tags: vi.fn() }));
-vi.mock("@/api/commisions/index", () => ({ getTags: () => state.tags() }));
+vi.mock("@/api/commissions", () => ({ getTags: () => state.tags() }));
 vi.mock("@/hooks/ui/use-mobile", () => ({
 	useIsMobile: () => false,
 	useIsTablet: () => false,
@@ -48,7 +47,6 @@ vi.mock("@/components/layout/profile/feed/profile-feed", () => ({
 }));
 import { ContentWarningOverlay } from "@/components/layout/content-warning-overlay";
 import { PortfolioFeedItem } from "@/components/layout/feed/item";
-import { ProfilePortfolio } from "@/components/layout/profile/feed/portfolio";
 import { PostWarningsDialog } from "@/components/layout/modal/portfolio-post/post-warnings-dialog";
 import { normalizePortfolioPost } from "@/api/portfolio/posts/normalize-post";
 const tag = {
@@ -75,19 +73,6 @@ const flagged = normalizePortfolioPost({
 			id: "image",
 			mediaType: "IMAGE",
 			fullSize: { id: "flagged-media", path: "/flagged.png" },
-		},
-	],
-});
-const safe = normalizePortfolioPost({
-	id: "safe",
-	title: "Safe art",
-	tags: [],
-	catalogIds: flagged.catalogIds,
-	images: [
-		{
-			id: "safe-image",
-			mediaType: "IMAGE",
-			fullSize: { id: "safe-media", path: "/safe.png" },
 		},
 	],
 });

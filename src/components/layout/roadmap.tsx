@@ -4,7 +4,6 @@ import { useTranslation } from "react-i18next";
 import { Lifeline } from "@/components/lifeline";
 import { LifelineAxisLabelsProvider } from "@/components/lifeline/lifeline-labels";
 import {
-	LifelineFooter,
 	LifelineShell,
 	LifelineStage,
 } from "@/components/lifeline-shell";

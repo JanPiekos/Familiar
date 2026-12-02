@@ -13,7 +13,7 @@ import type {
 	PortfolioPostResponse,
 } from "@/api/portfolio/posts/post-types";
 import type { PostManagementAction } from "@/components/layout/modal/portfolio-post/post-management-dialog";
-import { OutlineFolderAddOuLc } from "@/components/icons/icons";
+import { IconFolderAddRight } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconFolderAddRight";
 import { EmptyPage } from "@/components/layout/empty-page";
 import { usePortfolioImageBuckets } from "@/hooks/portfolio/use-portfolio-image-buckets";
 import { useBento } from "@/hooks/ui/use-bento";
@@ -22,7 +22,7 @@ import { packAppend, type Tile, toPixels } from "@/lib/bento";
 import { cn } from "@/lib/utils";
 
 import { PortfolioFeedItem } from "../../feed/item";
-import { PortfolioGridSkeleton } from "./portfolio-sekeleton";
+import { PortfolioGridSkeleton } from "./portfolio-skeleton";
 
 interface ProfileFeedProps {
 	emptyActions?: ReactNode;
@@ -272,7 +272,7 @@ export function ProfileFeed({
 		}
 
 		const cell = Math.max(0, (width - (cols - 1) * GAP) / cols);
-		return toPixels(placed, cell, GAP);
+		return toPixels(placed, cell, GAP, cols);
 	}, [cols, placed, width, t]);
 
 	const { compactNodes, compactContainerHeight } = useMemo(() => {
@@ -284,7 +284,7 @@ export function ProfileFeed({
 			0,
 			(width - (compactColumnCount - 1) * GAP) / compactColumnCount,
 		);
-		const layout = toPixels(compactPlaced, cell, GAP);
+		const layout = toPixels(compactPlaced, cell, GAP, compactColumnCount);
 
 		return {
 			compactNodes: layout.nodes,
@@ -301,7 +301,7 @@ export function ProfileFeed({
 			0,
 			(width - (TABLET_COLUMN_COUNT - 1) * GAP) / TABLET_COLUMN_COUNT,
 		);
-		const layout = toPixels(tabletPlaced, cell, GAP);
+		const layout = toPixels(tabletPlaced, cell, GAP, TABLET_COLUMN_COUNT);
 
 		return {
 			tabletNodes: layout.nodes,
@@ -311,7 +311,7 @@ export function ProfileFeed({
 
 	const emptyState = (
 		<EmptyPage
-			icon={OutlineFolderAddOuLc}
+			icon={IconFolderAddRight}
 			title={t("components.profile.portfolio.empty.title", "No posts yet.")}
 			description={
 				emptyDescription ??

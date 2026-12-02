@@ -1,7 +1,7 @@
 import { Checkbox as CheckboxPrimitive } from "radix-ui";
 import type * as React from "react";
 import { cn } from "src/lib/utils";
-import { OutlineCheck } from "../icons/icons";
+import { IconCheckmark1 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconCheckmark1";
 
 function Checkbox({
 	className,
@@ -20,7 +20,7 @@ function Checkbox({
 				data-slot="checkbox-indicator"
 				className="grid place-content-center transition-none"
 			>
-				<OutlineCheck className="size-3 text-current" />
+				<IconCheckmark1 className="size-3 text-current" />
 			</CheckboxPrimitive.Indicator>
 		</CheckboxPrimitive.Root>
 	);

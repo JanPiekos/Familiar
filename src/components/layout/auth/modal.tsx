@@ -2,7 +2,8 @@ import { Link } from "@tanstack/react-router";
 import React from "react";
 import { useTranslation } from "react-i18next";
 import { SolidLogo } from "@/components/icons/assets/logo/logo";
-import { OutlineClose, SolidUser } from "@/components/icons/icons";
+import { IconCrossLarge } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconCrossLarge";
+import { IconUser } from "@central-icons-react/round-filled-radius-3-stroke-2/IconUser";
 import {
 	AuthArtworkImage,
 	DEFAULT_AUTH_ARTWORK,
@@ -86,7 +87,7 @@ function AuthModal({ defaultTab = "login" }: AuthModalProps) {
 									size="icon"
 									aria-label={t("ui.close", "Close")}
 								>
-									<OutlineClose />
+									<IconCrossLarge />
 								</Button>
 							</DrawerClose>
 						</DrawerHeader>
@@ -138,7 +139,7 @@ function AuthModal({ defaultTab = "login" }: AuthModalProps) {
 		>
 			<DialogTrigger asChild>
 				<Button aria-label={t("auth.register.cta")}>
-					<SolidUser aria-hidden="true" />
+					<IconUser aria-hidden="true" />
 					{t("auth.register.cta")}
 				</Button>
 			</DialogTrigger>
@@ -224,7 +225,7 @@ function AuthContent({
 							size="icon"
 							aria-label={t("ui.close", "Close")}
 						>
-							<OutlineClose />
+							<IconCrossLarge />
 						</Button>
 					</DialogClose>
 				</div>

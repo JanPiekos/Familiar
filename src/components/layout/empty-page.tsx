@@ -1,6 +1,6 @@
 import type { ComponentType, ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { OutlineCircle } from "../icons/icons";
+import { IconCircle } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconCircle";
 import type { IconProps } from "../icons/icons-props";
 import {
 	Empty,
@@ -27,7 +27,7 @@ interface EmptyPageProps {
 }
 
 export function EmptyPage({
-	icon: Icon = OutlineCircle,
+	icon: Icon = IconCircle,
 	title,
 	error,
 	description,

@@ -1,12 +1,10 @@
 import { useControllableState } from "@radix-ui/react-use-controllable-state";
-import {
-	ChevronLeft,
-	ChevronRight,
-	Pause,
-	Play,
-	Volume2,
-	VolumeX,
-} from "lucide-react";
+import { IconChevronLeft } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconChevronLeft";
+import { IconChevronRight } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconChevronRight";
+import { IconPause } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconPause";
+import { IconPlay } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconPlay";
+import { IconVolumeOff } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconVolumeOff";
+import { IconVolumeUp } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconVolumeUp";
 import type {
 	ComponentProps,
 	Dispatch,
@@ -561,7 +559,7 @@ export const ReelPreviousButton = ({
 			variant="ghost"
 			{...props}
 		>
-			{children || <ChevronLeft className="size-4" />}
+			{children || <IconChevronLeft className="size-4" />}
 		</Button>
 	);
 };
@@ -600,7 +598,7 @@ export const ReelNextButton = ({
 			variant="ghost"
 			{...props}
 		>
-			{children || <ChevronRight className="size-4" />}
+			{children || <IconChevronRight className="size-4" />}
 		</Button>
 	);
 };
@@ -632,9 +630,9 @@ export const ReelPlayButton = ({
 		>
 			{children ||
 				(isPlaying ? (
-					<Pause className="size-4" />
+					<IconPause className="size-4" />
 				) : (
-					<Play className="size-4" />
+					<IconPlay className="size-4" />
 				))}
 		</Button>
 	);
@@ -667,9 +665,9 @@ export const ReelMuteButton = ({
 		>
 			{children ||
 				(isMuted ? (
-					<VolumeX className="size-4" />
+					<IconVolumeOff className="size-4" />
 				) : (
-					<Volume2 className="size-4" />
+					<IconVolumeUp className="size-4" />
 				))}
 		</Button>
 	);

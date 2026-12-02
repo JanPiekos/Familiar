@@ -1,4 +1,5 @@
-import { FolderMinus, Trash2 } from "lucide-react";
+import { IconFolderDelete } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconFolderDelete";
+import { IconTrashCan } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconTrashCan";
 import { useEffect, useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
@@ -74,7 +75,7 @@ export function PostManagementDialog({
 	const removeFromFolder = useRemovePortfolioPostFromCatalog();
 	const isConfirmation = action === "delete" || action === "remove";
 	const confirmationPrefix = `components.portfolio.post.${action === "remove" ? "remove_from_folder" : "delete"}`;
-	const ConfirmationIcon = action === "remove" ? FolderMinus : Trash2;
+	const ConfirmationIcon = action === "remove" ? IconFolderDelete : IconTrashCan;
 	const changed =
 		action === "edit"
 			? title.trim() !== (post.title ?? "").trim() ||

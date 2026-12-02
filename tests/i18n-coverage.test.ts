@@ -1,3 +1,5 @@
+// @vitest-environment node
+
 import { describe, expect, it } from "vitest";
 import { createInstance } from "i18next";
 import { readFileSync, readdirSync } from "node:fs";

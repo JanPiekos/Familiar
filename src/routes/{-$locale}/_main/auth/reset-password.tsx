@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { CheckCircle2, KeyRound } from "lucide-react";
+import { IconCircleCheck } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconCircleCheck";
+import { IconKey1 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconKey1";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { PasswordUpdateForm } from "@/components/layout/auth/form/password";
@@ -77,9 +78,9 @@ export function ResetPasswordPage() {
 		<article className="flex min-w-0 flex-1 flex-col gap-6 py-3">
 			<header>
 				{state === "complete" ? (
-					<CheckCircle2 aria-hidden="true" className="mb-5 size-10" />
+					<IconCircleCheck aria-hidden="true" className="mb-5 size-10" />
 				) : (
-					<KeyRound aria-hidden="true" className="mb-5 size-10" />
+					<IconKey1 aria-hidden="true" className="mb-5 size-10" />
 				)}
 				<h1
 					id="auth-page-title"

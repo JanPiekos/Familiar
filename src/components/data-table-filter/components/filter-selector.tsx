@@ -1,9 +1,7 @@
-import {
-	ArrowRightIcon,
-	ChevronLeft,
-	ChevronRightIcon,
-	FilterIcon,
-} from "lucide-react";
+import { IconArrowRight } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconArrowRight";
+import { IconChevronLeft } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconChevronLeft";
+import { IconChevronRight } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconChevronRight";
+import { IconFilter1 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconFilter1";
 import React, {
 	isValidElement,
 	memo,
@@ -29,7 +27,6 @@ import {
 	PopoverTrigger,
 } from "src/components/ui/popover";
 import { cn } from "src/lib/utils";
-import { OutlineFilter } from "@/components/icons/icons";
 import type {
 	Column,
 	ColumnDataType,
@@ -75,7 +72,6 @@ function FilterSelectorInner<TData>({
 		? filters.find((f) => f.columnId === property)
 		: undefined;
 
-	const hasFilters = filters.length > 0;
 	const isDateProperty = column?.type === "date";
 
 	useEffect(() => {
@@ -118,7 +114,7 @@ function FilterSelectorInner<TData>({
 			) : (
 				<>
 					{backButtonMode === "floating" && property && (
-						<FloatingBackButton onClick={() => setProperty(undefined)} />
+						<FloatingBackButton onClick={() => setProperty(undefined)} locale={locale} />
 					)}
 					<Command
 						loop
@@ -143,7 +139,7 @@ function FilterSelectorInner<TData>({
 										onSelect={() => setProperty(undefined)}
 										className="cursor-pointer text-muted-foreground font-medium mb-1"
 									>
-										<ChevronLeft className="size-4" />
+										<IconChevronLeft className="size-4" />
 										{t("back", locale) || "Back"}
 									</CommandItem>
 								)}
@@ -159,8 +155,6 @@ function FilterSelectorInner<TData>({
 									filters={filters}
 									columns={columns}
 									actions={actions}
-									strategy={strategy}
-									locale={locale}
 								/>
 							</CommandGroup>
 						</CommandList>
@@ -196,7 +190,7 @@ function FilterSelectorInner<TData>({
 					variant="outline"
 					aria-label={t("filter", locale)}
 				>
-					<OutlineFilter
+					<IconFilter1
 						className="size-5"
 						data-icon={compact ? undefined : "inline-start"}
 					/>
@@ -266,10 +260,10 @@ export function FilterableColumn<TData, TType extends ColumnDataType, TVal>({
 		>
 			<div className="flex w-full items-center justify-between">
 				<div className="inline-flex items-center gap-2">
-					{<column.icon strokeWidth={2.25} className="size-4" />}
+					<column.icon className="size-4" />
 					<span>{column.displayName}</span>
 				</div>
-				<ArrowRightIcon className="size-4 opacity-0 group-aria-selected:opacity-100" />
+				<IconArrowRight className="size-4 opacity-0 group-aria-selected:opacity-100" />
 			</div>
 		</CommandItem>
 	);
@@ -280,8 +274,6 @@ interface QuickSearchFiltersProps<TData> {
 	filters: FiltersState;
 	columns: Column<TData>[];
 	actions: DataTableFilterActions;
-	strategy: FilterStrategy;
-	locale?: Locale;
 }
 
 export const QuickSearchFilters = memo(
@@ -293,8 +285,6 @@ function QuickSearchFiltersComponent<TData>({
 	filters,
 	columns,
 	actions,
-	strategy,
-	locale = "en",
 }: QuickSearchFiltersProps<TData>) {
 	const cols = useMemo(
 		() =>
@@ -351,7 +341,7 @@ function QuickSearchFiltersComponent<TData>({
 											<span className="text-muted-foreground">
 												{column.displayName}
 											</span>
-											<ChevronRightIcon className="size-3.5 text-muted-foreground/75" />
+											<IconChevronRight className="size-3.5 text-muted-foreground/75" />
 											<span>
 												{v.label}
 												<sup

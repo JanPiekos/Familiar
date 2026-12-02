@@ -1,4 +1,4 @@
-import { Copy } from "lucide-react";
+import { IconClipboard } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconClipboard";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import type { InvitationKey } from "@/api/admin/invitation-keys";
@@ -109,7 +109,7 @@ export function InvitationKeyList({ keys }: { keys: InvitationKey[] }) {
 								)
 							}
 						>
-							<Copy aria-hidden="true" />
+							<IconClipboard aria-hidden="true" />
 						</Button>
 					</li>
 				))}

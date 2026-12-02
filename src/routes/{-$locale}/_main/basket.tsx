@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { ShoppingBasket } from "lucide-react";
+import { IconBasket1 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconBasket1";
 import { useTranslation } from "react-i18next";
 import { EmptyPage } from "@/components/layout/empty-page";
 
@@ -11,7 +11,7 @@ function BasketPage() {
 	const { t } = useTranslation();
 	return (
 		<EmptyPage
-			icon={ShoppingBasket}
+			icon={IconBasket1}
 			title={t("ui.my_basket")}
 			description={t("states.empty.under_construction")}
 		/>

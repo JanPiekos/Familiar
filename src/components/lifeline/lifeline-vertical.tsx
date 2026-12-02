@@ -1,4 +1,5 @@
-import { Film, Image as ImageIcon } from "lucide-react";
+import { IconImages1 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconImages1";
+import { IconVideoRoll } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconVideoRoll";
 import type React from "react";
 import {
 	type CSSProperties,
@@ -147,15 +148,13 @@ function LifelineVerticalEvent({ event }: { event: LifelineEvent }) {
 					<span className="whitespace-nowrap">
 						{" "}
 						{image.video ? (
-							<Film
+							<IconVideoRoll
 								className="ml-0.5 inline-block h-3 w-3 -translate-y-px text-zinc-400 transition-colors duration-300 dark:text-zinc-600"
-								strokeWidth={1.75}
 								aria-hidden="true"
 							/>
 						) : (
-							<ImageIcon
+							<IconImages1
 								className="ml-0.5 inline-block h-3 w-3 -translate-y-px text-zinc-400 transition-colors duration-300 dark:text-zinc-600"
-								strokeWidth={1.75}
 								aria-hidden="true"
 							/>
 						)}

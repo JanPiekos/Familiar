@@ -1,5 +1,5 @@
 import { Command as CommandPrimitive } from "cmdk";
-import { SearchIcon } from "lucide-react";
+import { IconMagnifyingGlass } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconMagnifyingGlass";
 import type * as React from "react";
 import { useTranslation } from "react-i18next";
 import {
@@ -85,7 +85,7 @@ function CommandInput({
 				MENU_SEARCH_HEIGHT_CLASS_NAME,
 			)}
 		>
-			<SearchIcon className="size-4 shrink-0 opacity-50" />
+			<IconMagnifyingGlass className="size-4 shrink-0 opacity-50" />
 			<CommandPrimitive.Input
 				data-slot="command-input"
 				className={cn(

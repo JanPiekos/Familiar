@@ -1,4 +1,4 @@
-import { OutlineChat } from "@/components/icons/assets/communication/chat";
+import { IconBubble2 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconBubble2";
 import { EmptyPage } from "@/components/layout/empty-page";
 import { cn } from "@/lib/utils";
 // import { ChatCommissionPin } from "./-chat-commission-pin";
@@ -28,7 +28,7 @@ export function ChatPanel({
 			{!conversationId || !conversation ? (
 				<div className="flex flex-1 items-center justify-center p-8">
 					<EmptyPage
-						icon={OutlineChat}
+						icon={IconBubble2}
 						title={t("ui.your_messages", "Your Messages")}
 						description={t(
 							"ui.select_a_conversation_to_start_chatting",

@@ -1,7 +1,6 @@
 import { Typography } from "@heroui/react";
-import { ArrowRight } from "lucide-react";
 import { useMemo } from "react";
-import { OutlineArrowRight } from "@/components/icons/icons";
+import { IconArrowRight } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconArrowRight";
 import { Button } from "@/components/ui/button";
 import { generateTailwindPalette, getTextColor } from "@/lib/colors";
 import { Elevated } from "@/lib/elevated";
@@ -154,7 +153,7 @@ export function CategoryCard({
 					style={{ backgroundColor: button, color: buttonText }}
 				>
 					{t("ui.see_all", "See all")}
-					<OutlineArrowRight />
+					<IconArrowRight />
 				</Button>
 			</div>
 		</Elevated>

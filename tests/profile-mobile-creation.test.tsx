@@ -50,11 +50,11 @@ vi.mock("@/api/portfolio/catalogs/catalog", async (original) => ({
 	createCatalog: (...args: unknown[]) => state.createFolder(...args),
 	getMyCatalogs: async () => [],
 }));
-vi.mock("@/api/commisions/index", async (original) => ({
-	...(await original<typeof import("@/api/commisions/index")>()),
+vi.mock("@/api/commissions", async (original) => ({
+	...(await original<typeof import("@/api/commissions")>()),
 	getTags: async () => state.tags,
 }));
-vi.mock("@/api/commisions/categories", () => ({
+vi.mock("@/api/commissions/categories", () => ({
 	getCommissionCategories: async () => [],
 }));
 vi.mock("@/components/layout/filter-bar", () => ({

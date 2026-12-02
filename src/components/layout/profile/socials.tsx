@@ -1,11 +1,9 @@
-import { ArrowUpRight } from "lucide-react";
+import { IconArrowUpRight } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconArrowUpRight";
+import { IconChainLink1 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconChainLink1";
+import { IconInstagram } from "@central-icons-react/round-filled-radius-3-stroke-2/IconInstagram";
+import { IconTwitter } from "@central-icons-react/round-filled-radius-3-stroke-2/IconTwitter";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import {
-	OutlineLink,
-	SolidInstagram,
-	SolidTwitter,
-} from "@/components/icons/icons";
 import { buttonVariants } from "@/components/ui/button";
 import {
 	Tooltip,
@@ -17,42 +15,42 @@ import type { UserSocial, UserSocials } from "@/types/user";
 
 type SocialPlatformDetails = {
 	label: string;
-	icon: typeof OutlineLink;
+	icon: typeof IconChainLink1;
 	baseUrl?: string;
 };
 
 const SOCIAL_PLATFORM_DETAILS: Record<string, SocialPlatformDetails> = {
 	TWITTER: {
 		label: "Twitter",
-		icon: SolidTwitter,
+		icon: IconTwitter,
 		baseUrl: "https://x.com/",
 	},
 	X: {
 		label: "X",
-		icon: SolidTwitter,
+		icon: IconTwitter,
 		baseUrl: "https://x.com/",
 	},
 	INSTAGRAM: {
 		label: "Instagram",
-		icon: SolidInstagram,
+		icon: IconInstagram,
 		baseUrl: "https://instagram.com/",
 	},
 	FACEBOOK: {
 		label: "Facebook",
-		icon: OutlineLink,
+		icon: IconChainLink1,
 		baseUrl: "https://facebook.com/",
 	},
 	WEBSITE: {
 		label: "Website",
-		icon: OutlineLink,
+		icon: IconChainLink1,
 	},
 	WEBSITE_1: {
 		label: "Website",
-		icon: OutlineLink,
+		icon: IconChainLink1,
 	},
 	WEBSITE_2: {
 		label: "Website",
-		icon: OutlineLink,
+		icon: IconChainLink1,
 	},
 };
 
@@ -83,7 +81,7 @@ function WebsiteFavicon({
 	fallback: Fallback,
 }: {
 	url: URL;
-	fallback: typeof OutlineLink;
+	fallback: typeof IconChainLink1;
 }) {
 	const [failed, setFailed] = useState(false);
 	if (failed) return <Fallback className="size-4" />;
@@ -111,7 +109,7 @@ function getPlatformDetails(platform: string): SocialPlatformDetails {
 				.toLowerCase()
 				.replace(/_/g, " ")
 				.replace(/^\w/, (character) => character.toUpperCase()),
-			icon: OutlineLink,
+			icon: IconChainLink1,
 		}
 	);
 }
@@ -200,7 +198,7 @@ export function ProfileSocials({ socials }: { socials: UserSocials }) {
 									/>
 								</span>
 								<span className="truncate">{label}</span>
-								<ArrowUpRight
+								<IconArrowUpRight
 									aria-hidden="true"
 									className={cn(
 										"size-3 shrink-0",
@@ -214,9 +212,8 @@ export function ProfileSocials({ socials }: { socials: UserSocials }) {
 						<TooltipContent
 							side="top"
 							align="start"
-							sideOffset={8}
+							variant="popover"
 							aria-label={url.href}
-							className="max-w-[min(24rem,calc(100vw-2rem))] rounded-xl border border-border bg-popover px-3 py-2 text-left text-sm leading-relaxed text-popover-foreground shadow-lg [overflow-wrap:anywhere] [&_svg]:bg-popover [&_svg]:fill-popover"
 						>
 							<strong className="font-semibold">{url.host}</strong>
 							<span>{suffix}</span>

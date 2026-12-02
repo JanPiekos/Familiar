@@ -1,8 +1,9 @@
-import { CheckIcon, ChevronDownIcon, ChevronUpIcon } from "lucide-react";
+import { IconCheckmark1 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconCheckmark1";
+import { IconChevronBottom } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconChevronBottom";
+import { IconChevronTop } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconChevronTop";
 import { Select as SelectPrimitive } from "radix-ui";
 import type * as React from "react";
 import { cn } from "src/lib/utils";
-import { OutlineChevronDown } from "../icons/icons";
 import { MENU_ITEM_LAYOUT_CLASS_NAME } from "./menu-styles";
 
 function Select({
@@ -43,7 +44,7 @@ function SelectTrigger({
 		>
 			{children}
 			<SelectPrimitive.Icon asChild>
-				<OutlineChevronDown className="size-4 opacity-50" />
+				<IconChevronBottom className="size-4 opacity-50" />
 			</SelectPrimitive.Icon>
 		</SelectPrimitive.Trigger>
 	);
@@ -125,7 +126,7 @@ function SelectItem({
 				className="absolute right-3 flex size-4 items-center justify-center"
 			>
 				<SelectPrimitive.ItemIndicator>
-					<CheckIcon className="size-4" />
+					<IconCheckmark1 className="size-4" />
 				</SelectPrimitive.ItemIndicator>
 			</span>
 			<SelectPrimitive.ItemText>{children}</SelectPrimitive.ItemText>
@@ -159,7 +160,7 @@ function SelectScrollUpButton({
 			)}
 			{...props}
 		>
-			<ChevronUpIcon className="size-4" />
+			<IconChevronTop className="size-4" />
 		</SelectPrimitive.ScrollUpButton>
 	);
 }
@@ -177,7 +178,7 @@ function SelectScrollDownButton({
 			)}
 			{...props}
 		>
-			<ChevronDownIcon className="size-4" />
+			<IconChevronBottom className="size-4" />
 		</SelectPrimitive.ScrollDownButton>
 	);
 }

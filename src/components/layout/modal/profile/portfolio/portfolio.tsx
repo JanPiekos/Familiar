@@ -11,7 +11,8 @@ import type {
 	CreateCatalogRequest,
 	UpdateCatalogRequest,
 } from "@/api/portfolio/catalogs/catalog-types";
-import { OutlineFolder, OutlineFolderAddOuLc } from "@/components/icons/icons";
+import { IconFolder1 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconFolder1";
+import { IconFolderAddRight } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconFolderAddRight";
 import { CreationDialogLayout } from "@/components/layout/creation-dialog-layout";
 import { CreationPageLayout } from "@/components/layout/creation-page-layout";
 import { FolderCard } from "@/components/layout/profile/feed/folder-card";
@@ -213,7 +214,7 @@ export function CreateCatalogModal({
 							<Spinner data-icon="inline-start" />
 						) : (
 							<span aria-hidden="true" data-icon="inline-start">
-								<OutlineFolderAddOuLc
+								<IconFolderAddRight
 									data-icon="inline-start"
 									aria-hidden="true"
 								/>
@@ -427,7 +428,7 @@ export function RenameCatalogModal({
 							<Spinner data-icon="inline-start" />
 						) : (
 							<span aria-hidden="true" data-icon="inline-start">
-								<OutlineFolder data-icon="inline-start" aria-hidden="true" />
+								<IconFolder1 data-icon="inline-start" aria-hidden="true" />
 							</span>
 						)}
 

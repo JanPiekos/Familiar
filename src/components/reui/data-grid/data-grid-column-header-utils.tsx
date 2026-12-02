@@ -1,4 +1,6 @@
-import { ArrowDownIcon, ArrowUpIcon, ChevronsUpDownIcon } from "lucide-react";
+import { IconArrowDown } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconArrowDown";
+import { IconArrowUp } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconArrowUp";
+import { IconChevronGrabberVertical } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconChevronGrabberVertical";
 import type { ReactNode } from "react";
 import { cn } from "src/lib/utils";
 
@@ -27,12 +29,12 @@ export function ColumnSortIcon({
 	if (!canSort) return null;
 
 	if (isSorted === "desc") {
-		return <ArrowDownIcon className="size-3.25" />;
+		return <IconArrowDown className="size-3.25" />;
 	}
 
 	if (isSorted === "asc") {
-		return <ArrowUpIcon className="size-3.25" />;
+		return <IconArrowUp className="size-3.25" />;
 	}
 
-	return <ChevronsUpDownIcon className="mt-px size-3.25" />;
+	return <IconChevronGrabberVertical className="mt-px size-3.25" />;
 }

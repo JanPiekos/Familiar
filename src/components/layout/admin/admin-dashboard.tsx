@@ -1,15 +1,13 @@
 import { Surface } from "@heroui/react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import {
-	CheckCircle2,
-	ChevronLeft,
-	ChevronRight,
-	KeyRound,
-	Plus,
-	RefreshCw,
-	ShieldCheck,
-} from "lucide-react";
+import { IconArrowRotateClockwise } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconArrowRotateClockwise";
+import { IconCheckCircle2 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconCheckCircle2";
+import { IconChevronLeft } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconChevronLeft";
+import { IconChevronRight } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconChevronRight";
+import { IconKey1 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconKey1";
+import { IconPlusLarge } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconPlusLarge";
+import { IconShieldCheck } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconShieldCheck";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
@@ -81,7 +79,7 @@ export function AdminDashboard() {
 	if (!user?.roles?.includes(TRoles.Admin))
 		return (
 			<Surface className="mx-4 my-auto flex flex-col items-center rounded-3xl border p-8 text-center lg:mx-auto lg:max-w-lg">
-				<ShieldCheck
+				<IconShieldCheck
 					aria-hidden="true"
 					className="mb-4 size-9 text-muted-foreground"
 				/>
@@ -169,19 +167,19 @@ export function AdminInvitationKeys({ userId }: { userId: string }) {
 		{
 			label: "admin_keys.available",
 			value: stats.data?.activeCount,
-			icon: KeyRound,
+			icon: IconKey1,
 		},
 		{
 			label: "admin_keys.used",
 			value: stats.data?.usedCount,
-			icon: CheckCircle2,
+			icon: IconCheckCircle2,
 		},
 		{
 			label: "admin_keys.total",
 			value: stats.data
 				? stats.data.activeCount + stats.data.usedCount
 				: undefined,
-			icon: ShieldCheck,
+			icon: IconShieldCheck,
 		},
 	];
 	return (
@@ -204,7 +202,7 @@ export function AdminInvitationKeys({ userId }: { userId: string }) {
 					disabled={accessDenied}
 					onClick={() => setGenerateOpen(true)}
 				>
-					<Plus aria-hidden="true" />
+					<IconPlusLarge aria-hidden="true" />
 					{t("admin_keys.generate")}
 				</Button>
 			</header>
@@ -261,7 +259,7 @@ export function AdminInvitationKeys({ userId }: { userId: string }) {
 							aria-label={t("admin_keys.refresh")}
 							onClick={refresh}
 						>
-							<RefreshCw
+							<IconArrowRotateClockwise
 								aria-hidden="true"
 								className={
 									refreshing
@@ -306,7 +304,7 @@ export function AdminInvitationKeys({ userId }: { userId: string }) {
 						<InvitationKeyList keys={rows} />
 					) : (
 						<div className="flex flex-col items-center gap-3 px-6 py-12 text-center">
-							<KeyRound
+							<IconKey1
 								className="size-8 text-muted-foreground"
 								aria-hidden="true"
 							/>
@@ -352,7 +350,7 @@ export function AdminInvitationKeys({ userId }: { userId: string }) {
 										setPage((current) => current - 1);
 									}}
 								>
-									<ChevronLeft aria-hidden="true" />
+									<IconChevronLeft aria-hidden="true" />
 								</Button>
 								<Button
 									type="button"
@@ -365,7 +363,7 @@ export function AdminInvitationKeys({ userId }: { userId: string }) {
 										setPage((current) => current + 1);
 									}}
 								>
-									<ChevronRight aria-hidden="true" />
+									<IconChevronRight aria-hidden="true" />
 								</Button>
 							</div>
 						</footer>

@@ -1,12 +1,13 @@
-import { Loader2Icon } from "lucide-react";
+import { IconLoadingCircle } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconLoadingCircle";
 import { cn } from "src/lib/utils";
 import { useTranslation } from "react-i18next";
 
-function Spinner({ className, ...props }: React.ComponentProps<"svg">) {
+function Spinner({ className, ...props }: React.ComponentProps<typeof IconLoadingCircle>) {
 	const { t } = useTranslation();
 	return (
-		<Loader2Icon
+		<IconLoadingCircle
 			role="status"
+			aria-hidden={false}
 			aria-label={t("ui.loading", "Loading")}
 			className={cn("size-4 animate-spin", className)}
 			{...props}

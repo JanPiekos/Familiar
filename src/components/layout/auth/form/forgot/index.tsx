@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next";
-import { MailCheck } from "lucide-react";
+import { IconEmail1 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconEmail1";
+import { IconEmail2Check } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconEmail2Check";
 import { useId, useRef, useState } from "react";
-import { OutlineMail } from "@/components/icons/icons";
 import { Button } from "@/components/ui/button";
 import {
 	Form,
@@ -64,7 +64,7 @@ function ForgotForm({ onModeChange }: ForgotFormProps) {
 	if (sentTo)
 		return (
 			<div className="space-y-5 py-4">
-				<MailCheck className="size-12 text-foreground" aria-hidden="true" />
+				<IconEmail2Check className="size-12 text-foreground" aria-hidden="true" />
 				<div role="status" className="space-y-3">
 					<h2 className="text-xl font-semibold">
 						{t("auth.forgot.sent_title")}
@@ -110,7 +110,7 @@ function ForgotForm({ onModeChange }: ForgotFormProps) {
 								<FormControl>
 									<InputGroup>
 										<InputGroupAddon aria-hidden="true">
-											<OutlineMail />
+											<IconEmail1 />
 										</InputGroupAddon>
 
 										<InputGroupInput

@@ -1,13 +1,11 @@
-import {
-	ArrowDownIcon,
-	ArrowLeftIcon,
-	ArrowLeftToLineIcon,
-	ArrowRightIcon,
-	ArrowRightToLineIcon,
-	ArrowUpIcon,
-	CheckIcon,
-	Settings2Icon,
-} from "lucide-react";
+import { IconArrowDown } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconArrowDown";
+import { IconArrowLeft } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconArrowLeft";
+import { IconArrowRight } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconArrowRight";
+import { IconArrowUp } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconArrowUp";
+import { IconArrowWallLeft } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconArrowWallLeft";
+import { IconArrowWallRight } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconArrowWallRight";
+import { IconCheckmark1 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconCheckmark1";
+import { IconSettingsSliderThree } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconSettingsSliderThree";
 import { type ReactNode, useMemo } from "react";
 import {
 	getColumnHeaderLabel,
@@ -182,10 +180,10 @@ export function DataGridColumnHeaderDropdown({
 						}
 					}}
 				>
-					<ArrowUpIcon className="size-3.5!" />
+					<IconArrowUp className="size-3.5!" />
 					<span className="grow">{t("ui.asc", "Asc")}</span>
 					{sort.state === "asc" && (
-						<CheckIcon className="text-primary size-4 opacity-100!" />
+						<IconCheckmark1 className="text-primary size-4 opacity-100!" />
 					)}
 				</DropdownMenuItem>,
 				<DropdownMenuItem
@@ -198,10 +196,10 @@ export function DataGridColumnHeaderDropdown({
 						}
 					}}
 				>
-					<ArrowDownIcon className="size-3.5!" />
+					<IconArrowDown className="size-3.5!" />
 					<span className="grow">{t("ui.desc", "Desc")}</span>
 					{sort.state === "desc" && (
-						<CheckIcon className="text-primary size-4 opacity-100!" />
+						<IconCheckmark1 className="text-primary size-4 opacity-100!" />
 					)}
 				</DropdownMenuItem>,
 			);
@@ -218,20 +216,20 @@ export function DataGridColumnHeaderDropdown({
 					key="pin-left"
 					onClick={() => column.pin(pin.state === "left" ? false : "left")}
 				>
-					<ArrowLeftToLineIcon className="size-3.5!" aria-hidden="true" />
+					<IconArrowWallLeft className="size-3.5!" aria-hidden="true" />
 					<span className="grow">{t("ui.pin_to_left", "Pin to left")}</span>
 					{pin.state === "left" && (
-						<CheckIcon className="text-primary size-4 opacity-100!" />
+						<IconCheckmark1 className="text-primary size-4 opacity-100!" />
 					)}
 				</DropdownMenuItem>,
 				<DropdownMenuItem
 					key="pin-right"
 					onClick={() => column.pin(pin.state === "right" ? false : "right")}
 				>
-					<ArrowRightToLineIcon className="size-3.5!" aria-hidden="true" />
+					<IconArrowWallRight className="size-3.5!" aria-hidden="true" />
 					<span className="grow">{t("ui.pin_to_right", "Pin to right")}</span>
 					{pin.state === "right" && (
-						<CheckIcon className="text-primary size-4 opacity-100!" />
+						<IconCheckmark1 className="text-primary size-4 opacity-100!" />
 					)}
 				</DropdownMenuItem>,
 			);
@@ -251,7 +249,7 @@ export function DataGridColumnHeaderDropdown({
 					}
 					disabled={move.left === "disabled" || move.pinState !== "none"}
 				>
-					<ArrowLeftIcon className="size-3.5!" aria-hidden="true" />
+					<IconArrowLeft className="size-3.5!" aria-hidden="true" />
 					<span>{t("ui.move_to_left", "Move to Left")}</span>
 				</DropdownMenuItem>,
 				<DropdownMenuItem
@@ -261,7 +259,7 @@ export function DataGridColumnHeaderDropdown({
 					}
 					disabled={move.right === "disabled" || move.pinState !== "none"}
 				>
-					<ArrowRightIcon className="size-3.5!" aria-hidden="true" />
+					<IconArrowRight className="size-3.5!" aria-hidden="true" />
 					<span>{t("ui.move_to_right", "Move to Right")}</span>
 				</DropdownMenuItem>,
 			);
@@ -276,7 +274,7 @@ export function DataGridColumnHeaderDropdown({
 			items.push(
 				<DropdownMenuSub key="visibility">
 					<DropdownMenuSubTrigger>
-						<Settings2Icon className="size-3.5!" />
+						<IconSettingsSliderThree className="size-3.5!" />
 						<span>{t("ui.columns", "Columns")}</span>
 					</DropdownMenuSubTrigger>
 					<DropdownMenuSubContent>

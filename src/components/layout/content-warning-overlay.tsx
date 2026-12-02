@@ -1,4 +1,6 @@
-import { Eye, EyeOff, ShieldAlert } from "lucide-react";
+import { IconEyeOpen } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconEyeOpen";
+import { IconEyeSlash } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconEyeSlash";
+import { IconShieldCrossed } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconShieldCrossed";
 import type { ReactNode } from "react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -188,7 +190,7 @@ export function ContentWarningOverlay({
 							isFolder ? "size-6" : "size-8",
 						)}
 					>
-						<EyeOff
+						<IconEyeSlash
 							aria-hidden="true"
 							className={isFolder ? "size-3" : "size-4"}
 						/>
@@ -241,7 +243,7 @@ export function ContentWarningOverlay({
 							isFolder ? "size-6" : "size-8",
 						)}
 					>
-						<EyeOff
+						<IconEyeSlash
 							aria-hidden="true"
 							className={isFolder ? "size-3" : "size-4"}
 						/>
@@ -277,7 +279,7 @@ export function ContentWarningOverlay({
 								setRevealed(true);
 							}}
 						>
-							<Eye aria-hidden="true" className="size-3.5" />
+							<IconEyeOpen aria-hidden="true" className="size-3.5" />
 							{t("components.portfolio.content_warning.show", "Show")}
 						</Button>
 					) : null}
@@ -304,7 +306,7 @@ export function ContentWarningOverlay({
 				>
 					<div className="flex w-full max-w-sm flex-col items-center">
 						<div className="flex size-12 items-center justify-center rounded-full bg-white/10 ring-1 ring-white/15">
-							<ShieldAlert aria-hidden="true" className="size-6" />
+							<IconShieldCrossed aria-hidden="true" className="size-6" />
 						</div>
 
 						<h2 className="mt-4 text-lg font-semibold">
@@ -331,7 +333,7 @@ export function ContentWarningOverlay({
 								setRevealed(true);
 							}}
 						>
-							<Eye aria-hidden="true" />
+							<IconEyeOpen aria-hidden="true" />
 							{t("components.portfolio.content_warning.show", "Show content")}
 						</Button>
 					</div>
@@ -359,7 +361,7 @@ export function ContentWarningOverlay({
 						setRevealed(false);
 					}}
 				>
-					<EyeOff aria-hidden="true" className={cn(isSmall && "size-4")} />
+					<IconEyeSlash aria-hidden="true" className={cn(isSmall && "size-4")} />
 				</Button>
 			) : null}
 		</div>

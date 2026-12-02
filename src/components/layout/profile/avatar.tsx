@@ -1,3 +1,5 @@
+import { IconCrown } from "@central-icons-react/round-filled-radius-3-stroke-2/IconCrown";
+import { useTranslation } from "react-i18next";
 import { Facehash } from "facehash";
 import { useMemo } from "react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -22,6 +24,7 @@ export default function UserAvatar({
 	badgeClassName?: string;
 	className?: string;
 }) {
+	const { t } = useTranslation();
 	const { avatarBgStyle, avatarForegroundStyle } = useMemo(
 		() => getUserAccentStylesFromHex(user?.accentColor),
 		[user?.accentColor],
@@ -73,6 +76,24 @@ export default function UserAvatar({
 					/>
 				</AvatarFallback>
 			</Avatar>
+			{user?.isPremium && (
+				<span
+					data-slot="premium-avatar-crown"
+					role="img"
+					aria-label={t("profile_badges.catalog.premium.label", "Premium")}
+					title={t("profile_badges.catalog.premium.label", "Premium")}
+					className="pointer-events-none absolute -top-[18%] -right-[8%] z-20 flex aspect-square w-[34%] min-w-3.5 rotate-12 items-center justify-center text-amber-500"
+				>
+					<IconCrown
+						mode="raw"
+						stroke="var(--background)"
+						strokeWidth={3}
+						strokeLinejoin="round"
+						paintOrder="stroke fill"
+						className="size-full overflow-visible"
+					/>
+				</span>
+			)}
 			{isOnline && (
 				<span
 					className={cn(

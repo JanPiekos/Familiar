@@ -7,7 +7,8 @@ import {
 	useState,
 } from "react";
 import { useTranslation } from "react-i18next";
-import { OutlineClose, OutlineMore } from "@/components/icons/icons";
+import { IconCrossLarge } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconCrossLarge";
+import { IconDotGrid1x3Horizontal } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconDotGrid1x3Horizontal";
 import { Button } from "@/components/ui/button";
 import {
 	Dialog,
@@ -149,7 +150,7 @@ export function PostViewerLayout({
 										size="icon-xl"
 										aria-label={t("ui.more_options", "More options")}
 									>
-										<OutlineMore aria-hidden="true" />
+										<IconDotGrid1x3Horizontal aria-hidden="true" />
 									</Button>
 								</DropdownMenuTrigger>
 								<DropdownMenuContent align="end">
@@ -164,7 +165,7 @@ export function PostViewerLayout({
 							aria-label={t("ui.close", "Close")}
 							onClick={() => handleOpenChange(false)}
 						>
-							<OutlineClose aria-hidden="true" />
+							<IconCrossLarge aria-hidden="true" />
 						</Button>
 					</header>
 					<div className="flex min-h-0 flex-col overflow-y-auto overscroll-contain lg:h-[var(--post-height)] lg:flex-row lg:overflow-hidden">

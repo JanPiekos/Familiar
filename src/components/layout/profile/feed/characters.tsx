@@ -1,8 +1,6 @@
-import {
-	OutlineFaceSmilling,
-	OutlineImage,
-	SolidStar,
-} from "@/components/icons/icons";
+import { IconEmojiSmile } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconEmojiSmile";
+import { IconImages1 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconImages1";
+import { IconStar } from "@central-icons-react/round-filled-radius-3-stroke-2/IconStar";
 import { EmptyPage } from "@/components/layout/empty-page";
 import { Card } from "@/components/ui/card";
 import type { Character } from "@/types/character";
@@ -18,7 +16,7 @@ export function ProfileCharacters({ characters }: ProfileCharactersProps) {
 		return (
 			<div className="flex h-full flex-1 flex-col items-center justify-center">
 				<EmptyPage
-					icon={OutlineFaceSmilling}
+					icon={IconEmojiSmile}
 					title={t("ui.no_characters_found", "No characters found")}
 					description={t(
 						"ui.this_user_hasn_t_added_any_characters_yet",
@@ -51,11 +49,11 @@ export function ProfileCharacters({ characters }: ProfileCharactersProps) {
 						{/* Stats */}
 						<div className="mt-1 mb-2 flex items-center gap-3 text-white/90">
 							<div className="flex items-center gap-1.5 font-medium text-xs">
-								<OutlineImage size={14} />
+								<IconImages1 size={14} />
 								<span>{character.imagesCount}</span>
 							</div>
 							<div className="flex items-center gap-1.5 font-medium text-xs">
-								<SolidStar size={14} className="text-yellow-400" />
+								<IconStar size={14} className="text-yellow-400" />
 								<span>{character.starsCount}</span>
 							</div>
 						</div>

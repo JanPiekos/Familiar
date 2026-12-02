@@ -13,7 +13,7 @@ import {
 	PopoverContent,
 	PopoverTrigger,
 } from "src/components/ui/popover";
-import { OutlineCheck } from "@/components/icons/icons";
+import { IconCheckmark1 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconCheckmark1";
 import { cn } from "@/lib/utils";
 import {
 	dateFilterOperators,
@@ -215,7 +215,7 @@ function FilterOperatorOptionController<TData>({
 						className="flex items-center justify-between"
 					>
 						<span>{t(r.key, locale)}</span>
-						<OutlineCheck
+						<IconCheckmark1
 							className={cn(
 								"size-4 text-primary transition-opacity",
 								isActive ? "opacity-100" : "opacity-0",

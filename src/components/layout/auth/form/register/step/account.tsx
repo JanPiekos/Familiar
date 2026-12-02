@@ -2,12 +2,10 @@ import { type RefObject, useId, useState } from "react";
 import type { Control } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 
-import {
-	OutlineEye,
-	OutlineEyeOff,
-	OutlineLock,
-	OutlineMail,
-} from "@/components/icons/icons";
+import { IconEmail1 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconEmail1";
+import { IconEyeOpen } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconEyeOpen";
+import { IconEyeSlash } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconEyeSlash";
+import { IconLock } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconLock";
 import { AccountTypeSelector } from "@/components/layout/auth/account-type-select";
 import {
 	FormControl,
@@ -80,7 +78,7 @@ export function RegisterStepAccount({
 						<FormControl>
 							<InputGroup>
 								<InputGroupAddon>
-									<OutlineMail />
+									<IconEmail1 />
 								</InputGroupAddon>
 								<InputGroupInput
 									id={`${fieldId}-email`}
@@ -112,7 +110,7 @@ export function RegisterStepAccount({
 							<FormControl>
 								<InputGroup>
 									<InputGroupAddon>
-										<OutlineLock />
+										<IconLock />
 									</InputGroupAddon>
 									<InputGroupInput
 										id={`${fieldId}-password`}
@@ -134,9 +132,9 @@ export function RegisterStepAccount({
 											onClick={() => setShowPassword((current) => !current)}
 										>
 											{showPassword ? (
-												<OutlineEyeOff className="text-muted-foreground" />
+												<IconEyeSlash className="text-muted-foreground" />
 											) : (
-												<OutlineEye className="text-muted-foreground" />
+												<IconEyeOpen className="text-muted-foreground" />
 											)}
 										</InputGroupButton>
 									</InputGroupAddon>
@@ -158,7 +156,7 @@ export function RegisterStepAccount({
 							<FormControl>
 								<InputGroup>
 									<InputGroupAddon>
-										<OutlineLock />
+										<IconLock />
 									</InputGroupAddon>
 									<InputGroupInput
 										id={`${fieldId}-confirm`}
@@ -185,9 +183,9 @@ export function RegisterStepAccount({
 											}
 										>
 											{showConfirmPassword ? (
-												<OutlineEyeOff className="text-muted-foreground" />
+												<IconEyeSlash className="text-muted-foreground" />
 											) : (
-												<OutlineEye className="text-muted-foreground" />
+												<IconEyeOpen className="text-muted-foreground" />
 											)}
 										</InputGroupButton>
 									</InputGroupAddon>

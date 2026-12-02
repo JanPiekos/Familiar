@@ -1,5 +1,8 @@
 import { Link } from "@tanstack/react-router";
-import { ArrowLeft, FolderInput, FolderOpen, SearchX } from "lucide-react";
+import { IconArrowLeft } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconArrowLeft";
+import { IconFolderOpen } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconFolderOpen";
+import { IconMoveFolderInside } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconMoveFolderInside";
+import { IconPageCross } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconPageCross";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import type { CatalogResponse } from "@/api/portfolio/catalogs/catalog-types";
@@ -50,7 +53,7 @@ export function PortfolioFolderView({
 							params={params}
 							aria-label={t("components.portfolio.folder.back")}
 						>
-							<ArrowLeft aria-hidden="true" />
+							<IconArrowLeft aria-hidden="true" />
 						</Link>
 					</Button>
 					<div className="order-3 w-full min-w-0 basis-full sm:order-2 sm:w-auto sm:flex-1 sm:basis-auto sm:pt-1.5">
@@ -77,7 +80,7 @@ export function PortfolioFolderView({
 								onClick={onAddPosts}
 								aria-label={t("components.portfolio.folder.add.action")}
 							>
-								<FolderInput aria-hidden="true" />
+								<IconMoveFolderInside aria-hidden="true" />
 								<span>{t("components.portfolio.folder.add.action")}</span>
 							</Button>
 						)}
@@ -88,7 +91,7 @@ export function PortfolioFolderView({
 			<div className="flex min-h-0 flex-1 flex-col px-4 lg:px-0 xl:px-4">
 				{children ?? (
 					<EmptyPage
-						icon={isFiltered ? SearchX : FolderOpen}
+						icon={isFiltered ? IconPageCross : IconFolderOpen}
 						title={t(
 							isFiltered
 								? "components.portfolio.folder.empty.search_title"
@@ -116,7 +119,7 @@ export function PortfolioFolderView({
 							</Button>
 						) : onAddPosts ? (
 							<Button type="button" size="xl" onClick={onAddPosts}>
-								<FolderInput aria-hidden="true" />
+								<IconMoveFolderInside aria-hidden="true" />
 								{t("components.portfolio.folder.add.action")}
 							</Button>
 						) : isOwner ? (

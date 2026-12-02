@@ -1,5 +1,8 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { ChevronDown, ImagePlus, X } from "lucide-react";
+import { IconAddImage } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconAddImage";
+import { IconChevronBottom } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconChevronBottom";
+import { IconCrossLarge } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconCrossLarge";
+import { IconPlusLarge } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconPlusLarge";
 import {
 	type FormEvent,
 	type ReactNode,
@@ -10,13 +13,12 @@ import {
 } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
-import { getTags } from "@/api/commisions/index";
+import { getTags } from "@/api/commissions";
 import type { CatalogResponse } from "@/api/portfolio/catalogs/catalog-types";
 import type {
 	CreatePortfolioPostRequest,
 	PortfolioPostResponse,
 } from "@/api/portfolio/posts/post-types";
-import { OutlineClose, OutlinePlus } from "@/components/icons/icons";
 import { CreationDialogLayout } from "@/components/layout/creation-dialog-layout";
 import { CreationPageLayout } from "@/components/layout/creation-page-layout";
 import { Badge } from "@/components/ui/badge";
@@ -110,7 +112,7 @@ function MultiSelectPopover({
 										}}
 									>
 										{label}
-										<OutlineClose className="size-3 hover:text-foreground/80 cursor-pointer" />
+										<IconCrossLarge className="size-3 hover:text-foreground/80 cursor-pointer" />
 									</Badge>
 								);
 							})
@@ -118,7 +120,7 @@ function MultiSelectPopover({
 							<span className="text-muted-foreground">{placeholder}</span>
 						)}
 					</div>
-					<ChevronDown className="size-4 shrink-0 opacity-50" />
+					<IconChevronBottom className="size-4 shrink-0 opacity-50" />
 				</button>
 			</PopoverTrigger>
 			<PopoverContent
@@ -382,7 +384,7 @@ export function CreatePostModal({
 					disabled={isBusy}
 					onClick={() => fileInput.current?.click()}
 				>
-					<OutlinePlus aria-hidden="true" />
+					<IconPlusLarge aria-hidden="true" />
 					{t("components.portfolio.post.create.media.upload", "Add images")}
 				</Button>
 				<input
@@ -416,7 +418,7 @@ export function CreatePostModal({
 							)}
 						>
 							<span className="flex size-14 items-center justify-center rounded-full bg-secondary text-muted-foreground">
-								<ImagePlus aria-hidden="true" className="size-6" />
+								<IconAddImage aria-hidden="true" className="size-6" />
 							</span>
 							<span className="text-sm font-medium">
 								{t(
@@ -480,7 +482,7 @@ export function CreatePostModal({
 											)}
 											className="shrink-0 text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
 										>
-											<X aria-hidden="true" className="size-4" />
+											<IconCrossLarge aria-hidden="true" className="size-4" />
 										</Button>
 									</div>
 								</div>
@@ -724,7 +726,7 @@ export function CreatePostModal({
 					<Spinner data-icon="inline-start" />
 				) : (
 					<span aria-hidden="true" data-icon="inline-start">
-						<OutlinePlus data-icon="inline-start" aria-hidden="true" />
+						<IconPlusLarge data-icon="inline-start" aria-hidden="true" />
 					</span>
 				)}
 

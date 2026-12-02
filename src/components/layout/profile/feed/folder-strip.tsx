@@ -7,10 +7,8 @@ import {
 	useState,
 } from "react";
 import { useTranslation } from "react-i18next";
-import {
-	OutlineChevronLeft,
-	OutlineChevronRight,
-} from "@/components/icons/icons";
+import { IconChevronLeft } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconChevronLeft";
+import { IconChevronRight } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconChevronRight";
 import { Button } from "@/components/ui/button";
 import "./folder-strip.css";
 
@@ -224,7 +222,7 @@ export function PortfolioFolderStrip({
 							aria-controls={id}
 							onClick={() => scrollFolder(-1)}
 						>
-							<OutlineChevronLeft aria-hidden="true" />
+							<IconChevronLeft aria-hidden="true" />
 						</Button>
 					</div>
 				)}
@@ -249,7 +247,7 @@ export function PortfolioFolderStrip({
 							aria-controls={id}
 							onClick={() => scrollFolder(1)}
 						>
-							<OutlineChevronRight aria-hidden="true" />
+							<IconChevronRight aria-hidden="true" />
 						</Button>
 					</div>
 				)}

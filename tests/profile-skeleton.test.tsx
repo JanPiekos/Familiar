@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { renderToString } from "react-dom/server";
-import { PortfolioContentSkeleton } from "@/components/layout/profile/feed/portfolio-sekeleton";
+import { PortfolioContentSkeleton } from "@/components/layout/profile/feed/portfolio-skeleton";
 
 describe("portfolio loading", () => {
 	it("includes artwork placeholders in the server output before browser measurements", () => {

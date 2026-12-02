@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
 
-import { OutlineImage } from "@/components/icons/icons";
+import { IconImages1 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconImages1";
 import { EmptyPage } from "@/components/layout/empty-page";
 import type { TUserProfile } from "@/types/user";
 import { TRoles } from "@/types/user/roles";
@@ -14,7 +14,7 @@ export function PortfolioUnavailable() {
 
 	return (
 		<EmptyPage
-			icon={OutlineImage}
+			icon={IconImages1}
 			title={t(
 				"components.profile.portfolio.unavailable.title",
 				"No portfolio",

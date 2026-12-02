@@ -1,4 +1,3 @@
-import { surfaceVariants } from "@heroui/react";
 import type { Table } from "@tanstack/react-table";
 import { DataGrid, type DataGridProps } from "./data-grid";
 import { DataGridScrollArea } from "./data-grid-scroll-area";

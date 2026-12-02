@@ -1,13 +1,18 @@
 import { ScrollShadow, surfaceVariants } from "@heroui/react";
 import { useNavigate } from "@tanstack/react-router";
-import {
-	FolderOpen,
-	ListFilterIcon,
-	Pause,
-	Play,
-	Tag,
-	Wallet,
-} from "lucide-react";
+import { IconBookmark } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconBookmark";
+import { IconBubble2 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconBubble2";
+import { IconChevronLeft } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconChevronLeft";
+import { IconChevronRight } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconChevronRight";
+import { IconEyeSlash } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconEyeSlash";
+import { IconFilter1 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconFilter1";
+import { IconFolderOpen } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconFolderOpen";
+import { IconPause } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconPause";
+import { IconPlay } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconPlay";
+import { IconSettingsSliderThree } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconSettingsSliderThree";
+import { IconTag } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconTag";
+import { IconUser } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconUser";
+import { IconWallet1 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconWallet1";
 import {
 	type ComponentProps,
 	type Dispatch,
@@ -20,15 +25,6 @@ import {
 } from "react";
 import { useTranslation } from "react-i18next";
 import type { NumberFilterOperator } from "@/components/data-table-filter/core/types";
-import {
-	OutlineBookmark,
-	OutlineChat,
-	OutlineChevronLeft,
-	OutlineChevronRight,
-	OutlineEyeOff,
-	OutlineFilter,
-	OutlineUser,
-} from "@/components/icons/icons";
 import {
 	Reel,
 	ReelContent,
@@ -440,7 +436,7 @@ function useCommissionFilterGroups({
 				id: "category",
 				label: t("ui.category", "Category"),
 				type: "select",
-				icon: FolderOpen,
+				icon: IconFolderOpen,
 				getItemValue: (commission) => getCommissionCategoryId(commission),
 				options: categoryOptions,
 			},
@@ -448,7 +444,7 @@ function useCommissionFilterGroups({
 				id: "status",
 				label: t("ui.status", "Status"),
 				type: "select",
-				icon: ListFilterIcon,
+				icon: IconSettingsSliderThree,
 				getItemValue: (commission) => String(commission.commissionStatus),
 				options: statusOptions,
 			},
@@ -456,7 +452,7 @@ function useCommissionFilterGroups({
 				id: "tags",
 				label: t("ui.tags", "Tags"),
 				type: "multiselect",
-				icon: Tag,
+				icon: IconTag,
 				getItemValue: (commission) => {
 					const tagIds: string[] = [];
 
@@ -472,7 +468,7 @@ function useCommissionFilterGroups({
 				id: "price",
 				label: t("ui.price", "Price"),
 				type: "range",
-				icon: Wallet,
+				icon: IconWallet1,
 				getItemValue: (commission) => commission.basePrice,
 			},
 		],
@@ -873,7 +869,7 @@ function SensitiveContentOverlay({
 
 	return (
 		<div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-y-4 bg-black/60 p-4 text-white backdrop-blur-sm">
-			<OutlineEyeOff size={32} />
+			<IconEyeSlash size={32} />
 			<h4 className="mb-1 text-xl font-semibold text-white">
 				{t("components.profile.commissions.card.sensitive_content")}
 			</h4>
@@ -910,6 +906,7 @@ function HideSensitiveContentButton({
 		<Tooltip>
 			<TooltipTrigger asChild>
 				<Button
+					aria-label={t("components.profile.commissions.card.hide_content")}
 					variant="ghost"
 					size="icon"
 					className="absolute top-2 right-2 z-20 rounded-full bg-black/40 text-white backdrop-blur-md hover:bg-black/60 hover:text-white"
@@ -918,7 +915,7 @@ function HideSensitiveContentButton({
 						setIsContentRevealed(false);
 					}}
 				>
-					<OutlineEyeOff className="size-4" />
+					<IconEyeSlash className="size-4" />
 				</Button>
 			</TooltipTrigger>
 			<TooltipContent side="left">
@@ -1038,7 +1035,7 @@ function CommissionReelControls({
 					)
 				}
 			>
-				<OutlineChevronLeft />
+				<IconChevronLeft />
 			</CommissionImageNavigationButton>
 
 			<CommissionImageNavigationButton
@@ -1053,7 +1050,7 @@ function CommissionReelControls({
 					)
 				}
 			>
-				<OutlineChevronRight />
+				<IconChevronRight />
 			</CommissionImageNavigationButton>
 
 			{isTablet && (
@@ -1118,9 +1115,9 @@ function CommissionAutoPlayButton({
 						: t("ui.pause_auto", "Pause auto")}
 				</span>
 				{isAutoPlayPaused ? (
-					<Play className="size-4" />
+					<IconPlay className="size-4" />
 				) : (
-					<Pause className="size-4" />
+					<IconPause className="size-4" />
 				)}
 			</Button>
 		</div>
@@ -1289,11 +1286,11 @@ function ActiveCommissionActions({
 			</Button>
 
 			<CardIconAction>
-				<OutlineChat />
+				<IconBubble2 />
 			</CardIconAction>
 
 			<CardIconAction className="xl:hidden">
-				<OutlineBookmark />
+				<IconBookmark />
 			</CardIconAction>
 		</div>
 	);
@@ -1320,11 +1317,11 @@ function PassiveCommissionActions({
 			</Button>
 
 			<CardIconAction size={outline ? "icon-xl" : "icon"}>
-				<OutlineChat />
+				<IconBubble2 />
 			</CardIconAction>
 
 			<CardIconAction className="xl:hidden">
-				<OutlineBookmark />
+				<IconBookmark />
 			</CardIconAction>
 		</div>
 	);
@@ -1397,7 +1394,7 @@ function CommissionFolders({
 	if (folders.length === 0) {
 		return (
 			<EmptyPage
-				icon={OutlineFilter}
+				icon={IconFilter1}
 				title={t("ui.not_found", "Not found")}
 				description={t(
 					"ui.no_commissions_found_matching_your_filters",
@@ -1460,7 +1457,7 @@ function ProfileCommissionsEmpty() {
 	return (
 		<div className="flex h-full flex-1 flex-col items-center justify-center">
 			<EmptyPage
-				icon={OutlineUser}
+				icon={IconUser}
 				title={t("components.profile.commissions.empty.title")}
 				description={t("components.profile.commissions.empty.description")}
 			/>

@@ -1,27 +1,17 @@
 import { Surface } from "@heroui/react";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import {
-	Archive,
-	CalendarIcon,
-	Edit2,
-	ExternalLink,
-	GripVertical,
-	LinkIcon,
-	ListFilterIcon,
-	MoreHorizontal,
-	Trash,
-} from "lucide-react";
-import { useCallback, useMemo, useReducer, useState } from "react";
+import { IconCalendarDays } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconCalendarDays";
+import { IconChainLink1 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconChainLink1";
+import { IconDotGrid2x3 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconDotGrid2x3";
+import { IconImages1 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconImages1";
+import { IconPencil } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconPencil";
+import { IconPlusLarge } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconPlusLarge";
+import { IconSettingsSliderThree } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconSettingsSliderThree";
+import { IconTrashCan } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconTrashCan";
+import { useMemo, useReducer, useState } from "react";
 import { toast } from "sonner";
 import type { DateFilterOperator } from "@/components/data-table-filter/core/types";
-import {
-	OutlineEdit,
-	OutlineImage,
-	OutlineLink,
-	OutlinePlus,
-	OutlineTrash,
-} from "@/components/icons/icons";
-import { CommissionForm } from "@/components/layout/commision/commission-form";
+import { CommissionForm } from "@/components/commissions/editor/commission-form";
 import { ConfirmDialog } from "@/components/layout/confirm-dialog";
 import { DashboardHeader } from "@/components/layout/dashboard/header";
 import {
@@ -31,7 +21,7 @@ import {
 	type FilterValue,
 	type ManagedFilterValue,
 } from "@/components/layout/filter-bar";
-import { matchSingleOrMulti } from "@/components/layout/requests/my/helpers";
+import { matchSingleOrMulti } from "@/components/commissions/requests/helpers";
 import {
 	Sortable,
 	SortableItem,
@@ -47,9 +37,7 @@ import {
 	SelectValue,
 } from "@/components/ui/select";
 import {
-	useDeleteCommission,
 	useMyCommissions,
-	usePublishCommission,
 	useUpdateCommission,
 } from "@/hooks/commissions/use-commissions";
 import { cn } from "@/lib/utils";
@@ -120,7 +108,7 @@ const SERVICE_FILTER_GROUPS: FilterGroup<TCommission>[] = [
 			return appI18n.t("ui.status", "Status");
 		},
 		type: "select",
-		icon: ListFilterIcon,
+		icon: IconSettingsSliderThree,
 		getItemValue: (commission) => commission.commissionStatus,
 		options: [
 			{
@@ -161,7 +149,7 @@ const SERVICE_FILTER_GROUPS: FilterGroup<TCommission>[] = [
 			return appI18n.t("ui.created_date", "Created date");
 		},
 		type: "date",
-		icon: CalendarIcon,
+		icon: IconCalendarDays,
 		getItemValue: (commission) => new Date(commission.createdAt),
 	},
 ];
@@ -387,12 +375,10 @@ function DashboardServices() {
 	);
 
 	const { user } = useAuth();
-	const { data: pageData, isPending } = useMyCommissions(
+	const { data: pageData } = useMyCommissions(
 		state.page - 1,
 		ITEMS_PER_PAGE,
 	);
-	const deleteMutation = useDeleteCommission();
-	const publishMutation = usePublishCommission();
 	const updateMutation = useUpdateCommission();
 
 	const commissions = pageData?.content ?? [];
@@ -456,13 +442,6 @@ function DashboardServices() {
 		}
 	};
 
-	const totalPages = Math.max(1, pageData?.totalPages ?? 1);
-	const totalItems = pageData?.totalElements ?? 0;
-	const currentPage = (pageData?.number ?? state.page - 1) + 1;
-	const startItem =
-		totalItems === 0 ? 0 : (currentPage - 1) * ITEMS_PER_PAGE + 1;
-	const endItem = Math.min(currentPage * ITEMS_PER_PAGE, totalItems);
-
 	return (
 		<div className="flex flex-1 flex-col h-full bg-muted/40">
 			<DashboardHeader title={t("ui.services", "Services")} />
@@ -474,7 +453,7 @@ function DashboardServices() {
 					</h1>
 					<div className="flex items-center gap-3">
 						<Button size="xl" variant="secondary">
-							<OutlinePlus />
+							<IconPlusLarge />
 							{t("ui.category", "Category")}
 						</Button>
 						<Button
@@ -483,7 +462,7 @@ function DashboardServices() {
 								dispatch({ type: "setCreateModalOpen", open: true })
 							}
 						>
-							<OutlinePlus />
+							<IconPlusLarge />
 							{t("ui.service", "Service")}
 						</Button>
 					</div>
@@ -552,11 +531,11 @@ function DashboardServices() {
 														dispatch({ type: "setCreateModalOpen", open: true })
 													}
 												>
-													<OutlinePlus /> {t("ui.service", "Service")}
+													<IconPlusLarge /> {t("ui.service", "Service")}
 												</Button>
 
-												<Button variant={"destructive_ghost"} size="icon-lg">
-													<OutlineTrash />
+												<Button aria-label={t("ui.delete_category")} variant={"destructive_ghost"} size="icon-lg">
+													<IconTrashCan />
 												</Button>
 												<SortableItemHandle
 													className={cn(
@@ -567,7 +546,7 @@ function DashboardServices() {
 														"cursor-grab hover:bg-transparent",
 													)}
 												>
-													<GripVertical className="size-4 text-muted-foreground" />
+													<IconDotGrid2x3 className="size-4 text-muted-foreground" />
 												</SortableItemHandle>
 											</div>
 										</div>
@@ -581,7 +560,7 @@ function DashboardServices() {
 												getItemValue={(item) => item.id}
 											>
 												<div className="flex flex-col gap-2">
-													{items.map((item, index) => (
+													{items.map((item) => (
 														<SortableItem key={item.id} value={item.id}>
 															<ServiceCategoryItem
 																key={item.id}
@@ -620,9 +599,6 @@ function DashboardServices() {
 
 			{state.isCreateModalOpen && user && (
 				<CommissionForm
-					username={user.username || user.userId}
-					tab="commissions"
-					artistId={user.userId}
 					onClose={() => {
 						dispatch({ type: "setCreateModalOpen", open: false });
 					}}
@@ -631,9 +607,6 @@ function DashboardServices() {
 
 			{state.isEditModalOpen && state.selectedCommissionId && user && (
 				<CommissionForm
-					username={user.username || user.userId}
-					tab="commissions"
-					artistId={user.userId}
 					commissionId={state.selectedCommissionId}
 					onClose={() => {
 						dispatch({ type: "closeEditModal" });
@@ -693,7 +666,7 @@ function ServiceCategoryItem({
 						/>
 					) : (
 						<div className="h-full w-full flex items-center justify-center text-muted-foreground/50">
-							<OutlineImage className="size-6" />
+							<IconImages1 className="size-6" />
 						</div>
 					)}
 				</div>
@@ -752,25 +725,27 @@ function ServiceCategoryItem({
 				)}
 
 				<div className="flex items-center gap-1 text-muted-foreground ml-4">
-					<Button variant="ghost" size="icon-lg" onClick={onEdit}>
-						<OutlineEdit />
+					<Button aria-label={t("ui.edit_service")} variant="ghost" size="icon-lg" onClick={onEdit}>
+						<IconPencil />
 					</Button>
 					<Button variant="ghost" size="icon-lg" asChild>
 						<Link
+							aria-label={t("ui.view_service")}
 							to={
 								`/${user?.username || user?.userId}/commissions/${item.id}` as string
 							}
 						>
-							<OutlineLink />
+							<IconChainLink1 />
 						</Link>
 					</Button>
 					{item.commissionStatus !== TCommissionStatus.Archived && (
 						<Button
+							aria-label={t("ui.archive_service")}
 							variant={"destructive_ghost"}
 							size="icon-lg"
 							onClick={onArchive}
 						>
-							<OutlineTrash />
+							<IconTrashCan />
 						</Button>
 					)}
 					<SortableItemHandle
@@ -782,7 +757,7 @@ function ServiceCategoryItem({
 							"cursor-grab hover:bg-transparent",
 						)}
 					>
-						<GripVertical />
+						<IconDotGrid2x3 />
 					</SortableItemHandle>
 				</div>
 			</div>

@@ -1,5 +1,7 @@
 import { useLocation } from "@tanstack/react-router";
-import { FolderPlus, ImagePlus, Plus } from "lucide-react";
+import { IconAddImage } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconAddImage";
+import { IconFolderAddRight } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconFolderAddRight";
+import { IconPlusLarge } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconPlusLarge";
 import {
 	createContext,
 	type ReactNode,
@@ -107,7 +109,7 @@ export function PortfolioCreationMenu() {
 						className="size-10 shrink-0"
 						aria-label={createLabel}
 					>
-						<Plus
+						<IconPlusLarge
 							aria-hidden="true"
 							className={cn(
 								"size-5 transition-transform duration-150 motion-reduce:transition-none",
@@ -126,13 +128,13 @@ export function PortfolioCreationMenu() {
 				>
 					{actions.onCreatePost && (
 						<DropdownMenuItem onSelect={() => select(actions.onCreatePost)}>
-							<ImagePlus aria-hidden="true" />
+							<IconAddImage aria-hidden="true" />
 							{t("components.profile.actions.add_post", "Create post")}
 						</DropdownMenuItem>
 					)}
 					{actions.onCreateFolder && (
 						<DropdownMenuItem onSelect={() => select(actions.onCreateFolder)}>
-							<FolderPlus aria-hidden="true" />
+							<IconFolderAddRight aria-hidden="true" />
 							{t("ui.create_folder", "Create folder")}
 						</DropdownMenuItem>
 					)}
@@ -151,7 +153,7 @@ export function PortfolioEmptyActions({
 		<div className="flex w-full flex-col items-stretch justify-center gap-2 sm:flex-row sm:items-center">
 			{onCreatePost && (
 				<Button type="button" size="xl" onClick={onCreatePost}>
-					<ImagePlus aria-hidden="true" className="size-4" />
+					<IconAddImage aria-hidden="true" className="size-4" />
 					{t("components.profile.actions.add_post", "Create post")}
 				</Button>
 			)}
@@ -162,7 +164,7 @@ export function PortfolioEmptyActions({
 					variant="outline"
 					onClick={onCreateFolder}
 				>
-					<FolderPlus aria-hidden="true" className="size-4" />
+					<IconFolderAddRight aria-hidden="true" className="size-4" />
 					{t("ui.create_folder", "Create folder")}
 				</Button>
 			)}

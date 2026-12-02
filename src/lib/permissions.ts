@@ -84,7 +84,7 @@ function hasRole(userRoles: string[] | undefined, minimum: TRoles): boolean {
 }
 
 export function getUserPermissions(user: TUserProfile | null | undefined) {
-	const { can, cannot, build } = new AbilityBuilder<AppAbility>(
+	const { can, build } = new AbilityBuilder<AppAbility>(
 		createMongoAbility,
 	);
 

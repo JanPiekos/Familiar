@@ -1,4 +1,7 @@
-import { Check, ChevronRight, Languages, SunMoon } from "lucide-react";
+import { IconAppearanceLightMode } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconAppearanceLightMode";
+import { IconCheckmark1 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconCheckmark1";
+import { IconChevronRight } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconChevronRight";
+import { IconTranslate } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconTranslate";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
@@ -28,7 +31,7 @@ function usePreferences(onLanguageChange?: () => void) {
 		{
 			id: "appearance",
 			label: t("settings.navigation.appearance.title"),
-			icon: SunMoon,
+			icon: IconAppearanceLightMode,
 			value: userTheme,
 			options: themes.map((theme) => ({
 				value: theme.value,
@@ -42,7 +45,7 @@ function usePreferences(onLanguageChange?: () => void) {
 		{
 			id: "language",
 			label: t("settings.language.language.title"),
-			icon: Languages,
+			icon: IconTranslate,
 			value: selectedLanguage?.value ?? "en",
 			options: languages,
 			onChange: (value: string) => {
@@ -241,7 +244,7 @@ export function AccountPreferenceControls({
 								)}
 							/>
 						</span>
-						<ChevronRight className="size-4 text-muted-foreground group-open/preference:rotate-90" />
+						<IconChevronRight className="size-4 text-muted-foreground group-open/preference:rotate-90" />
 					</summary>
 					{preference.id === "language" && (
 						<DropdownMenuInput
@@ -275,7 +278,7 @@ export function AccountPreferenceControls({
 									className="absolute size-px opacity-0"
 								/>
 								<OptionLabel option={option} />
-								<Check
+								<IconCheckmark1
 									aria-hidden="true"
 									className={cn(
 										"ml-auto size-4",

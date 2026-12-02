@@ -1,7 +1,8 @@
 import type { ReactNode } from "react";
 import { memo } from "react";
 import { useTranslation } from "react-i18next";
-import { OutlineCalendar, OutlineClose } from "@/components/icons/icons";
+import { IconCalendarDays } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconCalendarDays";
+import { IconCrossLarge } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconCrossLarge";
 import { Button } from "@/components/ui/button";
 import {
 	DialogClose,
@@ -13,6 +14,9 @@ import type { TUserProfile } from "@/types/user";
 import UserAvatar from "./avatar";
 import { ProfileBio } from "./bio";
 import { ProfileSocials } from "./socials";
+import { BadgeNameMarks } from "./badge-showcase";
+import { ProfileBadgeCollectionPreview } from "./badge-collection";
+import { useProfileBadges } from "@/hooks/user/use-profile-badges";
 
 function SectionLabel({ children }: { children: ReactNode }) {
 	return (
@@ -28,6 +32,7 @@ export const ProfileDetailsContent = memo(function ProfileDetailsContent({
 	user: TUserProfile;
 }) {
 	const { t, i18n } = useTranslation();
+	const { selected, collection } = useProfileBadges(user);
 	const name = user.displayName || user.username;
 	const createdAt = user.createdAt ? new Date(user.createdAt) : null;
 	const joinDate =
@@ -58,7 +63,7 @@ export const ProfileDetailsContent = memo(function ProfileDetailsContent({
 						className="-mr-2"
 						aria-label={t("ui.close")}
 					>
-						<OutlineClose aria-hidden="true" />
+						<IconCrossLarge aria-hidden="true" />
 					</Button>
 				</DialogClose>
 			</header>
@@ -67,9 +72,12 @@ export const ProfileDetailsContent = memo(function ProfileDetailsContent({
 					<div className="flex items-center gap-4">
 						<UserAvatar user={user} size="xl" />
 						<div className="min-w-0 flex-1">
-							<h3 className="break-words text-xl leading-snug font-semibold text-foreground sm:text-2xl">
-								{name}
-							</h3>
+							<div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+								<h3 className="break-words text-xl leading-snug font-semibold text-foreground sm:text-2xl">
+									{name}
+								</h3>
+								<BadgeNameMarks ids={selected} />
+							</div>
 							<div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground [overflow-wrap:anywhere]">
 								<span>@{user.username}</span>
 								{user.pronouns && (
@@ -83,7 +91,7 @@ export const ProfileDetailsContent = memo(function ProfileDetailsContent({
 					</div>
 					{joinDate && (
 						<p className="mt-4 flex items-center gap-2 text-xs text-muted-foreground">
-							<OutlineCalendar aria-hidden="true" className="size-4 shrink-0" />
+							<IconCalendarDays aria-hidden="true" className="size-4 shrink-0" />
 							<span>
 								{t("components.profile.details.joined")} {joinDate}
 							</span>
@@ -96,6 +104,20 @@ export const ProfileDetailsContent = memo(function ProfileDetailsContent({
 						<ProfileBio
 							user={user}
 							className="text-sm leading-relaxed text-foreground [overflow-wrap:anywhere] prose-headings:text-foreground prose-strong:text-foreground"
+						/>
+					</section>
+				)}
+				{collection.length > 0 && (
+					<section
+						className="flex flex-col gap-3"
+						aria-label={t("profile_badges.title")}
+					>
+						<h4 className="m-0! text-xs font-medium text-muted-foreground">
+							{t("profile_badges.title")}
+						</h4>
+						<ProfileBadgeCollectionPreview
+							ids={collection}
+							displayName={name}
 						/>
 					</section>
 				)}

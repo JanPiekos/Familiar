@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { getTags } from "@/api/commisions/index";
+import { getTags } from "@/api/commissions";
 import type { PortfolioPostResponse } from "@/api/portfolio/posts/post-types";
 import { CreationDialogLayout } from "@/components/layout/creation-dialog-layout";
 import { Button } from "@/components/ui/button";

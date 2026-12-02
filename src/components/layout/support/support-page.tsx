@@ -1,14 +1,12 @@
 import { Typography } from "@heroui/react";
-import {
-    BadgeCheck,
-    Film,
-    Folder,
-    HeartHandshake,
-    Image as ImageIcon,
-    LayoutGrid,
-    Palette,
-    Shapes,
-} from "lucide-react";
+import { IconCheckCircle2 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconCheckCircle2";
+import { IconColorPalette } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconColorPalette";
+import { IconFolder1 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconFolder1";
+import { IconFormsCircleSquare } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconFormsCircleSquare";
+import { IconHeart } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconHeart";
+import { IconImages1 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconImages1";
+import { IconLayoutGrid1 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconLayoutGrid1";
+import { IconVideoRoll } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconVideoRoll";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 
@@ -27,14 +25,13 @@ import {
     TabsTrigger,
 } from "@/components/ui/tabs";
 import { cn } from "@/lib/utils";
-import { OutlineCheckmarkSeal, OutlineHeart, SolidCheckmarkSeal } from "@/components/icons/icons";
 
 export function SupportPage() {
     const { t } = useTranslation();
 
     const visualFeatures = [
         {
-            icon: Film,
+            icon: IconVideoRoll,
             status: "confirmed" as const,
             title: t("support.features.animated_avatar.title", "Animated avatars"),
             description: t(
@@ -43,7 +40,7 @@ export function SupportPage() {
             ),
         },
         {
-            icon: ImageIcon,
+            icon: IconImages1,
             status: "confirmed" as const,
             title: t("support.features.animated_cover.title", "Animated profile covers"),
             description: t(
@@ -52,7 +49,7 @@ export function SupportPage() {
             ),
         },
         {
-            icon: Folder,
+            icon: IconFolder1,
             status: "confirmed" as const,
             title: t("support.features.colored_folders.title", "Colored folders"),
             description: t(
@@ -61,7 +58,7 @@ export function SupportPage() {
             ),
         },
         {
-            icon: Palette,
+            icon: IconColorPalette,
             status: "planned" as const,
             title: t("support.features.profile_palettes.title", "Profile palettes"),
             description: t(
@@ -70,7 +67,7 @@ export function SupportPage() {
             ),
         },
         {
-            icon: Shapes,
+            icon: IconFormsCircleSquare,
             status: "planned" as const,
             title: t("support.features.folder_icons.title", "Folder icons"),
             description: t(
@@ -79,7 +76,7 @@ export function SupportPage() {
             ),
         },
         {
-            icon: LayoutGrid,
+            icon: IconLayoutGrid1,
             status: "planned" as const,
             title: t("support.features.portfolio_accents.title", "Portfolio accents"),
             description: t(
@@ -172,7 +169,7 @@ export function SupportPage() {
             <section className="rounded-3xl bg-surface-2 p-6 sm:p-8 lg:p-10">
                 <div className="flex max-w-3xl flex-col items-start gap-5">
                     <Typography.Paragraph size="sm" className="inline-flex items-center gap-2 font-medium text-muted-foreground!">
-                        <OutlineHeart className="size-5" aria-hidden="true" />
+                        <IconHeart className="size-5" aria-hidden="true" />
                         {t("support.eyebrow", "Support Familiar")}
                     </Typography.Paragraph>
 
@@ -293,7 +290,7 @@ export function SupportPage() {
                     <div className="flex min-w-0 flex-1 flex-col gap-7">
                         <div className="flex flex-col gap-3">
                             <Typography.Paragraph size="sm" className="flex items-center gap-2 font-medium text-muted-foreground!">
-                                <OutlineHeart
+                                <IconHeart
                                     className="size-5"
                                     aria-hidden="true"
                                 />
@@ -330,7 +327,7 @@ export function SupportPage() {
 
                     <aside className="flex min-w-0 flex-1 flex-col gap-5">
                         <Typography.Paragraph size={'sm'} className="flex items-center gap-2 font-medium">
-                            <OutlineCheckmarkSeal
+                            <IconCheckCircle2
                                 className="size-5"
                                 aria-hidden="true"
                             />

@@ -10,11 +10,11 @@ import {
 	publishCommission,
 	updateCommission,
 	uploadCommissionMedia,
-} from "@/api/commisions";
+} from "@/api/commissions";
 import {
 	getIncomingCommissionRequests,
 	getMyCommissionRequests,
-} from "@/api/commisions/requests";
+} from "@/api/commissions/requests";
 import type {
 	TCommissionDetailResponse,
 	TCommissionPageResponse,

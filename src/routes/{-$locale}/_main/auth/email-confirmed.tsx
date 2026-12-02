@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 
-import { OutlineCheckmarkSeal } from "@/components/icons/icons";
+import { IconCheckCircle2 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconCheckCircle2";
 import {
 	REGISTER_ARTWORK_BY_STAGE,
 	useSetAuthArtwork,
@@ -22,7 +22,7 @@ function EmailConfirmedPage() {
 	return (
 		<article className="flex h-full min-w-0 flex-1 overflow-x-hidden">
 			<EmptyPage
-				icon={OutlineCheckmarkSeal}
+				icon={IconCheckCircle2}
 				title={t("auth.email_confirmed.title", "Your email has been confirmed")}
 				description={t(
 					"auth.email_confirmed.description",
