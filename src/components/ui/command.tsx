@@ -75,16 +75,21 @@ function CommandDialog({
 
 function CommandInput({
 	className,
+	leading,
 	...props
-}: React.ComponentProps<typeof CommandPrimitive.Input>) {
+}: React.ComponentProps<typeof CommandPrimitive.Input> & {
+	leading?: React.ReactNode;
+}) {
 	return (
 		<div
 			data-slot="command-input-wrapper"
 			className={cn(
 				"flex shrink-0 items-center gap-2 border-b px-4 peer",
 				MENU_SEARCH_HEIGHT_CLASS_NAME,
+				leading && "pl-1",
 			)}
 		>
+			{leading}
 			<IconMagnifyingGlass className="size-4 shrink-0 opacity-50" />
 			<CommandPrimitive.Input
 				data-slot="command-input"

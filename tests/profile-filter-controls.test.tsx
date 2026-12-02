@@ -5,6 +5,7 @@ import {
 	render,
 	screen,
 	waitFor,
+	within,
 } from "@testing-library/react";
 import { createInstance } from "i18next";
 import { IconTag } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconTag";
@@ -135,5 +136,51 @@ describe("filter control translations", () => {
 		expect(screen.getByPlaceholderText("Szukaj...")).toBeDefined();
 		expect(screen.getByRole("option", { name: "nie zawiera" })).toBeDefined();
 		expect(change).not.toHaveBeenCalled();
+	});
+});
+
+describe("filter option picker", () => {
+	it("keeps Back beside Search and preserves focus when returning", async () => {
+		await app("en");
+		fireEvent.click(screen.getByRole("button", { name: "Filter" }));
+		fireEvent.click(await screen.findByRole("option", { name: "Tags" }));
+
+		const search = screen.getByPlaceholderText("Search...");
+		const header = search.closest('[data-slot="command-input-wrapper"]')!;
+		const back = within(header as HTMLElement).getByRole("button", {
+			name: "Back",
+		});
+		expect(document.activeElement).toBe(search);
+
+		fireEvent.change(search, { target: { value: "no matching option" } });
+		expect(screen.getByRole("button", { name: "Back" })).toBe(back);
+		fireEvent.click(back);
+
+		expect(await screen.findByRole("option", { name: "Tags" })).toBeDefined();
+		expect(document.activeElement).toBe(screen.getByPlaceholderText("Search..."));
+		expect(change).not.toHaveBeenCalled();
+	});
+
+	it("reports checked options and toggles the selected value once per click", async () => {
+		await app("en");
+		fireEvent.click(screen.getByRole("button", { name: "Filter" }));
+		fireEvent.click(await screen.findByRole("option", { name: "Tags" }));
+
+		const horror = screen.getByRole("option", { name: /^Horror/ });
+		const fantasy = screen.getByRole("option", { name: /^Fantasy/ });
+		expect(horror.getAttribute("aria-checked")).toBe("true");
+		expect(fantasy.getAttribute("aria-checked")).toBe("false");
+
+		fireEvent.click(fantasy);
+		await waitFor(() =>
+			expect(
+				screen.getByRole("option", { name: /^Fantasy/ }).getAttribute("aria-checked"),
+			).toBe("true"),
+		);
+		expect(change).toHaveBeenCalledExactlyOnceWith(
+			"tags",
+			["horror", "fantasy"],
+			"include",
+		);
 	});
 });
