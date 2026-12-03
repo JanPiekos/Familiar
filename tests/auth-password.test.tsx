@@ -182,6 +182,22 @@ async function route(path: string, settings = false) {
 	return router;
 }
 
+async function renderAuthDialog(defaultTab?: "login" | "register") {
+	const root = createRootRoute({
+		component: () => <AuthModal defaultTab={defaultTab} />,
+	});
+	const router = createRouter({
+		routeTree: root,
+		history: createMemoryHistory({ initialEntries: ["/"] }),
+	} as never);
+	await router.load();
+	render(
+		<I18nextProvider i18n={i18n}>
+			<RouterProvider router={router as never} />
+		</I18nextProvider>,
+	);
+}
+
 describe("password update", () => {
 	it("submits an authenticated change with the current password, then clears all secret fields", async () => {
 		form();
@@ -400,19 +416,14 @@ describe("email recovery", () => {
 		expect(recovery.signInWithPassword).not.toHaveBeenCalled();
 		expect(recovery.updateUser).not.toHaveBeenCalled();
 	});
+	it("labels a registration dialog with the sign-up action", async () => {
+		await renderAuthDialog("register");
+		fireEvent.click(screen.getByRole("button", { name: "Sign up" }));
+		await screen.findByRole("dialog", { name: "Create an account" });
+	});
 	it("opens the working email-reset form from the desktop auth dialog", async () => {
-		const root = createRootRoute({ component: AuthModal });
-		const router = createRouter({
-			routeTree: root,
-			history: createMemoryHistory({ initialEntries: ["/"] }),
-		} as never);
-		await router.load();
-		render(
-			<I18nextProvider i18n={i18n}>
-				<RouterProvider router={router as never} />
-			</I18nextProvider>,
-		);
-		fireEvent.click(screen.getByRole("button", { name: "Sign in" }));
+		await renderAuthDialog();
+		fireEvent.click(screen.getByRole("button", { name: "Login" }));
 		fireEvent.click(
 			await screen.findByRole("button", { name: "Forgot your password?" }),
 		);

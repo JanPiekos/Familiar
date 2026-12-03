@@ -51,6 +51,9 @@ function AuthModal({ defaultTab = "login" }: AuthModalProps) {
 	const { user } = useAuth();
 
 	const tab = selectedTab ?? defaultTab;
+	const triggerLabel = t(
+		tab === "register" ? "auth.register.cta" : "auth.login.cta",
+	);
 
 	const setTab = React.useCallback((nextTab: AuthTab) => {
 		setSelectedTab(nextTab);
@@ -70,7 +73,7 @@ function AuthModal({ defaultTab = "login" }: AuthModalProps) {
 			<>
 				<Drawer open={open} onOpenChange={setOpen}>
 					<DrawerTrigger asChild>
-						<Button>{t("auth.register.cta")}</Button>
+						<Button>{triggerLabel}</Button>
 					</DrawerTrigger>
 					<DrawerContent className="max-h-[85vh]">
 						<DrawerHeader className="text-center">
@@ -138,9 +141,9 @@ function AuthModal({ defaultTab = "login" }: AuthModalProps) {
 			}}
 		>
 			<DialogTrigger asChild>
-				<Button aria-label={t("auth.register.cta")}>
+				<Button>
 					<IconUser aria-hidden="true" />
-					{t("auth.register.cta")}
+					{triggerLabel}
 				</Button>
 			</DialogTrigger>
 			<DialogContent
