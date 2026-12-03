@@ -359,7 +359,7 @@ export function ProfileBadgePicker({
 										})}
 										onClick={() => choose(id)}
 										className={cn(
-											"flex min-h-13 min-w-0 items-center gap-2 rounded-full border border-border bg-card px-3 py-1.5 text-left outline-none transition-colors hover:bg-muted/60 focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50",
+											"flex min-h-13 min-w-0 items-center gap-2 rounded-full border border-border bg-card px-3 py-1.5 text-left outline-none transition-colors hover:bg-muted/60 focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50",
 											candidate === id &&
 												"border-primary/50 bg-primary/6 ring-1 ring-primary/40",
 										)}

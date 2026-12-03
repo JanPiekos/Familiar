@@ -63,7 +63,7 @@ export function FolderHuePicker({
 				{...controls}
 				colorSpace="hsl"
 				channel="hue"
-				className="w-full px-3"
+				className="w-full px-3 data-disabled:cursor-not-allowed"
 			>
 				<SliderTrack className="relative h-6 w-full rounded-full">
 					<ColorThumb className={`${thumbClass} top-1/2`} />

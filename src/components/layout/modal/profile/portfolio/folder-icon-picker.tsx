@@ -40,7 +40,7 @@ export function FolderIconPicker({
 								key={id}
 								size="icon-xl"
 								variant={value.icon === id ? "default" : "outline"}
-								className="folder-icon-choice relative size-11 transition-transform duration-100 ease-out active:not-aria-[haspopup]:translate-y-0 has-checked:hover:bg-primary has-checked:hover:text-primary-foreground has-focus-visible:ring-3 has-focus-visible:ring-ring/50 has-disabled:pointer-events-none has-disabled:opacity-50"
+								className="folder-icon-choice relative size-11 transition-transform duration-100 ease-out active:not-aria-[haspopup]:translate-y-0 has-checked:hover:bg-primary has-checked:hover:text-primary-foreground has-focus-visible:ring-3 has-focus-visible:ring-ring/50 has-disabled:cursor-not-allowed has-disabled:opacity-50"
 							>
 								<label title={label}>
 									<input
@@ -51,7 +51,7 @@ export function FolderIconPicker({
 										aria-label={label}
 										disabled={disabled}
 										onChange={() => onChange({ ...value, icon: id })}
-										className="absolute inset-0 size-full cursor-pointer opacity-0"
+										className="absolute inset-0 size-full cursor-pointer opacity-0 disabled:cursor-not-allowed"
 									/>
 									<Icon aria-hidden="true" className="size-5" />
 								</label>

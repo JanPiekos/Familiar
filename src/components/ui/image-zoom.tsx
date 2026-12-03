@@ -147,7 +147,7 @@ export function ImageZoom({
 			<DialogPortal>
 				<DialogOverlay
 					data-image-zoom-overlay=""
-					className="z-90 bg-black/85 duration-200 motion-reduce:animate-none"
+					className="z-90 cursor-zoom-out bg-black/85 duration-200 motion-reduce:animate-none"
 				/>
 				<DialogPrimitive.Content
 					data-slot="dialog-content"
