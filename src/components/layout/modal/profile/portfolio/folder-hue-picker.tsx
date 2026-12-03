@@ -5,10 +5,9 @@ import {
 	ColorThumb,
 	SliderTrack,
 } from "react-aria-components/ColorSlider";
-import { ColorWheel, ColorWheelTrack } from "react-aria-components/ColorWheel";
+// import { ColorWheel, ColorWheelTrack } from "react-aria-components/ColorWheel";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { getUserAccentStylesFromHex } from "@/lib/colors";
 import { folderIcons, type FolderAppearance } from "@/lib/folder-icons";
 
@@ -58,34 +57,19 @@ export function FolderHuePicker({
 		</span>
 	);
 	return (
-		<Tabs defaultValue="slider" className="w-full gap-3">
-			<div className="flex flex-wrap items-center justify-between gap-2">
-				<span className="text-sm font-medium">{label}</span>
-				<TabsList aria-label={label} className="h-9">
-					<TabsTrigger value="slider" disabled={disabled} className="px-3">
-						{t("components.portfolio.folder.icon.slider")}
-					</TabsTrigger>
-					<TabsTrigger value="wheel" disabled={disabled} className="px-3">
-						{t("components.portfolio.folder.icon.wheel")}
-					</TabsTrigger>
-				</TabsList>
-			</div>
-			<TabsContent value="slider">
-				<div className="flex items-center gap-4 pe-3">
-					{preview}
-					<ColorSlider
-						{...controls}
-						colorSpace="hsl"
-						channel="hue"
-						className="min-w-0 flex-1"
-					>
-						<SliderTrack className="relative h-6 w-full rounded-full">
-							<ColorThumb className={`${thumbClass} top-1/2`} />
-						</SliderTrack>
-					</ColorSlider>
-				</div>
-			</TabsContent>
-			<TabsContent value="wheel">
+		<div className="flex w-full flex-col gap-3">
+			<span className="text-sm font-medium">{label}</span>
+			<ColorSlider
+				{...controls}
+				colorSpace="hsl"
+				channel="hue"
+				className="w-full px-3"
+			>
+				<SliderTrack className="relative h-6 w-full rounded-full">
+					<ColorThumb className={`${thumbClass} top-1/2`} />
+				</SliderTrack>
+			</ColorSlider>
+			{/* Alternative wheel layout for the slider row above.
 				<ColorWheel
 					{...controls}
 					outerRadius={66}
@@ -98,12 +82,9 @@ export function FolderHuePicker({
 					</span>
 					<ColorThumb className={thumbClass} />
 				</ColorWheel>
-			</TabsContent>
+			*/}
 			<div className="flex flex-wrap items-center justify-between gap-2">
-				<span className="text-xs text-muted-foreground tabular-nums">
-					{value.color?.toUpperCase() ??
-						t("components.portfolio.folder.icon.default_color")}
-				</span>
+				{preview}
 				<Button
 					type="button"
 					size="lg"
@@ -114,6 +95,6 @@ export function FolderHuePicker({
 					{t("components.portfolio.folder.icon.reset_color")}
 				</Button>
 			</div>
-		</Tabs>
+		</div>
 	);
 }

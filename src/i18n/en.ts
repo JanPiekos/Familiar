@@ -1031,9 +1031,6 @@ const en = {
 					label: "Folder icon",
 					hint: "Your icon and color are saved in this browser.",
 					color: "Folder color",
-					slider: "Slider",
-					wheel: "Wheel",
-					default_color: "Default",
 					reset_color: "Use default color",
 					options: {
 						folder: "Folder",
