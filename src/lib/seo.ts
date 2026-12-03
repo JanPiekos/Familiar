@@ -10,7 +10,11 @@ import type { Meta } from "@/types/seo";
 const siteUrl =
 	(import.meta.env.VITE_SITE_URL as string | undefined)?.replace(/\/+$/, "") ||
 	"https://www.familiar.art";
-const localeTags: Record<string, string> = { en: "en_US", pl: "pl_PL" };
+const localeTags: Record<string, string> = {
+	en: "en_US",
+	"en-GB": "en_GB",
+	pl: "pl_PL",
+};
 
 export const getMetaDefaults = (locale?: string): Meta => {
 	const t = i18n.getFixedT(resolveLocale(locale ?? getCurrentLocale()));

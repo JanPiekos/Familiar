@@ -4,7 +4,7 @@ import { IconArrowUpRight } from "@central-icons-react/round-outlined-radius-3-s
 import { IconFileText } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconFileText";
 import { IconImages2 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconImages2";
 import { IconInboxChecked } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconInboxChecked";
-import { IconSettingsGear1 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconSettingsGear1";
+import { IconSettingsGear5 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconSettingsGear5";
 import { IconSuitcaseWork } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconSuitcaseWork";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
@@ -50,7 +50,7 @@ export function DashboardOverviewContent({ user }: { user: TUserResponse }) {
 					title: t("dashboard_workspace.settings"),
 					description: t("dashboard_workspace.settings_description"),
 					path: "/settings/profile",
-					icon: IconSettingsGear1,
+				icon: IconSettingsGear5,
 				},
 			];
 	return (

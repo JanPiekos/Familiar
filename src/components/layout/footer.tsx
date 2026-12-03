@@ -99,15 +99,6 @@ export default function Footer() {
 									{t("footer.links.release-notes")}
 								</Link>
 							</li>
-							<li>
-								<Link
-									to="/{-$locale}/roadmap"
-									params={params}
-									className={navLink}
-								>
-									{t("footer.links.roadmap")}
-								</Link>
-							</li>
 						</ul>
 					</nav>
 					<nav aria-label={t("footer.sections.community")}>

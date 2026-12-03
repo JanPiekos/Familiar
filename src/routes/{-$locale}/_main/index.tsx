@@ -1,12 +1,14 @@
-import { Surface } from "@heroui/react";
-import { createFileRoute, Link } from "@tanstack/react-router";
 import { IconArrowRight } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconArrowRight";
 import { IconKey1 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconKey1";
 import { IconTestTube } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconTestTube";
+import { Surface } from "@heroui/react";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { SolidLogo } from "@/components/icons/assets/logo/logo";
 import { Button } from "@/components/ui/button";
+import { useSingleLineText } from "@/hooks/ui/use-single-line-text";
 import { localizePath } from "@/lib/i18n";
+import { cn } from "@/lib/utils";
 import { useAuth } from "@/providers/auth";
 
 export const Route = createFileRoute("/{-$locale}/_main/")({
@@ -16,6 +18,8 @@ export const Route = createFileRoute("/{-$locale}/_main/")({
 export function HomePage() {
 	const { t, i18n } = useTranslation();
 	const { user } = useAuth();
+	const { textRef: noticeCopyRef, fits: noticeFits } =
+		useSingleLineText<HTMLDivElement>();
 	const profilePath = user?.username
 		? `/user/${encodeURIComponent(user.username)}`
 		: null;
@@ -103,7 +107,10 @@ export function HomePage() {
 			</Surface>
 			<Surface
 				variant="secondary"
-				className="flex items-start gap-4 rounded-3xl border border-border p-5 sm:p-6"
+				className={cn(
+					"flex gap-4 border border-border p-5 sm:p-6",
+					noticeFits ? "items-center rounded-full" : "items-start rounded-3xl",
+				)}
 			>
 				<Surface
 					className="flex size-10 shrink-0 items-center justify-center rounded-full"
@@ -111,11 +118,11 @@ export function HomePage() {
 				>
 					<IconTestTube className="size-5" />
 				</Surface>
-				<div>
-					<h2 className="font-semibold text-foreground">
+				<div ref={noticeCopyRef} className="min-w-0 wrap-break-word">
+					<h2 className="font-semibold leading-6 text-foreground">
 						{t("pages.home.testing_title")}
 					</h2>
-					<p className="mt-1 max-w-3xl text-sm leading-relaxed text-foreground/70">
+					<p className="mt-1 text-sm leading-relaxed text-foreground/70">
 						{t("pages.home.testing_description")}
 					</p>
 				</div>

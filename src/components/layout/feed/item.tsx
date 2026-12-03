@@ -4,7 +4,7 @@ import { IconDotGrid1x3Horizontal } from "@central-icons-react/round-outlined-ra
 import { IconFlag1 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconFlag1";
 import { IconFolderDelete } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconFolderDelete";
 import { IconHeart } from "@central-icons-react/round-filled-radius-3-stroke-2/IconHeart";
-import { IconImages2 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconImages2";
+import { IconImages } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconImages";
 import { IconMoveFolderInside } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconMoveFolderInside";
 import { IconPencil } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconPencil";
 import { IconTrashCan } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconTrashCan";
@@ -48,6 +48,8 @@ type PortfolioPostWithComments = PortfolioPostResponse & {
 	commentCount?: number;
 	commentsCount?: number;
 };
+
+const postCornerControl = "absolute top-2 z-40 size-10 lg:size-9";
 
 export const PortfolioFeedItem = memo(function PortfolioFeedItem({
 	p,
@@ -146,10 +148,15 @@ export const PortfolioFeedItem = memo(function PortfolioFeedItem({
 				</ContentWarningOverlay>
 			</div>
 
-			{hasMedia && hasMultipleImages && !hasContentWarnings ? (
-				<div className="pointer-events-none absolute left-2 top-2 z-20 flex size-8 items-center justify-center rounded-full bg-black/50 text-white backdrop-blur-sm">
-					<IconImages2 aria-hidden="true" className="size-3.5" />
-				</div>
+			{hasMultipleImages && !hasContentWarnings ? (
+				<span
+					className={cn(
+						postCornerControl,
+						"pointer-events-none left-2 grid place-items-center rounded-full bg-black/50 text-white backdrop-blur-sm",
+					)}
+				>
+					<IconImages aria-hidden="true" className="size-5" />
+				</span>
 			) : null}
 
 			{hasMedia && !hasContentWarnings ? (
@@ -194,7 +201,10 @@ export const PortfolioFeedItem = memo(function PortfolioFeedItem({
 			) : null}
 
 			<div
-				className="portfolio-post-options absolute right-2 top-2 z-40 flex transition-opacity duration-150"
+				className={cn(
+					postCornerControl,
+					"portfolio-post-options right-2 flex transition-opacity duration-150",
+				)}
 				data-open={isMenuOpen}
 			>
 				<DropdownMenu
@@ -207,7 +217,7 @@ export const PortfolioFeedItem = memo(function PortfolioFeedItem({
 							type="button"
 							variant="secondary"
 							size="icon-xl"
-							className="size-10 bg-background/90 text-foreground shadow-sm backdrop-blur-sm lg:size-9"
+							className="size-full bg-background/90 text-foreground shadow-sm backdrop-blur-sm"
 							aria-label={t(
 								"components.profile.portfolio.manage.options",
 								"Post options",

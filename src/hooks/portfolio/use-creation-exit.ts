@@ -42,7 +42,12 @@ export function useCreationExit(isBusy: boolean) {
 	return () => {
 		if (!mounted.current) return;
 		allowedExit.current = true;
-		if (canGoBack && location.state.portfolioCreationFrom === returnTo)
+		// In-app launches can return through history. Direct visits use the validated URL.
+		if (
+			canGoBack &&
+			search.returnTo &&
+			location.state.portfolioCreationFrom === search.returnTo
+		)
 			router.history.back();
 		else void navigate({ to: returnTo, replace: true });
 	};

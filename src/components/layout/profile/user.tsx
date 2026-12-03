@@ -2,7 +2,7 @@ import { Link, useNavigate } from "@tanstack/react-router";
 import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { IconArrowBoxLeft } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconArrowBoxLeft";
-import { IconSettingsGear1 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconSettingsGear1";
+import { IconSettingsGear5 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconSettingsGear5";
 import { IconShieldCheck } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconShieldCheck";
 import { IconUser } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconUser";
 import { Button } from "@/components/ui/button";
@@ -275,7 +275,7 @@ export default function User({
 				className="w-full justify-start gap-3 rounded-xl px-3"
 				onClick={handleOpenSettings}
 			>
-				<IconSettingsGear1 />
+				<IconSettingsGear5 aria-hidden="true" />
 				<span>{t("ui.settings", "Settings")}</span>
 			</Button>
 			<Separator className="my-2" />
@@ -348,7 +348,7 @@ export default function User({
 					</DropdownMenuGroup>
 
 					<DropdownMenuItem onSelect={handleOpenSettings}>
-						<IconSettingsGear1 />
+						<IconSettingsGear5 aria-hidden="true" />
 						{t("ui.settings", "Settings")}
 					</DropdownMenuItem>
 

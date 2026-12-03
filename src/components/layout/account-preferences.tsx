@@ -13,9 +13,10 @@ import {
 	DropdownMenuSubContent,
 	DropdownMenuSubTrigger,
 } from "@/components/ui/dropdown-menu";
+import { LanguageFlag } from "@/components/ui/language-flag";
 import { MENU_ITEM_LAYOUT_CLASS_NAME } from "@/components/ui/menu-styles";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
-import { languages } from "@/lib/i18n";
+import { getLanguageSearchKeywords, languages } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import { useTheme } from "@/providers/theme";
 import { useLanguageSelection } from "./select/language";
@@ -56,17 +57,21 @@ function usePreferences(onLanguageChange?: () => void) {
 }
 
 type Preference = ReturnType<typeof usePreferences>[number];
-type PreferenceOption = { label: string; flag?: string };
+type PreferenceOption = { value: string; label: string; flag?: string };
 
-function OptionLabel({ option }: { option?: PreferenceOption }) {
+function OptionLabel({
+	option,
+	className,
+}: {
+	option?: PreferenceOption;
+	className?: string;
+}) {
+	if (!option) return null;
+
 	return (
-		<span className="inline-flex items-center gap-2">
-			{option?.flag && (
-				<span className="shrink-0 text-lg leading-none" aria-hidden="true">
-					{option.flag}
-				</span>
-			)}
-			{option?.label}
+		<span className={cn("flex min-w-0 items-center gap-2", className)}>
+			{option.flag && <LanguageFlag flag={option.flag} />}
+			<span className="truncate">{option.label}</span>
 		</span>
 	);
 }
@@ -84,7 +89,11 @@ function useLanguageSearch(preference: Preference) {
 		preference.id === "language"
 			? preference.options.filter((option) =>
 					normalize(
-						`${option.label} ${option.value} ${names.of(option.value) ?? ""}`,
+						[
+							option.label,
+							...getLanguageSearchKeywords(option.value),
+							names.of(option.value),
+						].join(" "),
 					).includes(normalize(query.trim())),
 				)
 			: preference.options;
@@ -118,14 +127,13 @@ function PreferenceMenu({ preference }: { preference: Preference }) {
 		>
 			<DropdownMenuSubTrigger className="[&>svg:last-child]:ml-0">
 				<preference.icon />
-				{preference.label}
-				<span className="ml-auto text-xs text-muted-foreground">
-					<OptionLabel
-						option={preference.options.find(
-							(option) => option.value === preference.value,
-						)}
-					/>
-				</span>
+				<span className="shrink-0">{preference.label}</span>
+				<OptionLabel
+					className="ml-auto text-xs leading-4 text-muted-foreground"
+					option={preference.options.find(
+						(option) => option.value === preference.value,
+					)}
+				/>
 			</DropdownMenuSubTrigger>
 			<DropdownMenuPortal>
 				<DropdownMenuSubContent
@@ -236,14 +244,13 @@ export function AccountPreferenceControls({
 						)}
 					>
 						<preference.icon className="size-4 text-muted-foreground" />
-						{preference.label}
-						<span className="ml-auto text-xs text-muted-foreground">
-							<OptionLabel
-								option={preference.options.find(
-									(option) => option.value === preference.value,
-								)}
-							/>
-						</span>
+						<span className="shrink-0">{preference.label}</span>
+						<OptionLabel
+							className="ml-auto text-xs leading-4 text-muted-foreground"
+							option={preference.options.find(
+								(option) => option.value === preference.value,
+							)}
+						/>
 						<IconChevronRight className="size-4 text-muted-foreground group-open/preference:rotate-90" />
 					</summary>
 					{preference.id === "language" && (

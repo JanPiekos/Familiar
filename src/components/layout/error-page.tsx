@@ -1,8 +1,3 @@
-import {
-	type ErrorComponentProps,
-	useLocation,
-	useRouter,
-} from "@tanstack/react-router";
 import { IconArrowLeft } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconArrowLeft";
 import { IconArrowRight } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconArrowRight";
 import { IconArrowRotateClockwise } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconArrowRotateClockwise";
@@ -15,10 +10,16 @@ import { IconPageSearch } from "@central-icons-react/round-outlined-radius-3-str
 import { IconServer } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconServer";
 import { IconShieldCrossed } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconShieldCrossed";
 import { IconWifiNoSignal } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconWifiNoSignal";
+import {
+	type ErrorComponentProps,
+	useLocation,
+	useRouter,
+} from "@tanstack/react-router";
 import { useEffect, useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { SolidLogo } from "@/components/icons/assets/logo/logo";
 import { Button } from "@/components/ui/button";
+import { useSingleLineText } from "@/hooks/ui/use-single-line-text";
 import { detectLocaleFromPathOrParams, localizePath } from "@/lib/i18n";
 import { getPageError, type PageErrorKind } from "@/lib/page-error";
 import { cn } from "@/lib/utils";
@@ -61,6 +62,8 @@ export function ErrorPage({
 	const Icon = icons[issue.kind];
 	const titleId = useId();
 	const heading = useRef<HTMLHeadingElement>(null);
+	const { textRef: hintRef, fits: hintFits } =
+		useSingleLineText<HTMLParagraphElement>();
 	const [retrying, setRetrying] = useState(false);
 	const reload = () => window.location.reload();
 	const retry = async () => {
@@ -179,12 +182,23 @@ export function ErrorPage({
 						</a>
 					</Button>
 				</div>
-				<div className="mt-7 flex w-full items-start gap-3 rounded-2xl border bg-secondary/30 p-4 text-left">
+				<div
+					className={cn(
+						"mt-7 flex w-full gap-3 border bg-secondary/30 p-4 text-left",
+						hintFits ? "items-center rounded-full" : "items-start rounded-2xl",
+					)}
+				>
 					<IconCircleInfo
 						aria-hidden="true"
-						className="mt-0.5 size-4 shrink-0 text-muted-foreground"
+						className={cn(
+							"size-4 shrink-0 text-muted-foreground",
+							!hintFits && "mt-0.5",
+						)}
 					/>
-					<p className="min-w-0 text-sm leading-relaxed text-muted-foreground">
+					<p
+						ref={hintRef}
+						className="min-w-0 text-sm leading-relaxed wrap-break-word text-muted-foreground"
+					>
 						{t(`error_pages.${issue.kind}.hint`)}
 					</p>
 				</div>

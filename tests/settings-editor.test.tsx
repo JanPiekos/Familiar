@@ -85,10 +85,10 @@ describe("profile settings Save feedback", () => {
   render(<><SettingsProfileEditor initialValues={images} onSubmit={submit} /><button type="submit" form="profile-settings-form">Save changes</button></>);
   const upload = screen.getByLabelText(changeLabel) as HTMLInputElement;
   const picker = vi.spyOn(upload, "click").mockImplementation(() => {});
-  fireEvent.pointerDown(screen.getByRole("button", { name: editLabel }), { button: 0, ctrlKey: false, pointerType: "mouse" });
+  fireEvent.click(screen.getByRole("button", { name: editLabel }));
   fireEvent.click(await screen.findByRole("menuitem", { name: changeLabel }));
   expect(picker).toHaveBeenCalledTimes(1);
-  fireEvent.pointerDown(screen.getByRole("button", { name: editLabel }), { button: 0, ctrlKey: false, pointerType: "mouse" });
+  fireEvent.click(screen.getByRole("button", { name: editLabel }));
   fireEvent.click(await screen.findByRole("menuitem", { name: removeLabel }));
   expect(submit).not.toHaveBeenCalled();
   fireEvent.click(screen.getByText("Save changes"));
@@ -96,6 +96,24 @@ describe("profile settings Save feedback", () => {
   picker.mockRestore();
  });
 
+ it("opens the avatar menu on a completed touch tap and still supports keyboard opening", async () => {
+  editor(vi.fn());
+  const trigger = screen.getByRole("button", { name: "Edit profile picture" });
+  const upload = screen.getByLabelText("Change profile picture") as HTMLInputElement;
+  const picker = vi.spyOn(upload, "click").mockImplementation(() => {});
+
+  fireEvent.pointerDown(trigger, { button: 0, pointerType: "touch", ctrlKey: false });
+  expect(screen.queryByRole("menu")).toBeNull();
+  fireEvent.pointerUp(trigger, { button: 0, pointerType: "touch" });
+  fireEvent.click(trigger);
+  fireEvent.click(await screen.findByRole("menuitem", { name: "Change profile picture" }));
+  expect(picker).toHaveBeenCalledTimes(1);
+
+  fireEvent.keyDown(trigger, { key: "ArrowDown" });
+  expect(await screen.findByRole("menuitem", { name: "Change profile picture" })).toBeDefined();
+  expect(screen.queryByRole("menuitem", { name: "Remove profile picture" })).toBeNull();
+  picker.mockRestore();
+ });
  it("shows validation feedback without calling the save handler", async () => {
   const submit = vi.fn();
   editor(submit);

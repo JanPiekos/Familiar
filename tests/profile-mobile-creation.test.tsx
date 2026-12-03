@@ -189,11 +189,22 @@ async function app(path = "/user/artist/portfolio", locale = "en") {
 		path: "/{-$locale}/auth/login",
 		component: () => <h1>Sign in</h1>,
 	});
+	const dashboard = createRoute({
+		getParentRoute: () => root,
+		path: "/{-$locale}/dashboard",
+		component: () => (
+			<>
+				<Header />
+				<h1>Dashboard</h1>
+			</>
+		),
+	});
 	const router = createRouter({
 		routeTree: root.addChildren([
 			profile,
 			creation.addChildren([post, folder]),
 			login,
+			dashboard,
 		]),
 		history: createMemoryHistory({ initialEntries: [path] }),
 		defaultPendingMinMs: 0,
@@ -215,17 +226,15 @@ async function app(path = "/user/artist/portfolio", locale = "en") {
 	await screen.findAllByRole("heading");
 	return router;
 }
-const openMenu = () =>
-	fireEvent.keyDown(screen.getByRole("button", { name: "Add to portfolio" }), {
-		key: "Enter",
-	});
+const openActions = (label = "Add to portfolio") => {
+	fireEvent.click(screen.getByRole("button", { name: label }));
+	return within(screen.getByRole("dialog", { name: label }));
+};
 const openPost = () => {
-	openMenu();
-	fireEvent.click(screen.getByRole("menuitem", { name: "Create post" }));
+	fireEvent.click(openActions().getByRole("button", { name: "Create post" }));
 };
 const openFolder = () => {
-	openMenu();
-	fireEvent.click(screen.getByRole("menuitem", { name: "Create folder" }));
+	fireEvent.click(openActions().getByRole("button", { name: "Create folder" }));
 };
 
 describe("mobile creation pages", () => {
@@ -238,12 +247,14 @@ describe("mobile creation pages", () => {
 		expect(trigger.parentElement?.children).toHaveLength(1);
 		const filters = screen.getByRole("region", { name: "Portfolio filters" });
 		expect(filters.querySelector("button")).toBeNull();
-		openMenu();
-		expect(
-			screen.getAllByRole("menuitem").map((item) => item.textContent),
-		).toEqual(["Create post", "Create folder"]);
-		fireEvent.keyDown(screen.getByRole("menu"), { key: "Escape" });
-		await waitFor(() => expect(screen.queryByRole("menu")).toBeNull());
+		const actions = openActions();
+		expect(actions.getByRole("button", { name: "Create post" })).toBeDefined();
+		expect(actions.getByRole("button", { name: "Create folder" })).toBeDefined();
+		const close = actions.getByRole("button", { name: "Close" });
+		await waitFor(() => expect(document.activeElement).toBe(close));
+		fireEvent.keyDown(close, { key: "Escape" });
+		await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+		await waitFor(() => expect(document.activeElement).toBe(trigger));
 		expect(trigger.getAttribute("aria-expanded")).toBe("false");
 		expect(document.body.style.pointerEvents).not.toBe("none");
 	});
@@ -259,7 +270,7 @@ describe("mobile creation pages", () => {
 		fireEvent.click(screen.getByRole("button", { name: "Create post" }));
 		await screen.findByRole("heading", { name: "Create post", level: 1 });
 		expect(router.state.location.pathname).toBe("/create/post");
-		expect(screen.queryByRole("menu")).toBeNull();
+		expect(screen.queryByRole("dialog")).toBeNull();
 	});
 
 	it("does not show first-post actions for search results", async () => {
@@ -275,11 +286,8 @@ describe("mobile creation pages", () => {
 		).toBeDefined();
 	});
 
-	it("does not offer creation while viewing another artist's portfolio", async () => {
-		await app("/user/other-artist/portfolio");
-		expect(
-			screen.queryByRole("button", { name: "Add to portfolio" }),
-		).toBeNull();
+	it("offers the account creation menu while viewing another artist's portfolio", async () => {
+		const router = await app("/user/other-artist/portfolio");
 		expect(screen.queryByRole("button", { name: "Create post" })).toBeNull();
 		expect(screen.queryByRole("button", { name: "Create folder" })).toBeNull();
 		expect(
@@ -287,7 +295,32 @@ describe("mobile creation pages", () => {
 				"This user hasn't posted anything to their portfolio yet.",
 			),
 		).toBeDefined();
+		openPost();
+		await screen.findByRole("heading", { name: "Create post", level: 1 });
+		expect(router.state.location.pathname).toBe("/create/post");
+		fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
+		await screen.findByRole("heading", { name: "Portfolio" });
+		expect(router.state.location.pathname).toBe("/user/other-artist/portfolio");
 	});
+
+	it.each([false, true])(
+		"opens localized creation from the dashboard and returns to it (compact: %s)",
+		async (compact) => {
+			state.compact = compact;
+			const source = "/pl/dashboard?section=activity#recent";
+			const router = await app(source, "pl");
+			fireEvent.click(
+				openActions("Dodaj do portfolio").getByRole("button", {
+					name: "Utwórz folder",
+				}),
+			);
+			await screen.findByRole("heading", { name: "Utwórz folder", level: 1 });
+			expect(router.state.location.pathname).toBe("/pl/create/folder");
+			fireEvent.click(screen.getByRole("button", { name: "Anuluj" }));
+			await screen.findByRole("heading", { name: "Dashboard" });
+			expect(router.state.location.href).toBe(source);
+		},
+	);
 
 	it("opens a folder page and browser Back returns to the source URL without creating anything", async () => {
 		const router = await app("/user/artist/portfolio?sort=latest#work");
@@ -428,11 +461,11 @@ describe("mobile creation pages", () => {
 
 	it("keeps localized page links and return paths", async () => {
 		const router = await app("/pl/user/artist/portfolio", "pl");
-		fireEvent.keyDown(
-			screen.getByRole("button", { name: "Dodaj do portfolio" }),
-			{ key: "Enter" },
+		fireEvent.click(
+			openActions("Dodaj do portfolio").getByRole("button", {
+				name: "Utwórz folder",
+			}),
 		);
-		fireEvent.click(screen.getByRole("menuitem", { name: "Utwórz folder" }));
 		await screen.findByRole("heading", { name: "Utwórz folder", level: 1 });
 		expect(router.state.location.pathname).toBe("/pl/create/folder");
 		fireEvent.click(screen.getByRole("button", { name: "Anuluj" }));

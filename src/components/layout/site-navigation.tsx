@@ -1,12 +1,10 @@
 import { Link, useLocation } from "@tanstack/react-router";
 import { IconFileText as FilledIconFileText } from "@central-icons-react/round-filled-radius-3-stroke-2/IconFileText";
-import { IconMap as FilledIconMap } from "@central-icons-react/round-filled-radius-3-stroke-2/IconMap";
-import { IconMap } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconMap";
 import { IconChecklist } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconChecklist";
 import { IconFileText } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconFileText";
 import { IconHomeCircle as FilledIconHomeCircle } from "@central-icons-react/round-filled-radius-3-stroke-2/IconHomeCircle";
 import { IconHomeCircle } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconHomeCircle";
-import { IconSettingsGear1 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconSettingsGear1";
+import { IconSettingsGear5 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconSettingsGear5";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
@@ -43,15 +41,6 @@ export function SiteNavigationLinks({
 			),
 		},
 		{
-			path: "/roadmap",
-			label: t("footer.links.roadmap"),
-			icon: isActive("/roadmap") ? (
-				<FilledIconMap aria-hidden="true" />
-			) : (
-				<IconMap aria-hidden="true" />
-			),
-		},
-		{
 			path: "/release-notes",
 			label: t("footer.links.release-notes"),
 			icon: isActive("/release-notes") ? (
@@ -76,7 +65,7 @@ export function SiteNavigationLinks({
 		{
 			path: "/dashboard/services",
 			label: t("ui.services", "Services"),
-			icon: <IconSettingsGear1 aria-hidden="true" />,
+			icon: <IconSettingsGear5 aria-hidden="true" />,
 		},
 		{
 			path: "/dashboard/forms_templates",
