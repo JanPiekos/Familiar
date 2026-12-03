@@ -476,7 +476,7 @@ const OptionItem = memo(function OptionItem({
 		value,
 		label,
 		icon: Icon,
-		selected,
+		selected = false,
 		count,
 		isFolder,
 		id,
