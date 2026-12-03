@@ -105,6 +105,9 @@ code {
     --profile-cover-lightness: 92%;
     --profile-accent-lightness: 84%;
     --profile-ink-lightness: 16%;
+    --profile-saturation-limit: 100%;
+    --profile-default-cover: var(--surface-3);
+    --profile-default-accent: var(--surface-4);
     --background: var(--color-neutral-50);
     --foreground: var(--color-familiar-700);
 
@@ -185,8 +188,11 @@ code {
 
   .dark, .oled {
     --profile-cover-lightness: 14%;
-    --profile-accent-lightness: 23%;
-    --profile-ink-lightness: 88%;
+    --profile-accent-lightness: 18%;
+    --profile-ink-lightness: 78%;
+    --profile-saturation-limit: 28%;
+    --profile-default-cover: var(--surface-2);
+    --profile-default-accent: var(--surface-3);
   }
 
   .dark {
@@ -276,6 +282,8 @@ code {
   }
 
   .oled {
+    --profile-cover-lightness: 10%;
+    --profile-accent-lightness: 15%;
     --background: #000000;
     --foreground: var(--color-familiar-50);
 

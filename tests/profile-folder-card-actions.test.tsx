@@ -251,16 +251,22 @@ describe("folder card management", () => {
 	});
 
 	it.each(["#AF20DF", "#B320DF", "#20DF80", "#A29AAB", "#888"])(
-		"uses the theme's lightness for each layer while preserving the hue and saturation of %s",
+		"uses a consistent hue and theme-limited saturation for all layers of %s",
 		(hex) => {
 			const source = parseColor(hex).toFormat("hsl");
-			const channels = `${source.getChannelValue("hue")} ${source.getChannelValue("saturation")}%`;
+			const channels = `${source.getChannelValue("hue")} min(${source.getChannelValue("saturation")}%, var(--profile-saturation-limit))`;
 			const styles = getUserAccentStylesFromHex(hex);
 			expect(styles.coverBgStyle.backgroundColor).toBe(`hsl(${channels} var(--profile-cover-lightness))`);
 			expect(styles.avatarBgStyle.backgroundColor).toBe(`hsl(${channels} var(--profile-accent-lightness))`);
 			expect(styles.avatarForegroundStyle.color).toBe(`hsl(${channels} var(--profile-ink-lightness))`);
 		},
 	);
+
+	it("uses neutral theme surfaces for the default folder color", () => {
+		const styles = getUserAccentStylesFromHex(null);
+		expect(styles.coverBgStyle.backgroundColor).toBe("var(--profile-default-cover)");
+		expect(styles.avatarBgStyle.backgroundColor).toBe("var(--profile-default-accent)");
+	});
 
 	it.each(["en", "pl"])(
 		"confirms deletion of the selected card and supports cancellation in %s",

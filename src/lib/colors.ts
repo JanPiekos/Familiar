@@ -631,14 +631,21 @@ export function getSwatchStyles(
 
 export function getUserAccentStylesFromHex(hex: string | null | undefined) {
 	const accentHex = normalizeHex(hex);
-	const accent = parseColor(
-		isHexColor(accentHex) ? accentHex : "#6b7280",
-	).toFormat("hsl");
+	if (!hex?.trim() || !isHexColor(accentHex)) {
+		return {
+			coverBgStyle: { backgroundColor: "var(--profile-default-cover)" },
+			avatarBgStyle: { backgroundColor: "var(--profile-default-accent)" },
+			avatarForegroundStyle: {
+				color: "color-mix(in srgb, var(--foreground) 70%, var(--profile-default-accent))",
+			},
+		} as const;
+	}
+	const accent = parseColor(accentHex).toFormat("hsl");
 	const hue = accent.getChannelValue("hue");
 	const saturation = accent.getChannelValue("saturation");
-	// Theme tokens change only lightness so the selected hue stays consistent.
+	const displaySaturation = `min(${saturation}%, var(--profile-saturation-limit))`;
 	const tone = (lightnessToken: string) =>
-		`hsl(${hue} ${saturation}% var(${lightnessToken}))`;
+		`hsl(${hue} ${displaySaturation} var(${lightnessToken}))`;
 	return {
 		coverBgStyle: { backgroundColor: tone("--profile-cover-lightness") },
 		avatarBgStyle: { backgroundColor: tone("--profile-accent-lightness") },
