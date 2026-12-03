@@ -18,6 +18,7 @@ import {
 	DialogTitle,
 	DialogTrigger,
 } from "./dialog";
+import { useImageZoomCursor } from "./use-image-zoom-cursor";
 import "./image-zoom.css";
 
 function measureFrame(
@@ -92,6 +93,7 @@ export function ImageZoom({
 	const [failed, setFailed] = useState(false);
 	const [frame, setFrame] = useState<CSSProperties>();
 	const frameRatio = useRef(0);
+	const cursor = useImageZoomCursor(src);
 	const updateFrame = useCallback(
 		(loadedImage?: HTMLImageElement) => {
 			if (!trigger.current) return;
@@ -106,6 +108,7 @@ export function ImageZoom({
 		[circle],
 	);
 	const onOpenChange = (next: boolean) => {
+		cursor.hide();
 		updateFrame();
 		if (next) setFailed(false);
 		setOpen(next);
@@ -134,6 +137,8 @@ export function ImageZoom({
 				<button
 					ref={trigger}
 					type="button"
+					data-zoom-direction="in"
+					{...cursor.handlers}
 					aria-label={t("ui.image_zoom.open", { image: alt })}
 					onDragStart={(event) => event.preventDefault()}
 					className={cn(
@@ -148,6 +153,8 @@ export function ImageZoom({
 			<DialogPortal>
 				<DialogOverlay
 					data-image-zoom-overlay=""
+					data-zoom-direction="out"
+					{...(open && cursor.handlers)}
 					className="z-90 cursor-zoom-out bg-black/85 duration-200 motion-reduce:animate-none"
 				/>
 				<DialogPrimitive.Content
@@ -173,6 +180,8 @@ export function ImageZoom({
 					<DialogPrimitive.Close asChild>
 						<button
 							type="button"
+							data-zoom-direction="out"
+							{...(open && cursor.handlers)}
 							aria-label={t("ui.image_zoom.close_image")}
 							className={cn(
 								"image-zoom-media flex size-full cursor-zoom-out items-center justify-center overflow-hidden rounded-[inherit] border-0 p-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white",

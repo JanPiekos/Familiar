@@ -1,13 +1,27 @@
-@media (any-pointer: fine) and (forced-colors: none) {
-	.image-zoom-trigger,
-	.image-zoom-trigger img {
-		cursor: url("./cursors/zoom-in.svg") 11 11, zoom-in;
+[data-image-zoom-cursor] {
+	display: none;
+}
+
+@media (forced-colors: none) {
+	[data-image-zoom-cursor] {
+		display: block;
+		position: fixed;
+		top: 0;
+		left: 0;
+		z-index: 101;
+		width: 24px;
+		height: 24px;
+		pointer-events: none;
+		background: url("./cursors/zoom-in.svg") center / contain no-repeat;
 	}
 
-	.image-zoom-media,
-	.image-zoom-media img,
-	[data-image-zoom-overlay] {
-		cursor: url("./cursors/zoom-out.svg") 11 11, zoom-out;
+	[data-image-zoom-cursor="out"] {
+		background-image: url("./cursors/zoom-out.svg");
+	}
+
+	[data-zoom-cursor-active],
+	[data-zoom-cursor-active] * {
+		cursor: none;
 	}
 }
 

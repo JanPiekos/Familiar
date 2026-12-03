@@ -19,6 +19,7 @@ import pl from "@/i18n/pl";
 afterEach(() => {
 	cleanup();
 	vi.restoreAllMocks();
+	vi.unstubAllGlobals();
 });
 async function mount(children: ReactNode, locale = "en") {
 	const i18n = createInstance();
@@ -38,6 +39,44 @@ function Artwork({ src = "/art.png" }: { src?: string | null }) {
 }
 
 describe("animated image viewer", () => {
+	it("draws the magnifier at the mouse hotspot and clears it when the surface changes", async () => {
+		vi.stubGlobal("matchMedia", () => ({ matches: false }));
+		const view = await mount(<Artwork />);
+		const source = screen.getByRole("img");
+		const cursor = () =>
+			document.querySelector<HTMLElement>("[data-image-zoom-cursor]");
+		const move = (
+			target: Element,
+			x: number,
+			y: number,
+			pointerType = "mouse",
+		) =>
+			fireEvent.pointerMove(target, { pointerType, clientX: x, clientY: y });
+
+		move(source, 20, 40, "touch");
+		expect(cursor()).toBeNull();
+		move(source, 20, 40);
+		const plus = cursor();
+		expect(plus?.dataset.imageZoomCursor).toBe("in");
+		expect(plus?.style.transform).toBe("translate3d(9px, 29px, 0)");
+		move(source, 21, 42);
+		expect(cursor()).toBe(plus);
+		expect(plus?.style.transform).toBe("translate3d(10px, 31px, 0)");
+		fireEvent.click(source);
+		const dialog = await screen.findByRole("dialog");
+		expect(cursor()).toBeNull();
+		const enlarged = within(dialog).getByRole("img");
+		move(enlarged, 52, 33);
+		expect(cursor()?.dataset.imageZoomCursor).toBe("out");
+		fireEvent.pointerOut(enlarged, {
+			relatedTarget: within(dialog).getByRole("button", { name: "Close" }),
+		});
+		expect(cursor()).toBeNull();
+		move(enlarged, 52, 33);
+		view.unmount();
+		expect(cursor()).toBeNull();
+	});
+
 	it.each(["en", "pl"])(
 		"opens by keyboard, closes with Escape, and returns focus in %s",
 		async (locale) => {
