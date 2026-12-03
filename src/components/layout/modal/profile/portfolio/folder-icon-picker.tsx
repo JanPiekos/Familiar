@@ -53,7 +53,7 @@ export function FolderIconPicker({
 							key={id}
 							size="icon-xl"
 							variant={value.icon === id ? "default" : "outline"}
-							className="relative size-11 transition-transform duration-100 ease-out active:not-aria-[haspopup]:translate-y-0 motion-safe:active:scale-[0.97] has-checked:hover:bg-primary has-checked:hover:text-primary-foreground has-focus-visible:ring-3 has-focus-visible:ring-ring/50 has-disabled:pointer-events-none has-disabled:opacity-50 in-data-[a11y-reduce-motion=true]:active:scale-100"
+							className="folder-icon-choice relative size-11 transition-transform duration-100 ease-out active:not-aria-[haspopup]:translate-y-0 has-checked:hover:bg-primary has-checked:hover:text-primary-foreground has-focus-visible:ring-3 has-focus-visible:ring-ring/50 has-disabled:pointer-events-none has-disabled:opacity-50"
 						>
 							<label title={label}>
 								<input

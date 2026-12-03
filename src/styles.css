@@ -22,6 +22,12 @@
 
 @custom-variant dark (&:where(.dark, .oled, .dark *, .oled *));
 
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-a11y-reduce-motion="true"]) .folder-icon-choice:active {
+    scale: 0.97;
+  }
+}
+
 /* Reserve space for the mobile account dock, including the home indicator. */
 .mobile-dock-layout {
   --mobile-dock-space: calc(4rem + max(0.75rem, env(safe-area-inset-bottom, 0px)));
