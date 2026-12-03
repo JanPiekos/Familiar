@@ -1,10 +1,7 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { Roadmap } from "@/components/layout/roadmap";
+import { createFileRoute, redirect } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/{-$locale}/_main/roadmap")({
-	component: RouteComponent,
+	beforeLoad: ({ params }) => {
+		throw redirect({ to: "/{-$locale}/release-notes", params, replace: true });
+	},
 });
-
-function RouteComponent() {
-	return <Roadmap />;
-}
