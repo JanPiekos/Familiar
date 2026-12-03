@@ -218,6 +218,7 @@ describe("folder card management", () => {
 			return { dialog, slider: await screen.findByRole("slider") };
 		};
 		const { dialog, slider } = await editColor();
+		expect(screen.getByRole("tab", { name: "Slider", selected: true })).toBeDefined();
 		const previewIcon = dialog.querySelector('[data-folder-icon="star"]')!;
 		const savedIcon = card.querySelector('[data-folder-icon="star"]')!;
 		const initialInk = getComputedStyle(savedIcon).color;
@@ -233,13 +234,26 @@ describe("folder card management", () => {
 			expect(getComputedStyle(savedIcon).color).toBe(initialInk);
 			lastInk = swatch.style.color;
 		}
+		fireEvent.change(slider, { target: { value: "360" } });
+		expect((slider as HTMLInputElement).value).toBe("360");
+		const endpointHex = within(dialog).getByText(/^#[\da-f]{6}$/i).textContent!;
+		fireEvent.mouseDown(screen.getByRole("tab", { name: "Wheel" }), { button: 0 });
+		expect(screen.getByRole("tab", { name: "Wheel", selected: true })).toBeDefined();
+		const wheel = screen.getByRole<HTMLInputElement>("slider");
+		expect(within(dialog).getByText(endpointHex)).toBeDefined();
+		fireEvent.change(wheel, { target: { value: "72" } });
+		lastInk = getComputedStyle(previewIcon).color;
+		fireEvent.mouseDown(screen.getByRole("tab", { name: "Slider" }), { button: 0 });
+		const linearSlider = screen.getByRole<HTMLInputElement>("slider");
+		expect(linearSlider.value).toBe("72");
+		expect(getComputedStyle(previewIcon).color).toBe(lastInk);
 		expect(window.localStorage.getItem(key)).toBe("star");
-		fireEvent.keyDown(slider, { key: "Escape" });
+		fireEvent.keyDown(linearSlider, { key: "Escape" });
 		fireEvent.click(await screen.findByRole("button", { name: "Save changes" }));
 		await waitFor(() => expect(window.localStorage.getItem(key)).toMatch(/^star:#[\da-f]{6}$/i));
 		expect(getComputedStyle(savedIcon).color).toBe(lastInk);
 		const reopened = await editColor();
-		expect(Number((reopened.slider as HTMLInputElement).value)).toBeCloseTo(210, 0);
+		expect(Number((reopened.slider as HTMLInputElement).value)).toBeCloseTo(72, 0);
 		fireEvent.click(screen.getByRole("button", { name: "Use default color" }));
 		fireEvent.keyDown(reopened.slider, { key: "Escape" });
 		fireEvent.click(await screen.findByRole("button", { name: "Save changes" }));

@@ -1,10 +1,5 @@
 import { IconChevronBottom } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconChevronBottom";
-import { useId, useMemo } from "react";
-import {
-	ColorThumb,
-	ColorWheel,
-	ColorWheelTrack,
-} from "react-aria-components/ColorWheel";
+import { useId } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { FieldDescription, FieldLegend, FieldSet } from "@/components/ui/field";
@@ -13,12 +8,12 @@ import {
 	PopoverContent,
 	PopoverTrigger,
 } from "@/components/ui/popover";
-import { getUserAccentStylesFromHex } from "@/lib/colors";
 import {
 	folderIcons,
 	type FolderAppearance,
 	type FolderIconId,
 } from "@/lib/folder-icons";
+import { FolderHuePicker } from "./folder-hue-picker";
 
 const iconIds = Object.keys(folderIcons) as FolderIconId[];
 
@@ -36,11 +31,6 @@ export function FolderIconPicker({
 	const hintId = useId();
 	const colorLabel = t("components.portfolio.folder.icon.color");
 	const defaultLabel = t("components.portfolio.folder.icon.default_color");
-	const SelectedIcon = folderIcons[value.icon];
-	const { avatarBgStyle, avatarForegroundStyle } = useMemo(
-		() => getUserAccentStylesFromHex(value.color),
-		[value.color],
-	);
 
 	return (
 		<FieldSet disabled={disabled} aria-describedby={hintId} className="gap-2">
@@ -99,32 +89,13 @@ export function FolderIconPicker({
 					<PopoverContent
 						align="end"
 						aria-label={colorLabel}
-						className="z-[100] flex flex-col items-center gap-3 p-4"
+						className="z-[100] flex w-64 max-w-[calc(100vw-2rem)] flex-col items-center gap-3 p-4"
 					>
-						<ColorWheel
-							aria-label={colorLabel}
-							value={value.color ?? "hsl(0, 75%, 50%)"}
-							onChange={(color) =>
-								onChange({ ...value, color: color.toString("hex") })
-							}
-							onChangeEnd={(color) =>
-								onChange({ ...value, color: color.toString("hex") })
-							}
-							isDisabled={disabled}
-							outerRadius={66}
-							innerRadius={44}
-							className="relative"
-						>
-							<ColorWheelTrack />
-							<span
-								aria-hidden="true"
-								className="pointer-events-none absolute inset-0 m-auto grid size-12 place-items-center rounded-full"
-								style={{ ...avatarBgStyle, ...avatarForegroundStyle }}
-							>
-								<SelectedIcon className="size-6" />
-							</span>
-							<ColorThumb className="size-5 rounded-full border-[3px] border-white bg-transparent shadow-[0_0_0_1px_black] data-[focus-visible]:outline-2 data-[focus-visible]:outline-offset-2 data-[focus-visible]:outline-ring" />
-						</ColorWheel>
+						<FolderHuePicker
+							value={value}
+							onChange={onChange}
+							disabled={disabled}
+						/>
 						<Button
 							type="button"
 							size="xl"

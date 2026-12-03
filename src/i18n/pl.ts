@@ -1041,6 +1041,8 @@ const pl = {
 					label: "Ikona folderu",
 					hint: "Ikona i kolor folderu są zapisywane w tej przeglądarce.",
 					color: "Kolor folderu",
+					slider: "Suwak",
+					wheel: "Koło barw",
 					default_color: "Domyślny",
 					reset_color: "Przywróć domyślny kolor",
 					options: {
