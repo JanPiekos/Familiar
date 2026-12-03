@@ -1,12 +1,12 @@
-import { Surface } from "@heroui/react";
-import { createFileRoute, Link } from "@tanstack/react-router";
 import { IconArrowRight } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconArrowRight";
 import { IconKey1 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconKey1";
 import { IconTestTube } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconTestTube";
-import { useLayoutEffect, useRef, useState } from "react";
+import { Surface } from "@heroui/react";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { SolidLogo } from "@/components/icons/assets/logo/logo";
 import { Button } from "@/components/ui/button";
+import { useSingleLineText } from "@/hooks/ui/use-single-line-text";
 import { localizePath } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/providers/auth";
@@ -18,31 +18,11 @@ export const Route = createFileRoute("/{-$locale}/_main/")({
 export function HomePage() {
 	const { t, i18n } = useTranslation();
 	const { user } = useAuth();
-	const noticeCopyRef = useRef<HTMLDivElement>(null);
-	const [noticeFits, setNoticeFits] = useState(false);
+	const { textRef: noticeCopyRef, fits: noticeFits } =
+		useSingleLineText<HTMLDivElement>();
 	const profilePath = user?.username
 		? `/user/${encodeURIComponent(user.username)}`
 		: null;
-
-	useLayoutEffect(() => {
-		const copy = noticeCopyRef.current;
-		if (!copy || typeof ResizeObserver === "undefined") return;
-
-		const textBlocks = Array.from(copy.children);
-		const updateShape = () => {
-			setNoticeFits(
-				textBlocks.every((block) => {
-					const lineHeight = Number.parseFloat(getComputedStyle(block).lineHeight);
-					return block.getBoundingClientRect().height <= lineHeight + 1;
-				}),
-			);
-		};
-		const observer = new ResizeObserver(updateShape);
-		for (const block of textBlocks) observer.observe(block);
-		updateShape();
-
-		return () => observer.disconnect();
-	}, []);
 
 	return (
 		<section
