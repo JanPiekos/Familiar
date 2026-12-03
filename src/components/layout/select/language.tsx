@@ -12,14 +12,17 @@ import {
 	CommandItem,
 	CommandList,
 } from "@/components/ui/command";
+import { LanguageFlag } from "@/components/ui/language-flag";
 import {
 	Popover,
 	PopoverContent,
 	PopoverTrigger,
 } from "@/components/ui/popover";
 import {
+	getLanguageSearchKeywords,
 	languages,
 	localizePath,
+	resolveLocale,
 	stripLocaleFromPathname,
 	syncLanguage,
 } from "@/lib/i18n";
@@ -29,12 +32,12 @@ export function useLanguageSelection(onSelected?: () => void) {
 	const { i18n } = useTranslation();
 	const router = useRouter();
 
-	const selectedLanguage = languages.find((language) =>
-		i18n.language.startsWith(language.value),
+	const selectedLanguage = languages.find(
+		(language) => language.value === resolveLocale(i18n.language),
 	);
 
 	async function handleLanguageChange(languageValue: string) {
-		if (i18n.language.startsWith(languageValue)) {
+		if (selectedLanguage?.value === languageValue) {
 			onSelected?.();
 			return;
 		}
@@ -69,12 +72,11 @@ export default function LanguageSelect() {
 					variant="secondary"
 					size="xl"
 					aria-expanded={open}
+					aria-label={selectedLanguage?.label}
 				>
 					{selectedLanguage ? (
 						<>
-							<span className="text-lg" aria-hidden="true">
-								{selectedLanguage.flag}
-							</span>
+							<LanguageFlag flag={selectedLanguage.flag} />
 							<span className="hidden sm:inline-block">
 								{selectedLanguage.label}
 							</span>
@@ -109,16 +111,12 @@ export default function LanguageSelect() {
 								<CommandItem
 									key={language.value}
 									value={language.label}
+									keywords={getLanguageSearchKeywords(language.value)}
 									onSelect={() => {
 										void handleLanguageChange(language.value);
 									}}
 								>
-									<span
-										className="mr-2 text-lg leading-none"
-										aria-hidden="true"
-									>
-										{language.flag}
-									</span>
+									<LanguageFlag flag={language.flag} />
 									{language.label}
 									<IconCheckmark1
 										className={cn(

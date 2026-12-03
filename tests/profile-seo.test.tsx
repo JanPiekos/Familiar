@@ -172,7 +172,7 @@ describe("SEO coverage and localization", () => {
 			links
 				.filter((link) => "hrefLang" in link)
 				.map((link) => "hrefLang" in link && link.hrefLang),
-		).toEqual(["en", "pl", "x-default"]);
+		).toEqual(["en", "en-GB", "pl", "x-default"]);
 		expect(links[0].href).toBe(getLocalizedUrl("/shop", "pl"));
 		const tags = seo({ title: "Already | Familiar", locale: "en" });
 		expect(tags[0]).toEqual({ title: "Already | Familiar" });

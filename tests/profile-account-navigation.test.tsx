@@ -18,7 +18,7 @@ import {
 import { I18nextProvider } from "react-i18next";
 import type { TUserResponse } from "@/types/user";
 import { TRoles } from "@/types/user/roles";
-import i18n, { syncLanguage } from "@/lib/i18n";
+import i18n, { localizePath, resolveLocale, syncLanguage } from "@/lib/i18n";
 import { ThemeProvider } from "@/providers/theme";
 
 const state = vi.hoisted(() => ({
@@ -353,20 +353,27 @@ describe("mobile account dock", () => {
 			if (compact) {
 				fireEvent.click(trigger);
 				const drawer = await screen.findByRole("dialog");
-				fireEvent.click(within(drawer).getByText("Language"));
+				const languageLabel = within(drawer).getByText("Language");
+				expect(languageLabel.closest("summary")?.textContent).toContain(
+					"English (US)",
+				);
+				fireEvent.click(languageLabel);
 			} else {
 				fireEvent.keyDown(trigger, { key: "ArrowDown" });
-				fireEvent.keyDown(
-					await screen.findByRole("menuitem", { name: /^Language/ }),
-					{ key: "ArrowRight" },
-				);
+				const language = await screen.findByRole("menuitem", { name: /^Language/ });
+				expect(within(language).getByText("English (US)")).toBeDefined();
+				fireEvent.keyDown(language, { key: "ArrowRight" });
 			}
 			const role = compact ? "radio" : "menuitemradio";
-			const english = await screen.findByRole(role, { name: "English" });
+			const english = await screen.findByRole(role, {
+				name: "English (US)",
+			});
 			expect(english.getAttribute("aria-checked")).toBe("true");
 			expect(
-				within(english.closest("label") ?? english).getByText("\u{1f1fa}\u{1f1f8}"),
-			).toBeDefined();
+				within(english.closest("label") ?? english)
+					.getByAltText("")
+					.getAttribute("src"),
+			).toBe("/assets/twemoji/us.svg");
 			let search = await screen.findByRole("textbox", {
 				name: "Search languages",
 			});
@@ -389,14 +396,16 @@ describe("mobile account dock", () => {
 			}
 			fireEvent.change(search, { target: { value: "unavailable language" } });
 			expect(screen.getByRole("status").textContent).toBe("No language found");
-			expect(screen.queryByRole(role, { name: "English" })).toBeNull();
+			expect(screen.queryByRole(role, { name: "English (US)" })).toBeNull();
 			fireEvent.change(search, { target: { value: "pl" } });
 			expect(screen.getByRole(role, { name: "Polski" })).toBeDefined();
 			fireEvent.change(search, { target: { value: "Polish" } });
 			const polish = screen.getByRole(role, { name: "Polski" });
 			expect(
-				within(polish.closest("label") ?? polish).getByText("\u{1f1f5}\u{1f1f1}"),
-			).toBeDefined();
+				within(polish.closest("label") ?? polish)
+					.getByAltText("")
+					.getAttribute("src"),
+			).toBe("/assets/twemoji/pl.svg");
 			if (compact) fireEvent.click(polish);
 			else {
 				fireEvent.keyDown(search, { key: "ArrowDown" });
@@ -415,4 +424,47 @@ describe("mobile account dock", () => {
 			expect(document.body.style.pointerEvents).not.toBe("none");
 		},
 	);
+
+	it("selects British English without changing the route, search, or anchor", async () => {
+		state.compact = false;
+		state.user = null;
+		const { router, navigation } = await renderNavigation(
+			"en",
+			"/user/hasira?settings=profile#portfolio",
+		);
+		const trigger = within(navigation).getByRole("button", {
+			name: "Account navigation",
+		});
+		fireEvent.keyDown(trigger, { key: "ArrowDown" });
+		fireEvent.keyDown(
+			await screen.findByRole("menuitem", { name: /^Language/ }),
+			{ key: "ArrowRight" },
+		);
+		const search = await screen.findByRole("textbox", { name: "Search languages" });
+		fireEvent.change(search, { target: { value: "UK" } });
+		const british = screen.getByRole("menuitemradio", {
+			name: "English (GB)",
+		});
+		expect(british.getAttribute("aria-checked")).toBe("false");
+		expect(within(british).getByAltText("").getAttribute("src")).toBe(
+			"/assets/twemoji/gb.svg",
+		);
+		expect(screen.getAllByRole("menuitemradio")).toEqual([british]);
+		fireEvent.keyDown(search, { key: "Enter" });
+
+		await waitFor(() =>
+			expect(router.state.location.pathname).toBe("/en-gb/user/hasira"),
+		);
+		expect(router.state.location.searchStr).toContain("settings=profile");
+		expect(router.state.location.hash).toBe("portfolio");
+		expect(i18n.language).toBe("en-GB");
+		expect(document.documentElement.lang).toBe("en-GB");
+		expect(i18n.t("accessibility.color_default")).toBe("Standard colours");
+		expect(resolveLocale("en-US")).toBe("en");
+		expect(localizePath("/en-gb/user/hasira", "en-US")).toBe("/user/hasira");
+		await waitFor(() => expect(screen.queryByRole("menu")).toBeNull());
+		fireEvent.keyDown(trigger, { key: "ArrowDown" });
+		const language = await screen.findByRole("menuitem", { name: /^Language/ });
+		expect(within(language).getByText("English (GB)")).toBeDefined();
+	});
 });
