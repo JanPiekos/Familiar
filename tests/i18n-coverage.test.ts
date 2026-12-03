@@ -8,6 +8,7 @@ import { join } from "node:path";
 import ts from "typescript";
 import en from "../src/i18n/en";
 import pl from "../src/i18n/pl";
+import type { TReleaseInput } from "../src/types/release-notes";
 import filterEn from "../src/components/data-table-filter/locales/en.json";
 import filterPl from "../src/components/data-table-filter/locales/pl.json";
 
@@ -34,6 +35,25 @@ function placeholders(value: string) {
 }
 
 describe("application translations", () => {
+    it("publishes the same release sections that have entries in each language", () => {
+        const releases = Object.values(import.meta.glob<TReleaseInput>("../src/release-notes/*.ts", {
+            eager: true,
+            import: "default",
+        }));
+        const releaseKeys = releases.map(({ version }) => `v${version.replaceAll(".", "_")}`).sort();
+        for (const [locale, resource] of Object.entries(locales)) {
+            const entries: Record<string, Record<string, string[]>> = resource.releaseNotes.releases;
+            expect(Object.keys(entries).sort(), locale).toEqual(releaseKeys);
+            for (const { version, groups } of releases) {
+                const entry = entries[`v${version.replaceAll(".", "_")}`];
+                expect(Object.keys(entry).sort(), `${locale} ${version}`).toEqual([...groups].sort());
+                for (const group of groups) {
+                    expect(entry[group].length, `${locale} ${version} ${group}`).toBeGreaterThan(0);
+                }
+            }
+        }
+    });
+
     it("provides English and Polish for every literal translation key in the frontend", () => {
         const missing: string[] = [];
         for (const file of files(sourceDirectory)) {

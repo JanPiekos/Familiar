@@ -1560,17 +1560,38 @@ const pl = {
 		title: "Nowinki Familiarowe",
 		eyebrow: "Lista zmian",
 		latest: "Najnowsze",
-		latestRelease: "Najnowsza wersja",
 		tags: {
 			Added: "Dodano",
 			Improved: "Ulepszono",
 			Fixed: "Poprawiono",
 			Deprecated: "Deprecowano",
 			Removed: "Usunięto",
-			Security: "Bezpieczństwo",
-			Breaking: "Zepsuto",
+			Security: "Bezpieczeństwo",
+			Breaking: "Zmiany niezgodne wstecznie",
 		},
 		releases: {
+			v0_9_0: {
+				Added: [
+					"Twórcy mogą użyć przycisku **+** na pływającym pasku, aby utworzyć post lub folder. Po zakończeniu wracasz na poprzednią stronę.",
+					"Wybierz ikony dla folderów w portfolio, żeby łatwiej je rozpoznać. Twój wybór zapisuje się w tej przeglądarce.",
+					"W menu języków z wyszukiwarką możesz wybrać polski, angielski amerykański (US) lub angielski brytyjski (GB). Emoji i flagi pochodzą z zestawu Twemoji.",
+					"Opcjonalny pasek do czytania podąża za wskaźnikiem lub elementem wybranym z klawiatury. Jego wysokość możesz zmienić w ustawieniach dostępności.",
+				],
+				Improved: [
+					"W ustawieniach możesz przyciąć awatar i zdjęcie w tle przed zapisaniem zmian. W tym samym edytorze wybierzesz maksymalnie trzy odznaki widoczne obok Twojej nazwy na tym urządzeniu.",
+					"Posty z kilkoma obrazami mają w lewym górnym rogu ikonę stosu zdjęć, naprzeciwko menu **…**.",
+					"W filtrach portfolio lepiej widać zaznaczone opcje, a przycisk powrotu znajduje się obok wyszukiwarki.",
+					"Zaokrąglenie komunikatów na stronie głównej i stronach błędów dopasowuje się do liczby wierszy tekstu.",
+				],
+				Fixed: [
+					"Menu edycji awatara otwiera się w mobilnym Chrome.",
+					"Po zapisaniu opisu profilu od razu widać nową treść.",
+					"Linki do rejestracji w angielskiej wersji mają teraz etykietę **Sign up**.",
+				],
+				Security: [
+					"Przed otwarciem zewnętrznego linku Familiar pokazuje adres docelowy i pozwala pozostać w aplikacji. Linki do zatwierdzonych serwisów płatniczych otwierają się bezpośrednio.",
+				],
+			},
 			v0_1_0: {
 				Added: [
 					"Familiar jest już dostępny. To nasze pierwsze publiczne wydanie.",
