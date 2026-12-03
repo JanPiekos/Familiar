@@ -8,7 +8,7 @@ const FOLDERS = createStaticList("portfolio-folder-skeleton", 5);
 export function PortfolioFolderCardSkeleton() {
 	return (
 		<article className="flex h-full min-w-0 flex-col gap-3">
-			<FolderCardArtwork>
+			<FolderCardArtwork tabIcon={<Skeleton className="size-5 rounded-md" />}>
 				<Skeleton className="size-full rounded-none" />
 				<Badge
 					size="sm"

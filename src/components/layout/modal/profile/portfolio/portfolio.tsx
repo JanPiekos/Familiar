@@ -15,7 +15,10 @@ import { IconFolder1 } from "@central-icons-react/round-outlined-radius-3-stroke
 import { IconFolderAddRight } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconFolderAddRight";
 import { CreationDialogLayout } from "@/components/layout/creation-dialog-layout";
 import { CreationPageLayout } from "@/components/layout/creation-page-layout";
-import { FolderCard } from "@/components/layout/profile/feed/folder-card";
+import {
+	FolderCard,
+	type FolderCoverPreview,
+} from "@/components/layout/profile/feed/folder-card";
 import { Button } from "@/components/ui/button";
 import {
 	Field,
@@ -29,6 +32,12 @@ import {
 	InputGroupTextArea,
 } from "@/components/ui/input-group";
 import { Spinner } from "@/components/ui/spinner";
+import {
+	type FolderIconId,
+	saveFolderIcon,
+	useFolderIcon,
+} from "@/lib/folder-icons";
+import { FolderIconPicker } from "./folder-icon-picker";
 
 interface CreateCatalogModalProps {
 	layout?: "dialog" | "page";
@@ -54,6 +63,7 @@ export function CreateCatalogModal({
 
 	const [name, setName] = useState("");
 	const [description, setDescription] = useState("");
+	const [icon, setIcon] = useState<FolderIconId>("folder");
 	const [submitted, setSubmitted] = useState(false);
 	const [submitError, setSubmitError] = useState<string | null>(null);
 
@@ -65,6 +75,7 @@ export function CreateCatalogModal({
 		if (!open) {
 			setName("");
 			setDescription("");
+			setIcon("folder");
 			setSubmitted(false);
 			setSubmitError(null);
 		}
@@ -85,10 +96,11 @@ export function CreateCatalogModal({
 		}
 
 		try {
-			await onCreateCatalog({
+			const folder = await onCreateCatalog({
 				name: trimmedName,
 				description: description.trim() || undefined,
 			});
+			if (icon !== "folder") saveFolderIcon(folder.id, icon);
 
 			onOpenChange(false);
 		} catch (error) {
@@ -107,7 +119,9 @@ export function CreateCatalogModal({
 			onOpenChange={onOpenChange}
 			title={t("ui.create_folder", "Create folder")}
 			isBusy={isCreating}
-			mediaContent={<CatalogPreview name={name} description={description} />}
+			mediaContent={
+				<CatalogPreview name={name} description={description} icon={icon} />
+			}
 			description={t(
 				"ui.group_related_portfolio_posts_into_one_catalog",
 				"Group related portfolio posts into one catalog.",
@@ -178,6 +192,11 @@ export function CreateCatalogModal({
 								)}
 							</FieldDescription>
 						</Field>
+						<FolderIconPicker
+							value={icon}
+							onChange={setIcon}
+							disabled={isCreating}
+						/>
 					</FieldGroup>
 
 					{submitError && (
@@ -235,6 +254,7 @@ interface RenameCatalogModalProps {
 	open: boolean;
 	onOpenChange: (open: boolean) => void;
 	catalog: CatalogResponse;
+	preview?: FolderCoverPreview;
 	onRenameCatalog: (
 		catalogId: string,
 		data: UpdateCatalogRequest,
@@ -246,6 +266,7 @@ export function RenameCatalogModal({
 	open,
 	onOpenChange,
 	catalog,
+	preview,
 	onRenameCatalog,
 	isRenaming,
 }: RenameCatalogModalProps) {
@@ -259,6 +280,9 @@ export function RenameCatalogModal({
 	const [name, setName] = useState(catalog.name);
 
 	const [description, setDescription] = useState(catalog.description || "");
+	const savedIcon = useFolderIcon(catalog.id);
+	const [draftIcon, setDraftIcon] = useState<FolderIconId | null>(null);
+	const icon = draftIcon ?? savedIcon;
 
 	const [submitted, setSubmitted] = useState(false);
 
@@ -276,6 +300,7 @@ export function RenameCatalogModal({
 
 		setName(catalog.name);
 		setDescription(catalog.description || "");
+		setDraftIcon(null);
 		setSubmitted(false);
 		setSubmitError(null);
 	}, [open, catalog.id, catalog.name, catalog.description]);
@@ -295,22 +320,23 @@ export function RenameCatalogModal({
 		}
 
 		try {
-			await onRenameCatalog(catalog.id, {
-				name: trimmedName,
-
-				/*
-				 * Keep an empty string so an existing description can
-				 * be removed by the user.
-				 */
-				description: description.trim(),
-			});
+			if (
+				name !== catalog.name ||
+				description !== (catalog.description ?? "")
+			) {
+				await onRenameCatalog(catalog.id, {
+					name: trimmedName,
+					description: description.trim(),
+				});
+			}
+			if (icon !== savedIcon) saveFolderIcon(catalog.id, icon);
 
 			onOpenChange(false);
 		} catch (error) {
 			setSubmitError(
 				error instanceof Error
 					? error.message
-					: t("ui.folder_rename_failed", "The folder could not be renamed."),
+					: t("components.portfolio.folder.manage.save_error"),
 			);
 		}
 	}
@@ -319,13 +345,17 @@ export function RenameCatalogModal({
 		<CatalogModalLayout
 			open={open}
 			onOpenChange={onOpenChange}
-			title={t("ui.rename_folder", "Rename folder")}
+			title={t("components.portfolio.folder.manage.edit")}
 			isBusy={isRenaming}
-			mediaContent={<CatalogPreview name={name} description={description} />}
-			description={t(
-				"ui.update_the_name_and_description_of_this_portfolio_catalog",
-				"Update the name and description of this portfolio catalog.",
-			)}
+			mediaContent={
+				<CatalogPreview
+					name={name}
+					description={description}
+					icon={icon}
+					preview={preview}
+				/>
+			}
+			description={t("components.portfolio.folder.manage.description")}
 			detailsContent={
 				<form
 					id={formId}
@@ -392,6 +422,11 @@ export function RenameCatalogModal({
 								)}
 							</FieldDescription>
 						</Field>
+						<FolderIconPicker
+							value={icon}
+							onChange={setDraftIcon}
+							disabled={isRenaming}
+						/>
 					</FieldGroup>
 
 					{submitError && (
@@ -433,7 +468,7 @@ export function RenameCatalogModal({
 						)}
 
 						{isRenaming
-							? t("ui.renaming", "Renaming...")
+							? t("ui.saving", "Saving…")
 							: t("ui.save_changes", "Save changes")}
 					</Button>
 				</div>
@@ -445,9 +480,16 @@ export function RenameCatalogModal({
 interface CatalogPreviewProps {
 	name: string;
 	description: string;
+	icon: FolderIconId;
+	preview?: FolderCoverPreview;
 }
 
-function CatalogPreview({ name, description }: CatalogPreviewProps) {
+function CatalogPreview({
+	name,
+	description,
+	icon,
+	preview,
+}: CatalogPreviewProps) {
 	const { t } = useTranslation();
 	return (
 		<div className="mx-auto w-full max-w-40 sm:max-w-52">
@@ -461,7 +503,9 @@ function CatalogPreview({ name, description }: CatalogPreviewProps) {
 						name.trim() || t("ui.new_portfolio_folder", "New portfolio folder"),
 					description: description.trim() || undefined,
 				}}
-				contentWarnings={[]}
+				icon={icon}
+				fallbackCoverSrc={preview?.coverSrc}
+				contentWarnings={preview?.contentWarnings ?? []}
 			/>
 		</div>
 	);

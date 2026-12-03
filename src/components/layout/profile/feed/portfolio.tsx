@@ -60,8 +60,9 @@ import {
 	useUpdateCatalog,
 } from "@/hooks/portfolio/use-portfolio";
 import { useIsTablet } from "@/hooks/ui/use-mobile";
+import { saveFolderIcon } from "@/lib/folder-icons";
 import { getLocaleParam } from "@/lib/i18n";
-import { FolderCard } from "./folder-card";
+import { FolderCard, type FolderCoverPreview } from "./folder-card";
 import { PortfolioFolderStrip } from "./folder-strip";
 import { PortfolioFolderView } from "./folder-view";
 import { ProfileFeed } from "./profile-feed";
@@ -164,15 +165,10 @@ function matchesMultiOptionFilter(
 	}
 }
 
-interface FolderPreview {
-	coverSrc?: string;
-	contentWarnings: string[];
-}
-
 function getFolderPreview(
 	folder: CatalogResponse,
 	posts: PortfolioPostResponse[],
-): FolderPreview {
+): FolderCoverPreview {
 	const folderCoverPaths = new Set(
 		[folder.fullSize?.path, folder.thumbnail?.path].filter(
 			(path): path is string => Boolean(path),
@@ -371,6 +367,16 @@ export function ProfilePortfolio({
 		propCurrentFolder ??
 		(folderId ? folders.find((folder) => folder.id === folderId) : undefined);
 	const managedFolder = managedCatalog ?? currentFolder;
+	const managedFolderPreview = useMemo(
+		() =>
+			managedFolder
+				? getFolderPreview(
+						managedFolder,
+						postsByCatalogId.get(managedFolder.id) ?? [],
+					)
+				: undefined,
+		[managedFolder, postsByCatalogId],
+	);
 
 	const currentFolderPosts = useMemo(
 		() => (currentFolder ? (postsByCatalogId.get(currentFolder.id) ?? []) : []),
@@ -444,6 +450,7 @@ export function ProfilePortfolio({
 		setDeleteCatalogFailed(false);
 		try {
 			await deleteCatalogMutation.mutateAsync(managedFolder.id);
+			saveFolderIcon(managedFolder.id, "folder");
 			if (!pending.active) return;
 			setDeleteCatalogOpen(false);
 		} catch {
@@ -626,7 +633,7 @@ export function ProfilePortfolio({
 						size={onCard ? "icon-sm" : "icon-xl"}
 						className={
 							onCard
-								? "absolute right-2 top-8 z-20 bg-background text-foreground shadow-sm hover:bg-muted dark:bg-background dark:hover:bg-muted transition-opacity lg:opacity-0 lg:group-hover/folder:opacity-100 lg:group-focus-within/folder:opacity-100 data-[state=open]:opacity-100 [@media(hover:none)]:opacity-100 pointer-coarse:after:absolute pointer-coarse:after:top-1/2 pointer-coarse:after:left-1/2 pointer-coarse:after:size-11 pointer-coarse:after:-translate-x-1/2 pointer-coarse:after:-translate-y-1/2 pointer-coarse:after:rounded-full"
+								? "absolute right-2.5 top-14 z-20 bg-background text-foreground shadow-sm hover:bg-muted dark:bg-background dark:hover:bg-muted transition-[opacity,translate] duration-200 motion-safe:group-hover/folder:-translate-y-1 lg:opacity-0 lg:group-hover/folder:opacity-100 lg:group-focus-within/folder:opacity-100 data-[state=open]:opacity-100 [@media(hover:none)]:opacity-100 pointer-coarse:after:absolute pointer-coarse:after:top-1/2 pointer-coarse:after:left-1/2 pointer-coarse:after:size-11 pointer-coarse:after:-translate-x-1/2 pointer-coarse:after:-translate-y-1/2 pointer-coarse:after:rounded-full"
 								: undefined
 						}
 						aria-label={
@@ -665,7 +672,7 @@ export function ProfilePortfolio({
 						}}
 					>
 						<IconPencil />
-						{t("components.portfolio.folder.manage.rename", "Rename folder")}
+						{t("components.portfolio.folder.manage.edit")}
 					</DropdownMenuItem>
 					<DropdownMenuSeparator />
 					<DropdownMenuItem
@@ -691,6 +698,7 @@ export function ProfilePortfolio({
 					open={renameCatalogOpen}
 					onOpenChange={setRenameCatalogOpen}
 					catalog={managedFolder}
+					preview={managedFolderPreview}
 					onRenameCatalog={handleRenameCatalog}
 					isRenaming={updateCatalogMutation.isPending}
 				/>

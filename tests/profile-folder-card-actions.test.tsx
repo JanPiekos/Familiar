@@ -54,6 +54,7 @@ const folders = [
 ];
 const clients: QueryClient[] = [];
 beforeEach(() => {
+	window.localStorage.clear();
 	state.rename.mockReset().mockResolvedValue(folders[1]);
 	state.remove.mockReset().mockResolvedValue(undefined);
 	window.scrollTo = vi.fn();
@@ -144,9 +145,9 @@ describe("folder card management", () => {
 	it("renames the selected folder without entering it", async () => {
 		const router = await app();
 		fireEvent.click(
-			within(await menu()).getByRole("menuitem", { name: "Rename folder" }),
+			within(await menu()).getByRole("menuitem", { name: "Edit folder" }),
 		);
-		const dialog = await screen.findByRole("dialog", { name: "Rename folder" });
+		const dialog = await screen.findByRole("dialog", { name: "Edit folder" });
 		expect(router.state.location.pathname).toBe("/user/artist/portfolio");
 		const name = within(dialog).getByRole("textbox", {
 			name: /Folder name/,
@@ -167,6 +168,41 @@ describe("folder card management", () => {
 		);
 		await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
 		expect(state.remove).not.toHaveBeenCalled();
+	});
+
+	it("previews, cancels, and saves a local icon for the selected folder", async () => {
+		await app();
+		const card = screen.getByRole("group", { name: "Sketches" });
+		const other = screen.getByRole("group", { name: "Illustrations" });
+		async function edit() {
+			fireEvent.click(
+				within(await menu()).getByRole("menuitem", { name: "Edit folder" }),
+			);
+			return screen.findByRole("dialog", { name: "Edit folder" });
+		}
+
+		let dialog = await edit();
+		fireEvent.click(within(dialog).getByRole("radio", { name: "Star" }));
+		expect(dialog.querySelector('[data-folder-icon="star"]')).not.toBeNull();
+		expect(card.querySelector('[data-folder-icon="folder"]')).not.toBeNull();
+		fireEvent.click(within(dialog).getByRole("button", { name: "Cancel" }));
+		await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+
+		dialog = await edit();
+		expect(
+			within(dialog).getByRole("radio", { name: "Folder", checked: true }),
+		).toBeDefined();
+		fireEvent.click(within(dialog).getByRole("radio", { name: "Heart" }));
+		fireEvent.click(
+			within(dialog).getByRole("button", { name: "Save changes" }),
+		);
+		await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+		expect(card.querySelector('[data-folder-icon="heart"]')).not.toBeNull();
+		expect(other.querySelector('[data-folder-icon="folder"]')).not.toBeNull();
+		expect(state.rename).not.toHaveBeenCalled();
+		expect(window.localStorage.getItem("familiar:folder-icon:folder-2")).toBe(
+			"heart",
+		);
 	});
 
 	it.each(["en", "pl"])(
