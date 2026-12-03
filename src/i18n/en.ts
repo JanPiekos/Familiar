@@ -1565,7 +1565,6 @@ const en = {
 					"Pick icons for your portfolio folders so you can tell them apart at a glance. Your choices stay in this browser.",
 					"English (US), English (GB), and Polish are available in the searchable language menu. Emoji and language flags use Twemoji.",
 					"An optional reading guide follows your pointer or keyboard focus. You can adjust its height in Accessibility settings.",
-					"Administrators can generate single-use creator invitations, copy a batch of keys, and filter keys by owner or redemption status.",
 				],
 				Improved: [
 					"Crop your avatar and cover in Settings before saving. In the same editor, you can choose up to three badges to display beside your name on this device.",

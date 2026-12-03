@@ -1576,7 +1576,6 @@ const pl = {
 					"Wybierz ikony dla folderów w portfolio, żeby łatwiej je rozpoznać. Twój wybór zapisuje się w tej przeglądarce.",
 					"W menu języków z wyszukiwarką możesz wybrać polski, angielski amerykański (US) lub angielski brytyjski (GB). Emoji i flagi pochodzą z zestawu Twemoji.",
 					"Opcjonalny pasek do czytania podąża za wskaźnikiem lub elementem wybranym z klawiatury. Jego wysokość możesz zmienić w ustawieniach dostępności.",
-					"Administratorzy mogą generować jednorazowe zaproszenia dla twórców, kopiować klucze grupowo i filtrować je według właściciela lub stanu wykorzystania.",
 				],
 				Improved: [
 					"W ustawieniach możesz przyciąć awatar i zdjęcie w tle przed zapisaniem zmian. W tym samym edytorze wybierzesz maksymalnie trzy odznaki widoczne obok Twojej nazwy na tym urządzeniu.",
