@@ -225,7 +225,7 @@ describe("folder card management", () => {
 		let lastInk = initialInk;
 		fireEvent.change(slider, { target: { value: "360" } });
 		expect((slider as HTMLInputElement).value).toBe("360");
-		for (const hue of ["12", "210"]) {
+		for (const hue of ["285", "286", "210"]) {
 			fireEvent.change(slider, { target: { value: hue } });
 			expect(within(dialog).queryByText(/^#[\da-f]{6}$/i)).toBeNull();
 			const hex = parseColor(`hsl(${hue}, 75%, 50%)`).toString("hex");
@@ -248,6 +248,28 @@ describe("folder card management", () => {
 		await waitFor(() => expect(window.localStorage.getItem(key)).toBe("star"));
 		expect(getComputedStyle(savedIcon).color).toBe(initialInk);
 		expect(state.rename).not.toHaveBeenCalled();
+	});
+
+	it("keeps accent saturation and layer lightness stable across adjacent hues", () => {
+		function tones(hex: string) {
+			const { coverBgStyle, avatarBgStyle, avatarForegroundStyle } = getUserAccentStylesFromHex(hex);
+			return [coverBgStyle.backgroundColor, avatarBgStyle.backgroundColor, avatarForegroundStyle.color]
+				.map((color) => parseColor(color).toFormat("hsl"));
+		}
+
+		// Moving one degree between these purples used to switch the whole folder to a darker shade.
+		const baseline = tones("#AF20DF").map((tone) => tone.getChannelValue("lightness"));
+		expect(baseline[0]).toBeGreaterThan(baseline[1]);
+		expect(baseline[1]).toBeGreaterThan(baseline[2]);
+		for (const hex of ["#AF20DF", "#B320DF", "#20DF80", "#A29AAB", "#888"]) {
+			const source = parseColor(hex).toFormat("hsl");
+			const shades = tones(hex);
+			expect(shades.map((tone) => tone.getChannelValue("lightness"))).toEqual(baseline);
+			for (const tone of shades) {
+				expect(tone.getChannelValue("hue")).toBeCloseTo(source.getChannelValue("hue"), 1);
+				expect(tone.getChannelValue("saturation")).toBeCloseTo(source.getChannelValue("saturation"), 1);
+			}
+		}
 	});
 
 	it.each(["en", "pl"])(

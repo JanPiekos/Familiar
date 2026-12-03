@@ -1,4 +1,5 @@
 import type React from "react";
+import { parseColor } from "react-aria-components/ColorSlider";
 
 export type ShadeKey =
 	| "50"
@@ -628,32 +629,20 @@ export function getSwatchStyles(
 	};
 }
 
-export const getUserAccentStylesFromHex = (
-	hex: string | null | undefined,
-	options: PaletteOptions = {},
-) => {
+export function getUserAccentStylesFromHex(hex: string | null | undefined) {
 	const accentHex = normalizeHex(hex);
+	const accent = parseColor(
+		isHexColor(accentHex) ? accentHex : "#6b7280",
+	).toFormat("hsl");
+	// Fix lightness per surface so adjacent slider hues never switch shade bands.
+	const tone = (lightness: number) =>
+		accent.withChannelValue("lightness", lightness).toString("css");
 	return {
-		coverBgStyle: getStyleFromHexShade(
-			accentHex,
-			"100",
-			"backgroundColor",
-			options,
-		),
-		avatarBgStyle: getStyleFromHexShade(
-			accentHex,
-			"200",
-			"backgroundColor",
-			options,
-		),
-		avatarForegroundStyle: getStyleFromHexShade(
-			accentHex,
-			"950",
-			"color",
-			options,
-		),
+		coverBgStyle: { backgroundColor: tone(92) },
+		avatarBgStyle: { backgroundColor: tone(84) },
+		avatarForegroundStyle: { color: tone(16) },
 	} as const;
-};
+}
 
 // compatibility exports
 export function getStyleFromHex(
