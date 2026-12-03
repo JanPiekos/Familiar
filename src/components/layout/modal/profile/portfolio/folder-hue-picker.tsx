@@ -7,6 +7,7 @@ import {
 } from "react-aria-components/ColorSlider";
 import { ColorWheel, ColorWheelTrack } from "react-aria-components/ColorWheel";
 import { useTranslation } from "react-i18next";
+import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { getUserAccentStylesFromHex } from "@/lib/colors";
 import { folderIcons, type FolderAppearance } from "@/lib/folder-icons";
@@ -58,14 +59,17 @@ export function FolderHuePicker({
 	);
 	return (
 		<Tabs defaultValue="slider" className="w-full gap-3">
-			<TabsList aria-label={label} className="w-full">
-				<TabsTrigger value="slider">
-					{t("components.portfolio.folder.icon.slider")}
-				</TabsTrigger>
-				<TabsTrigger value="wheel">
-					{t("components.portfolio.folder.icon.wheel")}
-				</TabsTrigger>
-			</TabsList>
+			<div className="flex flex-wrap items-center justify-between gap-2">
+				<span className="text-sm font-medium">{label}</span>
+				<TabsList aria-label={label} className="h-9">
+					<TabsTrigger value="slider" disabled={disabled} className="px-3">
+						{t("components.portfolio.folder.icon.slider")}
+					</TabsTrigger>
+					<TabsTrigger value="wheel" disabled={disabled} className="px-3">
+						{t("components.portfolio.folder.icon.wheel")}
+					</TabsTrigger>
+				</TabsList>
+			</div>
 			<TabsContent value="slider">
 				<div className="flex items-center gap-4 pe-3">
 					{preview}
@@ -95,6 +99,21 @@ export function FolderHuePicker({
 					<ColorThumb className={thumbClass} />
 				</ColorWheel>
 			</TabsContent>
+			<div className="flex flex-wrap items-center justify-between gap-2">
+				<span className="text-xs text-muted-foreground tabular-nums">
+					{value.color?.toUpperCase() ??
+						t("components.portfolio.folder.icon.default_color")}
+				</span>
+				<Button
+					type="button"
+					size="lg"
+					variant="ghost"
+					disabled={disabled || value.color === null}
+					onClick={() => onChange({ ...value, color: null })}
+				>
+					{t("components.portfolio.folder.icon.reset_color")}
+				</Button>
+			</div>
 		</Tabs>
 	);
 }

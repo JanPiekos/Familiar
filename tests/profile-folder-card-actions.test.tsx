@@ -214,8 +214,7 @@ describe("folder card management", () => {
 		const editColor = async () => {
 			fireEvent.click(within(await menu()).getByRole("menuitem", { name: "Edit folder" }));
 			const dialog = await screen.findByRole("dialog", { name: "Edit folder" });
-			fireEvent.click(within(dialog).getByRole("button", { name: /^Folder color,/ }));
-			return { dialog, slider: await screen.findByRole("slider") };
+			return { dialog, slider: within(dialog).getByRole("slider", { name: "Folder color" }) };
 		};
 		const { dialog, slider } = await editColor();
 		expect(screen.getByRole("tab", { name: "Slider", selected: true })).toBeDefined();
@@ -248,14 +247,12 @@ describe("folder card management", () => {
 		expect(linearSlider.value).toBe("72");
 		expect(getComputedStyle(previewIcon).color).toBe(lastInk);
 		expect(window.localStorage.getItem(key)).toBe("star");
-		fireEvent.keyDown(linearSlider, { key: "Escape" });
 		fireEvent.click(await screen.findByRole("button", { name: "Save changes" }));
 		await waitFor(() => expect(window.localStorage.getItem(key)).toMatch(/^star:#[\da-f]{6}$/i));
 		expect(getComputedStyle(savedIcon).color).toBe(lastInk);
 		const reopened = await editColor();
 		expect(Number((reopened.slider as HTMLInputElement).value)).toBeCloseTo(72, 0);
 		fireEvent.click(screen.getByRole("button", { name: "Use default color" }));
-		fireEvent.keyDown(reopened.slider, { key: "Escape" });
 		fireEvent.click(await screen.findByRole("button", { name: "Save changes" }));
 		await waitFor(() => expect(window.localStorage.getItem(key)).toBe("star"));
 		expect(getComputedStyle(savedIcon).color).toBe(initialInk);
