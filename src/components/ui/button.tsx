@@ -15,6 +15,8 @@ const buttonVariants = cva(
 					"border-border! bg-transparent hover:bg-primary/12 hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50",
 				secondary:
 					"bg-secondary text-secondary-foreground hover:bg-secondary/80 selection:bg-secondary-foreground/12",
+				"on-media":
+					"bg-neutral-100 text-neutral-900 shadow-sm hover:bg-neutral-200 aria-expanded:bg-neutral-200 active:bg-neutral-300 focus-visible:ring-neutral-900 focus-visible:ring-offset-2 focus-visible:ring-offset-white",
 				ghost:
 					"hover:bg-muted focus-visible:bg-muted focus-visible:text-muted-foreground aria-expanded:bg-muted aria-expanded:text-foreground",
 				blur_light:

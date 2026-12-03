@@ -629,11 +629,11 @@ export function ProfilePortfolio({
 				<DropdownMenuTrigger asChild>
 					<Button
 						type="button"
-						variant={onCard ? "outline" : "ghost"}
+						variant={onCard ? "on-media" : "ghost"}
 						size={onCard ? "icon-sm" : "icon-xl"}
 						className={
 							onCard
-								? "absolute right-2.5 top-12 z-20 bg-background text-foreground shadow-sm hover:bg-muted dark:bg-background dark:hover:bg-muted transition-opacity duration-150 ease-out lg:opacity-0 lg:group-hover/folder:opacity-100 lg:group-focus-within/folder:opacity-100 data-[state=open]:opacity-100 [@media(hover:none)]:opacity-100 pointer-coarse:after:absolute pointer-coarse:after:top-1/2 pointer-coarse:after:left-1/2 pointer-coarse:after:size-11 pointer-coarse:after:-translate-x-1/2 pointer-coarse:after:-translate-y-1/2 pointer-coarse:after:rounded-full"
+								? "absolute right-2.5 top-12 z-20 transition-opacity duration-150 ease-out lg:opacity-0 lg:group-hover/folder:opacity-100 lg:group-focus-within/folder:opacity-100 data-[state=open]:opacity-100 [@media(hover:none)]:opacity-100 pointer-coarse:after:absolute pointer-coarse:after:top-1/2 pointer-coarse:after:left-1/2 pointer-coarse:after:size-11 pointer-coarse:after:-translate-x-1/2 pointer-coarse:after:-translate-y-1/2 pointer-coarse:after:rounded-full"
 								: undefined
 						}
 						aria-label={
