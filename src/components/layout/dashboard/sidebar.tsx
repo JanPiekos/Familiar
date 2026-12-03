@@ -3,7 +3,7 @@ import { IconFileText } from "@central-icons-react/round-outlined-radius-3-strok
 import { IconImages2 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconImages2";
 import { IconInboxChecked } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconInboxChecked";
 import { IconLayoutDashboard } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconLayoutDashboard";
-import { IconSettingsGear1 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconSettingsGear1";
+import { IconSettingsGear5 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconSettingsGear5";
 import { IconSuitcaseWork } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconSuitcaseWork";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
@@ -104,7 +104,7 @@ export function DashboardNavigation({
 					className="justify-start rounded-2xl"
 				>
 					<Link to={localizePath("/settings/profile", i18n.language)}>
-						<IconSettingsGear1 aria-hidden="true" />
+						<IconSettingsGear5 aria-hidden="true" />
 						{t("dashboard_workspace.settings")}
 					</Link>
 				</Button>
