@@ -1549,7 +1549,6 @@ const en = {
 		title: "What's new with Familiar",
 		eyebrow: "Changelog",
 		latest: "Latest",
-		latestRelease: "Latest release",
 		tags: {
 			Added: "Added",
 			Improved: "Improved",
@@ -1557,9 +1556,32 @@ const en = {
 			Deprecated: "Deprecated",
 			Removed: "Removed",
 			Security: "Security",
-			Breaking: "Broken",
+			Breaking: "Breaking changes",
 		},
 		releases: {
+			v0_9_0: {
+				Added: [
+					"Artists can open **+** in the floating dock to create a post or folder. When you finish, you return to where you started.",
+					"Folder covers are shorter and still reach both edges, leaving room for a tab icon. Pick one of five when you create a folder or later under **… → Edit folder**. Your choice is saved in this browser.",
+					"English (US), English (GB), and Polish are available in the searchable language menu. Emoji and language flags use Twemoji.",
+					"An optional reading guide follows your pointer or keyboard focus. You can adjust its height in Accessibility settings.",
+					"Administrators can generate single-use creator invitations, copy a batch of keys, and filter keys by owner or redemption status.",
+				],
+				Improved: [
+					"Crop your avatar and cover in Settings before saving. In the same editor, you can choose up to three badges to display beside your name on this device.",
+					"Posts with several images show a stacked-photo icon in the top-left corner, opposite the **…** menu.",
+					"Portfolio filters show which options are selected and keep the back button beside search.",
+					"Notices on the home and error pages adjust their corners when the text wraps.",
+				],
+				Fixed: [
+					"The avatar edit menu now opens in Chrome on mobile.",
+					"Your profile shows your updated bio as soon as you save it.",
+					"English registration links now say **Sign up**.",
+				],
+				Security: [
+					"Before opening an external link, Familiar shows you the destination and lets you stay. Approved payment destinations open directly.",
+				],
+			},
 			v0_1_0: {
 				Added: ["Familiar is now live. This is our first public release."],
 			},
