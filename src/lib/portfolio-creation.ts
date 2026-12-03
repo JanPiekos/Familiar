@@ -1,5 +1,19 @@
 export type CreationSearch = { returnTo?: string };
 
+export function getCreationPageOptions(
+	kind: "post" | "folder",
+	locale: string | undefined,
+	returnTo: string,
+) {
+	return {
+		to:
+			kind === "post" ? "/{-$locale}/create/post" : "/{-$locale}/create/folder",
+		params: { locale },
+		search: { returnTo },
+		state: { portfolioCreationFrom: returnTo },
+	} as const;
+}
+
 declare module "@tanstack/react-router" {
 	interface HistoryState {
 		portfolioCreationFrom?: string;

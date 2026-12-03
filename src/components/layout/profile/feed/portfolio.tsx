@@ -3,6 +3,7 @@ import {
 	PortfolioEmptyActions,
 	usePublishPortfolioCreation,
 } from "@/components/layout/profile/portfolio-creation";
+import { getCreationPageOptions } from "@/lib/portfolio-creation";
 import { Link, useLocation, useNavigate } from "@tanstack/react-router";
 import { IconDotGrid1x3Horizontal } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconDotGrid1x3Horizontal";
 import { IconFolder1 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconFolder1";
@@ -310,16 +311,7 @@ export function ProfilePortfolio({
 				else setCreateCatalogOpen(true);
 				return;
 			}
-			const returnTo = location.href;
-			void navigate({
-				to:
-					kind === "post"
-						? "/{-$locale}/create/post"
-						: "/{-$locale}/create/folder",
-				params: { locale },
-				search: { returnTo },
-				state: { portfolioCreationFrom: returnTo },
-			});
+			void navigate(getCreationPageOptions(kind, locale, location.href));
 		},
 		[isCompact, locale, location.href, navigate],
 	);
