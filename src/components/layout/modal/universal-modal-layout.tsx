@@ -3,7 +3,7 @@ import type { MouseEvent, ReactNode } from "react";
 import { useCallback, useRef, useState } from "react";
 import { IconBookmark as FilledIconBookmark } from "@central-icons-react/round-filled-radius-3-stroke-2/IconBookmark";
 import { IconBookmark } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconBookmark";
-import { IconCrossLarge } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconCrossLarge";
+import { IconCrossMedium } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconCrossMedium";
 import { IconDotGrid1x3Horizontal } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconDotGrid1x3Horizontal";
 import { useLocalAction } from "@/components/layout/feed/ctas";
 import { Button } from "@/components/ui/button";
@@ -182,7 +182,7 @@ export function UniversalModalLayout({
 								className="rounded-full"
 								onClick={() => onOpenChange(false)}
 							>
-								<IconCrossLarge />
+								<IconCrossMedium />
 							</Button>
 
 							<div className="min-w-0 flex-1 px-2">{detailsHeaderContent}</div>
@@ -251,7 +251,7 @@ export function UniversalModalLayout({
 					className="fixed right-4 top-4 z-60 rounded-full text-white hover:bg-white/15 hover:text-white"
 					onClick={() => onOpenChange(false)}
 				>
-					<IconCrossLarge className="size-7" />
+					<IconCrossMedium className="size-7" />
 				</Button>
 			</DialogPrimitive.Portal>
 

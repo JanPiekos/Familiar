@@ -1,7 +1,7 @@
 import { IconCircleCheck } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconCircleCheck";
 import { IconCircleInfo } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconCircleInfo";
 import { IconCircleX } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconCircleX";
-import { IconCrossLarge } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconCrossLarge";
+import { IconCrossMedium } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconCrossMedium";
 import { IconExclamationTriangle } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconExclamationTriangle";
 import { IconLoadingCircle } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconLoadingCircle";
 import { useTheme } from "next-themes";
@@ -15,7 +15,7 @@ const Toaster = ({ ...props }: ToasterProps) => {
 			theme={theme as ToasterProps["theme"]}
 			className="toaster group"
 			icons={{
-				close: <IconCrossLarge className="size-4" />,
+				close: <IconCrossMedium className="size-4" />,
 				success: <IconCircleCheck className="size-4" />,
 				info: <IconCircleInfo className="size-4" />,
 				warning: <IconExclamationTriangle className="size-4" />,

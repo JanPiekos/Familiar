@@ -1,6 +1,6 @@
 import { IconArrowRotateClockwise } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconArrowRotateClockwise";
 import { IconArrowRotateCounterClockwise } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconArrowRotateCounterClockwise";
-import { IconCrossLarge } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconCrossLarge";
+import { IconCrossMedium } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconCrossMedium";
 import { IconLoadingCircle } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconLoadingCircle";
 import { IconMinusLarge } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconMinusLarge";
 import { IconPhone } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconPhone";
@@ -192,7 +192,7 @@ export function ProfileImageCropDialog({
 						disabled={busy}
 						onClick={onCancel}
 					>
-						<IconCrossLarge />
+						<IconCrossMedium />
 					</Button>
 				</header>
 				<div className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain bg-muted/25">

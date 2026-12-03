@@ -1,3 +1,16 @@
+@media (any-pointer: fine) and (forced-colors: none) {
+	.image-zoom-trigger,
+	.image-zoom-trigger img {
+		cursor: url("./cursors/zoom-in.svg") 11 11, zoom-in;
+	}
+
+	.image-zoom-media,
+	.image-zoom-media img,
+	[data-image-zoom-overlay] {
+		cursor: url("./cursors/zoom-out.svg") 11 11, zoom-out;
+	}
+}
+
 .image-zoom-content {
 	left: var(--zoom-x);
 	top: var(--zoom-y);
