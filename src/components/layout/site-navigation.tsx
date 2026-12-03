@@ -4,8 +4,8 @@ import { IconMap as FilledIconMap } from "@central-icons-react/round-filled-radi
 import { IconMap } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconMap";
 import { IconChecklist } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconChecklist";
 import { IconFileText } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconFileText";
-import { IconHome as FilledIconHome } from "@central-icons-react/round-filled-radius-3-stroke-2/IconHome";
-import { IconHome } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconHome";
+import { IconHomeCircle as FilledIconHomeCircle } from "@central-icons-react/round-filled-radius-3-stroke-2/IconHomeCircle";
+import { IconHomeCircle } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconHomeCircle";
 import { IconSettingsGear1 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconSettingsGear1";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
@@ -37,9 +37,9 @@ export function SiteNavigationLinks({
 			path: "/",
 			label: t("header.navigation.home", "Home"),
 			icon: isActive("/") ? (
-				<FilledIconHome aria-hidden="true" />
+				<FilledIconHomeCircle aria-hidden="true" />
 			) : (
-				<IconHome aria-hidden="true" />
+				<IconHomeCircle aria-hidden="true" />
 			),
 		},
 		{
