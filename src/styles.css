@@ -72,6 +72,28 @@
   font-display: swap;
 }
 
+@font-face {
+  font-family: 'Twemoji';
+  src: url('/assets/twemoji/twemoji-1.1.1.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+  unicode-range: U+0023, U+002A, U+0030-0039, U+00A9, U+00AE, U+200D, U+203C,
+    U+2049, U+20E3, U+2122, U+2139, U+2194-21FF, U+2300-23FF, U+24C2,
+    U+25A0-27BF, U+2934-2935, U+2B00-2BFF, U+3030, U+303D, U+3297, U+3299,
+    U+FE0E-FE0F, U+1F000-1FAFF, U+E0020-E007F;
+}
+
+:root {
+  --app-emoji-fonts: 'Twemoji', 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji';
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono',
+    'Courier New', var(--app-emoji-fonts), monospace;
+}
+
+:root,
+[data-a11y-font] {
+  --font-sans: var(--app-font, 'OpenRunde'), var(--app-emoji-fonts), sans-serif;
+}
+
 @media (prefers-reduced-motion: reduce) {
 	*,
 	*::before,
@@ -87,18 +109,17 @@
 
 body {
   @apply m-0;
-  /* font-family:
-    'OpenRunde', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu',
-    'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue', sans-serif; */
-    font-family: var(--app-font, 'OpenRunde'), sans-serif;
-    font-weight: 400;
+  font-weight: 400;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
+body, .toaster[data-sonner-toaster] {
+  font-family: var(--font-sans);
+}
+
 code {
-  font-family:
-    source-code-pro, Menlo, Monaco, Consolas, 'Courier New', monospace;
+  font-family: source-code-pro, var(--font-mono);
 }
 
  :root {

@@ -30,13 +30,14 @@
 	font-style: italic;
 	font-display: swap;
 }
-:root[data-a11y-font="dyslexic"] {
-	--app-font: OpenDyslexic;
-	--font-sans: OpenDyslexic, sans-serif;
+[data-a11y-font="default"] {
+	--app-font: OpenRunde;
 }
-:root[data-a11y-font="system"] {
+[data-a11y-font="dyslexic"] {
+	--app-font: OpenDyslexic;
+}
+[data-a11y-font="system"] {
 	--app-font: system-ui;
-	--font-sans: system-ui, sans-serif;
 }
 :root[data-a11y-text-size="112"] {
 	font-size: 112.5%;

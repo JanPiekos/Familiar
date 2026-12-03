@@ -2,9 +2,14 @@ import { createIsomorphicFn } from "@tanstack/react-start";
 import { getCookie } from "@tanstack/react-start/server";
 import i18n from "i18next";
 import LanguageDetector from "i18next-browser-languagedetector";
+import Cookies from "js-cookie";
 import { initReactI18next } from "react-i18next";
 import { setCookie } from "@/lib/utils";
 import type { Locale } from "@/types/i18n";
+
+export const i18nCookieName = "familiar-langauge";
+export const defaultLocale = "en";
+const i18nCookieMaxAgeSeconds = 60 * 60 * 24 * 365 * 25;
 
 // Dynamically import all ts files from the i18n directory
 const localeModules = import.meta.glob<Locale>("../i18n/*.ts", {
@@ -23,13 +28,14 @@ const resources: Record<string, { translation: Locale }> = {};
 const currencyMap = new Map<string, Locale["meta"]["currency"]>();
 
 for (const path in localeModules) {
-	// Extract locale code from filename (e.g., "en" from "../i18n/en.ts")
-	const locale = path.match(/([a-z]{2})\.ts$/)?.[1];
+	const locale = path.match(/\/([a-z]{2}(?:-[a-z]{2})?)\.ts$/i)?.[1];
 	const content = localeModules[path];
 
 	if (locale && content) {
 		resources[locale] = { translation: content };
-		languages.push({ value: locale, ...content.meta });
+		const language = { value: locale, ...content.meta };
+		if (locale === defaultLocale) languages.unshift(language);
+		else languages.push(language);
 
 		if (content.meta.currency) {
 			currencyMap.set(content.meta.currency.value, content.meta.currency);
@@ -39,14 +45,23 @@ for (const path in localeModules) {
 
 export const currencies = Array.from(currencyMap.values());
 
-export const i18nCookieName = "familiar-langauge";
-export const defaultLocale = "en";
-const i18nCookieMaxAgeSeconds = 60 * 60 * 24 * 365 * 25;
+const languageSearchKeywords: Record<string, string[]> = {
+	en: ["US", "USA", "United States", "American English"],
+	"en-GB": ["UK", "GB", "United Kingdom", "British English"],
+};
+
+export function getLanguageSearchKeywords(locale: string) {
+	return [locale, ...(languageSearchKeywords[locale] ?? [])];
+}
 
 export function normalizeLocale(locale?: string | null) {
 	if (!locale) return undefined;
 
-	return locale.toLowerCase().split("-")[0];
+	const lowerCaseLocale = locale.toLowerCase();
+	return (
+		languages.find((language) => language.value.toLowerCase() === lowerCaseLocale)
+			?.value ?? lowerCaseLocale.split("-")[0]
+	);
 }
 
 export function isSupportedLocale(locale?: string | null) {
@@ -71,7 +86,9 @@ export function resolveLocale(locale?: string | null) {
 
 export function getLocaleParam(locale?: string | null) {
 	const resolvedLocale = resolveLocale(locale);
-	return resolvedLocale === defaultLocale ? undefined : resolvedLocale;
+	return resolvedLocale === defaultLocale
+		? undefined
+		: resolvedLocale.toLowerCase();
 }
 
 export function detectLocaleFromPathOrParams(
@@ -90,7 +107,10 @@ export function detectLocaleFromPathOrParams(
 
 const isBrowser = typeof window !== "undefined";
 const initialLocale = isBrowser
-	? resolveLocale(detectLocaleFromPathOrParams({}, window.location.pathname))
+	? resolveLocale(
+			detectLocaleFromPathOrParams({}, window.location.pathname) ??
+				Cookies.get(i18nCookieName),
+		)
 	: undefined;
 
 i18n
@@ -99,7 +119,7 @@ i18n
 	.init({
 		resources,
 		fallbackLng: defaultLocale,
-		lng: initialLocale, // Force initial language from URL on client to prevent hydration mismatch
+		lng: initialLocale,
 		supportedLngs: languages.map((language) => language.value),
 		detection: {
 			order: ["cookie"],
@@ -114,18 +134,12 @@ export function stripLocaleFromPathname(pathname: string) {
 	const normalizedPathname = pathname.startsWith("/")
 		? pathname
 		: `/${pathname}`;
-	const sortedLocales = languages
-		.map((language) => language.value)
-		.sort((left, right) => right.length - left.length);
-
-	for (const locale of sortedLocales) {
-		if (normalizedPathname === `/${locale}`) {
-			return "/";
-		}
-
-		if (normalizedPathname.startsWith(`/${locale}/`)) {
-			return normalizedPathname.slice(locale.length + 1) || "/";
-		}
+	const segment = normalizedPathname.split("/", 2)[1]?.toLowerCase();
+	if (
+		segment &&
+		languages.some((language) => language.value.toLowerCase() === segment)
+	) {
+		return normalizedPathname.slice(segment.length + 1) || "/";
 	}
 
 	return normalizedPathname || "/";
@@ -157,6 +171,7 @@ export async function syncLanguage(locale?: string | null) {
 		await i18n.changeLanguage(resolvedLocale);
 	}
 
+	if (isBrowser) document.documentElement.lang = resolvedLocale;
 	setCookie(i18nCookieName, resolvedLocale, i18nCookieMaxAgeSeconds);
 
 	return resolvedLocale;

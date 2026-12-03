@@ -255,7 +255,7 @@ export function ProfileBadgePicker({
 													onClick={() => selectSlot(id)}
 													className="flex min-h-8 min-w-0 grow items-center gap-1.5 rounded-full text-sm font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:min-h-11"
 												>
-													<BadgeEmblem id={id} />
+													<BadgeEmblem id={id} className="size-6" />
 													<span className="truncate">{label(id)}</span>
 												</button>
 											</BadgeTooltip>
@@ -364,7 +364,7 @@ export function ProfileBadgePicker({
 												"border-primary/50 bg-primary/6 ring-1 ring-primary/40",
 										)}
 									>
-										<BadgeEmblem id={id} />
+										<BadgeEmblem id={id} className="size-7" />
 										<span className="min-w-0 [overflow-wrap:anywhere]">
 											<span className="block text-sm font-semibold leading-5 text-foreground">
 												{label(id)}

@@ -93,14 +93,9 @@ export function AccessibilitySettings({
 					}))}
 				/>
 				<div
-					className="rounded-xl border bg-muted/40 p-4 text-sm"
+					className="rounded-xl border bg-muted/40 p-4 font-sans text-sm"
+					data-a11y-font={draft.font}
 					style={{
-						fontFamily:
-							draft.font === "dyslexic"
-								? "OpenDyslexic, sans-serif"
-								: draft.font === "system"
-									? "system-ui, sans-serif"
-									: undefined,
 						fontSize: (16 * draft.textSize) / 100,
 						lineHeight: draft.spaciousText ? 1.8 : 1.5,
 					}}

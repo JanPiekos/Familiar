@@ -5,6 +5,7 @@ import {
 	render,
 	screen,
 	waitFor,
+	within,
 } from "@testing-library/react";
 import {
 	createMemoryHistory,
@@ -176,12 +177,11 @@ async function app(component = Profile) {
 	return router;
 }
 async function createPost(from: string) {
-	fireEvent.keyDown(screen.getByRole("button", { name: "Add to portfolio" }), {
-		key: "Enter",
-	});
-	fireEvent.click(await screen.findByRole("menuitem", { name: "Create post" }));
-	expect(state.create).toHaveBeenLastCalledWith(from);
-	await waitFor(() => expect(screen.queryByRole("menu")).toBeNull());
+	fireEvent.click(screen.getByRole("button", { name: "Add to portfolio" }));
+	const picker = await screen.findByRole("dialog", { name: "Add to portfolio" });
+	fireEvent.click(within(picker).getByRole("button", { name: "Create post" }));
+	await waitFor(() => expect(state.create).toHaveBeenLastCalledWith(from));
+	await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
 }
 
 describe("portfolio creation navigation", () => {
@@ -202,8 +202,8 @@ describe("portfolio creation navigation", () => {
 				if (folderActions) await createPost("folder");
 				else
 					expect(
-						screen.queryByRole("button", { name: "Add to portfolio" }),
-					).toBeNull();
+						screen.getByRole("button", { name: "Add to portfolio" }),
+					).toBeDefined();
 				if (browserBack)
 					await act(async () => {
 						router.history.back();
@@ -221,8 +221,8 @@ describe("portfolio creation navigation", () => {
 			});
 			await screen.findByRole("heading", { name: "Home" });
 			expect(
-				screen.queryByRole("button", { name: "Add to portfolio" }),
-			).toBeNull();
+				screen.getByRole("button", { name: "Add to portfolio" }),
+			).toBeDefined();
 		},
 	);
 	it("does not let a departing folder clear the newly mounted profile menu", async () => {

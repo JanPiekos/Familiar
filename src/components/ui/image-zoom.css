@@ -1,30 +1,3 @@
-[data-image-zoom-cursor] {
-	display: none;
-}
-
-@media (forced-colors: none) {
-	[data-image-zoom-cursor] {
-		display: block;
-		position: fixed;
-		top: 0;
-		left: 0;
-		z-index: 101;
-		width: 24px;
-		height: 24px;
-		pointer-events: none;
-		background: url("./cursors/zoom-in.svg") center / contain no-repeat;
-	}
-
-	[data-image-zoom-cursor="out"] {
-		background-image: url("./cursors/zoom-out.svg");
-	}
-
-	[data-zoom-cursor-active],
-	[data-zoom-cursor-active] * {
-		cursor: none;
-	}
-}
-
 .image-zoom-content {
 	left: var(--zoom-x);
 	top: var(--zoom-y);

@@ -1,9 +1,9 @@
 import type { ChangeEvent } from "react";
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { IconPencil } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconPencil";
 import { IconTrashCan } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconTrashCan";
-import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import {
 	DropdownMenu,
 	DropdownMenuContent,
@@ -26,6 +26,8 @@ export function ProfileImageMenu({
 }) {
 	const { t } = useTranslation();
 	const inputRef = useRef<HTMLInputElement>(null);
+	const triggerRef = useRef<HTMLButtonElement>(null);
+	const [open, setOpen] = useState(false);
 	const isAvatar = kind === "avatar";
 	const editLabel = isAvatar
 		? t("settings.profile.edit_avatar", "Edit profile picture")
@@ -48,31 +50,47 @@ export function ProfileImageMenu({
 				disabled={disabled}
 				onChange={onChange}
 			/>
-			<DropdownMenu modal={false}>
-				<DropdownMenuTrigger asChild>
-					<Button
+			<DropdownMenu modal={false} open={open} onOpenChange={setOpen}>
+				<DropdownMenuTrigger
+					asChild
+					onPointerDown={(event) => {
+						// Open on click so a touch press can finish before the menu takes focus.
+						if (event.button === 0 && !event.ctrlKey) event.preventDefault();
+					}}
+				>
+					<button
+						ref={triggerRef}
 						type="button"
-						variant="ghost"
 						disabled={disabled}
 						aria-label={editLabel}
-						className={
+						onClick={() => setOpen((current) => !current)}
+						className={cn(
+							"group/image-edit pointer-events-auto absolute grid cursor-pointer touch-manipulation rounded-full border-0 bg-transparent p-0 outline-none disabled:pointer-events-none disabled:opacity-50",
 							isAvatar
-								? "absolute inset-0 size-full rounded-full p-0 hover:bg-black/10 focus-visible:bg-black/10 aria-expanded:bg-black/10"
-								: "absolute right-3 bottom-3 size-10 rounded-full bg-black/50 p-0 text-white hover:text-white focus-visible:text-white aria-expanded:text-white backdrop-blur-sm hover:bg-black/70 focus-visible:bg-black/70 aria-expanded:bg-black/70"
-						}
-					>
-						{isAvatar ? (
-							<span className="absolute inset-x-0 bottom-0 flex h-8 items-center justify-center bg-black/50 text-white backdrop-blur-sm">
-								<IconPencil />
-							</span>
-						) : (
-							<IconPencil />
+								? "inset-0 z-10 size-full place-items-end rounded-br-none"
+								: "right-1 bottom-1 size-11 place-items-center",
 						)}
-					</Button>
+					>
+						<span
+							className={cn(
+								"pointer-events-none grid place-items-center rounded-full group-focus-visible/image-edit:outline-2 group-focus-visible/image-edit:outline-offset-2 group-focus-visible/image-edit:outline-ring",
+								isAvatar
+									? "size-7 bg-foreground text-background ring-2 ring-surface-2 group-hover/image-edit:bg-foreground/85 group-data-[state=open]/image-edit:bg-foreground/85"
+									: "size-8 bg-black/70 text-white group-hover/image-edit:bg-black/85 group-data-[state=open]/image-edit:bg-black/85",
+							)}
+						>
+							<IconPencil aria-hidden="true" className="size-3.5" />
+						</span>
+					</button>
 				</DropdownMenuTrigger>
 				<DropdownMenuContent
 					align={isAvatar ? "start" : "end"}
 					className="z-100 min-w-52"
+					onInteractOutside={(event) => {
+						if (event.target instanceof Node && triggerRef.current?.contains(event.target)) {
+							event.preventDefault();
+						}
+					}}
 				>
 					<DropdownMenuItem
 						disabled={disabled}
