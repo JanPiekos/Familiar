@@ -250,27 +250,17 @@ describe("folder card management", () => {
 		expect(state.rename).not.toHaveBeenCalled();
 	});
 
-	it("keeps accent saturation and layer lightness stable across adjacent hues", () => {
-		function tones(hex: string) {
-			const { coverBgStyle, avatarBgStyle, avatarForegroundStyle } = getUserAccentStylesFromHex(hex);
-			return [coverBgStyle.backgroundColor, avatarBgStyle.backgroundColor, avatarForegroundStyle.color]
-				.map((color) => parseColor(color).toFormat("hsl"));
-		}
-
-		// Moving one degree between these purples used to switch the whole folder to a darker shade.
-		const baseline = tones("#AF20DF").map((tone) => tone.getChannelValue("lightness"));
-		expect(baseline[0]).toBeGreaterThan(baseline[1]);
-		expect(baseline[1]).toBeGreaterThan(baseline[2]);
-		for (const hex of ["#AF20DF", "#B320DF", "#20DF80", "#A29AAB", "#888"]) {
+	it.each(["#AF20DF", "#B320DF", "#20DF80", "#A29AAB", "#888"])(
+		"uses the theme's lightness for each layer while preserving the hue and saturation of %s",
+		(hex) => {
 			const source = parseColor(hex).toFormat("hsl");
-			const shades = tones(hex);
-			expect(shades.map((tone) => tone.getChannelValue("lightness"))).toEqual(baseline);
-			for (const tone of shades) {
-				expect(tone.getChannelValue("hue")).toBeCloseTo(source.getChannelValue("hue"), 1);
-				expect(tone.getChannelValue("saturation")).toBeCloseTo(source.getChannelValue("saturation"), 1);
-			}
-		}
-	});
+			const channels = `${source.getChannelValue("hue")} ${source.getChannelValue("saturation")}%`;
+			const styles = getUserAccentStylesFromHex(hex);
+			expect(styles.coverBgStyle.backgroundColor).toBe(`hsl(${channels} var(--profile-cover-lightness))`);
+			expect(styles.avatarBgStyle.backgroundColor).toBe(`hsl(${channels} var(--profile-accent-lightness))`);
+			expect(styles.avatarForegroundStyle.color).toBe(`hsl(${channels} var(--profile-ink-lightness))`);
+		},
+	);
 
 	it.each(["en", "pl"])(
 		"confirms deletion of the selected card and supports cancellation in %s",

@@ -102,6 +102,9 @@ code {
 }
 
  :root {
+    --profile-cover-lightness: 92%;
+    --profile-accent-lightness: 84%;
+    --profile-ink-lightness: 16%;
     --background: var(--color-neutral-50);
     --foreground: var(--color-familiar-700);
 
@@ -178,6 +181,12 @@ code {
     var(--color-zinc-900);
     --invert-foreground:
     var(--color-zinc-50);
+  }
+
+  .dark, .oled {
+    --profile-cover-lightness: 14%;
+    --profile-accent-lightness: 23%;
+    --profile-ink-lightness: 88%;
   }
 
   .dark {

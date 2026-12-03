@@ -634,13 +634,15 @@ export function getUserAccentStylesFromHex(hex: string | null | undefined) {
 	const accent = parseColor(
 		isHexColor(accentHex) ? accentHex : "#6b7280",
 	).toFormat("hsl");
-	// Fix lightness per surface so adjacent slider hues never switch shade bands.
-	const tone = (lightness: number) =>
-		accent.withChannelValue("lightness", lightness).toString("css");
+	const hue = accent.getChannelValue("hue");
+	const saturation = accent.getChannelValue("saturation");
+	// Theme tokens change only lightness so the selected hue stays consistent.
+	const tone = (lightnessToken: string) =>
+		`hsl(${hue} ${saturation}% var(${lightnessToken}))`;
 	return {
-		coverBgStyle: { backgroundColor: tone(92) },
-		avatarBgStyle: { backgroundColor: tone(84) },
-		avatarForegroundStyle: { color: tone(16) },
+		coverBgStyle: { backgroundColor: tone("--profile-cover-lightness") },
+		avatarBgStyle: { backgroundColor: tone("--profile-accent-lightness") },
+		avatarForegroundStyle: { color: tone("--profile-ink-lightness") },
 	} as const;
 }
 
