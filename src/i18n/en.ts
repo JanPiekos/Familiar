@@ -1562,7 +1562,7 @@ const en = {
 			v0_9_0: {
 				Added: [
 					"Artists can open **+** in the floating dock to create a post or folder. When you finish, you return to where you started.",
-					"Folder covers are shorter and still reach both edges, leaving room for a tab icon. Pick one of five when you create a folder or later under **… → Edit folder**. Your choice is saved in this browser.",
+					"Pick icons for your portfolio folders so you can tell them apart at a glance. Your choices stay in this browser.",
 					"English (US), English (GB), and Polish are available in the searchable language menu. Emoji and language flags use Twemoji.",
 					"An optional reading guide follows your pointer or keyboard focus. You can adjust its height in Accessibility settings.",
 					"Administrators can generate single-use creator invitations, copy a batch of keys, and filter keys by owner or redemption status.",

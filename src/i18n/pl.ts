@@ -1573,7 +1573,7 @@ const pl = {
 			v0_9_0: {
 				Added: [
 					"Twórcy mogą użyć przycisku **+** na pływającym pasku, aby utworzyć post lub folder. Po zakończeniu wracasz na poprzednią stronę.",
-					"Niższa okładka folderu nadal sięga obu krawędzi i zostawia na zakładce miejsce na ikonę. Jedną z pięciu ikon wybierzesz przy tworzeniu folderu lub później w menu **… → Edytuj folder**. Wybór zapisuje się w tej przeglądarce.",
+					"Wybierz ikony dla folderów w portfolio, żeby łatwiej je rozpoznać. Twój wybór zapisuje się w tej przeglądarce.",
 					"W menu języków z wyszukiwarką możesz wybrać polski, angielski amerykański (US) lub angielski brytyjski (GB). Emoji i flagi pochodzą z zestawu Twemoji.",
 					"Opcjonalny pasek do czytania podąża za wskaźnikiem lub elementem wybranym z klawiatury. Jego wysokość możesz zmienić w ustawieniach dostępności.",
 					"Administratorzy mogą generować jednorazowe zaproszenia dla twórców, kopiować klucze grupowo i filtrować je według właściciela lub stanu wykorzystania.",
