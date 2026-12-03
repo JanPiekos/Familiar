@@ -165,6 +165,8 @@ describe("mobile account dock", () => {
 
 	it.each([
 		["Strona główna", "/pl"],
+		["Plan rozwoju", "/pl/roadmap"],
+		["Historia zmian", "/pl/release-notes"],
 		["Zapytania", "/pl/my-requests"],
 		["Oferty", "/pl/dashboard/services"],
 		["Formularze", "/pl/dashboard/forms_templates"],

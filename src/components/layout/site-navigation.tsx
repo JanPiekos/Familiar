@@ -1,4 +1,7 @@
 import { Link, useLocation } from "@tanstack/react-router";
+import { IconFileText as FilledIconFileText } from "@central-icons-react/round-filled-radius-3-stroke-2/IconFileText";
+import { IconMap as FilledIconMap } from "@central-icons-react/round-filled-radius-3-stroke-2/IconMap";
+import { IconMap } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconMap";
 import { IconChecklist } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconChecklist";
 import { IconFileText } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconFileText";
 import { IconHome as FilledIconHome } from "@central-icons-react/round-filled-radius-3-stroke-2/IconHome";
@@ -37,6 +40,24 @@ export function SiteNavigationLinks({
 				<FilledIconHome aria-hidden="true" />
 			) : (
 				<IconHome aria-hidden="true" />
+			),
+		},
+		{
+			path: "/roadmap",
+			label: t("footer.links.roadmap"),
+			icon: isActive("/roadmap") ? (
+				<FilledIconMap aria-hidden="true" />
+			) : (
+				<IconMap aria-hidden="true" />
+			),
+		},
+		{
+			path: "/release-notes",
+			label: t("footer.links.release-notes"),
+			icon: isActive("/release-notes") ? (
+				<FilledIconFileText aria-hidden="true" />
+			) : (
+				<IconFileText aria-hidden="true" />
 			),
 		},
 	];
@@ -83,6 +104,7 @@ export function SiteNavigationLinks({
 			>
 				<Link
 					to={localizePath(item.path, i18n.language)}
+					activeOptions={{ exact: item.path === "/" }}
 					preload={false}
 					aria-current={isActive(item.path) ? "page" : undefined}
 					onClick={onNavigate}
