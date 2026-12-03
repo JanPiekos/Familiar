@@ -1,5 +1,6 @@
 import { IconHeart } from "@central-icons-react/round-filled-radius-3-stroke-2/IconHeart";
 import { IconArrowUpRight } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconArrowUpRight";
+import { IconHomeCircle } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconHomeCircle";
 import { Link } from "@tanstack/react-router";
 import { Trans, useTranslation } from "react-i18next";
 import { SolidLogo } from "@/components/icons/assets/logo/logo";
@@ -38,11 +39,18 @@ export default function Footer() {
 								"flex w-fit items-center gap-2.5 text-foreground",
 							)}
 						>
-							<SolidLogo
-								size={56}
-								className="h-12 w-9 sm:h-14 sm:w-10"
-								aria-hidden="true"
-							/>
+							<span className="relative shrink-0 pr-2">
+								<SolidLogo
+									size={56}
+									className="h-12 w-9 sm:h-14 sm:w-10"
+									aria-hidden="true"
+								/>
+								<IconHomeCircle
+									size={18}
+									aria-hidden="true"
+									className="absolute right-0 bottom-0 rounded-full bg-surface-1 text-muted-foreground"
+								/>
+							</span>
 							<span className="text-xl font-bold leading-none tracking-tight sm:text-2xl">
 								{t("meta.app_name")}
 							</span>
