@@ -21,6 +21,7 @@ import { I18nextProvider } from "react-i18next";
 import type { ReactNode } from "react";
 import en from "@/i18n/en";
 import pl from "@/i18n/pl";
+import { getUserAccentStylesFromHex } from "@/lib/colors";
 
 const state = vi.hoisted(() => ({ rename: vi.fn(), remove: vi.fn() }));
 vi.mock("@/hooks/portfolio/use-portfolio", async () => {
@@ -209,24 +210,41 @@ describe("folder card management", () => {
 		const key = "familiar:folder-icon:folder-2";
 		window.localStorage.setItem(key, "star");
 		await app();
+		const card = screen.getByRole("group", { name: "Sketches" });
 		const editColor = async () => {
 			fireEvent.click(within(await menu()).getByRole("menuitem", { name: "Edit folder" }));
 			const dialog = await screen.findByRole("dialog", { name: "Edit folder" });
 			fireEvent.click(within(dialog).getByRole("button", { name: /^Folder color,/ }));
-			return screen.findByRole("slider");
+			return { dialog, slider: await screen.findByRole("slider") };
 		};
-		let slider = await editColor();
-		fireEvent.change(slider, { target: { value: "210" } });
+		const { dialog, slider } = await editColor();
+		const previewIcon = dialog.querySelector('[data-folder-icon="star"]')!;
+		const savedIcon = card.querySelector('[data-folder-icon="star"]')!;
+		const initialInk = getComputedStyle(savedIcon).color;
+		let lastInk = initialInk;
+		for (const hue of ["12", "210"]) {
+			fireEvent.change(slider, { target: { value: hue } });
+			const hex = within(dialog).getByText(/^#[\da-f]{6}$/i).textContent!;
+			const { avatarForegroundStyle } = getUserAccentStylesFromHex(hex);
+			const swatch = document.createElement("span");
+			swatch.style.color = String(avatarForegroundStyle.color);
+			expect(getComputedStyle(previewIcon).color).toBe(swatch.style.color);
+			expect(getComputedStyle(previewIcon).color).not.toBe(lastInk);
+			expect(getComputedStyle(savedIcon).color).toBe(initialInk);
+			lastInk = swatch.style.color;
+		}
 		expect(window.localStorage.getItem(key)).toBe("star");
 		fireEvent.keyDown(slider, { key: "Escape" });
 		fireEvent.click(await screen.findByRole("button", { name: "Save changes" }));
 		await waitFor(() => expect(window.localStorage.getItem(key)).toMatch(/^star:#[\da-f]{6}$/i));
-		slider = await editColor();
-		expect(Number((slider as HTMLInputElement).value)).toBeCloseTo(210, 0);
+		expect(getComputedStyle(savedIcon).color).toBe(lastInk);
+		const reopened = await editColor();
+		expect(Number((reopened.slider as HTMLInputElement).value)).toBeCloseTo(210, 0);
 		fireEvent.click(screen.getByRole("button", { name: "Use default color" }));
-		fireEvent.keyDown(slider, { key: "Escape" });
+		fireEvent.keyDown(reopened.slider, { key: "Escape" });
 		fireEvent.click(await screen.findByRole("button", { name: "Save changes" }));
 		await waitFor(() => expect(window.localStorage.getItem(key)).toBe("star"));
+		expect(getComputedStyle(savedIcon).color).toBe(initialInk);
 		expect(state.rename).not.toHaveBeenCalled();
 	});
 

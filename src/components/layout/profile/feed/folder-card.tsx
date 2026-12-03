@@ -53,7 +53,7 @@ export function FolderCard({
 					showHideButton={false}
 					className="pointer-events-none size-full"
 				>
-					{coverSrc ? (
+					{coverSrc && (
 						<img
 							src={coverSrc}
 							alt=""
@@ -62,8 +62,6 @@ export function FolderCard({
 							draggable={false}
 							className="size-full object-cover"
 						/>
-					) : (
-						<div className="size-full bg-linear-to-br from-background/70 to-transparent" />
 					)}
 				</ContentWarningOverlay>
 				{typeof itemCount === "number" ? (

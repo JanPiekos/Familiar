@@ -1,5 +1,5 @@
 import { IconChevronBottom } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconChevronBottom";
-import { useId } from "react";
+import { useId, useMemo } from "react";
 import {
 	ColorThumb,
 	ColorWheel,
@@ -13,7 +13,7 @@ import {
 	PopoverContent,
 	PopoverTrigger,
 } from "@/components/ui/popover";
-import { getReadableTextColor } from "@/lib/colors";
+import { getUserAccentStylesFromHex } from "@/lib/colors";
 import {
 	folderIcons,
 	type FolderAppearance,
@@ -37,6 +37,10 @@ export function FolderIconPicker({
 	const colorLabel = t("components.portfolio.folder.icon.color");
 	const defaultLabel = t("components.portfolio.folder.icon.default_color");
 	const SelectedIcon = folderIcons[value.icon];
+	const { avatarBgStyle, avatarForegroundStyle } = useMemo(
+		() => getUserAccentStylesFromHex(value.color),
+		[value.color],
+	);
 
 	return (
 		<FieldSet disabled={disabled} aria-describedby={hintId} className="gap-2">
@@ -114,15 +118,8 @@ export function FolderIconPicker({
 							<ColorWheelTrack />
 							<span
 								aria-hidden="true"
-								className="pointer-events-none absolute inset-0 m-auto grid size-12 place-items-center rounded-full bg-input text-foreground"
-								style={
-									value.color
-										? {
-												backgroundColor: value.color,
-												color: getReadableTextColor(value.color),
-											}
-										: undefined
-								}
+								className="pointer-events-none absolute inset-0 m-auto grid size-12 place-items-center rounded-full"
+								style={{ ...avatarBgStyle, ...avatarForegroundStyle }}
 							>
 								<SelectedIcon className="size-6" />
 							</span>
