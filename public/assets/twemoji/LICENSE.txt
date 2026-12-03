@@ -1,7 +1,7 @@
 Twemoji artwork by Twitter and the Twemoji contributors.
 https://github.com/jdecked/twemoji
 Licensed under CC BY 4.0: https://creativecommons.org/licenses/by/4.0/
-The US and Polish SVGs come from Twemoji v17.0.2, with no artwork changes.
+The US, UK and Polish SVGs come from Twemoji v17.0.2, with no artwork changes.
 The unmodified WOFF2 comes from @sableclient/twemoji-font 1.1.1, a font adaptation of Twemoji.
 https://github.com/SableClient/twemoji-font
 

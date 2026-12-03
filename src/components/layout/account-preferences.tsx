@@ -16,7 +16,7 @@ import {
 import { LanguageFlag } from "@/components/ui/language-flag";
 import { MENU_ITEM_LAYOUT_CLASS_NAME } from "@/components/ui/menu-styles";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
-import { languages } from "@/lib/i18n";
+import { getLanguageSearchKeywords, languages } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import { useTheme } from "@/providers/theme";
 import { useLanguageSelection } from "./select/language";
@@ -57,7 +57,7 @@ function usePreferences(onLanguageChange?: () => void) {
 }
 
 type Preference = ReturnType<typeof usePreferences>[number];
-type PreferenceOption = { label: string; flag?: string };
+type PreferenceOption = { value: string; label: string; flag?: string };
 
 function OptionLabel({
 	option,
@@ -89,7 +89,11 @@ function useLanguageSearch(preference: Preference) {
 		preference.id === "language"
 			? preference.options.filter((option) =>
 					normalize(
-						`${option.label} ${option.value} ${names.of(option.value) ?? ""}`,
+						[
+							option.label,
+							...getLanguageSearchKeywords(option.value),
+							names.of(option.value),
+						].join(" "),
 					).includes(normalize(query.trim())),
 				)
 			: preference.options;
@@ -123,9 +127,9 @@ function PreferenceMenu({ preference }: { preference: Preference }) {
 		>
 			<DropdownMenuSubTrigger className="[&>svg:last-child]:ml-0">
 				<preference.icon />
-				<span className="min-w-0 flex-1 truncate">{preference.label}</span>
+				<span className="shrink-0">{preference.label}</span>
 				<OptionLabel
-					className="shrink-0 text-xs leading-4 text-muted-foreground"
+					className="ml-auto text-xs leading-4 text-muted-foreground"
 					option={preference.options.find(
 						(option) => option.value === preference.value,
 					)}
@@ -240,9 +244,9 @@ export function AccountPreferenceControls({
 						)}
 					>
 						<preference.icon className="size-4 text-muted-foreground" />
-						<span className="min-w-0 flex-1 truncate">{preference.label}</span>
+						<span className="shrink-0">{preference.label}</span>
 						<OptionLabel
-							className="shrink-0 text-xs leading-4 text-muted-foreground"
+							className="ml-auto text-xs leading-4 text-muted-foreground"
 							option={preference.options.find(
 								(option) => option.value === preference.value,
 							)}

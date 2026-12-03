@@ -4,7 +4,6 @@ import { AccessibilitySettings } from "./accessibility-settings";
 import { PasswordUpdateForm } from "@/components/layout/auth/form/password";
 
 import { useForm } from "@tanstack/react-form";
-import { useRouter } from "@tanstack/react-router";
 import type { TFunction } from "i18next";
 import { IconBell } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconBell";
 import { IconChainLink2 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconChainLink2";
@@ -35,6 +34,7 @@ import { useProfileBadges } from "@/hooks/user/use-profile-badges";
 import { useUpdateProfile } from "@/hooks/user/use-update-profile";
 import type { ProfileEditorValues } from "@/components/layout/profile/profile-editor";
 import { SettingsProfileEditor } from "@/components/layout/profile/settings-profile-editor";
+import { useLanguageSelection } from "@/components/layout/select/language";
 import { Button } from "@/components/ui/button";
 import {
 	Command,
@@ -90,12 +90,7 @@ import {
 	SidebarProvider,
 } from "@/components/ui/sidebar";
 import { Switch } from "@/components/ui/switch";
-import {
-	languages,
-	localizePath,
-	stripLocaleFromPathname,
-	syncLanguage,
-} from "@/lib/i18n";
+import { getLanguageSearchKeywords, languages } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/providers/auth";
 import { useTheme } from "@/providers/theme";
@@ -1165,11 +1160,10 @@ function LanguageSettings({
 }
 
 function SettingsLanguageSelect() {
-	const { t, i18n } = useTranslation();
-	const router = useRouter();
+	const { t } = useTranslation();
 	const [open, setOpen] = useState(false);
-	const selectedLanguage = languages.find((language) =>
-		i18n.language.startsWith(language.value),
+	const { selectedLanguage, handleLanguageChange } = useLanguageSelection(() =>
+		setOpen(false),
 	);
 
 	return (
@@ -1181,6 +1175,7 @@ function SettingsLanguageSelect() {
 					variant="secondary"
 					size="responsive-xl"
 					aria-expanded={open}
+					aria-label={selectedLanguage?.label}
 				>
 					{selectedLanguage ? (
 						<>
@@ -1213,16 +1208,9 @@ function SettingsLanguageSelect() {
 								<CommandItem
 									key={language.value}
 									value={language.label}
-									onSelect={async () => {
-										await syncLanguage(language.value);
-										const nextPathname = localizePath(
-											stripLocaleFromPathname(window.location.pathname),
-											language.value,
-										);
-										setOpen(false);
-										router.history.push(
-											`${nextPathname}${window.location.search}${window.location.hash}`,
-										);
+									keywords={getLanguageSearchKeywords(language.value)}
+									onSelect={() => {
+										void handleLanguageChange(language.value);
 									}}
 								>
 									<LanguageFlag flag={language.flag} />
@@ -1230,7 +1218,7 @@ function SettingsLanguageSelect() {
 									<IconCheckmark1
 										className={cn(
 											"ml-auto",
-											i18n.language.startsWith(language.value)
+											selectedLanguage?.value === language.value
 												? "opacity-100"
 												: "opacity-0",
 										)}

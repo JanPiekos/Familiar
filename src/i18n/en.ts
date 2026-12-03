@@ -726,7 +726,7 @@ const en = {
 	},
 	meta: {
 		app_name: "Familiar",
-		label: "English",
+		label: "English (US)",
 		flag: "🇺🇸",
 		currency: {
 			value: "USD",
@@ -810,7 +810,7 @@ const en = {
 			privacy: "Privacy Policy",
 		},
 		register: {
-			cta: "Sign in",
+			cta: "Sign up",
 			title: "Create an account",
 			description: "Enter your details below to create your account",
 			already_have_account: "Already have an account?",

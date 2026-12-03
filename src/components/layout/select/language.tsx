@@ -19,8 +19,10 @@ import {
 	PopoverTrigger,
 } from "@/components/ui/popover";
 import {
+	getLanguageSearchKeywords,
 	languages,
 	localizePath,
+	resolveLocale,
 	stripLocaleFromPathname,
 	syncLanguage,
 } from "@/lib/i18n";
@@ -30,12 +32,12 @@ export function useLanguageSelection(onSelected?: () => void) {
 	const { i18n } = useTranslation();
 	const router = useRouter();
 
-	const selectedLanguage = languages.find((language) =>
-		i18n.language.startsWith(language.value),
+	const selectedLanguage = languages.find(
+		(language) => language.value === resolveLocale(i18n.language),
 	);
 
 	async function handleLanguageChange(languageValue: string) {
-		if (i18n.language.startsWith(languageValue)) {
+		if (selectedLanguage?.value === languageValue) {
 			onSelected?.();
 			return;
 		}
@@ -109,6 +111,7 @@ export default function LanguageSelect() {
 								<CommandItem
 									key={language.value}
 									value={language.label}
+									keywords={getLanguageSearchKeywords(language.value)}
 									onSelect={() => {
 										void handleLanguageChange(language.value);
 									}}
