@@ -248,6 +248,9 @@ describe("mobile account dock", () => {
 		expect(
 			within(navigation).queryByRole("link", { name: "Dashboard" }),
 		).toBeNull();
+		expect(
+			screen.queryByRole("button", { name: "Add to portfolio" }),
+		).toBeNull();
 	});
 
 	it.each([false, true])(
@@ -258,6 +261,9 @@ describe("mobile account dock", () => {
 			const { navigation } = await renderNavigation();
 			expect(
 				within(navigation).queryByRole("link", { name: "Wiadomości" }),
+			).toBeNull();
+			expect(
+				screen.queryByRole("button", { name: "Dodaj do portfolio" }),
 			).toBeNull();
 			expect(
 				within(navigation)
