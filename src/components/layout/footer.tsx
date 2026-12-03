@@ -38,12 +38,16 @@ export default function Footer() {
 								"flex w-fit items-center gap-2.5 text-foreground",
 							)}
 						>
-							<SolidLogo size={36} className="h-9 w-7" aria-hidden="true" />
-							<span className="text-[1.875rem] font-bold leading-none tracking-tight">
+							<SolidLogo
+								size={56}
+								className="h-12 w-9 sm:h-14 sm:w-10"
+								aria-hidden="true"
+							/>
+							<span className="text-xl font-bold leading-none tracking-tight sm:text-2xl">
 								{t("meta.app_name")}
 							</span>
 						</Link>
-						<div className="mt-4 space-y-0.5 text-sm leading-6 text-foreground/75">
+						<div className="mt-3 space-y-0.5 text-[0.8125rem] leading-5 text-foreground/75">
 							<p>
 								<Trans
 									i18nKey="footer.credits.made_by"
@@ -68,7 +72,7 @@ export default function Footer() {
 										designer: (
 											<Link
 												to="/{-$locale}/user/$username"
-												params={{ locale, username: "kiro" }}
+												params={{ locale, username: "ki" }}
 												className={cn(
 													focusRing,
 													"font-semibold text-foreground underline decoration-foreground/30 underline-offset-4 hover:decoration-current",
