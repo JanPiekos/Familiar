@@ -1,5 +1,5 @@
 import { IconAddImage } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconAddImage";
-import { IconCrossLarge } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconCrossLarge";
+import { IconCrossMedium } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconCrossMedium";
 import { IconFolderAddRight } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconFolderAddRight";
 import { IconPlusLarge } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconPlusLarge";
 import { useLocation, useNavigate, useParams } from "@tanstack/react-router";
@@ -206,7 +206,7 @@ export function PortfolioCreationMenu() {
 								className="absolute inset-0 size-full active:translate-y-0!"
 								aria-label={t("ui.close", "Close")}
 							>
-								<IconCrossLarge aria-hidden="true" className="size-5" />
+								<IconCrossMedium aria-hidden="true" className="size-5" />
 							</Button>
 						</Dialog.Close>
 						<div
