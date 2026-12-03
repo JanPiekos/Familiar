@@ -16,7 +16,7 @@ const focusRing =
 	"rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring";
 const navLink = cn(
 	focusRing,
-	"inline-flex min-h-9 items-center gap-1.5 text-sm text-foreground/75 transition-colors hover:text-foreground hover:underline underline-offset-4",
+	"flex w-fit min-h-10 items-center gap-1.5 text-sm text-foreground/75 underline-offset-4 transition-colors hover:text-foreground hover:underline sm:min-h-8",
 );
 
 export default function Footer() {
@@ -27,7 +27,7 @@ export default function Footer() {
 	return (
 		<Elevated asChild shadowLevel={0}>
 			<footer className="mx-4 mt-4 mb-5 rounded-3xl px-5 sm:px-8 lg:mt-6 lg:px-10">
-				<div className="grid grid-cols-2 gap-x-4 gap-y-7 py-7 sm:grid-cols-[minmax(0,1fr)_auto_auto] sm:gap-10 sm:py-9 lg:gap-20">
+				<div className="grid grid-cols-2 gap-x-4 gap-y-7 py-7 sm:grid-cols-[2fr_1fr_1fr] sm:gap-8 sm:py-9 lg:gap-12">
 					<div className="col-span-2 sm:col-span-1">
 						<Link
 							to="/{-$locale}"
@@ -35,7 +35,7 @@ export default function Footer() {
 							aria-label={`${t("meta.app_name")} · ${t("footer.links.home")}`}
 							className={cn(
 								focusRing,
-								"inline-flex items-center gap-2.5 text-foreground",
+								"flex w-fit items-center gap-2.5 text-foreground",
 							)}
 						>
 							<SolidLogo size={36} className="h-9 w-7" aria-hidden="true" />
