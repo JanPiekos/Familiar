@@ -3,7 +3,9 @@ import { IconHeart } from "@central-icons-react/round-outlined-radius-3-stroke-2
 import { IconImages1 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconImages1";
 import { IconPaintBrush } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconPaintBrush";
 import { IconStar } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconStar";
-import { useSyncExternalStore } from "react";
+import { useMemo, useSyncExternalStore } from "react";
+
+import { isHexColor } from "@/lib/colors";
 
 export const folderIcons = {
 	folder: IconFolder1,
@@ -14,28 +16,23 @@ export const folderIcons = {
 };
 export type FolderIconId = keyof typeof folderIcons;
 
+export type FolderAppearance = { icon: FolderIconId; color: string | null };
+export const defaultFolderAppearance: FolderAppearance = {
+	icon: "folder",
+	color: null,
+};
+
 const changeEvent = "familiar:folder-icon-changed";
-const sessionIcons = new Map<string, FolderIconId>();
+const sessionChoices = new Map<string, string>();
 
-function storageKey(folderId: string) {
-	return `familiar:folder-icon:${folderId}`;
-}
-
-function defaultIcon(): FolderIconId {
-	return "folder";
-}
-
-function readFolderIcon(folderId: string): FolderIconId {
-	const sessionIcon = sessionIcons.get(folderId);
-	if (sessionIcon) return sessionIcon;
+function readChoice(key: string) {
+	const sessionChoice = sessionChoices.get(key);
+	if (sessionChoice) return sessionChoice;
 	try {
-		const value = window.localStorage.getItem(storageKey(folderId));
-		if (value && Object.hasOwn(folderIcons, value))
-			return value as FolderIconId;
+		return window.localStorage.getItem(key) ?? "folder";
 	} catch {
-		// Browser storage can be unavailable in private browsing.
+		return "folder";
 	}
-	return defaultIcon();
 }
 
 function subscribe(notify: () => void) {
@@ -47,22 +44,38 @@ function subscribe(notify: () => void) {
 	};
 }
 
-export function useFolderIcon(folderId: string) {
-	return useSyncExternalStore(
+export function useFolderAppearance(folderId: string): FolderAppearance {
+	const key = `familiar:folder-icon:${folderId}`;
+	const choice = useSyncExternalStore(
 		subscribe,
-		() => readFolderIcon(folderId),
-		defaultIcon,
+		() => readChoice(key),
+		() => "folder",
 	);
+	return useMemo(() => {
+		// Earlier versions stored just the icon name.
+		const [icon, color] = choice.split(":");
+		return {
+			icon:
+				icon && Object.hasOwn(folderIcons, icon)
+					? (icon as FolderIconId)
+					: "folder",
+			color: color && isHexColor(color) ? color : null,
+		};
+	}, [choice]);
 }
 
-export function saveFolderIcon(folderId: string, icon: FolderIconId) {
-	const key = storageKey(folderId);
+export function saveFolderAppearance(
+	folderId: string,
+	{ icon, color }: FolderAppearance,
+) {
+	const key = `familiar:folder-icon:${folderId}`;
+	const choice = color ? `${icon}:${color}` : icon;
 	try {
-		if (icon === "folder") window.localStorage.removeItem(key);
-		else window.localStorage.setItem(key, icon);
-		sessionIcons.delete(folderId);
+		if (choice === "folder") window.localStorage.removeItem(key);
+		else window.localStorage.setItem(key, choice);
+		sessionChoices.delete(key);
 	} catch {
-		sessionIcons.set(folderId, icon);
+		sessionChoices.set(key, choice);
 	}
 	window.dispatchEvent(new Event(changeEvent));
 }

@@ -1029,7 +1029,10 @@ const en = {
 				back: "Back to portfolio",
 				icon: {
 					label: "Folder icon",
-					hint: "Your icon choice is saved in this browser.",
+					hint: "Your icon and color are saved in this browser.",
+					color: "Folder color",
+					default_color: "Default",
+					reset_color: "Use default color",
 					options: {
 						folder: "Folder",
 						brush: "Paintbrush",
@@ -1041,7 +1044,7 @@ const en = {
 				manage: {
 					options: "Manage folder: {{name}}",
 					edit: "Edit folder",
-					description: "Change the name, description, or icon.",
+					description: "Change the folder name, description, icon, or color.",
 					save_error: "The folder could not be saved.",
 					delete: "Delete folder",
 				},

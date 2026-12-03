@@ -33,9 +33,10 @@ import {
 } from "@/components/ui/input-group";
 import { Spinner } from "@/components/ui/spinner";
 import {
-	type FolderIconId,
-	saveFolderIcon,
-	useFolderIcon,
+	defaultFolderAppearance,
+	type FolderAppearance,
+	saveFolderAppearance,
+	useFolderAppearance,
 } from "@/lib/folder-icons";
 import { FolderIconPicker } from "./folder-icon-picker";
 
@@ -63,7 +64,7 @@ export function CreateCatalogModal({
 
 	const [name, setName] = useState("");
 	const [description, setDescription] = useState("");
-	const [icon, setIcon] = useState<FolderIconId>("folder");
+	const [appearance, setAppearance] = useState(defaultFolderAppearance);
 	const [submitted, setSubmitted] = useState(false);
 	const [submitError, setSubmitError] = useState<string | null>(null);
 
@@ -75,7 +76,7 @@ export function CreateCatalogModal({
 		if (!open) {
 			setName("");
 			setDescription("");
-			setIcon("folder");
+			setAppearance(defaultFolderAppearance);
 			setSubmitted(false);
 			setSubmitError(null);
 		}
@@ -100,7 +101,7 @@ export function CreateCatalogModal({
 				name: trimmedName,
 				description: description.trim() || undefined,
 			});
-			if (icon !== "folder") saveFolderIcon(folder.id, icon);
+			saveFolderAppearance(folder.id, appearance);
 
 			onOpenChange(false);
 		} catch (error) {
@@ -120,7 +121,11 @@ export function CreateCatalogModal({
 			title={t("ui.create_folder", "Create folder")}
 			isBusy={isCreating}
 			mediaContent={
-				<CatalogPreview name={name} description={description} icon={icon} />
+				<CatalogPreview
+					name={name}
+					description={description}
+					appearance={appearance}
+				/>
 			}
 			description={t(
 				"ui.group_related_portfolio_posts_into_one_catalog",
@@ -193,8 +198,8 @@ export function CreateCatalogModal({
 							</FieldDescription>
 						</Field>
 						<FolderIconPicker
-							value={icon}
-							onChange={setIcon}
+							value={appearance}
+							onChange={setAppearance}
 							disabled={isCreating}
 						/>
 					</FieldGroup>
@@ -280,9 +285,9 @@ export function RenameCatalogModal({
 	const [name, setName] = useState(catalog.name);
 
 	const [description, setDescription] = useState(catalog.description || "");
-	const savedIcon = useFolderIcon(catalog.id);
-	const [draftIcon, setDraftIcon] = useState<FolderIconId | null>(null);
-	const icon = draftIcon ?? savedIcon;
+	const savedAppearance = useFolderAppearance(catalog.id);
+	const [draft, setDraft] = useState<FolderAppearance | null>(null);
+	const appearance = draft ?? savedAppearance;
 
 	const [submitted, setSubmitted] = useState(false);
 
@@ -300,7 +305,7 @@ export function RenameCatalogModal({
 
 		setName(catalog.name);
 		setDescription(catalog.description || "");
-		setDraftIcon(null);
+		setDraft(null);
 		setSubmitted(false);
 		setSubmitError(null);
 	}, [open, catalog.id, catalog.name, catalog.description]);
@@ -329,7 +334,7 @@ export function RenameCatalogModal({
 					description: description.trim(),
 				});
 			}
-			if (icon !== savedIcon) saveFolderIcon(catalog.id, icon);
+			if (draft) saveFolderAppearance(catalog.id, draft);
 
 			onOpenChange(false);
 		} catch (error) {
@@ -351,7 +356,7 @@ export function RenameCatalogModal({
 				<CatalogPreview
 					name={name}
 					description={description}
-					icon={icon}
+					appearance={appearance}
 					preview={preview}
 				/>
 			}
@@ -423,8 +428,8 @@ export function RenameCatalogModal({
 							</FieldDescription>
 						</Field>
 						<FolderIconPicker
-							value={icon}
-							onChange={setDraftIcon}
+							value={appearance}
+							onChange={setDraft}
 							disabled={isRenaming}
 						/>
 					</FieldGroup>
@@ -480,14 +485,14 @@ export function RenameCatalogModal({
 interface CatalogPreviewProps {
 	name: string;
 	description: string;
-	icon: FolderIconId;
+	appearance: FolderAppearance;
 	preview?: FolderCoverPreview;
 }
 
 function CatalogPreview({
 	name,
 	description,
-	icon,
+	appearance,
 	preview,
 }: CatalogPreviewProps) {
 	const { t } = useTranslation();
@@ -503,7 +508,7 @@ function CatalogPreview({
 						name.trim() || t("ui.new_portfolio_folder", "New portfolio folder"),
 					description: description.trim() || undefined,
 				}}
-				icon={icon}
+				appearance={appearance}
 				fallbackCoverSrc={preview?.coverSrc}
 				contentWarnings={preview?.contentWarnings ?? []}
 			/>

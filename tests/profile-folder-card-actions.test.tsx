@@ -205,6 +205,31 @@ describe("folder card management", () => {
 		);
 	});
 
+	it("previews a hue, saves it with a legacy icon, and restores the default color", async () => {
+		const key = "familiar:folder-icon:folder-2";
+		window.localStorage.setItem(key, "star");
+		await app();
+		const editColor = async () => {
+			fireEvent.click(within(await menu()).getByRole("menuitem", { name: "Edit folder" }));
+			const dialog = await screen.findByRole("dialog", { name: "Edit folder" });
+			fireEvent.click(within(dialog).getByRole("button", { name: /^Folder color,/ }));
+			return screen.findByRole("slider");
+		};
+		let slider = await editColor();
+		fireEvent.change(slider, { target: { value: "210" } });
+		expect(window.localStorage.getItem(key)).toBe("star");
+		fireEvent.keyDown(slider, { key: "Escape" });
+		fireEvent.click(await screen.findByRole("button", { name: "Save changes" }));
+		await waitFor(() => expect(window.localStorage.getItem(key)).toMatch(/^star:#[\da-f]{6}$/i));
+		slider = await editColor();
+		expect(Number((slider as HTMLInputElement).value)).toBeCloseTo(210, 0);
+		fireEvent.click(screen.getByRole("button", { name: "Use default color" }));
+		fireEvent.keyDown(slider, { key: "Escape" });
+		fireEvent.click(await screen.findByRole("button", { name: "Save changes" }));
+		await waitFor(() => expect(window.localStorage.getItem(key)).toBe("star"));
+		expect(state.rename).not.toHaveBeenCalled();
+	});
+
 	it.each(["en", "pl"])(
 		"confirms deletion of the selected card and supports cancellation in %s",
 		async (locale) => {

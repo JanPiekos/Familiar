@@ -3,8 +3,8 @@ import { ContentWarningOverlay } from "@/components/layout/content-warning-overl
 import { Badge } from "@/components/ui/badge";
 import {
 	folderIcons,
-	type FolderIconId,
-	useFolderIcon,
+	type FolderAppearance,
+	useFolderAppearance,
 } from "@/lib/folder-icons";
 import { cn } from "@/lib/utils";
 import { FolderCardArtwork } from "./folder-artwork";
@@ -16,7 +16,7 @@ export interface FolderCoverPreview {
 
 interface FolderCardProps {
 	folder: CatalogResponse;
-	icon?: FolderIconId;
+	appearance?: FolderAppearance;
 	className?: string;
 	fallbackCoverSrc?: string;
 	itemCount?: number;
@@ -26,7 +26,7 @@ interface FolderCardProps {
 
 export function FolderCard({
 	folder,
-	icon,
+	appearance,
 	className,
 	fallbackCoverSrc,
 	itemCount,
@@ -34,8 +34,8 @@ export function FolderCard({
 }: FolderCardProps) {
 	const { name, description, thumbnail, fullSize } = folder;
 	const coverSrc = fullSize?.path ?? thumbnail?.path ?? fallbackCoverSrc;
-	const savedIcon = useFolderIcon(folder.id);
-	const iconId = icon ?? savedIcon;
+	const savedAppearance = useFolderAppearance(folder.id);
+	const { icon: iconId, color } = appearance ?? savedAppearance;
 	const TabIcon = folderIcons[iconId];
 
 	return (
@@ -43,6 +43,7 @@ export function FolderCard({
 			className={cn("group flex h-full min-w-0 flex-col gap-3", className)}
 		>
 			<FolderCardArtwork
+				color={color}
 				tabIcon={<TabIcon data-folder-icon={iconId} className="size-6" />}
 			>
 				<ContentWarningOverlay

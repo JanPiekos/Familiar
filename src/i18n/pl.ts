@@ -1039,7 +1039,10 @@ const pl = {
 				back: "Powrót do portfolio",
 				icon: {
 					label: "Ikona folderu",
-					hint: "Wybrana ikona zapisuje się w tej przeglądarce.",
+					hint: "Ikona i kolor folderu są zapisywane w tej przeglądarce.",
+					color: "Kolor folderu",
+					default_color: "Domyślny",
+					reset_color: "Przywróć domyślny kolor",
 					options: {
 						folder: "Folder",
 						brush: "Pędzel",
@@ -1051,7 +1054,7 @@ const pl = {
 				manage: {
 					options: "Zarządzaj folderem: {{name}}",
 					edit: "Edytuj folder",
-					description: "Zmień nazwę, opis lub ikonę.",
+					description: "Zmień nazwę, opis, ikonę lub kolor folderu.",
 					save_error: "Nie udało się zapisać folderu.",
 					delete: "Usuń folder",
 				},
