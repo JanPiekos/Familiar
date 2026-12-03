@@ -215,9 +215,9 @@ export const PortfolioFeedItem = memo(function PortfolioFeedItem({
 					<DropdownMenuTrigger asChild>
 						<Button
 							type="button"
-							variant="secondary"
+							variant="on-media"
 							size="icon-xl"
-							className="size-full bg-background/90 text-foreground shadow-sm backdrop-blur-sm"
+							className="size-full"
 							aria-label={t(
 								"components.profile.portfolio.manage.options",
 								"Post options",

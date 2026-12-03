@@ -150,7 +150,7 @@ export function LifelinePhotoCard({
 					// starting on a card scrolls the timeline (the browser claims
 					// the gesture and fires pointercancel); horizontal drags move
 					// the card.
-					"group/photo pointer-events-auto cursor-grab touch-pan-y",
+					"group/photo pointer-events-auto cursor-zoom-in touch-pan-y",
 					active ? "z-50 cursor-grabbing" : "z-20 hover:z-40",
 					lightboxStart && "invisible",
 					className,

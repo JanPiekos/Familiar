@@ -3,7 +3,7 @@ import { IconArrowLeft } from "@central-icons-react/round-outlined-radius-3-stro
 import { IconCheckmark1 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconCheckmark1";
 import { IconChevronLeft } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconChevronLeft";
 import { IconChevronRight } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconChevronRight";
-import { IconCrossLarge } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconCrossLarge";
+import { IconCrossMedium } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconCrossMedium";
 import { IconExclamationTriangle } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconExclamationTriangle";
 import { IconEyeOpen } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconEyeOpen";
 import { IconFileJpg } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconFileJpg";
@@ -941,7 +941,7 @@ export function CommissionForm({
 									aria-label={t("ui.close", "Close")}
 									disabled={isBusy}
 								>
-									<IconCrossLarge />
+									<IconCrossMedium />
 								</Button>
 							</div>
 						</header>

@@ -1,4 +1,5 @@
 import type React from "react";
+import { parseColor } from "react-aria-components/ColorSlider";
 
 export type ShadeKey =
 	| "50"
@@ -628,32 +629,29 @@ export function getSwatchStyles(
 	};
 }
 
-export const getUserAccentStylesFromHex = (
-	hex: string | null | undefined,
-	options: PaletteOptions = {},
-) => {
+export function getUserAccentStylesFromHex(hex: string | null | undefined) {
 	const accentHex = normalizeHex(hex);
+	if (!hex?.trim() || !isHexColor(accentHex)) {
+		return {
+			coverBgStyle: { backgroundColor: "var(--profile-default-cover)" },
+			avatarBgStyle: { backgroundColor: "var(--profile-default-accent)" },
+			avatarForegroundStyle: {
+				color: "color-mix(in srgb, var(--foreground) 70%, var(--profile-default-accent))",
+			},
+		} as const;
+	}
+	const accent = parseColor(accentHex).toFormat("hsl");
+	const hue = accent.getChannelValue("hue");
+	const saturation = accent.getChannelValue("saturation");
+	const displaySaturation = `min(${saturation}%, var(--profile-saturation-limit))`;
+	const tone = (lightnessToken: string) =>
+		`hsl(${hue} ${displaySaturation} var(${lightnessToken}))`;
 	return {
-		coverBgStyle: getStyleFromHexShade(
-			accentHex,
-			"100",
-			"backgroundColor",
-			options,
-		),
-		avatarBgStyle: getStyleFromHexShade(
-			accentHex,
-			"200",
-			"backgroundColor",
-			options,
-		),
-		avatarForegroundStyle: getStyleFromHexShade(
-			accentHex,
-			"950",
-			"color",
-			options,
-		),
+		coverBgStyle: { backgroundColor: tone("--profile-cover-lightness") },
+		avatarBgStyle: { backgroundColor: tone("--profile-accent-lightness") },
+		avatarForegroundStyle: { color: tone("--profile-ink-lightness") },
 	} as const;
-};
+}
 
 // compatibility exports
 export function getStyleFromHex(

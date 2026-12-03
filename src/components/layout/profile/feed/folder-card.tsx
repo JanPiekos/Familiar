@@ -1,12 +1,22 @@
 import type { CatalogResponse } from "@/api/portfolio/catalogs/catalog-types";
-import { IconFolder1 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconFolder1";
 import { ContentWarningOverlay } from "@/components/layout/content-warning-overlay";
 import { Badge } from "@/components/ui/badge";
+import {
+	folderIcons,
+	type FolderAppearance,
+	useFolderAppearance,
+} from "@/lib/folder-icons";
 import { cn } from "@/lib/utils";
 import { FolderCardArtwork } from "./folder-artwork";
 
+export interface FolderCoverPreview {
+	coverSrc?: string;
+	contentWarnings: string[];
+}
+
 interface FolderCardProps {
 	folder: CatalogResponse;
+	appearance?: FolderAppearance;
 	className?: string;
 	fallbackCoverSrc?: string;
 	itemCount?: number;
@@ -16,6 +26,7 @@ interface FolderCardProps {
 
 export function FolderCard({
 	folder,
+	appearance,
 	className,
 	fallbackCoverSrc,
 	itemCount,
@@ -23,12 +34,18 @@ export function FolderCard({
 }: FolderCardProps) {
 	const { name, description, thumbnail, fullSize } = folder;
 	const coverSrc = fullSize?.path ?? thumbnail?.path ?? fallbackCoverSrc;
+	const savedAppearance = useFolderAppearance(folder.id);
+	const { icon: iconId, color } = appearance ?? savedAppearance;
+	const TabIcon = folderIcons[iconId];
 
 	return (
 		<article
 			className={cn("group flex h-full min-w-0 flex-col gap-3", className)}
 		>
-			<FolderCardArtwork>
+			<FolderCardArtwork
+				color={color}
+				tabIcon={<TabIcon data-folder-icon={iconId} className="size-6" />}
+			>
 				<ContentWarningOverlay
 					warnings={contentWarnings}
 					variant="folder"
@@ -36,7 +53,7 @@ export function FolderCard({
 					showHideButton={false}
 					className="pointer-events-none size-full"
 				>
-					{coverSrc ? (
+					{coverSrc && (
 						<img
 							src={coverSrc}
 							alt=""
@@ -45,13 +62,6 @@ export function FolderCard({
 							draggable={false}
 							className="size-full object-cover"
 						/>
-					) : (
-						<div className="flex size-full items-center justify-center bg-linear-to-br from-background/70 to-transparent">
-							<IconFolder1
-								aria-hidden="true"
-								className="size-10 text-muted-foreground/60"
-							/>
-						</div>
 					)}
 				</ContentWarningOverlay>
 				{typeof itemCount === "number" ? (

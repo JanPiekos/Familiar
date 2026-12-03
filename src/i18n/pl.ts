@@ -1037,9 +1037,24 @@ const pl = {
 			},
 			folder: {
 				back: "Powrót do portfolio",
+				icon: {
+					label: "Ikona folderu",
+					hint: "Ikona i kolor folderu są zapisywane w tej przeglądarce.",
+					color: "Kolor folderu",
+					reset_color: "Przywróć domyślny kolor",
+					options: {
+						folder: "Folder",
+						brush: "Pędzel",
+						image: "Obrazy",
+						star: "Gwiazda",
+						heart: "Serce",
+					},
+				},
 				manage: {
 					options: "Zarządzaj folderem: {{name}}",
-					rename: "Zmień nazwę folderu",
+					edit: "Edytuj folder",
+					description: "Zmień nazwę, opis, ikonę lub kolor folderu.",
+					save_error: "Nie udało się zapisać folderu.",
 					delete: "Usuń folder",
 				},
 				delete: {

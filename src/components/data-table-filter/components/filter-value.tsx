@@ -1,4 +1,5 @@
 import { format, isEqual } from "date-fns";
+import { IconCheckmark1 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconCheckmark1";
 import { IconChevronLeft } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconChevronLeft";
 import { IconChevronRight } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconChevronRight";
 import { IconDotGrid1x3Horizontal } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconDotGrid1x3Horizontal";
@@ -16,7 +17,6 @@ import {
 import type { DateRange } from "react-day-picker";
 import { Button } from "src/components/ui/button";
 import { Calendar } from "src/components/ui/calendar";
-import { Checkbox } from "src/components/ui/checkbox";
 import {
 	Command,
 	CommandEmpty,
@@ -451,6 +451,22 @@ interface OptionItemProps {
 	onFolderClick?: (id: string) => void;
 }
 
+export function FilterOptionCheck({ checked }: { checked: boolean }) {
+	return (
+		<span
+			aria-hidden="true"
+			className={cn(
+				"mr-1 grid size-5 shrink-0 place-items-center rounded-md border-2",
+				checked
+					? "border-primary bg-primary text-primary-foreground"
+					: "border-foreground/50 bg-background",
+			)}
+		>
+			{checked && <IconCheckmark1 className="size-3 text-current" />}
+		</span>
+	);
+}
+
 const OptionItem = memo(function OptionItem({
 	option,
 	onToggle,
@@ -460,7 +476,7 @@ const OptionItem = memo(function OptionItem({
 		value,
 		label,
 		icon: Icon,
-		selected,
+		selected = false,
 		count,
 		isFolder,
 		id,
@@ -480,15 +496,11 @@ const OptionItem = memo(function OptionItem({
 		<CommandItem
 			key={value || id}
 			onSelect={handleSelect}
+			aria-checked={isFolder ? undefined : selected}
 			className="group flex items-center justify-between gap-1.5 cursor-pointer"
 		>
 			<div className="flex items-center gap-1.5">
-				{!isFolder && (
-					<Checkbox
-						checked={selected}
-						className="opacity-0 border-primary/12 data-[state=checked]:opacity-100 group-data-[selected=true]:opacity-100 mr-1"
-					/>
-				)}
+				{!isFolder && <FilterOptionCheck checked={selected} />}
 				{Icon &&
 					(isValidElement(Icon) ? (
 						Icon
@@ -695,6 +707,45 @@ export function FloatingBackButton({ onClick, locale }: { onClick: () => void; l
 	);
 }
 
+function FilterOptionSearch({
+	locale,
+	onBack,
+	focusOnMount,
+}: {
+	locale: Locale;
+	onBack?: () => void;
+	focusOnMount: boolean;
+}) {
+	const searchRef = useRef<HTMLInputElement>(null);
+
+	useEffect(() => {
+		if (focusOnMount) searchRef.current?.focus();
+	}, [focusOnMount]);
+
+	return (
+		<CommandInput
+			ref={searchRef}
+			placeholder={t("search", locale)}
+			leading={
+				onBack && (
+					<Button
+						type="button"
+						variant="ghost"
+						size="icon"
+						aria-label={t("back", locale)}
+						onClick={() => {
+							onBack();
+							searchRef.current?.focus();
+						}}
+					>
+						<IconChevronLeft aria-hidden="true" />
+					</Button>
+				)
+			}
+		/>
+	);
+}
+
 export function FilterValueOptionController<TData>({
 	filter,
 	column,
@@ -726,36 +777,21 @@ export function FilterValueOptionController<TData>({
 
 	const mainItems = unselectedOptions.filter((opt) => !opt.parentId);
 	const subItems = unselectedOptions.filter((opt) => opt.parentId);
+	const goBack = activeFolder ? () => setActiveFolder(null) : onBack;
 
 	return (
 		<>
-			{backButtonMode === "floating" && (activeFolder || onBack) && (
-				<FloatingBackButton
-					locale={locale}
-					onClick={() => {
-						if (activeFolder) setActiveFolder(null);
-						else if (onBack) onBack();
-					}}
-				/>
+			{backButtonMode === "floating" && goBack && (
+				<FloatingBackButton locale={locale} onClick={goBack} />
 			)}
 			<Command loop>
-				<CommandInput placeholder={t("search", locale)} />
+				<FilterOptionSearch
+					locale={locale}
+					onBack={backButtonMode === "inside" ? goBack : undefined}
+					focusOnMount={!!onBack}
+				/>
 				<CommandEmpty>{t("noresults", locale)}</CommandEmpty>
 				<CommandList className="max-h-fit">
-					{backButtonMode === "inside" && (activeFolder || onBack) && (
-						<CommandGroup>
-							<CommandItem
-								onSelect={() => {
-									if (activeFolder) setActiveFolder(null);
-									else if (onBack) onBack();
-								}}
-								className="cursor-pointer text-muted-foreground font-medium"
-							>
-								<IconChevronLeft className="size-4 mr-2" />
-								{t("back", locale) || "Back"}
-							</CommandItem>
-						</CommandGroup>
-					)}
 					<CommandGroup className={cn(folders.length === 0 && "hidden")}>
 						{folders.map((folder) => (
 							<OptionItem
@@ -850,36 +886,21 @@ export function FilterValueMultiOptionController<TData>({
 
 	const mainItems = unselectedOptions.filter((opt) => !opt.parentId);
 	const subItems = unselectedOptions.filter((opt) => opt.parentId);
+	const goBack = activeFolder ? () => setActiveFolder(null) : onBack;
 
 	return (
 		<>
-			{backButtonMode === "floating" && (activeFolder || onBack) && (
-				<FloatingBackButton
-					locale={locale}
-					onClick={() => {
-						if (activeFolder) setActiveFolder(null);
-						else if (onBack) onBack();
-					}}
-				/>
+			{backButtonMode === "floating" && goBack && (
+				<FloatingBackButton locale={locale} onClick={goBack} />
 			)}
 			<Command loop>
-				<CommandInput placeholder={t("search", locale)} />
+				<FilterOptionSearch
+					locale={locale}
+					onBack={backButtonMode === "inside" ? goBack : undefined}
+					focusOnMount={!!onBack}
+				/>
 				<CommandEmpty>{t("noresults", locale)}</CommandEmpty>
 				<CommandList className="max-h-[300px]">
-					{backButtonMode === "inside" && (activeFolder || onBack) && (
-						<CommandGroup>
-							<CommandItem
-								onSelect={() => {
-									if (activeFolder) setActiveFolder(null);
-									else if (onBack) onBack();
-								}}
-								className="cursor-pointer text-muted-foreground font-medium"
-							>
-								<IconChevronLeft className="size-4 mr-2" />
-								{t("back", locale) || "Back"}
-							</CommandItem>
-						</CommandGroup>
-					)}
 					<CommandGroup className={cn(folders.length === 0 && "hidden")}>
 						{folders.map((folder) => (
 							<OptionItem

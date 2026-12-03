@@ -480,7 +480,7 @@ export function UserProfileSidebar({
 
 	return (
 		<>
-			<aside className="-mt-12 h-fit flex flex-col gap-3 max-lg:px-4 lg:sticky lg:top-20 lg:-mt-16 lg:pb-10 lg:pl-4">
+			<aside className="pointer-events-none -mt-12 h-fit flex flex-col gap-3 max-lg:px-4 lg:sticky lg:top-20 lg:-mt-16 lg:pb-10 lg:pl-4">
 				<div className="relative z-10 flex flex-row items-start justify-between gap-4 lg:flex-col lg:justify-start">
 					<ImageZoom
 						src={user.avatarPath}
@@ -488,7 +488,7 @@ export function UserProfileSidebar({
 							name: user.displayName || user.username,
 						})}
 						circle
-						className="self-start"
+						className="pointer-events-auto self-start"
 					>
 						<UserAvatar user={user} isHuge hasOutline />
 					</ImageZoom>
@@ -569,7 +569,7 @@ export function UserProfileSidebar({
 					</div> */}
 				</div>
 
-				<div className="flex flex-col gap-4">
+				<div className="pointer-events-auto flex flex-col gap-4">
 					{/* User identity */}
 					<div>
 						<Typography.Heading

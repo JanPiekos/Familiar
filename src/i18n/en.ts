@@ -1027,9 +1027,24 @@ const en = {
 			},
 			folder: {
 				back: "Back to portfolio",
+				icon: {
+					label: "Folder icon",
+					hint: "Your icon and color are saved in this browser.",
+					color: "Folder color",
+					reset_color: "Use default color",
+					options: {
+						folder: "Folder",
+						brush: "Paintbrush",
+						image: "Pictures",
+						star: "Star",
+						heart: "Heart",
+					},
+				},
 				manage: {
 					options: "Manage folder: {{name}}",
-					rename: "Rename folder",
+					edit: "Edit folder",
+					description: "Change the folder name, description, icon, or color.",
+					save_error: "The folder could not be saved.",
 					delete: "Delete folder",
 				},
 				delete: {

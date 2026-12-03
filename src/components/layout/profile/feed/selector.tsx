@@ -56,11 +56,8 @@ export function TabSelector<T extends string>({
 								key={item.id}
 								value={item.id}
 								size={size}
-								className={cn(
-									"gap-2 bg-transparent! data-[state=active]:text-primary",
-									item.disabled &&
-										"pointer-events-none cursor-not-allowed opacity-50",
-								)}
+								disabled={item.disabled}
+								className="gap-2 bg-transparent! data-[state=active]:text-primary"
 							>
 								{IconComponent && <IconComponent className={iconSize} />}
 								{item.label}

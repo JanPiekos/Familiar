@@ -5,6 +5,7 @@ import {
 } from "@/components/layout/profile/portfolio-creation";
 import { getCreationPageOptions } from "@/lib/portfolio-creation";
 import { Link, useLocation, useNavigate } from "@tanstack/react-router";
+import { IconDotGrid1x3HorizontalTight } from "@central-icons-react/round-filled-radius-3-stroke-2/IconDotGrid1x3HorizontalTight";
 import { IconDotGrid1x3Horizontal } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconDotGrid1x3Horizontal";
 import { IconFolder1 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconFolder1";
 import { IconPencil } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconPencil";
@@ -60,8 +61,9 @@ import {
 	useUpdateCatalog,
 } from "@/hooks/portfolio/use-portfolio";
 import { useIsTablet } from "@/hooks/ui/use-mobile";
+import { defaultFolderAppearance, saveFolderAppearance } from "@/lib/folder-icons";
 import { getLocaleParam } from "@/lib/i18n";
-import { FolderCard } from "./folder-card";
+import { FolderCard, type FolderCoverPreview } from "./folder-card";
 import { PortfolioFolderStrip } from "./folder-strip";
 import { PortfolioFolderView } from "./folder-view";
 import { ProfileFeed } from "./profile-feed";
@@ -164,15 +166,10 @@ function matchesMultiOptionFilter(
 	}
 }
 
-interface FolderPreview {
-	coverSrc?: string;
-	contentWarnings: string[];
-}
-
 function getFolderPreview(
 	folder: CatalogResponse,
 	posts: PortfolioPostResponse[],
-): FolderPreview {
+): FolderCoverPreview {
 	const folderCoverPaths = new Set(
 		[folder.fullSize?.path, folder.thumbnail?.path].filter(
 			(path): path is string => Boolean(path),
@@ -362,6 +359,16 @@ export function ProfilePortfolio({
 		propCurrentFolder ??
 		(folderId ? folders.find((folder) => folder.id === folderId) : undefined);
 	const managedFolder = managedCatalog ?? currentFolder;
+	const managedFolderPreview = useMemo(
+		() =>
+			managedFolder
+				? getFolderPreview(
+						managedFolder,
+						postsByCatalogId.get(managedFolder.id) ?? [],
+					)
+				: undefined,
+		[managedFolder, postsByCatalogId],
+	);
 
 	const currentFolderPosts = useMemo(
 		() => (currentFolder ? (postsByCatalogId.get(currentFolder.id) ?? []) : []),
@@ -435,6 +442,7 @@ export function ProfilePortfolio({
 		setDeleteCatalogFailed(false);
 		try {
 			await deleteCatalogMutation.mutateAsync(managedFolder.id);
+			saveFolderAppearance(managedFolder.id, defaultFolderAppearance);
 			if (!pending.active) return;
 			setDeleteCatalogOpen(false);
 		} catch {
@@ -613,11 +621,11 @@ export function ProfilePortfolio({
 				<DropdownMenuTrigger asChild>
 					<Button
 						type="button"
-						variant={onCard ? "outline" : "ghost"}
-						size="icon-xl"
+						variant={onCard ? "on-media" : "ghost"}
+						size={onCard ? "icon-sm" : "icon-xl"}
 						className={
 							onCard
-								? "absolute right-2 top-8 z-20 bg-background text-foreground shadow-sm hover:bg-muted dark:bg-background dark:hover:bg-muted transition-opacity lg:size-9 lg:opacity-0 lg:group-hover/folder:opacity-100 lg:group-focus-within/folder:opacity-100 data-[state=open]:opacity-100 [@media(hover:none)]:opacity-100"
+								? "absolute right-2.5 top-12 z-20 transition-opacity duration-150 ease-out lg:opacity-0 lg:group-hover/folder:opacity-100 lg:group-focus-within/folder:opacity-100 data-[state=open]:opacity-100 [@media(hover:none)]:opacity-100 pointer-coarse:after:absolute pointer-coarse:after:top-1/2 pointer-coarse:after:left-1/2 pointer-coarse:after:size-11 pointer-coarse:after:-translate-x-1/2 pointer-coarse:after:-translate-y-1/2 pointer-coarse:after:rounded-full"
 								: undefined
 						}
 						aria-label={
@@ -630,7 +638,15 @@ export function ProfilePortfolio({
 						onPointerDown={(event) => event.stopPropagation()}
 						onClick={(event) => event.stopPropagation()}
 					>
-						<IconDotGrid1x3Horizontal className="size-5" />
+						{onCard ? (
+							<IconDotGrid1x3HorizontalTight
+								mode="raw"
+								className="size-5"
+								aria-hidden="true"
+							/>
+						) : (
+							<IconDotGrid1x3Horizontal aria-hidden="true" className="size-5" />
+						)}
 					</Button>
 				</DropdownMenuTrigger>
 				<DropdownMenuContent
@@ -648,7 +664,7 @@ export function ProfilePortfolio({
 						}}
 					>
 						<IconPencil />
-						{t("components.portfolio.folder.manage.rename", "Rename folder")}
+						{t("components.portfolio.folder.manage.edit")}
 					</DropdownMenuItem>
 					<DropdownMenuSeparator />
 					<DropdownMenuItem
@@ -674,6 +690,7 @@ export function ProfilePortfolio({
 					open={renameCatalogOpen}
 					onOpenChange={setRenameCatalogOpen}
 					catalog={managedFolder}
+					preview={managedFolderPreview}
 					onRenameCatalog={handleRenameCatalog}
 					isRenaming={updateCatalogMutation.isPending}
 				/>

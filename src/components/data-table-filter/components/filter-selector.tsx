@@ -12,7 +12,6 @@ import React, {
 	useState,
 } from "react";
 import { Button } from "src/components/ui/button";
-import { Checkbox } from "src/components/ui/checkbox";
 import {
 	Command,
 	CommandEmpty,
@@ -37,7 +36,11 @@ import type {
 import { isAnyOf } from "../lib/array";
 import { getColumn } from "../lib/helpers";
 import { type Locale, t } from "../lib/i18n";
-import { FilterValueController, FloatingBackButton } from "./filter-value";
+import {
+	FilterOptionCheck,
+	FilterValueController,
+	FloatingBackButton,
+} from "./filter-value";
 
 interface FilterSelectorProps<TData> {
 	filters: FiltersState;
@@ -75,11 +78,13 @@ function FilterSelectorInner<TData>({
 	const isDateProperty = column?.type === "date";
 
 	useEffect(() => {
-		if (property && inputRef) {
-			inputRef.current?.focus();
+		if (!open) return;
+		if (property) {
 			setValue("");
+		} else {
+			inputRef.current?.focus();
 		}
-	}, [property]);
+	}, [open, property]);
 
 	useEffect(() => {
 		if (open) return;
@@ -319,16 +324,14 @@ function QuickSearchFiltersComponent<TData>({
 									key={v.value}
 									value={v.value}
 									keywords={[v.label, v.value]}
+									aria-checked={checked}
 									onSelect={() => {
 										handleOptionSelect(v.value, !checked);
 									}}
 									className="group"
 								>
 									<div className="flex items-center gap-1.5 group">
-										<Checkbox
-											checked={checked}
-											className="opacity-0 data-[state=checked]:opacity-100 group-data-[selected=true]:opacity-100 dark:border-ring mr-1"
-										/>
+										<FilterOptionCheck checked={checked} />
 										<div className="flex items-center w-4 justify-center">
 											{v.icon &&
 												(isValidElement(v.icon) ? (

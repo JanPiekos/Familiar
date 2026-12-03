@@ -7,7 +7,7 @@ import {
 	useState,
 } from "react";
 import { useTranslation } from "react-i18next";
-import { IconCrossLarge } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconCrossLarge";
+import { IconCrossMedium } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconCrossMedium";
 import { IconDotGrid1x3Horizontal } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconDotGrid1x3Horizontal";
 import { Button } from "@/components/ui/button";
 import {
@@ -165,7 +165,7 @@ export function PostViewerLayout({
 							aria-label={t("ui.close", "Close")}
 							onClick={() => handleOpenChange(false)}
 						>
-							<IconCrossLarge aria-hidden="true" />
+							<IconCrossMedium aria-hidden="true" />
 						</Button>
 					</header>
 					<div className="flex min-h-0 flex-col overflow-y-auto overscroll-contain lg:h-[var(--post-height)] lg:flex-row lg:overflow-hidden">
