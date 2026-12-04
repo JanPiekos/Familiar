@@ -19,7 +19,12 @@ import {
 import { createInstance } from "i18next";
 import { I18nextProvider } from "react-i18next";
 import { ProfileDetailsContent } from "@/components/layout/profile/profile-details";
-import { ProfileLanguagePreview, ProfileLanguageSummary } from "@/components/layout/profile/profile-language-preview";
+import { ProfileMusicPlayer } from "@/components/layout/profile/profile-music-player";
+import {
+	ProfileLanguagePreview,
+	ProfileLanguageSummary,
+	ProfileLocalTimeSummary,
+} from "@/components/layout/profile/profile-language-preview";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogTrigger } from "@/components/ui/dialog";
 import type { TUserProfile } from "@/types/user";
@@ -97,7 +102,55 @@ async function show(user = artist, locale = "en") {
 	fireEvent.click(trigger);
 	return { trigger, dialog: await screen.findByRole("dialog") };
 }
+describe("profile music preview", () => {
+	it("runs a silent timeline, pauses, and restarts at zero after it finishes", async () => {
+		const i18n = await profileI18n("en");
+		vi.useFakeTimers({ toFake: ["setInterval", "clearInterval", "performance"] });
+		try {
+			const { container } = render(<I18nextProvider i18n={i18n}><ProfileMusicPlayer /></I18nextProvider>);
+			expect(container.querySelector("audio, video")).toBeNull();
+			expect(screen.getByText("0:22")).toBeDefined();
+			const play = () => fireEvent.click(screen.getByRole("button", { name: "Play Window Seat animation" }));
+			play();
+			act(() => vi.advanceTimersByTime(1800));
+			fireEvent.click(screen.getByRole("button", { name: "Pause Window Seat animation" }));
+			act(() => vi.advanceTimersByTime(2000));
+			expect(screen.getByRole("slider").getAttribute("aria-valuetext")).toBe("0:01");
+			play();
+			act(() => vi.advanceTimersByTime(22000));
+			expect(screen.getByRole("slider").getAttribute("aria-valuetext")).toBe("0:22");
+			play();
+			expect(screen.getByRole("slider").getAttribute("aria-valuetext")).toBe("0:00");
+		} finally {
+			cleanup();
+			vi.useRealTimers();
+		}
+	});
+});
+
 describe("profile language flags", () => {
+	it("explains the clock on hover and the language icon on keyboard focus", async () => {
+		const i18n = await profileI18n("pl");
+		render(
+			<I18nextProvider i18n={i18n}>
+				<ProfileLocalTimeSummary />
+				<ProfileLanguageSummary />
+			</I18nextProvider>,
+		);
+		const clock = screen.getByRole("figure", { name: "Czas lokalny" });
+		fireEvent.pointerMove(clock, { pointerType: "mouse", clientX: 10, clientY: 10 });
+		const timeTip = await screen.findByRole("tooltip");
+		expect(within(timeTip).getByText("Europe/Warsaw")).toBeDefined();
+		fireEvent.keyDown(clock, { key: "Escape" });
+
+		const icon = screen.getByRole("img", { name: "Znajomość języków" });
+		act(() => icon.focus());
+		const languagesTip = await screen.findByRole("tooltip");
+		expect(within(languagesTip).getByText("polski, angielski i czeski")).toBeDefined();
+		fireEvent.keyDown(icon, { key: "Escape" });
+		expect(screen.queryByRole("tooltip")).toBeNull();
+	});
+
 	it("shows the flag, full language name and level for each code in the profile sidebar", async () => {
 		const i18n = await profileI18n("pl");
 		render(<I18nextProvider i18n={i18n}><ProfileLanguageSummary /></I18nextProvider>);

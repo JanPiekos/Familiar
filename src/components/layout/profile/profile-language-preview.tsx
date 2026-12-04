@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import type { ReactElement } from "react";
 import { useTranslation } from "react-i18next";
 import { IconClock3OClock } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconClock3OClock";
 import { IconTranslate } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconTranslate";
@@ -59,31 +60,27 @@ function useProfileLanguages(languages: readonly ProfileLanguage[]) {
 		}));
 }
 
-function LanguageChip({
-	code,
-	flag,
-	name,
-	level,
-}: ReturnType<typeof useProfileLanguages>[number]) {
+function ProfileInfoTooltip({
+	title,
+	detail,
+	children,
+}: {
+	title: string;
+	detail: string;
+	children: ReactElement;
+}) {
 	return (
 		<Tooltip delayDuration={150}>
 			<TooltipTrigger
 				asChild
+				tabIndex={0}
+				className="inline-flex shrink-0 cursor-default items-center gap-1.5 whitespace-nowrap rounded-xs text-xs font-medium text-muted-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
 				onPointerDown={(event) => {
 					// Touch browsers can synthesize focus after a tap.
 					if (event.pointerType === "touch") event.preventDefault();
 				}}
 			>
-				<span
-					role="img"
-					// biome-ignore lint/a11y/noNoninteractiveTabindex: Focus exposes the proficiency tooltip to keyboard users.
-					tabIndex={0}
-					className="inline-flex cursor-default items-center gap-1.5 rounded-xs text-xs font-medium text-muted-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-					aria-label={`${code}, ${name}, ${level}`}
-				>
-					<LanguageFlag flag={flag} />
-					{code}
-				</span>
+				{children}
 			</TooltipTrigger>
 			<TooltipContent
 				variant="popover"
@@ -91,8 +88,8 @@ function LanguageChip({
 				align="start"
 				collisionPadding={8}
 			>
-				<strong className="block font-semibold">{name}</strong>
-				<span className="block text-xs text-muted-foreground">{level}</span>
+				<strong className="block font-semibold">{title}</strong>
+				<span className="block text-xs text-muted-foreground">{detail}</span>
 			</TooltipContent>
 		</Tooltip>
 	);
@@ -100,17 +97,14 @@ function LanguageChip({
 
 export function ProfileLocalTimeSummary() {
 	const { t, i18n } = useTranslation();
+	const title = t("components.profile.info.local_time");
 	return (
-		<span
-			className="inline-flex items-center gap-1.5 text-xs text-muted-foreground"
-			title={timeZone}
-		>
-			<IconClock3OClock aria-hidden="true" className="size-3.5" />
-			<span className="sr-only">
-				{t("components.profile.info.local_time")}, {timeZone}{" "}
-			</span>
-			<WarsawTime locale={i18n.resolvedLanguage || i18n.language} />
-		</span>
+		<ProfileInfoTooltip title={title} detail={timeZone}>
+			<figure aria-label={title}>
+				<IconClock3OClock aria-hidden="true" className="size-3.5" />
+				<WarsawTime locale={i18n.resolvedLanguage || i18n.language} />
+			</figure>
+		</ProfileInfoTooltip>
 	);
 }
 
@@ -119,23 +113,37 @@ type PreviewLanguagesProps = { languages?: readonly ProfileLanguage[] };
 export function ProfileLanguageSummary({
 	languages = kiLanguages,
 }: PreviewLanguagesProps) {
-	const { t } = useTranslation();
+	const { t, i18n } = useTranslation();
 	const spokenLanguages = useProfileLanguages(languages);
 	const title = t("components.profile.details.languages");
 
 	return (
 		<section
 			aria-label={title}
-			className="flex items-start gap-2 text-muted-foreground"
+			className="flex min-w-0 max-w-full items-center gap-2"
 		>
-			<IconTranslate aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
+			<ProfileInfoTooltip
+				title={title}
+				detail={new Intl.ListFormat(
+					i18n.resolvedLanguage || i18n.language,
+				).format(spokenLanguages.map(({ name }) => name))}
+			>
+				<span role="img" aria-label={title}>
+					<IconTranslate aria-hidden="true" className="size-4" />
+				</span>
+			</ProfileInfoTooltip>
 			<ul
 				aria-label={title}
 				className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1.5"
 			>
-				{spokenLanguages.map((language) => (
-					<li key={language.code}>
-						<LanguageChip {...language} />
+				{spokenLanguages.map(({ code, name, level, flag }) => (
+					<li key={code} className="flex">
+						<ProfileInfoTooltip title={name} detail={level}>
+							<span role="img" aria-label={`${code}, ${name}, ${level}`}>
+								<LanguageFlag flag={flag} />
+								{code}
+							</span>
+						</ProfileInfoTooltip>
 					</li>
 				))}
 			</ul>

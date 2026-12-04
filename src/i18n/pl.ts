@@ -1269,10 +1269,9 @@ const pl = {
 			},
 			music: {
 				title: "Muzyka",
-				play: "Odtwórz {{track}}",
-				pause: "Wstrzymaj {{track}}",
-				seek: "Pozycja odtwarzania",
-				error: "Nie udało się odtworzyć utworu. Spróbuj ponownie.",
+				play: "Odtwórz animację {{track}}",
+				pause: "Wstrzymaj animację {{track}}",
+				seek: "Pozycja animacji",
 			},
 			info: {
 				local_time: "Czas lokalny",

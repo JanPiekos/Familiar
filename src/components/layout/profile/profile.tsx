@@ -718,7 +718,12 @@ export function UserProfileSidebar({
 						)
 					)}
 
-					{showProfilePreview && <ProfileLocalTimeSummary />}
+					{showProfilePreview && (
+						<div className="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-2">
+							<ProfileLocalTimeSummary />
+							<ProfileLanguageSummary />
+						</div>
+					)}
 
 					{/* About dialog */}
 					<Dialog>
@@ -740,12 +745,7 @@ export function UserProfileSidebar({
 
 					{/* Public profile links */}
 					<ProfileSocials socials={user.socials} />
-					{showProfilePreview && (
-						<>
-							<ProfileLanguageSummary />
-							<ProfileMusicPlayer />
-						</>
-					)}
+					{showProfilePreview && <ProfileMusicPlayer />}
 				</div>
 			</aside>
 		</>

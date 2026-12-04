@@ -1259,10 +1259,9 @@ const en = {
 			},
 			music: {
 				title: "Music",
-				play: "Play {{track}}",
-				pause: "Pause {{track}}",
-				seek: "Playback position",
-				error: "Couldn’t play this track. Try again.",
+				play: "Play {{track}} animation",
+				pause: "Pause {{track}} animation",
+				seek: "Animation position",
 			},
 			info: {
 				local_time: "Local time",
