@@ -19,7 +19,7 @@ export function PaymentMethodList({
 			orientation="horizontal"
 			hideScrollBar
 			size={32}
-			className="mt-3 min-w-0 max-w-full overscroll-x-contain data-[left-scroll=false]:data-[right-scroll=false]:mask-none lg:overflow-visible lg:mask-none"
+			className="mt-3 min-w-0 max-w-full overscroll-x-contain data-[left-scroll=false]:data-[right-scroll=false]:mask-none! lg:overflow-visible lg:mask-none!"
 		>
 			<ul className="flex gap-4 lg:grid lg:gap-3">
 				{methods.map(({ label, host }, index) => {
