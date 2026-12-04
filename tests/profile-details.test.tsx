@@ -18,6 +18,7 @@ import {
 import { createInstance } from "i18next";
 import { I18nextProvider } from "react-i18next";
 import { ProfileDetailsContent } from "@/components/layout/profile/profile-details";
+import { ProfileLanguageSummary } from "@/components/layout/profile/profile-language-preview";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogTrigger } from "@/components/ui/dialog";
 import type { TUserProfile } from "@/types/user";
@@ -55,7 +56,7 @@ afterEach(() => {
 	vi.unstubAllGlobals();
 });
 
-async function show(user = artist, locale = "en") {
+async function profileI18n(locale: string) {
 	const i18n = createInstance();
 	await i18n.init({
 		lng: locale,
@@ -63,6 +64,11 @@ async function show(user = artist, locale = "en") {
 		resources: { en: { translation: en }, pl: { translation: pl } },
 		interpolation: { escapeValue: false },
 	});
+	return i18n;
+}
+
+async function show(user = artist, locale = "en") {
+	const i18n = await profileI18n(locale);
 	const root = createRootRoute({ component: Outlet });
 	const route = createRoute({
 		getParentRoute: () => root,
@@ -90,6 +96,27 @@ async function show(user = artist, locale = "en") {
 	fireEvent.click(trigger);
 	return { trigger, dialog: await screen.findByRole("dialog") };
 }
+describe("profile language flags", () => {
+	it("shows the flag, full language name and level for each code in the profile sidebar", async () => {
+		const i18n = await profileI18n("pl");
+		render(<I18nextProvider i18n={i18n}><ProfileLanguageSummary /></I18nextProvider>);
+		const list = screen.getByRole("list", { name: "Znajomość języków" });
+		for (const [code, asset, label] of [
+			["PL", "pl", "polski · Ojczysty"],
+			["EN", "us", "angielski · Biegły"],
+			["CZ", "cz", "czeski · Podstawowy"],
+		]) {
+			const chip = within(list).getByRole("button", { name: `${code}, ${label}` });
+			expect(chip.textContent).toBe(code);
+			expect(chip.querySelector("img")?.getAttribute("src")).toBe(`/assets/twemoji/${asset}.svg`);
+			fireEvent.click(chip);
+			expect((await screen.findByRole("tooltip")).textContent).toBe(label);
+			fireEvent.click(chip);
+			await waitFor(() => expect(screen.queryByRole("tooltip")).toBeNull());
+		}
+	});
+});
+
 describe("About me dialog", () => {
 	it.each([
 		{

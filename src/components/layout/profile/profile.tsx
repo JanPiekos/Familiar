@@ -34,6 +34,7 @@ import { ProfileBio } from "./bio";
 import { ProfileCover, ProfileCoverSkeleton } from "./cover";
 import { PortfolioContentSkeleton } from "@/components/layout/profile/feed/portfolio-skeleton";
 import { ProfileDetailsContent } from "./profile-details";
+import { KI_PROFILE_ID, ProfileLanguageSummary } from "./profile-language-preview";
 import { ProfileSocials } from "./socials";
 
 const CHARACTER_SKELETON_ITEMS = createStaticList("character-skeleton", 10);
@@ -709,6 +710,10 @@ export function UserProfileSidebar({
 								)}
 							</p>
 						)
+					)}
+
+					{!isSuspended && user.userId === KI_PROFILE_ID && (
+						<ProfileLanguageSummary />
 					)}
 
 					{/* About dialog */}
