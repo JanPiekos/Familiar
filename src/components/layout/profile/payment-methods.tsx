@@ -1,3 +1,4 @@
+import { ScrollShadow } from "@heroui/react";
 import { IconWallet1 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconWallet1";
 import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
@@ -14,22 +15,29 @@ export function PaymentMethodList({
 	methods: readonly PaymentMethod[];
 }) {
 	return (
-		<ul className="mt-3 grid gap-3">
-			{methods.map(({ label, host }, index) => {
-				const Icon = getPaymentProviderIcon(host) ?? IconWallet1;
-				return (
-					<li key={index} className="flex min-w-0 items-center gap-3">
-						<span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-surface-3">
-							<Icon aria-hidden="true" className="size-4" />
-						</span>
-						<div className="min-w-0 [overflow-wrap:anywhere]">
-							<p className="text-sm font-medium">{label}</p>
-							<p className="text-xs text-muted-foreground">{host}</p>
-						</div>
-					</li>
-				);
-			})}
-		</ul>
+		<ScrollShadow
+			orientation="horizontal"
+			hideScrollBar
+			size={32}
+			className="mt-3 min-w-0 max-w-full overscroll-x-contain data-[left-scroll=false]:data-[right-scroll=false]:mask-none lg:overflow-visible lg:mask-none"
+		>
+			<ul className="flex gap-4 lg:grid lg:gap-3">
+				{methods.map(({ label, host }, index) => {
+					const Icon = getPaymentProviderIcon(host) ?? IconWallet1;
+					return (
+						<li key={index} className="flex w-max min-w-32 max-w-[85%] shrink-0 items-center gap-3 lg:w-auto lg:min-w-0 lg:max-w-none">
+							<span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-surface-3">
+								<Icon aria-hidden="true" className="size-4" />
+							</span>
+							<div className="min-w-0 [overflow-wrap:anywhere]">
+								<p className="text-sm font-medium">{label}</p>
+								<p className="text-xs text-muted-foreground">{host}</p>
+							</div>
+						</li>
+					);
+				})}
+			</ul>
+		</ScrollShadow>
 	);
 }
 

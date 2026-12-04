@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createInstance } from "i18next";
 import { I18nextProvider } from "react-i18next";
-import { afterEach, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { ProfileSettings } from "@/components/layout/modal/profile/settings/settings-modal";
 import { PaymentMethodList, ProfilePaymentMethods } from "@/components/layout/profile/payment-methods";
 import en from "@/i18n/en";
@@ -16,6 +16,14 @@ import { handlePaymentMethods } from "@/lib/payment-methods.server";
 import { toast } from "sonner";
 
 vi.mock("@/lib/supabase", () => ({ getAccessToken: async () => "test-session" }));
+
+beforeEach(() => {
+	vi.stubGlobal("ResizeObserver", class {
+		observe() {}
+		unobserve() {}
+		disconnect() {}
+	});
+});
 
 afterEach(() => {
 	cleanup();
