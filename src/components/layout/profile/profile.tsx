@@ -118,8 +118,13 @@ export function UserInfoSkeleton({
 						<Skeleton className="size-11 shrink-0 rounded-full lg:size-10" />
 					)}
 				</div>
-				<div className="flex h-6 items-center gap-2">
-					{hasBio && <Skeleton className="h-3 flex-1" />}
+				<div className="flex min-h-6 items-end gap-2 py-1">
+					{hasBio && (
+						<div className="flex flex-1 flex-col gap-2">
+							<Skeleton className="h-3 w-full" />
+							<Skeleton className="h-3 w-4/5" />
+						</div>
+					)}
 					<Skeleton className="h-3 w-16" />
 				</div>
 				{linkCount > 0 && (
@@ -602,7 +607,7 @@ export function UserProfileSidebar({
 					</div>
 
 					<Dialog>
-						<div className="flex min-w-0 items-baseline gap-1.5">
+						<div className="flex min-w-0 items-end gap-1.5">
 							{!isSuspended ? (
 								<ProfileBio user={user} isShort />
 							) : !isMe && (

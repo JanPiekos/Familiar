@@ -28,7 +28,7 @@ export function ProfileBio({
 		<div
 			className={cn(
 				"text-sm whitespace-pre-wrap prose-p:m-0 prose prose-sm dark:prose-invert max-w-none",
-				isShort && "min-w-0 line-clamp-1 [overflow-wrap:anywhere]",
+				isShort && "min-w-0 line-clamp-2 [overflow-wrap:anywhere]",
 				className,
 			)}
 		>
