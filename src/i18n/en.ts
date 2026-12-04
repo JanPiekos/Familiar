@@ -1259,7 +1259,6 @@ const en = {
 			},
 			music: {
 				title: "Music",
-				demo: "Demo track",
 				play: "Play {{track}}",
 				pause: "Pause {{track}}",
 				seek: "Playback position",

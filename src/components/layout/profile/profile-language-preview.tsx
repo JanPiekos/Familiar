@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { IconClock3OClock } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconClock3OClock";
+import { IconTranslate } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconTranslate";
 import { LanguageFlag } from "@/components/ui/language-flag";
 import {
 	Tooltip,
@@ -123,11 +124,14 @@ export function ProfileLanguageSummary({
 	const title = t("components.profile.details.languages");
 
 	return (
-		<section aria-label={title} className="w-full border-t pt-3">
-			<h3 className="text-sm font-semibold">{title}</h3>
+		<section
+			aria-label={title}
+			className="flex items-start gap-2 text-muted-foreground"
+		>
+			<IconTranslate aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
 			<ul
 				aria-label={title}
-				className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1.5"
+				className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1.5"
 			>
 				{spokenLanguages.map((language) => (
 					<li key={language.code}>

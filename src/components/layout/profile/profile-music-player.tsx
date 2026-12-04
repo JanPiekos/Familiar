@@ -1,3 +1,4 @@
+import { IconHeadphones } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconHeadphones";
 import { IconPause } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconPause";
 import { IconPlay } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconPlay";
 import { useEffect, useRef, useState } from "react";
@@ -46,24 +47,16 @@ export function ProfileMusicPlayer() {
 	}
 
 	return (
-		<section aria-label={heading} className="w-full border-t pt-3">
-			<h3 className="mb-2 text-sm font-semibold">{heading}</h3>
+		<section aria-label={heading} className="w-full">
 			<div className="rounded-2xl bg-primary/5 p-3">
 				<div className="flex items-center gap-3">
-					<div
+					<IconHeadphones
 						aria-hidden="true"
-						className="grid size-10 shrink-0 place-items-center rounded-full bg-zinc-900 bg-[repeating-radial-gradient(circle,transparent_0_3px,#ffffff16_3px_4px)] ring-1 ring-black/10 dark:ring-white/15"
-					>
-						<span className="grid size-4 place-items-center rounded-full bg-stone-200">
-							<span className="size-1 rounded-full bg-zinc-900" />
-						</span>
-					</div>
-					<div className="min-w-0 flex-1">
-						<p className="truncate text-sm font-semibold">{trackTitle}</p>
-						<p className="text-xs text-muted-foreground">
-							{t("components.profile.music.demo")}
-						</p>
-					</div>
+						className="size-5 shrink-0 text-muted-foreground"
+					/>
+					<p className="min-w-0 flex-1 truncate text-sm font-semibold">
+						{trackTitle}
+					</p>
 					<Button
 						type="button"
 						size="icon-lg"

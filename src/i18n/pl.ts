@@ -1269,7 +1269,6 @@ const pl = {
 			},
 			music: {
 				title: "Muzyka",
-				demo: "Utwór demonstracyjny",
 				play: "Odtwórz {{track}}",
 				pause: "Wstrzymaj {{track}}",
 				seek: "Pozycja odtwarzania",
