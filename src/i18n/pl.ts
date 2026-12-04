@@ -932,6 +932,7 @@ const pl = {
 			placeholder: "nazwa_uzytkownika",
 		},
 		bio: {
+			format_hint: "Markdown obsługuje **pogrubienie**, *kursywę* i [linki](https://…).",
 			label: "Biografia",
 			placeholder: "Napisz kilka słów o sobie...",
 		},

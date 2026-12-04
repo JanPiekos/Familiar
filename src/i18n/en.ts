@@ -925,6 +925,7 @@ const en = {
 		},
 		bio: {
 			label: "Bio",
+			format_hint: "Use Markdown for **bold**, *italics*, and [links](https://…).",
 			placeholder: "Tell us about yourself...",
 		},
 		socials: {
