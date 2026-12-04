@@ -7,6 +7,7 @@ import {
 	waitFor,
 } from "@testing-library/react";
 import { useState } from "react";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
 vi.mock("react-i18next", async (importOriginal) => ({
 	...(await importOriginal<typeof import("react-i18next")>()),
@@ -75,7 +76,7 @@ function mount(onClose = vi.fn()) {
 			</>
 		);
 	}
-	const view = render(<View />);
+	const view = render(<QueryClientProvider client={new QueryClient()}><View /></QueryClientProvider>);
 	const launcher = screen.getByRole("button", { name: "Open settings" });
 	launcher.focus();
 	fireEvent.click(launcher);

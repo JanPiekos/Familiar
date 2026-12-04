@@ -245,6 +245,12 @@ const pl = {
 	settings: {
 		payment_links: {
 			methods_title: "Metody płatności",
+			public_description: "Zapisz metodę, aby pokazać jej nazwę i stronę na swoim profilu. W wersji demonstracyjnej odwiedzający mogą zobaczyć listę, ale płatności są wyłączone.",
+			incomplete: "Podaj nazwę i poprawny adres HTTPS każdej metody płatności lub usuń dany wiersz.",
+			save_failed: "Nie udało się zapisać metod płatności. Spróbuj ponownie.",
+			loading: "Wczytywanie metod płatności…",
+			load_failed: "Nie udało się wczytać metod płatności.",
+			retry: "Spróbuj ponownie",
 			demo: "Demo",
 			title: "Linki do płatności",
 			description: "Wypróbuj PayPal lub własną bramkę płatniczą. Tylko Ty widzisz ten podgląd. Zmiany znikną po wyjściu z ustawień profilu.",

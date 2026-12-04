@@ -1,52 +1,51 @@
 import { IconPlusLarge } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconPlusLarge";
 import { IconTrashCan } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconTrashCan";
+import { PaymentMethodList } from "@/components/layout/profile/payment-methods";
 import {
-	EXAMPLE_PAYMENT_METHOD,
-	PaymentMethodList,
-} from "@/components/layout/profile/payment-methods";
+	displayPaymentMethods,
+	EXAMPLE_PAYMENT_LINKS,
+	PAYMENT_LINK_LIMIT,
+	paymentHost,
+	type PaymentLink,
+} from "@/lib/payment-methods";
 import { useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { InputGroup, InputGroupInput } from "@/components/ui/input-group";
 
-type LinkDraft = { id: number; label: string; url: string };
-
-function paymentHost(value: string) {
-	try {
-		const url = new URL(value.trim());
-		if (url.protocol === "https:" && !url.username && !url.password)
-			return url.host;
-	} catch {
-		// Incomplete addresses are expected while typing.
-	}
-	return "";
-}
+export type LinkDraft = PaymentLink & { id: number };
 
 export function PaymentLinksPreview() {
+	const [drafts, setDrafts] = useState<LinkDraft[]>(() =>
+		EXAMPLE_PAYMENT_LINKS.map((link, id) => ({ ...link, id })),
+	);
+	return <PaymentLinkFields drafts={drafts} onChange={setDrafts} />;
+}
+
+export function PaymentLinkFields({
+	drafts,
+	onChange,
+	publishing = false,
+	attempted = false,
+}: {
+	drafts: LinkDraft[];
+	onChange: (drafts: LinkDraft[]) => void;
+	publishing?: boolean;
+	attempted?: boolean;
+}) {
 	const { t } = useTranslation();
 	const sectionId = useId();
-	const [drafts, setDrafts] = useState<LinkDraft[]>([
-		{
-			id: EXAMPLE_PAYMENT_METHOD.id,
-			label: EXAMPLE_PAYMENT_METHOD.label,
-			url: `https://${EXAMPLE_PAYMENT_METHOD.host}/example`,
-		},
-	]);
-	const nextId = useRef(1);
 	const focusNew = useRef<number | null>(null);
 	const addButton = useRef<HTMLButtonElement>(null);
-	const links = drafts.flatMap(({ id, label, url }) => {
-		const host = paymentHost(url);
-		return host && label.trim() ? [{ id, label: label.trim(), host }] : [];
-	});
+	const links = displayPaymentMethods(drafts);
 
 	function update(
 		id: number,
 		patch: Partial<Pick<LinkDraft, "label" | "url">>,
 	) {
-		setDrafts((current) =>
-			current.map((link) => (link.id === id ? { ...link, ...patch } : link)),
+		onChange(
+			drafts.map((link) => (link.id === id ? { ...link, ...patch } : link)),
 		);
 	}
 
@@ -61,7 +60,11 @@ export function PaymentLinksPreview() {
 						{t("settings.payment_links.title")}
 					</h3>
 					<p className="mt-1 text-sm text-muted-foreground">
-						{t("settings.payment_links.description")}
+						{t(
+							publishing
+								? "settings.payment_links.public_description"
+								: "settings.payment_links.description",
+						)}
 					</p>
 				</div>
 				<Button
@@ -69,10 +72,11 @@ export function PaymentLinksPreview() {
 					ref={addButton}
 					size="responsive-xl"
 					variant="outline"
+					disabled={drafts.length >= PAYMENT_LINK_LIMIT}
 					onClick={() => {
-						const id = nextId.current++;
+						const id = Math.max(-1, ...drafts.map((link) => link.id)) + 1;
 						focusNew.current = id;
-						setDrafts((current) => [...current, { id, label: "", url: "" }]);
+						onChange([...drafts, { id, label: "", url: "" }]);
 					}}
 				>
 					<IconPlusLarge aria-hidden="true" />
@@ -97,6 +101,8 @@ export function PaymentLinksPreview() {
 								<InputGroupInput
 									id={`${id}-label`}
 									value={link.label}
+									maxLength={80}
+									aria-invalid={attempted && !link.label.trim()}
 									ref={(input) => {
 										if (input && focusNew.current === link.id) {
 											focusNew.current = null;
@@ -113,6 +119,7 @@ export function PaymentLinksPreview() {
 						<PaymentAddress
 							id={`${id}-url`}
 							value={link.url}
+							attempted={attempted}
 							onChange={(url) => update(link.id, { url })}
 						/>
 						<Button
@@ -126,9 +133,7 @@ export function PaymentLinksPreview() {
 									t("settings.payment_links.number", { count: index + 1 }),
 							})}
 							onClick={() => {
-								setDrafts((current) =>
-									current.filter((entry) => entry.id !== link.id),
-								);
+								onChange(drafts.filter((entry) => entry.id !== link.id));
 								addButton.current?.focus();
 							}}
 						>
@@ -159,15 +164,18 @@ export function PaymentLinksPreview() {
 function PaymentAddress({
 	id,
 	value,
+	attempted,
 	onChange,
 }: {
 	id: string;
 	value: string;
+	attempted: boolean;
 	onChange: (value: string) => void;
 }) {
 	const { t } = useTranslation();
 	const [touched, setTouched] = useState(false);
-	const invalid = touched && Boolean(value.trim()) && !paymentHost(value);
+	const invalid =
+		(attempted || (touched && Boolean(value.trim()))) && !paymentHost(value);
 	return (
 		<Field
 			className="col-span-full min-w-0 @lg:col-span-1 @lg:col-start-2 @lg:row-start-1"
@@ -177,6 +185,7 @@ function PaymentAddress({
 			<InputGroup>
 				<InputGroupInput
 					type="url"
+					maxLength={2048}
 					id={id}
 					autoComplete="off"
 					autoCapitalize="none"
