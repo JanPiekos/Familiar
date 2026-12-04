@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
+	act,
 	cleanup,
 	fireEvent,
 	render,
@@ -18,7 +19,7 @@ import {
 import { createInstance } from "i18next";
 import { I18nextProvider } from "react-i18next";
 import { ProfileDetailsContent } from "@/components/layout/profile/profile-details";
-import { ProfileLanguageSummary } from "@/components/layout/profile/profile-language-preview";
+import { ProfileLanguagePreview, ProfileLanguageSummary } from "@/components/layout/profile/profile-language-preview";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogTrigger } from "@/components/ui/dialog";
 import type { TUserProfile } from "@/types/user";
@@ -101,19 +102,45 @@ describe("profile language flags", () => {
 		const i18n = await profileI18n("pl");
 		render(<I18nextProvider i18n={i18n}><ProfileLanguageSummary /></I18nextProvider>);
 		const list = screen.getByRole("list", { name: "Znajomość języków" });
-		for (const [code, asset, label] of [
-			["PL", "pl", "polski · Ojczysty"],
-			["EN", "us", "angielski · Biegły"],
-			["CZ", "cz", "czeski · Podstawowy"],
+		expect(within(list).queryByRole("button")).toBeNull();
+		expect(within(list).queryByRole("link")).toBeNull();
+		for (const [code, asset, name, level] of [
+			["PL", "pl", "polski", "Ojczysty"],
+			["EN", "us", "angielski", "Biegły"],
+			["CZ", "cz", "czeski", "Podstawowy"],
 		]) {
-			const chip = within(list).getByRole("button", { name: `${code}, ${label}` });
+			const chip = within(list).getByRole("img", { name: `${code}, ${name}, ${level}` });
 			expect(chip.textContent).toBe(code);
 			expect(chip.querySelector("img")?.getAttribute("src")).toBe(`/assets/twemoji/${asset}.svg`);
 			fireEvent.click(chip);
-			expect((await screen.findByRole("tooltip")).textContent).toBe(label);
-			fireEvent.click(chip);
-			await waitFor(() => expect(screen.queryByRole("tooltip")).toBeNull());
+			expect(screen.queryByRole("tooltip")).toBeNull();
+			act(() => chip.focus());
+			const tooltip = await screen.findByRole("tooltip");
+			expect(within(tooltip).getByText(name)).toBeDefined();
+			expect(within(tooltip).getByText(level)).toBeDefined();
+			expect(tooltip.textContent).not.toContain("·");
+			fireEvent.keyDown(chip, { key: "Escape" });
 		}
+	});
+
+	it("shows the first five languages in both the sidebar and About me", async () => {
+		const i18n = await profileI18n("en");
+		const languages = [
+			["pl", "PL", "🇵🇱"], ["en", "EN", "🇺🇸"], ["cs", "CZ", "🇨🇿"],
+			["de", "DE", "🇩🇪"], ["fr", "FR", "🇫🇷"], ["it", "IT", "🇮🇹"],
+		].map(([locale, code, flag]) => ({ locale, code, flag, experience: "basic" as const }));
+		render(
+			<I18nextProvider i18n={i18n}>
+				<ProfileLanguageSummary languages={languages} />
+				<ProfileLanguagePreview languages={languages} />
+			</I18nextProvider>,
+		);
+		const list = screen.getByRole("list", { name: "Spoken languages" });
+		expect(within(list).getAllByRole("listitem")).toHaveLength(5);
+		expect(within(list).getByRole("img", { name: "FR, French, Basic" })).toBeDefined();
+		expect(within(list).queryByRole("img", { name: /Italian/ })).toBeNull();
+		expect(screen.getAllByRole("term").map((term) => term.textContent))
+			.toEqual(["Polish", "English", "Czech", "German", "French"]);
 	});
 });
 

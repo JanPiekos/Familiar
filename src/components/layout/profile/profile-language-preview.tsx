@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { IconClock3OClock } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconClock3OClock";
-import { Button } from "@/components/ui/button";
 import { LanguageFlag } from "@/components/ui/language-flag";
 import {
 	Tooltip,
@@ -13,11 +12,13 @@ import type { SpokenLanguage } from "@/types/user";
 export const KI_PROFILE_ID = "675b7a6f-ee6f-4838-8f3e-9a0707851759";
 
 const timeZone = "Europe/Warsaw";
-const languages = [
+const MAX_SPOKEN_LANGUAGES = 5;
+type ProfileLanguage = SpokenLanguage & { code: string; flag: string };
+const kiLanguages: readonly ProfileLanguage[] = [
 	{ locale: "pl", experience: "native", code: "PL", flag: "🇵🇱" },
 	{ locale: "en", experience: "fluent", code: "EN", flag: "🇺🇸" },
 	{ locale: "cs", experience: "basic", code: "CZ", flag: "🇨🇿" },
-] satisfies (SpokenLanguage & { code: string; flag: string })[];
+];
 
 function WarsawTime({ locale }: { locale: string }) {
 	const [time, setTime] = useState("");
@@ -42,17 +43,19 @@ function WarsawTime({ locale }: { locale: string }) {
 	return <span className="font-medium tabular-nums">{time}</span>;
 }
 
-function useProfileLanguages() {
+function useProfileLanguages(languages: readonly ProfileLanguage[]) {
 	const { t, i18n } = useTranslation();
 	const locale = i18n.resolvedLanguage || i18n.language;
 	const languageNames = new Intl.DisplayNames(locale, { type: "language" });
 
-	return languages.map(({ locale, experience, code, flag }) => ({
-		code,
-		flag,
-		name: languageNames.of(locale) ?? code,
-		level: t(`components.profile.languages.levels.${experience}`),
-	}));
+	return languages
+		.slice(0, MAX_SPOKEN_LANGUAGES)
+		.map(({ locale, experience, code, flag }) => ({
+			code,
+			flag,
+			name: languageNames.of(locale) ?? code,
+			level: t(`components.profile.languages.levels.${experience}`),
+		}));
 }
 
 function LanguageChip({
@@ -61,31 +64,19 @@ function LanguageChip({
 	name,
 	level,
 }: ReturnType<typeof useProfileLanguages>[number]) {
-	const [open, setOpen] = useState(false);
-
 	return (
-		<Tooltip open={open} onOpenChange={setOpen} delayDuration={150}>
-			<TooltipTrigger
-				asChild
-				onPointerDown={(event) => {
-					if (open) event.preventDefault();
-				}}
-				onClick={(event) => {
-					// Keep the same tooltip available on touch screens.
-					event.preventDefault();
-					setOpen(!open);
-				}}
-			>
-				<Button
-					type="button"
-					variant="ghost"
-					size="sm"
-					className="h-7 gap-1 px-1.5 text-xs font-medium text-muted-foreground hover:text-foreground"
-					aria-label={`${code}, ${name} · ${level}`}
+		<Tooltip delayDuration={150}>
+			<TooltipTrigger asChild>
+				<span
+					role="img"
+					// biome-ignore lint/a11y/noNoninteractiveTabindex: Focus exposes the proficiency tooltip to keyboard users.
+					tabIndex={0}
+					className="inline-flex cursor-default items-center gap-1.5 rounded-xs text-xs font-medium text-muted-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+					aria-label={`${code}, ${name}, ${level}`}
 				>
 					<LanguageFlag flag={flag} />
 					{code}
-				</Button>
+				</span>
 			</TooltipTrigger>
 			<TooltipContent
 				variant="popover"
@@ -93,29 +84,44 @@ function LanguageChip({
 				align="start"
 				collisionPadding={8}
 			>
-				<strong className="font-semibold">{name}</strong>
-				<span className="text-muted-foreground"> · {level}</span>
+				<strong className="block font-semibold">{name}</strong>
+				<span className="block text-xs text-muted-foreground">{level}</span>
 			</TooltipContent>
 		</Tooltip>
 	);
 }
 
-export function ProfileLanguageSummary() {
+export function ProfileLocalTimeSummary() {
 	const { t, i18n } = useTranslation();
-	const spokenLanguages = useProfileLanguages();
+	return (
+		<span
+			className="inline-flex items-center gap-1.5 text-xs text-muted-foreground"
+			title={timeZone}
+		>
+			<IconClock3OClock aria-hidden="true" className="size-3.5" />
+			<span className="sr-only">
+				{t("components.profile.info.local_time")}, {timeZone}{" "}
+			</span>
+			<WarsawTime locale={i18n.resolvedLanguage || i18n.language} />
+		</span>
+	);
+}
+
+type PreviewLanguagesProps = { languages?: readonly ProfileLanguage[] };
+
+export function ProfileLanguageSummary({
+	languages = kiLanguages,
+}: PreviewLanguagesProps) {
+	const { t } = useTranslation();
+	const spokenLanguages = useProfileLanguages(languages);
+	const title = t("components.profile.details.languages");
 
 	return (
-		<div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
-			<span className="inline-flex items-center gap-1.5" title={timeZone}>
-				<IconClock3OClock aria-hidden="true" className="size-3.5" />
-				<span className="sr-only">
-					{t("components.profile.info.local_time")} · {timeZone}{" "}
-				</span>
-				<WarsawTime locale={i18n.resolvedLanguage || i18n.language} />
-			</span>
+		<section aria-label={title} className="w-full border-t pt-3">
+			<h3 className="text-sm font-semibold">{title}</h3>
 			<ul
-				aria-label={t("components.profile.details.languages")}
-				className="inline-flex items-center"
+				aria-label={title}
+				className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1.5"
 			>
 				{spokenLanguages.map((language) => (
 					<li key={language.code}>
@@ -123,13 +129,15 @@ export function ProfileLanguageSummary() {
 					</li>
 				))}
 			</ul>
-		</div>
+		</section>
 	);
 }
 
-export function ProfileLanguagePreview() {
+export function ProfileLanguagePreview({
+	languages = kiLanguages,
+}: PreviewLanguagesProps) {
 	const { t, i18n } = useTranslation();
-	const spokenLanguages = useProfileLanguages();
+	const spokenLanguages = useProfileLanguages(languages);
 
 	return (
 		<div className="space-y-5">

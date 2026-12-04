@@ -34,7 +34,11 @@ import { ProfileBio } from "./bio";
 import { ProfileCover, ProfileCoverSkeleton } from "./cover";
 import { PortfolioContentSkeleton } from "@/components/layout/profile/feed/portfolio-skeleton";
 import { ProfileDetailsContent } from "./profile-details";
-import { KI_PROFILE_ID, ProfileLanguageSummary } from "./profile-language-preview";
+import {
+	KI_PROFILE_ID,
+	ProfileLanguageSummary,
+	ProfileLocalTimeSummary,
+} from "./profile-language-preview";
 import { ProfileSocials } from "./socials";
 
 const CHARACTER_SKELETON_ITEMS = createStaticList("character-skeleton", 10);
@@ -395,6 +399,7 @@ export function UserProfileSidebar({
 	const isTablet = useIsTablet();
 	const createDirectConversation = usePostConversationDirect();
 	const actionButtonSize = isTablet ? "2xl" : "xl";
+	const showProfilePreview = !isSuspended && user.userId === KI_PROFILE_ID;
 
 	const { locale } = useParams({ strict: false }) as { locale?: string };
 	const { shareProfile, isSharing } = useShareProfile({
@@ -712,9 +717,7 @@ export function UserProfileSidebar({
 						)
 					)}
 
-					{!isSuspended && user.userId === KI_PROFILE_ID && (
-						<ProfileLanguageSummary />
-					)}
+					{showProfilePreview && <ProfileLocalTimeSummary />}
 
 					{/* About dialog */}
 					<Dialog>
@@ -736,6 +739,7 @@ export function UserProfileSidebar({
 
 					{/* Public profile links */}
 					<ProfileSocials socials={user.socials} />
+					{showProfilePreview && <ProfileLanguageSummary />}
 				</div>
 			</aside>
 		</>
