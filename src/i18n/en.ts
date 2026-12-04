@@ -1257,6 +1257,14 @@ const en = {
 				queue: "Queue",
 				message: "Message",
 			},
+			music: {
+				title: "Music",
+				demo: "Demo track",
+				play: "Play {{track}}",
+				pause: "Pause {{track}}",
+				seek: "Playback position",
+				error: "Couldn’t play this track. Try again.",
+			},
 			info: {
 				local_time: "Local time",
 				suspended: "This account is suspended.",

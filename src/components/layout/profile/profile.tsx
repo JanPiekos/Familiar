@@ -40,6 +40,7 @@ import {
 	ProfileLocalTimeSummary,
 } from "./profile-language-preview";
 import { ProfileSocials } from "./socials";
+import { ProfileMusicPlayer } from "./profile-music-player";
 
 const CHARACTER_SKELETON_ITEMS = createStaticList("character-skeleton", 10);
 const COMMISSION_SKELETON_ITEMS = createStaticList("commission-skeleton", 2);
@@ -739,7 +740,12 @@ export function UserProfileSidebar({
 
 					{/* Public profile links */}
 					<ProfileSocials socials={user.socials} />
-					{showProfilePreview && <ProfileLanguageSummary />}
+					{showProfilePreview && (
+						<>
+							<ProfileLanguageSummary />
+							<ProfileMusicPlayer />
+						</>
+					)}
 				</div>
 			</aside>
 		</>

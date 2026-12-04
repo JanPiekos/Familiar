@@ -1267,6 +1267,14 @@ const pl = {
 				queue: "Kolejka",
 				message: "Wiadomość",
 			},
+			music: {
+				title: "Muzyka",
+				demo: "Utwór demonstracyjny",
+				play: "Odtwórz {{track}}",
+				pause: "Wstrzymaj {{track}}",
+				seek: "Pozycja odtwarzania",
+				error: "Nie udało się odtworzyć utworu. Spróbuj ponownie.",
+			},
 			info: {
 				local_time: "Czas lokalny",
 				suspended: "To konto jest zawieszone.",
