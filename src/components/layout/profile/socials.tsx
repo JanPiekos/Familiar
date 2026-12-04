@@ -11,7 +11,7 @@ import {
 	TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
-import { paymentProviderLogo } from "@/lib/payment-provider-logo";
+import { getPaymentProviderIcon } from "@/components/icons/payment-provider-icon";
 import type { UserSocial, UserSocials } from "@/types/user";
 
 type SocialPlatformDetails = {
@@ -90,7 +90,7 @@ function WebsiteFavicon({
 	const query = new URLSearchParams({ domain: url.hostname, sz: "32" });
 	return (
 		<img
-			src={paymentProviderLogo(url.hostname) ?? `https://www.google.com/s2/favicons?${query}`}
+			src={`https://www.google.com/s2/favicons?${query}`}
 			alt=""
 			width={16}
 			height={16}
@@ -161,6 +161,7 @@ export function ProfileSocials({ socials }: { socials: UserSocials }) {
 		<div className="flex min-w-0 flex-wrap items-center gap-1.5">
 			{links.map(({ social, details, url }) => {
 				const donationPlatform = getDonationPlatform(url);
+				const ProviderIcon = getPaymentProviderIcon(url.hostname);
 				const label =
 					donationPlatform ??
 					(details.label === "Website"
@@ -188,16 +189,23 @@ export function ProfileSocials({ socials }: { socials: UserSocials }) {
 										"bg-emerald-700 font-semibold text-white hover:bg-emerald-800",
 								)}
 							>
-								<span
-									aria-hidden="true"
-									className="inline-flex size-4 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white text-slate-600"
-								>
-									<WebsiteFavicon
-										key={url.hostname}
-										url={url}
-										fallback={details.icon}
+								{ProviderIcon ? (
+									<ProviderIcon
+										aria-hidden="true"
+										className="size-4 shrink-0"
 									/>
-								</span>
+								) : (
+									<span
+										aria-hidden="true"
+										className="inline-flex size-4 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white text-slate-600"
+									>
+										<WebsiteFavicon
+											key={url.hostname}
+											url={url}
+											fallback={details.icon}
+										/>
+									</span>
+								)}
 								<span className="truncate">{label}</span>
 								<IconArrowUpRight
 									aria-hidden="true"

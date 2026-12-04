@@ -2,8 +2,7 @@ import { IconWallet1 } from "@central-icons-react/round-outlined-radius-3-stroke
 import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
 import { publicPaymentMethods } from "@/api/profile-payment-methods";
-import { paymentProviderLogo } from "@/lib/payment-provider-logo";
-import { cn } from "@/lib/utils";
+import { getPaymentProviderIcon } from "@/components/icons/payment-provider-icon";
 import {
 	PAYMENT_DEMO_PROFILE_ID,
 	type PaymentMethod,
@@ -17,26 +16,11 @@ export function PaymentMethodList({
 	return (
 		<ul className="mt-3 grid gap-3">
 			{methods.map(({ label, host }, index) => {
-				const logo = paymentProviderLogo(host);
+				const Icon = getPaymentProviderIcon(host) ?? IconWallet1;
 				return (
 					<li key={index} className="flex min-w-0 items-center gap-3">
-						<span
-							className={cn(
-								"flex size-9 shrink-0 items-center justify-center rounded-full bg-surface-3",
-								logo && "dark:bg-zinc-200",
-							)}
-						>
-							{logo ? (
-								<img
-									src={logo}
-									alt=""
-									width={20}
-									height={20}
-									className="size-5 object-contain"
-								/>
-							) : (
-								<IconWallet1 aria-hidden="true" className="size-4" />
-							)}
+						<span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-surface-3">
+							<Icon aria-hidden="true" className="size-4" />
 						</span>
 						<div className="min-w-0 [overflow-wrap:anywhere]">
 							<p className="text-sm font-medium">{label}</p>

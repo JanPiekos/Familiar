@@ -26,24 +26,18 @@ afterEach(() => {
 
 it("uses the payment hostname to choose the mark, even when the creator uses a custom label", () => {
 	const methods = [
-		{ label: "Commissions", host: "buy.stripe.com", logo: "stripe" },
-		{ label: "Shop", host: "stripe.com", logo: "stripe" },
-		{ label: "Support", host: "paypal.me", logo: "paypal" },
-		{ label: "Tips", host: "WWW.PAYPAL.COM.:443", logo: "paypal" },
-		{ label: "Stripe", host: "notstripe.com" },
-		{ label: "PayPal", host: "paypal.com.example.org" },
+		{ label: "Commissions", host: "buy.stripe.com", icon: "IconStripe" },
+		{ label: "Shop", host: "stripe.com", icon: "IconStripe" },
+		{ label: "Support", host: "paypal.me", icon: "IconWallet1" },
+		{ label: "Tips", host: "WWW.PAYPAL.COM.:443", icon: "IconWallet1" },
+		{ label: "Stripe", host: "notstripe.com", icon: "IconWallet1" },
+		{ label: "PayPal", host: "paypal.com.example.org", icon: "IconWallet1" },
 	];
 	render(<PaymentMethodList methods={methods} />);
 	const rows = screen.getAllByRole("listitem");
-	for (const [index, { logo }] of methods.entries()) {
-		const image = rows[index].querySelector("img");
-		if (logo) {
-			expect(image?.getAttribute("src")).toBe(`/assets/brand/${logo}.svg`);
-			expect(image?.getAttribute("alt")).toBe("");
-		} else {
-			expect(image).toBeNull();
-			expect(rows[index].querySelector("svg")).not.toBeNull();
-		}
+	for (const [index, { icon }] of methods.entries()) {
+		expect(rows[index].querySelector("img")).toBeNull();
+		expect(rows[index].querySelector("svg mask")?.id).toContain(icon);
 	}
 });
 
