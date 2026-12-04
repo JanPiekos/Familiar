@@ -4,6 +4,7 @@ import { IconChevronRight } from "@central-icons-react/round-outlined-radius-3-s
 import { IconDotGrid1x3Horizontal } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconDotGrid1x3Horizontal";
 import { IconFlag1 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconFlag1";
 import { IconShareOs } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconShareOs";
+import { IconTasks } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconTasks";
 import { IconUser } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconUser";
 import { IconUserKey } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconUserKey";
 import { useTranslation } from "react-i18next";
@@ -20,6 +21,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { ImageZoom } from "@/components/ui/image-zoom";
 import { Skeleton, SkeletonText } from "@/components/ui/skeleton";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { usePostConversationDirect } from "@/hooks/chat/use-chat";
 import { useAvailableFeeds } from "@/hooks/feed/use-available-feeds";
 import { useIsTablet } from "@/hooks/ui/use-mobile";
@@ -73,12 +75,10 @@ const FollowButton = ({
 };
 
 export function UserInfoSkeleton({
-	isMe = false,
 	hasQueue = false,
 	hasBio = true,
 	linkCount = 2,
 }: {
-	isMe?: boolean;
 	hasQueue?: boolean;
 	hasBio?: boolean;
 	linkCount?: number;
@@ -103,14 +103,11 @@ export function UserInfoSkeleton({
 						<SkeletonText className="w-24" />
 					</Typography.Paragraph>
 				</div>
-				<div className="flex flex-col gap-2">
-					<div className="flex gap-2">
-						<Skeleton className="h-11 flex-1 rounded-full lg:h-10" />
-						{isMe && <Skeleton className="h-11 flex-1 rounded-full lg:h-10" />}
-						{!isMe && <Skeleton className="h-11 flex-1 rounded-full lg:h-10" />}
-					</div>
+				<div className="flex items-center gap-2">
+					<Skeleton className="h-11 flex-1 rounded-full lg:h-10" />
+					<Skeleton className="h-11 flex-1 rounded-full lg:h-10" />
 					{hasQueue && (
-						<Skeleton className="h-11 w-full rounded-full lg:h-10" />
+						<Skeleton className="size-11 shrink-0 rounded-full lg:size-10" />
 					)}
 				</div>
 				<div className="flex h-4 items-center gap-2">
@@ -257,7 +254,6 @@ export function UserProfileSkeleton({ user }: { user?: TUserProfile } = {}) {
 				<div className={PROFILE_COLUMNS_CLASS_NAME}>
 					<div className={PROFILE_SIDEBAR_COLUMN_CLASS_NAME}>
 						<UserInfoSkeleton
-							isMe={isMe}
 							hasQueue={hasQueue}
 							hasBio={user ? Boolean(user.bio?.trim()) : true}
 							linkCount={user?.socials.length ?? 2}
@@ -596,10 +592,9 @@ export function UserProfileSidebar({
 						</Typography.Paragraph>
 					</div>
 
-					{/* Desktop actions */}
-					<div className="flex flex-col gap-2">
+					<div className="flex items-center gap-2">
 						{isMe ? (
-							<div className="flex flex-wrap gap-2">
+							<>
 								<Button
 									type="button"
 									className="min-w-0 flex-1 px-2.5 text-sm"
@@ -625,59 +620,50 @@ export function UserProfileSidebar({
 										"Share Profile",
 									)}
 								</Button>
-
-								{user.roles.includes(TRoles.Artist) && user.isVerified && (
-									<Button
-										disabled
-										type="button"
-										variant="secondary"
-										size={actionButtonSize}
-										className="w-full"
-									>
-										{t("components.profile.actions.queue", "Queue")}
-										{/* <OutlineListBoxes /> */}
-									</Button>
-								)}
-							</div>
+							</>
 						) : (
-							<div className="flex flex-col gap-2">
-								<div className="flex w-full gap-2">
-									<FollowButton
-										isFollowing={false}
-										loading={false}
-										canFollow={false}
-										onToggle={handleFollow}
-										showText
-										size={actionButtonSize}
-										className="flex-1"
-									/>
-
-									<Button
-										type="button"
-										variant="secondary"
-										className="flex-1"
-										disabled={createDirectConversation.isPending}
-										size={actionButtonSize}
-										onClick={handleMessage}
-									>
-										{t("components.profile.actions.message", "Message")}
-										{/* <OutlineChat /> */}
-									</Button>
-								</div>
-
-								{user.roles.includes(TRoles.Artist) && user.isVerified && (
-									<Button
-										disabled
-										type="button"
-										variant="secondary"
-										size={actionButtonSize}
-										className="w-full"
-									>
-										{t("components.profile.actions.queue", "Queue")}
-										{/* <OutlineListBoxes /> */}
-									</Button>
-								)}
-							</div>
+							<>
+								<FollowButton
+									isFollowing={false}
+									loading={false}
+									canFollow={false}
+									onToggle={handleFollow}
+									showText
+									size={actionButtonSize}
+									className="min-w-0 flex-1 px-2.5"
+								/>
+								<Button
+									type="button"
+									variant="secondary"
+									className="min-w-0 flex-1 px-2.5"
+									disabled={createDirectConversation.isPending}
+									size={actionButtonSize}
+									onClick={handleMessage}
+								>
+									{t("components.profile.actions.message", "Message")}
+								</Button>
+							</>
+						)}
+						{user.roles.includes(TRoles.Artist) && user.isVerified && (
+							<Tooltip delayDuration={150}>
+								<TooltipTrigger asChild>
+									<span className="inline-flex shrink-0 cursor-not-allowed rounded-full">
+										<Button
+											disabled
+											type="button"
+											variant="secondary"
+											size={actionButtonSize}
+											className="aspect-square px-0"
+											aria-label={t("components.profile.actions.queue")}
+										>
+											<IconTasks aria-hidden="true" className="size-[18px]" />
+										</Button>
+									</span>
+								</TooltipTrigger>
+								<TooltipContent variant="popover">
+									{t("components.profile.actions.queue")}
+								</TooltipContent>
+							</Tooltip>
 						)}
 					</div>
 
