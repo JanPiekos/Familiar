@@ -57,18 +57,18 @@ export function ProfileMusicPlayer() {
 	return (
 		<section
 			aria-label={t("components.profile.music.title")}
-			className="flex h-12 w-full items-center gap-2.5 rounded-full bg-primary/5 ps-3.5 pe-2"
+			className="flex h-12 w-full items-center gap-3 rounded-full bg-primary/5 ps-3.5 pe-2"
 		>
 			<IconHeadphones
 				aria-hidden="true"
-				className="size-4 shrink-0 text-muted-foreground"
+				className="size-5 shrink-0 text-muted-foreground"
 			/>
 			<div className="min-w-0 flex-1">
 				<p className="truncate text-sm leading-4 font-semibold">{trackTitle}</p>
-				<div className="grid grid-cols-[4ch_minmax(0,1fr)_4ch] items-center gap-x-1.5 font-mono text-[10px] leading-none text-muted-foreground tabular-nums">
+				<div className="grid grid-cols-[4ch_minmax(0,1fr)_4ch] items-center gap-x-1.5 whitespace-nowrap font-mono text-[11px] leading-none text-muted-foreground lining-nums tabular-nums">
 					<span aria-hidden="true">{trackTime(elapsed)}</span>
 					<Slider
-						className="h-5 min-w-0 [&_[data-slot=slider-track]]:h-1 [&_[data-slot=slider-thumb]]:size-2.5"
+						className="h-5 min-w-0 [&_[data-slot=slider-track]]:h-1 [&_[data-slot=slider-track]]:bg-foreground/50 [&_[data-slot=slider-thumb]]:size-2 [&_[data-slot=slider-thumb]]:bg-primary [&_[data-slot=slider-thumb]]:shadow-none"
 						value={[elapsed]}
 						max={duration}
 						step={1}

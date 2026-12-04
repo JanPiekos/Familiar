@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import type { ReactElement } from "react";
 import { useTranslation } from "react-i18next";
 import { IconClock3OClock } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconClock3OClock";
@@ -23,26 +23,41 @@ const kiLanguages: readonly ProfileLanguage[] = [
 ];
 
 function WarsawTime({ locale }: { locale: string }) {
-	const [time, setTime] = useState("");
+	const [now, setNow] = useState<number | null>(null);
+	const formatter = useMemo(
+		() =>
+			new Intl.DateTimeFormat(locale, {
+				timeZone,
+				hour: "2-digit",
+				minute: "2-digit",
+				timeZoneName: "short",
+			}),
+		[locale],
+	);
+	// Reserve the longer summer zone label (e.g. CEST) even before the first tick.
+	const widthSample = formatter.format(Date.UTC(2024, 6, 1, 10, 0));
 
 	useEffect(() => {
-		const formatter = new Intl.DateTimeFormat(locale, {
-			timeZone,
-			hour: "numeric",
-			minute: "2-digit",
-			timeZoneName: "short",
-		});
 		let timer: ReturnType<typeof setTimeout>;
 		function tick() {
-			const now = Date.now();
-			setTime(formatter.format(now));
-			timer = setTimeout(tick, 60_000 - (now % 60_000));
+			const timestamp = Date.now();
+			setNow(timestamp);
+			timer = setTimeout(tick, 60_000 - (timestamp % 60_000));
 		}
 		tick();
 		return () => clearTimeout(timer);
-	}, [locale]);
+	}, []);
 
-	return <span className="font-medium tabular-nums">{time}</span>;
+	return (
+		<span className="inline-grid whitespace-nowrap font-mono font-medium lining-nums tabular-nums">
+			<span aria-hidden="true" className="invisible [grid-area:1/1]">
+				{widthSample}
+			</span>
+			<span className="[grid-area:1/1]">
+				{now === null ? "" : formatter.format(now)}
+			</span>
+		</span>
+	);
 }
 
 function useProfileLanguages(languages: readonly ProfileLanguage[]) {
@@ -85,7 +100,7 @@ function ProfileInfoTooltip({
 			<TooltipContent
 				variant="popover"
 				side="top"
-				align="start"
+				align="center"
 				collisionPadding={8}
 			>
 				<strong className="block font-semibold">{title}</strong>
@@ -101,7 +116,7 @@ export function ProfileLocalTimeSummary() {
 	return (
 		<ProfileInfoTooltip title={title} detail={timeZone}>
 			<figure aria-label={title}>
-				<IconClock3OClock aria-hidden="true" className="size-3.5" />
+				<IconClock3OClock aria-hidden="true" className="me-0.5 size-[18px]" />
 				<WarsawTime locale={i18n.resolvedLanguage || i18n.language} />
 			</figure>
 		</ProfileInfoTooltip>

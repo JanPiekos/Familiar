@@ -47,6 +47,7 @@ function TooltipContent({
 				data-slot="tooltip-content"
 				data-variant={variant}
 				sideOffset={sideOffset}
+				arrowPadding={variant === "popover" ? 16 : undefined}
 				className={cn(
 					"fade-in-0 zoom-in-95 data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 z-50 w-fit origin-(--radix-tooltip-content-transform-origin) animate-in rounded-2xl bg-input px-3 py-1.5 text-secondary-foreground text-xs data-[state=closed]:animate-out",
 					variant === "popover" && "max-w-[min(24rem,calc(100vw-2rem))] rounded-xl border border-border bg-popover px-3 py-2 text-left text-sm leading-relaxed text-popover-foreground shadow-lg [overflow-wrap:anywhere]",
