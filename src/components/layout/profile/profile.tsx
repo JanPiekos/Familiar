@@ -3,6 +3,7 @@ import { useNavigate, useParams } from "@tanstack/react-router";
 import { IconChevronRight } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconChevronRight";
 import { IconDotGrid1x3Horizontal } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconDotGrid1x3Horizontal";
 import { IconFlag1 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconFlag1";
+import { IconPencil } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconPencil";
 import { IconShareOs } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconShareOs";
 import { IconTasks } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconTasks";
 import { IconUser } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconUser";
@@ -399,6 +400,19 @@ export function UserProfileSidebar({
 	const createDirectConversation = usePostConversationDirect();
 	const actionButtonSize = isTablet ? "2xl" : "xl";
 	const showProfilePreview = !isSuspended && user.userId === KI_PROFILE_ID;
+	const aboutTrigger = (
+		<DialogTrigger asChild>
+			<Button
+				type="button"
+				variant="link"
+				size="sm"
+				className="link h-5 w-fit gap-0.5 border-0 text-sm leading-5 focus-visible:ring-inset"
+			>
+				{t("components.profile.info.about_me", "About me")}
+				<IconChevronRight aria-hidden="true" />
+			</Button>
+		</DialogTrigger>
+	);
 
 	const { locale } = useParams({ strict: false }) as { locale?: string };
 	const { shareProfile, isSharing } = useShareProfile({
@@ -539,9 +553,11 @@ export function UserProfileSidebar({
 									className="min-w-0 flex-1 px-2.5 text-sm"
 									variant={"outline"}
 									size={actionButtonSize}
+									aria-label={t("components.profile.actions.edit_profile", "Edit profile")}
 									onClick={handleOpenSettings}
 								>
-									{t("components.profile.actions.edit_profile", "Edit profile")}
+									<IconPencil aria-hidden="true" />
+									{t("ui.edit", "Edit")}
 								</Button>
 								<Button
 									type="button"
@@ -549,15 +565,14 @@ export function UserProfileSidebar({
 									size={actionButtonSize}
 									className="min-w-0 flex-1 px-2.5 text-sm"
 									aria-busy={isSharing}
+									aria-label={t("components.profile.actions.share_profile", "Share profile")}
 									disabled={isSharing}
 									onClick={() => {
 										void shareProfile();
 									}}
 								>
-									{t(
-										"components.profile.actions.share_profile",
-										"Share Profile",
-									)}
+									<IconShareOs aria-hidden="true" />
+									{t("ui.share", "Share")}
 								</Button>
 							</>
 						) : (
@@ -607,26 +622,18 @@ export function UserProfileSidebar({
 					</div>
 
 					<Dialog>
-						<div className="flex min-w-0 items-end gap-1.5">
-							{!isSuspended ? (
-								<ProfileBio user={user} isShort />
-							) : !isMe && (
-								<p className="text-sm text-muted-foreground">
-									{t("components.profile.info.suspended", "This account is suspended.")}
-								</p>
-							)}
-							<DialogTrigger asChild>
-								<Button
-									type="button"
-									variant="link"
-									size="sm"
-									className="link h-6 gap-0.5 text-xs"
-								>
-									{t("components.profile.info.about_me", "About me")}
-									<IconChevronRight aria-hidden="true" />
-								</Button>
-							</DialogTrigger>
-						</div>
+						{isSuspended ? (
+							<div className="flex flex-col items-start">
+								{!isMe && (
+									<p className="text-sm text-muted-foreground">
+										{t("components.profile.info.suspended", "This account is suspended.")}
+									</p>
+								)}
+								{aboutTrigger}
+							</div>
+						) : (
+							<ProfileBio user={user} previewAction={aboutTrigger} />
+						)}
 						<ProfileDetailsContent user={user} />
 					</Dialog>
 

@@ -1,4 +1,5 @@
 import { Link } from "@tanstack/react-router";
+import type { ReactNode } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkBreaks from "remark-breaks";
 import remarkGfm from "remark-gfm";
@@ -13,25 +14,31 @@ import type { TUserProfile } from "@/types/user";
 
 interface ProfileBioProps {
 	user: TUserProfile;
-	isShort?: boolean;
+	previewAction?: ReactNode;
 	className?: string;
 }
 
 export function ProfileBio({
 	user,
-	isShort = false,
+	previewAction,
 	className,
 }: ProfileBioProps) {
-	if (!user.bio?.trim()) return null;
+	if (!user.bio?.trim()) return previewAction ?? null;
 
 	return (
 		<div
 			className={cn(
 				"text-sm whitespace-pre-wrap prose-p:m-0 prose prose-sm dark:prose-invert max-w-none",
-				isShort && "min-w-0 line-clamp-2 [overflow-wrap:anywhere]",
+				previewAction && "min-h-[2lh] line-clamp-2 leading-5 [overflow-wrap:anywhere] [&_*]:[text-box-trim:none]",
 				className,
 			)}
 		>
+			{previewAction && (
+				// Only the second line wraps around the action. Its width follows the translated label.
+				<span className="float-end flex h-[2lh] items-end ps-1.5 [shape-outside:inset(50%_0_0)]">
+					{previewAction}
+				</span>
+			)}
 			<ReactMarkdown
 				remarkPlugins={[remarkGfm, remarkBreaks]}
 				components={{

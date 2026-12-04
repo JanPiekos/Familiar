@@ -2479,6 +2479,7 @@ const en = {
 		more_333b55: "more",
 		no_fields_yet: "No fields yet",
 		edit: "Edit",
+		share: "Share",
 		delete_template: "Delete Template",
 		on_hold: "On Hold",
 		archived: "Archived",

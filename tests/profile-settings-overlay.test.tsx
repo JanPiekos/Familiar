@@ -50,7 +50,10 @@ describe("settings overlay lifecycle", () => {
   const edit = await screen.findByRole("button", { name: /edit profile/i });
   const share = screen.getByRole("button", { name: /share profile/i });
   expect(share.parentElement).toBe(edit.parentElement);
-  expect(share.textContent).toMatch(/share profile/i);
+  expect(edit.textContent).toBe("Edit");
+  expect(share.textContent).toBe("Share");
+  expect(edit.querySelector("svg")).not.toBeNull();
+  expect(share.querySelector("svg")).not.toBeNull();
   expect(screen.queryByRole("dialog")).toBeNull();
   expect(router.state.location.pathname).toBe("/user/me");
  });
