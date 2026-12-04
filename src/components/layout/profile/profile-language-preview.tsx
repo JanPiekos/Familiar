@@ -66,7 +66,13 @@ function LanguageChip({
 }: ReturnType<typeof useProfileLanguages>[number]) {
 	return (
 		<Tooltip delayDuration={150}>
-			<TooltipTrigger asChild>
+			<TooltipTrigger
+				asChild
+				onPointerDown={(event) => {
+					// Touch browsers can synthesize focus after a tap.
+					if (event.pointerType === "touch") event.preventDefault();
+				}}
+			>
 				<span
 					role="img"
 					// biome-ignore lint/a11y/noNoninteractiveTabindex: Focus exposes the proficiency tooltip to keyboard users.
