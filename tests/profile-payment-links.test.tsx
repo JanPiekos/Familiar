@@ -66,6 +66,19 @@ it("reads back the shared hosted list and reports a storage failure on save", as
 	expect(await (await handlePaymentMethods(new Request(path))).json()).toEqual([{ label: "Stripe", host: "stripe.com" }]);
 });
 
+it("keeps the hosted PayPal demo visible before storage is connected and never reports a successful write", async () => {
+	vi.stubEnv("DEV", false);
+	vi.stubEnv("KV_REST_API_URL", "");
+	vi.stubEnv("KV_REST_API_TOKEN", "");
+	vi.stubGlobal("fetch", async () => Response.json({ id: PAYMENT_DEMO_PROFILE_ID }));
+	const path = "https://familiar.example/api/payment-methods";
+	expect(await (await handlePaymentMethods(new Request(path))).json()).toEqual([{ label: "PayPal", host: "paypal.me" }]);
+	const save = await handlePaymentMethods(new Request(path, {
+		method: "PUT", headers: { authorization: "Bearer demo-owner" }, body: "[]",
+	}));
+	expect(save.status).toBe(503);
+});
+
 it("publishes only saved names and domains to a fresh visitor and keeps full addresses owner-only", async () => {
 	const dir = await mkdtemp(join(tmpdir(), "familiar-payment-test-"));
 	vi.stubEnv("FAMILIAR_PAYMENT_DEMO_DIR", dir);

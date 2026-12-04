@@ -39,6 +39,9 @@ async function storedLinks(links?: PaymentLink[]) {
 			? EXAMPLE_PAYMENT_LINKS
 			: paymentLinksSchema.parse(JSON.parse(data.result));
 	}
+	// Keep the original display-only demo available before a hosted store is connected.
+	if (!import.meta.env.DEV && !endpoint && !token && !links)
+		return EXAMPLE_PAYMENT_LINKS;
 	if (!import.meta.env.DEV || endpoint || token)
 		throw new Error("Payment storage unavailable");
 	const dir =
