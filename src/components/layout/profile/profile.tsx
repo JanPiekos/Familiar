@@ -88,8 +88,16 @@ export function UserInfoSkeleton({
 			aria-hidden="true"
 			className="-mt-12 h-fit flex flex-col gap-3 max-lg:px-4 lg:sticky lg:top-20 lg:-mt-16 lg:pb-10 lg:pl-4"
 		>
-			<div className="relative z-10 flex">
+			<div className="relative z-10 flex items-end justify-between gap-2">
 				<Skeleton className="size-24 rounded-full ring-6 ring-background md:size-32" />
+				<div className="flex items-end gap-3 pb-1">
+					{["following", "followers"].map((stat) => (
+						<div key={stat} className="flex flex-col items-center gap-1">
+							<Skeleton className="h-4 w-4" />
+							<Skeleton className="h-3 w-12" />
+						</div>
+					))}
+				</div>
 			</div>
 			<div className="flex flex-col gap-4">
 				<div>
@@ -110,20 +118,9 @@ export function UserInfoSkeleton({
 						<Skeleton className="size-11 shrink-0 rounded-full lg:size-10" />
 					)}
 				</div>
-				<div className="flex h-4 items-center gap-2">
-					<Skeleton className="h-3 w-20" />
-					<Skeleton className="h-3 w-20" />
-				</div>
-				{hasBio && (
-					<div className="text-sm whitespace-pre-wrap prose-p:m-0 prose prose-sm dark:prose-invert max-w-none">
-						<p>
-							<SkeletonText className="w-full" />
-							<SkeletonText className="w-4/5" />
-						</p>
-					</div>
-				)}
-				<div className="link h-auto w-fit self-start text-left text-xs">
-					<SkeletonText className="w-20" />
+				<div className="flex h-6 items-center gap-2">
+					{hasBio && <Skeleton className="h-3 flex-1" />}
+					<Skeleton className="h-3 w-16" />
 				</div>
 				{linkCount > 0 && (
 					<div className="flex flex-wrap gap-1.5">
@@ -484,7 +481,7 @@ export function UserProfileSidebar({
 	return (
 		<>
 			<aside className="-mt-12 h-fit flex flex-col gap-3 max-lg:px-4 lg:sticky lg:top-20 lg:-mt-16 lg:pb-10 lg:pl-4">
-				<div className="relative z-10 flex flex-row items-start justify-between gap-4 lg:flex-col lg:justify-start">
+				<div className="relative z-10 flex items-end justify-between gap-2">
 					<ImageZoom
 						src={user.avatarPath}
 						alt={t("ui.image_zoom.avatar", {
@@ -496,80 +493,17 @@ export function UserProfileSidebar({
 						<UserAvatar user={user} isHuge hasOutline />
 					</ImageZoom>
 
-					{/* Mobile actions */}
-					{/* <div className="flex w-fit max-w-full shrink-0 gap-2 self-end sm:hidden">
-						{!isMe ? (
-							<>
-								<FollowButton
-									isFollowing={false}
-									loading={false}
-									canFollow={false}
-									onToggle={() => { }}
-									showText
-								/>
-
-								{user.roles.includes(
-									TRoles.Artist,
-								) &&
-									user.isVerified && (
-										<Button
-											type="button"
-											variant="secondary"
-											size="icon-xl"
-										>
-											<OutlineListBoxes />
-										</Button>
-									)}
-
-								<Button
-									type="button"
-									variant="secondary"
-									disabled
-									size="icon-xl"
-								>
-									<OutlineChat />
-								</Button>
-
-								<Button
-									type="button"
-									variant="ghost"
-									size="icon-xl"
-								>
-									<OutlineMore />
-								</Button>
-							</>
-						) : (
-							<>
-								<Button
-									type="button"
-									className="flex-1"
-									size={actionButtonSize}
-									variant="secondary"
-									onClick={
-										handleOpenSettings
-									}
-								>
-									{t(
-										"components.profile.actions.edit_profile",
-										"Edit profile",
-									)}
-								</Button>
-
-								{user.roles.includes(
-									TRoles.Artist,
-								) &&
-									user.isVerified && (
-										<Button
-											type="button"
-											variant="secondary"
-											size="icon-2xl"
-										>
-											<OutlineListBoxes />
-										</Button>
-									)}
-							</>
-						)}
-					</div> */}
+					<dl className="flex min-w-0 flex-wrap justify-end gap-x-3 gap-y-1 pb-1 text-center">
+						{[
+							t("components.profile.actions.following"),
+							t("components.profile.actions.followers"),
+						].map((label) => (
+							<div key={label} className="flex flex-col-reverse">
+								<dt className="text-xs leading-4 text-muted-foreground">{label}</dt>
+								<dd className="text-sm leading-5 font-semibold tabular-nums">0</dd>
+							</div>
+						))}
+					</dl>
 				</div>
 
 				<div className="flex flex-col gap-4">
@@ -667,42 +601,29 @@ export function UserProfileSidebar({
 						)}
 					</div>
 
-					{/* Follow statistics */}
-					<div className="flex gap-2 text-xs text-muted-foreground">
-						<div className="flex items-center gap-2">
-							<span className="flex items-center gap-2">
-								<Typography.Root type={"body-xs"} className="font-semibold">
-									0
-								</Typography.Root>
-
-								{t("components.profile.actions.following", "following")}
-							</span>
+					<Dialog>
+						<div className="flex min-w-0 items-baseline gap-1.5">
+							{!isSuspended ? (
+								<ProfileBio user={user} isShort />
+							) : !isMe && (
+								<p className="text-sm text-muted-foreground">
+									{t("components.profile.info.suspended", "This account is suspended.")}
+								</p>
+							)}
+							<DialogTrigger asChild>
+								<Button
+									type="button"
+									variant="link"
+									size="sm"
+									className="link h-6 gap-0.5 text-xs"
+								>
+									{t("components.profile.info.about_me", "About me")}
+									<IconChevronRight aria-hidden="true" />
+								</Button>
+							</DialogTrigger>
 						</div>
-
-						<div className="flex items-center gap-2">
-							<span className="flex items-center gap-2">
-								<Typography.Root type={"body-xs"} className="font-semibold">
-									0
-								</Typography.Root>
-
-								{t("components.profile.actions.followers", "followers")}
-							</span>
-						</div>
-					</div>
-
-					{/* Biography */}
-					{!isSuspended ? (
-						<ProfileBio user={user} isShort />
-					) : (
-						!isMe && (
-							<p className="text-sm text-muted-foreground">
-								{t(
-									"components.profile.info.suspended",
-									"This account is suspended.",
-								)}
-							</p>
-						)
-					)}
+						<ProfileDetailsContent user={user} />
+					</Dialog>
 
 					{showProfilePreview && (
 						<div className="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-2">
@@ -710,24 +631,6 @@ export function UserProfileSidebar({
 							<ProfileLanguageSummary />
 						</div>
 					)}
-
-					{/* About dialog */}
-					<Dialog>
-						<DialogTrigger asChild>
-							<Button
-								type="button"
-								variant="link"
-								size="sm"
-								className="link h-auto w-fit self-start justify-start text-left text-xs text-muted-foreground hover:text-foreground"
-							>
-								{t("components.profile.info.about_me", "About me")}
-
-								<IconChevronRight />
-							</Button>
-						</DialogTrigger>
-
-						<ProfileDetailsContent user={user} />
-					</Dialog>
 
 					{/* Public profile links */}
 					<ProfileSocials socials={user.socials} />

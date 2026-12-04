@@ -22,13 +22,13 @@ export function ProfileBio({
 	isShort = false,
 	className,
 }: ProfileBioProps) {
-	if (!user.bio) return null;
+	if (!user.bio?.trim()) return null;
 
 	return (
 		<div
 			className={cn(
-				isShort && "line-clamp-3",
 				"text-sm whitespace-pre-wrap prose-p:m-0 prose prose-sm dark:prose-invert max-w-none",
+				isShort && "min-w-0 line-clamp-1 [overflow-wrap:anywhere]",
 				className,
 			)}
 		>
