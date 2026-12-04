@@ -120,15 +120,12 @@ export function UserInfoSkeleton({
 						<Skeleton className="size-11 shrink-0 rounded-full lg:size-10" />
 					)}
 				</div>
-				<div className="flex min-h-6 items-end gap-2 py-1">
-					{hasBio && (
-						<div className="flex flex-1 flex-col gap-2">
-							<Skeleton className="h-3 w-full" />
-							<Skeleton className="h-3 w-4/5" />
-						</div>
-					)}
-					<Skeleton className="h-3 w-16" />
-				</div>
+				{hasBio && (
+					<div className="flex flex-col gap-2 py-1">
+						<Skeleton className="h-3 w-full" />
+						<Skeleton className="h-3 w-4/5" />
+					</div>
+				)}
 				{linkCount > 0 && (
 					<div className="flex flex-wrap gap-1.5">
 						{Array.from({ length: linkCount }, (_, index) => (

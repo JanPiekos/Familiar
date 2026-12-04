@@ -90,7 +90,7 @@ function ProfileInfoTooltip({
 			<TooltipTrigger
 				asChild
 				tabIndex={0}
-				className="inline-flex shrink-0 cursor-default items-center gap-1.5 whitespace-nowrap rounded-xs text-xs font-medium text-muted-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+				className="inline-flex shrink-0 cursor-default items-center gap-1.5 whitespace-nowrap rounded-xs text-xs font-medium text-muted-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring [&>svg]:size-4 [&>svg]:shrink-0"
 				onPointerDown={(event) => {
 					// Touch browsers can synthesize focus after a tap.
 					if (event.pointerType === "touch") event.preventDefault();
@@ -121,7 +121,7 @@ export function ProfilePronounsSummary({ user }: { user: TUserProfile }) {
 	return (
 		<ProfileInfoTooltip title={title} detail={pronouns}>
 			<span role="group" aria-label={title} className="max-w-full">
-				<IconUser aria-hidden="true" className="size-4 shrink-0" />
+				<IconUser aria-hidden="true" />
 				<span className="truncate">{pronouns}</span>
 			</span>
 		</ProfileInfoTooltip>
@@ -134,7 +134,7 @@ export function ProfileLocalTimeSummary() {
 	return (
 		<ProfileInfoTooltip title={title} detail={timeZone}>
 			<figure aria-label={title}>
-				<IconClock3OClock aria-hidden="true" className="me-0.5 size-[18px]" />
+				<IconClock3OClock aria-hidden="true" className="me-0.5" />
 				<WarsawTime locale={i18n.resolvedLanguage || i18n.language} />
 			</figure>
 		</ProfileInfoTooltip>
@@ -162,7 +162,7 @@ export function ProfileLanguageSummary({
 				).format(spokenLanguages.map(({ name }) => name))}
 			>
 				<span role="img" aria-label={title}>
-					<IconTranslate aria-hidden="true" className="size-4" />
+					<IconTranslate aria-hidden="true" />
 				</span>
 			</ProfileInfoTooltip>
 			<ul
