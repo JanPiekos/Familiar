@@ -7,7 +7,7 @@ import { createInstance } from "i18next";
 import { I18nextProvider } from "react-i18next";
 import { afterEach, expect, it, vi } from "vitest";
 import { ProfileSettings } from "@/components/layout/modal/profile/settings/settings-modal";
-import { ProfilePaymentMethods } from "@/components/layout/profile/payment-methods";
+import { PaymentMethodList, ProfilePaymentMethods } from "@/components/layout/profile/payment-methods";
 import en from "@/i18n/en";
 import type { TUserProfile } from "@/types/user";
 import { TRoles } from "@/types/user/roles";
@@ -22,6 +22,29 @@ afterEach(() => {
 	vi.unstubAllGlobals();
 	vi.unstubAllEnvs();
 	vi.restoreAllMocks();
+});
+
+it("uses the payment hostname to choose the mark, even when the creator uses a custom label", () => {
+	const methods = [
+		{ label: "Commissions", host: "buy.stripe.com", logo: "stripe" },
+		{ label: "Shop", host: "stripe.com", logo: "stripe" },
+		{ label: "Support", host: "paypal.me", logo: "paypal" },
+		{ label: "Tips", host: "WWW.PAYPAL.COM.:443", logo: "paypal" },
+		{ label: "Stripe", host: "notstripe.com" },
+		{ label: "PayPal", host: "paypal.com.example.org" },
+	];
+	render(<PaymentMethodList methods={methods} />);
+	const rows = screen.getAllByRole("listitem");
+	for (const [index, { logo }] of methods.entries()) {
+		const image = rows[index].querySelector("img");
+		if (logo) {
+			expect(image?.getAttribute("src")).toBe(`/assets/brand/${logo}.svg`);
+			expect(image?.getAttribute("alt")).toBe("");
+		} else {
+			expect(image).toBeNull();
+			expect(rows[index].querySelector("svg")).not.toBeNull();
+		}
+	}
 });
 
 it("shows a display-only public payment method exclusively on Ki's account", async () => {

@@ -11,6 +11,7 @@ import {
 	TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
+import { paymentProviderLogo } from "@/lib/payment-provider-logo";
 import type { UserSocial, UserSocials } from "@/types/user";
 
 type SocialPlatformDetails = {
@@ -89,7 +90,7 @@ function WebsiteFavicon({
 	const query = new URLSearchParams({ domain: url.hostname, sz: "32" });
 	return (
 		<img
-			src={`https://www.google.com/s2/favicons?${query}`}
+			src={paymentProviderLogo(url.hostname) ?? `https://www.google.com/s2/favicons?${query}`}
 			alt=""
 			width={16}
 			height={16}

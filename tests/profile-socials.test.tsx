@@ -157,6 +157,17 @@ describe("profile social links", () => {
 		expect(image!.getAttribute("loading")).toBe("lazy");
 	});
 
+	it("uses local provider marks for Stripe and PayPal profile links", async () => {
+		const { container } = await show([
+			{ platform: "WEBSITE", value: "https://donate.stripe.com/artist" },
+			{ platform: "WEBSITE", value: "https://paypal.me/artist" },
+		]);
+		expect(Array.from(container.querySelectorAll("img"), (img) => img.getAttribute("src"))).toEqual([
+			"/assets/brand/stripe.svg",
+			"/assets/brand/paypal.svg",
+		]);
+	});
+
 	it("falls back on favicon errors and retries when the destination changes", async () => {
 		const { container, rerender, i18n } = await show([
 			{ platform: "WEBSITE", value: "https://one.example/art" },
