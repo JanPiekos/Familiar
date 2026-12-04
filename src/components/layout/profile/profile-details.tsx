@@ -14,6 +14,7 @@ import type { TUserProfile } from "@/types/user";
 import UserAvatar from "./avatar";
 import { ProfileBio } from "./bio";
 import { ProfileSocials } from "./socials";
+import { KI_PROFILE_ID, ProfileLanguagePreview } from "./profile-language-preview";
 import { BadgeNameMarks } from "./badge-showcase";
 import { ProfileBadgeCollectionPreview } from "./badge-collection";
 import { useProfileBadges } from "@/hooks/user/use-profile-badges";
@@ -107,6 +108,7 @@ export const ProfileDetailsContent = memo(function ProfileDetailsContent({
 						/>
 					</section>
 				)}
+				{user.userId === KI_PROFILE_ID && <ProfileLanguagePreview />}
 				{collection.length > 0 && (
 					<section
 						className="flex flex-col gap-3"

@@ -91,6 +91,42 @@ async function show(user = artist, locale = "en") {
 	return { trigger, dialog: await screen.findByRole("dialog") };
 }
 describe("About me dialog", () => {
+	it.each([
+		{
+			locale: "en", zone: "Time zone", heading: "Spoken languages",
+			languages: ["Polish", "English", "Czech"], levels: ["Native", "Fluent", "Basic"],
+		},
+		{
+			locale: "pl", zone: "Strefa czasowa", heading: "Znajomość języków",
+			languages: ["polski", "angielski", "czeski"], levels: ["Ojczysty", "Biegły", "Podstawowy"],
+		},
+	])("shows Warsaw time and @ki’s language levels in $locale", async ({ locale, zone, heading, languages, levels }) => {
+		vi.useFakeTimers({ toFake: ["Date"] });
+		try {
+			vi.setSystemTime(new Date("2026-07-01T10:34:00Z"));
+			const { dialog } = await show({
+				...artist,
+				userId: "675b7a6f-ee6f-4838-8f3e-9a0707851759",
+				username: "ki",
+			}, locale);
+			const timeZone = within(dialog).getByRole("region", { name: zone });
+			expect(within(timeZone).getByText("Europe/Warsaw")).toBeDefined();
+			expect(within(timeZone).getByText(/12:34/)).toBeDefined();
+			const section = within(dialog).getByRole("region", { name: heading });
+			const rows = within(section).getAllByRole("term");
+			expect(rows.map((term) => term.textContent)).toEqual(languages);
+			expect(rows.map((term) => term.nextElementSibling?.textContent)).toEqual(levels);
+		} finally {
+			vi.useRealTimers();
+		}
+	});
+
+	it("keeps the preview tied to the account even if someone else has the handle", async () => {
+		const { dialog } = await show({ ...artist, username: "ki" });
+		expect(within(dialog).queryByRole("region", { name: "Time zone" })).toBeNull();
+		expect(within(dialog).queryByRole("region", { name: "Spoken languages" })).toBeNull();
+	});
+
 	it("shows the profile identity, localized date, markdown bio, and website links", async () => {
 		const { dialog } = await show();
 		expect(dialog.getAttribute("aria-labelledby")).toBe(

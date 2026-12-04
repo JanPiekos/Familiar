@@ -1281,7 +1281,7 @@ const pl = {
 				joined: "Dołączył(a)",
 				local: "lokalnie",
 				bio: "Biografia",
-				languages: "Języki",
+				languages: "Znajomość języków",
 				description: "Więcej o {{name}}.",
 				links: "Linki",
 			},
