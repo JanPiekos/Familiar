@@ -12,17 +12,24 @@ const registration = {
 	socials: {},
 };
 
-describe("shared registration and profile settings validation", () => {
+describe("registration and profile settings validation", () => {
+	it.each([
+		["ki", false],
+		["abc", true],
+		["a".repeat(32), true],
+		["a".repeat(33), false],
+		["artist.name", false],
+		["artist-name", false],
+		["artist+name", false],
+		["artist_name", true],
+		["", true],
+	] as const)("accepts stored handle %j in settings (signup valid: %s)", (username, validAtSignup) => {
+		const values = { ...profile, username };
+		expect(register.safeParse({ ...registration, ...values }).success).toBe(validAtSignup);
+		expect(profileSettingsSchema.parse(values).username).toBe(username);
+	});
+
 	const cases = [
-		["username", "ab", false],
-		["username", "abc", true],
-		["username", "a".repeat(32), true],
-		["username", "a".repeat(33), false],
-		["username", "artist.name", false],
-		["username", "artist-name", false],
-		["username", "artist+name", false],
-		["username", "artist_name", true],
-		["username", "", true],
 		["display_name", "A", true],
 		["display_name", "A".repeat(100), true],
 		["display_name", "A".repeat(101), false],

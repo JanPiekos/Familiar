@@ -16,7 +16,6 @@ const displayName = z
 
 const bio = z.string().trim().max(150, "Bio must be at most 150 characters.");
 
-// Shared by registration and settings so the rules cannot drift.
 export const profileFieldsSchema = z.object({
 	username,
 	display_name: displayName,
@@ -24,6 +23,8 @@ export const profileFieldsSchema = z.object({
 });
 
 export const profileSettingsSchema = profileFieldsSchema.extend({
+	// Settings displays the stored handle, which may predate the signup rules.
+	username: z.string().trim(),
 	// Local preview preference; never included in the third-party API payload.
 	featured_badges: z
 		.array(z.enum(PROFILE_BADGE_IDS))

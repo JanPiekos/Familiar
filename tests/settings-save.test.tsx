@@ -1,8 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { act, renderHook } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, renderHook, screen, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { createInstance } from "i18next";
+import { I18nextProvider } from "react-i18next";
 import type { ReactNode } from "react";
 import { saveProfileSettings } from "@/hooks/user/save-profile-settings";
+import { SettingsProfileEditor } from "@/components/layout/profile/settings-profile-editor";
+import en from "@/i18n/en";
 import { useUpdateProfile } from "@/hooks/user/use-update-profile";
 
 vi.mock("@/lib/supabase", () => ({ getAccessToken: async () => "test-token" }));
@@ -17,9 +21,29 @@ beforeEach(() => {
  vi.stubEnv("VITE_API_URL", "https://example.test/api");
  fetchMock.mockReset();
 });
-afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); vi.unstubAllEnvs(); vi.restoreAllMocks(); });
+afterEach(() => { cleanup(); vi.useRealTimers(); vi.unstubAllGlobals(); vi.unstubAllEnvs(); vi.restoreAllMocks(); });
 
 describe("settings profile persistence", () => {
+ it("saves a bio from the profile editor for an existing two-character handle", async () => {
+  const account = { ...initialValues, username: "ki" };
+  fetchMock.mockResolvedValue(json({ ...savedUser, username: account.username }));
+  const i18n = createInstance();
+  await i18n.init({ lng: "en", resources: { en: { translation: en } } });
+  render(<I18nextProvider i18n={i18n}>
+   <SettingsProfileEditor initialValues={account} onSubmit={async (values, baseline) => {
+    await saveProfileSettings({ initialValues: baseline, values });
+   }} />
+   <button type="submit" form="profile-settings-form">Save changes</button>
+  </I18nextProvider>);
+  const handle = screen.getByRole("textbox", { name: /^username$/i });
+  expect(handle).toHaveProperty("value", "ki");
+  expect(handle).toHaveProperty("disabled", true);
+  fireEvent.change(screen.getByRole("textbox", { name: "Bio" }), { target: { value: "New bio" } });
+  fireEvent.click(screen.getByRole("button", { name: "Save changes" }));
+  await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
+  expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toEqual({ bio: "New bio" });
+  expect(screen.queryByText(/Username must be 3-32/)).toBeNull();
+ });
  it.each(["https://example.test", "https://example.test/api", "https://example.test/api/v1"])("sends authenticated PATCH at the v1 path with base %s", async (base) => {
   vi.stubEnv("VITE_API_URL", base);
   fetchMock.mockResolvedValue(json(savedUser));
@@ -74,6 +98,7 @@ describe("settings profile persistence", () => {
   expect(fetchMock).not.toHaveBeenCalled();
  });
  it("rejects unsupported name changes before any partial save", async () => {
+  await expect(saveProfileSettings({ initialValues: { ...initialValues, username: "ki" }, values: { ...initialValues, bio: "New" } })).rejects.toThrow("not supported");
   await expect(saveProfileSettings({ initialValues, values: { ...initialValues, display_name: "Other", bio: "New" } })).rejects.toThrow("not supported");
   expect(fetchMock).not.toHaveBeenCalled();
  });

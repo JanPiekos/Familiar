@@ -1,6 +1,11 @@
 "use client";
 
 import { AccessibilitySettings } from "./accessibility-settings";
+import { PaymentLinksPreview } from "./payment-links-preview";
+import { DemoProfileSettings } from "./demo-profile-settings";
+import { savePaymentLinksKey } from "@/api/profile-payment-methods";
+import { PAYMENT_DEMO_PROFILE_ID } from "@/lib/payment-methods";
+import { useIsMutating } from "@tanstack/react-query";
 import { PasswordUpdateForm } from "@/components/layout/auth/form/password";
 
 import { useForm } from "@tanstack/react-form";
@@ -95,6 +100,7 @@ import { cn } from "@/lib/utils";
 import { useAuth } from "@/providers/auth";
 import { useTheme } from "@/providers/theme";
 import type { TUserResponse } from "@/types/user";
+import { TRoles } from "@/types/user/roles";
 import "./settings-modal.css";
 
 type SettingsSection =
@@ -359,6 +365,7 @@ export function UserSettingsPanel({
 	);
 	const accountEmail = authEmail ?? "";
 	const updateProfile = useUpdateProfile();
+	const savingProfile = useIsMutating({ mutationKey: savePaymentLinksKey }) > 0 || updateProfile.isPending;
 	const saveProfile = async (
 		values: ProfileEditorValues,
 		initialValues: ProfileEditorValues,
@@ -554,7 +561,7 @@ export function UserSettingsPanel({
 							type="button"
 							variant="outline"
 							className="min-w-0 flex-1 sm:flex-none"
-							disabled={updateProfile.isPending}
+							disabled={savingProfile}
 							onClick={onCancel}
 						>
 							{t("common.cancel", "Cancel")}
@@ -566,11 +573,11 @@ export function UserSettingsPanel({
 							size="responsive-xl"
 							type="submit"
 							form={`${activeSection}-settings-form`}
-							disabled={updateProfile.isPending || activeSection !== "profile"}
-							aria-busy={updateProfile.isPending}
+							disabled={savingProfile || activeSection !== "profile"}
+							aria-busy={savingProfile}
 							className="min-w-0 flex-1 sm:flex-none"
 						>
-							{updateProfile.isPending
+							{savingProfile
 								? t("settings.profile.saving", "Saving profile…")
 								: t("common.save_changes", "Save changes")}
 						</Button>
@@ -632,7 +639,7 @@ function SettingsSectionContent({
 	}
 }
 
-interface ProfileSettingsProps {
+export interface ProfileSettingsProps {
 	badgeUser?: TUserResponse | null;
 	initialValues?: ProfileEditorValues;
 	onSubmit?: (
@@ -650,13 +657,21 @@ export function ProfileSettings({
 	initialValues,
 	onSubmit,
 }: ProfileSettingsProps) {
+	if (badgeUser?.userId === PAYMENT_DEMO_PROFILE_ID) {
+		return <DemoProfileSettings badgeUser={badgeUser} initialValues={initialValues} onSubmit={onSubmit} />;
+	}
 	return (
-		<SettingsProfileEditor
-			badgeUser={badgeUser}
-			initialValues={initialValues}
-			bioClassName="min-h-32"
-			onSubmit={onSubmit}
-		/>
+		<>
+			<SettingsProfileEditor
+				badgeUser={badgeUser}
+				initialValues={initialValues}
+				bioClassName="min-h-32"
+				onSubmit={onSubmit}
+			/>
+			{badgeUser?.roles?.includes(TRoles.Artist) && (
+				<PaymentLinksPreview key={badgeUser.userId} />
+			)}
+		</>
 	);
 }
 
