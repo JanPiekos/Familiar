@@ -3,13 +3,14 @@ import type { ReactElement } from "react";
 import { useTranslation } from "react-i18next";
 import { IconClock3OClock } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconClock3OClock";
 import { IconTranslate } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconTranslate";
+import { IconUser } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconUser";
 import { LanguageFlag } from "@/components/ui/language-flag";
 import {
 	Tooltip,
 	TooltipContent,
 	TooltipTrigger,
 } from "@/components/ui/tooltip";
-import type { SpokenLanguage } from "@/types/user";
+import type { SpokenLanguage, TUserProfile } from "@/types/user";
 
 export const KI_PROFILE_ID = "675b7a6f-ee6f-4838-8f3e-9a0707851759";
 
@@ -107,6 +108,23 @@ function ProfileInfoTooltip({
 				<span className="block text-xs text-muted-foreground">{detail}</span>
 			</TooltipContent>
 		</Tooltip>
+	);
+}
+
+export function ProfilePronounsSummary({ user }: { user: TUserProfile }) {
+	const { t } = useTranslation();
+	const pronouns =
+		user.pronouns?.trim() || (user.userId === KI_PROFILE_ID ? "He/him" : null);
+	if (!pronouns) return null;
+
+	const title = t("components.profile.info.pronouns");
+	return (
+		<ProfileInfoTooltip title={title} detail={pronouns}>
+			<span role="group" aria-label={title} className="max-w-full">
+				<IconUser aria-hidden="true" className="size-4 shrink-0" />
+				<span className="truncate">{pronouns}</span>
+			</span>
+		</ProfileInfoTooltip>
 	);
 }
 

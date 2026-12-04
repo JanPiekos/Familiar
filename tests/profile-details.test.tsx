@@ -25,6 +25,7 @@ import {
 	ProfileLanguagePreview,
 	ProfileLanguageSummary,
 	ProfileLocalTimeSummary,
+	ProfilePronounsSummary,
 } from "@/components/layout/profile/profile-language-preview";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogTrigger } from "@/components/ui/dialog";
@@ -130,6 +131,19 @@ describe("profile music preview", () => {
 });
 
 describe("profile language flags", () => {
+	it("labels saved pronouns on focus without making them a button", async () => {
+		const i18n = await profileI18n("pl");
+		render(<I18nextProvider i18n={i18n}><ProfilePronounsSummary user={artist} /></I18nextProvider>);
+		const summary = screen.getByRole("group", { name: "Zaimki" });
+		expect(summary.textContent).toBe("they/them");
+		expect(screen.queryByRole("button")).toBeNull();
+		act(() => summary.focus());
+		const tooltip = await screen.findByRole("tooltip");
+		expect(within(tooltip).getByText("Zaimki")).toBeDefined();
+		fireEvent.keyDown(summary, { key: "Escape" });
+		expect(screen.queryByRole("tooltip")).toBeNull();
+	});
+
 	it("explains the clock on hover and the language icon on keyboard focus", async () => {
 		const i18n = await profileI18n("pl");
 		render(
@@ -216,7 +230,9 @@ describe("About me dialog", () => {
 				...artist,
 				userId: "675b7a6f-ee6f-4838-8f3e-9a0707851759",
 				username: "ki",
+				pronouns: null,
 			}, locale);
+			expect(within(dialog).getByText("He/him")).toBeDefined();
 			const timeZone = within(dialog).getByRole("region", { name: zone });
 			expect(within(timeZone).getByText("Europe/Warsaw")).toBeDefined();
 			expect(within(timeZone).getByText(/12:34/)).toBeDefined();
@@ -230,7 +246,9 @@ describe("About me dialog", () => {
 	});
 
 	it("keeps the preview tied to the account even if someone else has the handle", async () => {
-		const { dialog } = await show({ ...artist, username: "ki" });
+		const { dialog } = await show({ ...artist, username: "ki", pronouns: "  " });
+		expect(within(dialog).queryByRole("group", { name: "Pronouns" })).toBeNull();
+		expect(within(dialog).queryByText("He/him")).toBeNull();
 		expect(within(dialog).queryByRole("region", { name: "Time zone" })).toBeNull();
 		expect(within(dialog).queryByRole("region", { name: "Spoken languages" })).toBeNull();
 	});

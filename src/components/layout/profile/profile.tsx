@@ -41,6 +41,7 @@ import {
 	KI_PROFILE_ID,
 	ProfileLanguageSummary,
 	ProfileLocalTimeSummary,
+	ProfilePronounsSummary,
 } from "./profile-language-preview";
 import { ProfileSocials } from "./socials";
 import { ProfileMusicPlayer } from "./profile-music-player";
@@ -639,6 +640,7 @@ export function UserProfileSidebar({
 
 					{showProfilePreview && (
 						<div className="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-2">
+							<ProfilePronounsSummary user={user} />
 							<ProfileLocalTimeSummary />
 							<ProfileLanguageSummary />
 						</div>

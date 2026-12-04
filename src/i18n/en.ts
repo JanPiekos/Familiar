@@ -1266,6 +1266,7 @@ const en = {
 			},
 			info: {
 				local_time: "Local time",
+				pronouns: "Pronouns",
 				suspended: "This account is suspended.",
 				about_me: "About me",
 			},
