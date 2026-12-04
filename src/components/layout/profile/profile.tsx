@@ -35,6 +35,7 @@ import { ProfileCover, ProfileCoverSkeleton } from "./cover";
 import { PortfolioContentSkeleton } from "@/components/layout/profile/feed/portfolio-skeleton";
 import { ProfileDetailsContent } from "./profile-details";
 import { ProfileSocials } from "./socials";
+import { ProfilePaymentMethods } from "./payment-methods";
 
 const CHARACTER_SKELETON_ITEMS = createStaticList("character-skeleton", 10);
 const COMMISSION_SKELETON_ITEMS = createStaticList("commission-skeleton", 2);
@@ -731,6 +732,7 @@ export function UserProfileSidebar({
 
 					{/* Public profile links */}
 					<ProfileSocials socials={user.socials} />
+					{!isSuspended && <ProfilePaymentMethods profileId={user.userId} />}
 				</div>
 			</aside>
 		</>

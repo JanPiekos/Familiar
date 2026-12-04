@@ -244,6 +244,8 @@ const pl = {
 	},
 	settings: {
 		payment_links: {
+			methods_title: "Metody płatności",
+			demo: "Demo",
 			title: "Linki do płatności",
 			description: "Wypróbuj PayPal lub własną bramkę płatniczą. Tylko Ty widzisz ten podgląd. Zmiany znikną po wyjściu z ustawień profilu.",
 			add: "Dodaj link",

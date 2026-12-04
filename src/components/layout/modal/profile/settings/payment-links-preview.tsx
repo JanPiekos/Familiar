@@ -1,6 +1,9 @@
 import { IconPlusLarge } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconPlusLarge";
 import { IconTrashCan } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconTrashCan";
-import { IconWallet1 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconWallet1";
+import {
+	EXAMPLE_PAYMENT_METHOD,
+	PaymentMethodList,
+} from "@/components/layout/profile/payment-methods";
 import { useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
@@ -24,7 +27,11 @@ export function PaymentLinksPreview() {
 	const { t } = useTranslation();
 	const sectionId = useId();
 	const [drafts, setDrafts] = useState<LinkDraft[]>([
-		{ id: 0, label: "PayPal", url: "https://paypal.me/example" },
+		{
+			id: EXAMPLE_PAYMENT_METHOD.id,
+			label: EXAMPLE_PAYMENT_METHOD.label,
+			url: `https://${EXAMPLE_PAYMENT_METHOD.host}/example`,
+		},
 	]);
 	const nextId = useRef(1);
 	const focusNew = useRef<number | null>(null);
@@ -138,19 +145,7 @@ export function PaymentLinksPreview() {
 					{t("settings.payment_links.preview")}
 				</h4>
 				{links.length ? (
-					<ul className="mt-3 grid gap-3">
-						{links.map((link) => (
-							<li key={link.id} className="flex min-w-0 items-center gap-3">
-								<span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-surface-3">
-									<IconWallet1 aria-hidden="true" className="size-4" />
-								</span>
-								<div className="min-w-0 [overflow-wrap:anywhere]">
-									<p className="text-sm font-medium">{link.label}</p>
-									<p className="text-xs text-muted-foreground">{link.host}</p>
-								</div>
-							</li>
-						))}
-					</ul>
+					<PaymentMethodList methods={links} />
 				) : (
 					<p className="mt-2 text-sm text-muted-foreground">
 						{t("settings.payment_links.empty")}

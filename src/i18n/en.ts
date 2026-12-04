@@ -242,6 +242,8 @@ const en = {
 	},
 	settings: {
 		payment_links: {
+			methods_title: "Payment methods",
+			demo: "Demo",
 			title: "Payment links",
 			description: "Try PayPal or your own checkout. This preview resets when you leave Profile settings. Only you can see it.",
 			add: "Add link",

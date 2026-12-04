@@ -3,11 +3,28 @@ import { createInstance } from "i18next";
 import { I18nextProvider } from "react-i18next";
 import { afterEach, expect, it, vi } from "vitest";
 import { ProfileSettings } from "@/components/layout/modal/profile/settings/settings-modal";
+import { ProfilePaymentMethods } from "@/components/layout/profile/payment-methods";
 import en from "@/i18n/en";
 import type { TUserProfile } from "@/types/user";
 import { TRoles } from "@/types/user/roles";
 
 afterEach(cleanup);
+
+it("shows a display-only public payment method exclusively on Ki's account", async () => {
+	const i18n = createInstance();
+	await i18n.init({ lng: "en", resources: { en: { translation: en } } });
+	const profile = (profileId: string) => (
+		<I18nextProvider i18n={i18n}><ProfilePaymentMethods profileId={profileId} /></I18nextProvider>
+	);
+	const { rerender } = render(profile("675b7a6f-ee6f-4838-8f3e-9a0707851759"));
+	const methods = within(screen.getByRole("region", { name: "Payment methods" }));
+	expect(methods.getByText("PayPal")).toBeTruthy();
+	expect(methods.getByText("Demo")).toBeTruthy();
+	expect(methods.queryByRole("link")).toBeNull();
+	expect(methods.queryByRole("button")).toBeNull();
+	rerender(profile("another-account"));
+	expect(screen.queryByRole("region", { name: "Payment methods" })).toBeNull();
+});
 
 it("keeps a creator's payment links inside the preview and resets them when the editor closes", async () => {
 	const i18n = createInstance();
