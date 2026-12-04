@@ -241,6 +241,19 @@ const en = {
 		},
 	},
 	settings: {
+		payment_links: {
+			title: "Payment links",
+			description: "Try PayPal or your own checkout. This preview resets when you leave Profile settings. Only you can see it.",
+			add: "Add link",
+			label: "Link label",
+			label_hint: "e.g. Pay for a commission",
+			url: "Payment URL",
+			number: "Link {{count}}",
+			remove: "Remove {{name}}",
+			invalid: "Use an https:// payment address without a sign-in or password in the URL.",
+			preview: "Profile preview",
+			empty: "Add a label and payment URL to preview a link.",
+		},
 		profile: {
 			edit_avatar: "Edit profile picture",
 			edit_cover: "Edit cover image",

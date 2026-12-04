@@ -1,6 +1,7 @@
 "use client";
 
 import { AccessibilitySettings } from "./accessibility-settings";
+import { PaymentLinksPreview } from "./payment-links-preview";
 import { PasswordUpdateForm } from "@/components/layout/auth/form/password";
 
 import { useForm } from "@tanstack/react-form";
@@ -95,6 +96,7 @@ import { cn } from "@/lib/utils";
 import { useAuth } from "@/providers/auth";
 import { useTheme } from "@/providers/theme";
 import type { TUserResponse } from "@/types/user";
+import { TRoles } from "@/types/user/roles";
 import "./settings-modal.css";
 
 type SettingsSection =
@@ -651,12 +653,17 @@ export function ProfileSettings({
 	onSubmit,
 }: ProfileSettingsProps) {
 	return (
-		<SettingsProfileEditor
-			badgeUser={badgeUser}
-			initialValues={initialValues}
-			bioClassName="min-h-32"
-			onSubmit={onSubmit}
-		/>
+		<>
+			<SettingsProfileEditor
+				badgeUser={badgeUser}
+				initialValues={initialValues}
+				bioClassName="min-h-32"
+				onSubmit={onSubmit}
+			/>
+			{badgeUser?.roles?.includes(TRoles.Artist) && (
+				<PaymentLinksPreview key={badgeUser.userId} />
+			)}
+		</>
 	);
 }
 

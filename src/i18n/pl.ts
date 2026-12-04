@@ -243,6 +243,19 @@ const pl = {
 		},
 	},
 	settings: {
+		payment_links: {
+			title: "Linki do płatności",
+			description: "Wypróbuj PayPal lub własną bramkę płatniczą. Tylko Ty widzisz ten podgląd. Zmiany znikną po wyjściu z ustawień profilu.",
+			add: "Dodaj link",
+			label: "Nazwa linku",
+			label_hint: "np. Zapłać za zlecenie",
+			url: "Adres strony płatności",
+			number: "Link {{count}}",
+			remove: "Usuń {{name}}",
+			invalid: "Podaj adres płatności zaczynający się od https://, bez loginu ani hasła w adresie.",
+			preview: "Podgląd profilu",
+			empty: "Wpisz nazwę i adres strony płatności, aby zobaczyć link.",
+		},
 		profile: {
 			edit_avatar: "Edytuj zdjęcie profilowe",
 			edit_cover: "Edytuj zdjęcie w tle",
