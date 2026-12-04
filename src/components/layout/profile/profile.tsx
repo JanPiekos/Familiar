@@ -91,9 +91,9 @@ export function UserInfoSkeleton({
 		>
 			<div className="relative z-10 flex items-end justify-between gap-2">
 				<Skeleton className="size-24 rounded-full ring-6 ring-background md:size-32" />
-				<div className="flex items-end gap-3 pb-1">
+				<div className="flex items-end gap-3 pb-1 lg:max-xl:flex-col lg:max-xl:gap-1">
 					{["following", "followers"].map((stat) => (
-						<div key={stat} className="flex flex-col items-center gap-1">
+						<div key={stat} className="flex flex-col items-center gap-1 lg:max-xl:flex-row">
 							<Skeleton className="h-4 w-4" />
 							<Skeleton className="h-3 w-12" />
 						</div>
@@ -512,12 +512,12 @@ export function UserProfileSidebar({
 						<UserAvatar user={user} isHuge hasOutline />
 					</ImageZoom>
 
-					<dl className="flex min-w-0 flex-wrap justify-end gap-x-3 gap-y-1 pb-1 text-center">
+					<dl className="flex min-w-0 flex-wrap justify-end gap-x-3 gap-y-1 pb-1 text-center lg:max-xl:flex-col lg:max-xl:items-end">
 						{[
 							t("components.profile.actions.following"),
 							t("components.profile.actions.followers"),
 						].map((label) => (
-							<div key={label} className="flex flex-col-reverse">
+							<div key={label} className="flex flex-col-reverse lg:max-xl:flex-row-reverse lg:max-xl:items-baseline lg:max-xl:gap-1.5">
 								<dt className="text-xs leading-4 text-muted-foreground">{label}</dt>
 								<dd className="text-sm leading-5 font-semibold tabular-nums">0</dd>
 							</div>
