@@ -36,9 +36,9 @@ const PublishContext = createContext<
 const creationCardClassName = [
 	// Put the first keyboard action beside the + trigger at the right edge.
 	"flex min-h-24 min-w-0 cursor-pointer select-none flex-col items-start justify-between gap-4 rounded-2xl p-3.5 first:col-start-2 first:row-start-1 sm:min-h-28 sm:p-4",
-	"bg-primary text-left text-sm/5 font-medium wrap-break-word text-primary-foreground outline-hidden",
-	"hover:bg-primary/90 active:bg-primary/90 focus-visible:bg-primary/90",
-	"focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",
+	"bg-primary/60 text-left text-sm/5 font-medium wrap-break-word text-primary-foreground outline-hidden",
+	"hover:bg-primary/70 active:bg-primary/70 focus-visible:bg-primary/70",
+	"focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-primary",
 ].join(" ");
 
 export function PortfolioCreationProvider({
