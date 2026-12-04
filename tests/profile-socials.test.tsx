@@ -157,15 +157,17 @@ describe("profile social links", () => {
 		expect(image!.getAttribute("loading")).toBe("lazy");
 	});
 
-	it("uses Central Icons for Stripe and PayPal profile links", async () => {
+	it("uses Central Icons for Stripe, PayPal and Ko-fi profile links", async () => {
 		const { container } = await show([
 			{ platform: "WEBSITE", value: "https://donate.stripe.com/artist" },
 			{ platform: "WEBSITE", value: "https://paypal.me/artist" },
+			{ platform: "WEBSITE", value: "https://www.ko-fi.com/artist" },
 		]);
 		expect(container.querySelector("img")).toBeNull();
 		const links = screen.getAllByRole("link");
 		expect(links[0].querySelector("mask")?.id).toContain("IconStripe");
 		expect(links[1].querySelector("mask")?.id).toContain("IconWallet1");
+		expect(links[2].querySelector("mask")?.id).toContain("IconHotDrinkCup");
 	});
 
 	it("falls back on favicon errors and retries when the destination changes", async () => {

@@ -28,6 +28,8 @@ it("uses the payment hostname to choose the mark, even when the creator uses a c
 	const methods = [
 		{ label: "Commissions", host: "buy.stripe.com", icon: "IconStripe" },
 		{ label: "Shop", host: "stripe.com", icon: "IconStripe" },
+		{ label: "Buy me a coffee", host: "ko-fi.com", icon: "IconHotDrinkCup" },
+		{ label: "Ko-fi", host: "ko-fi.com.example.org", icon: "IconWallet1" },
 		{ label: "Support", host: "paypal.me", icon: "IconWallet1" },
 		{ label: "Tips", host: "WWW.PAYPAL.COM.:443", icon: "IconWallet1" },
 		{ label: "Stripe", host: "notstripe.com", icon: "IconWallet1" },
