@@ -1,6 +1,6 @@
 import { IconPause } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconPause";
 import { IconPlay } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconPlay";
-import { type ReactNode, useEffect, useRef, useState } from "react";
+import { type ReactNode, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import "./profile-music-player.css";
@@ -12,7 +12,28 @@ export function ProfileMusicPlayer({ children }: { children: ReactNode }) {
 	const { t } = useTranslation();
 	const [endsAt, setEndsAt] = useState<number | null>(null);
 	const remaining = useRef(durationMs);
+	const record = useRef<HTMLDivElement>(null);
+	const angle = useRef(0);
 	const playing = endsAt !== null;
+
+	useLayoutEffect(() => {
+		const portrait = record.current?.querySelector<HTMLElement>('[data-slot="avatar"]');
+		if (!portrait || (!playing && angle.current === 0)) return;
+
+		const from = angle.current;
+		const motion = portrait.animate(
+			[{ rotate: `${from}deg` }, { rotate: `${playing ? from + 360 : 0}deg` }],
+			playing
+				? { duration: 12_000, iterations: Infinity }
+				: { duration: 180 + from, easing: "cubic-bezier(.22,.68,.22,1)" },
+		);
+		return () => {
+			// Start the next motion at the visible angle, even midway through a rewind.
+			const degrees = parseFloat(getComputedStyle(portrait).rotate) || 0;
+			angle.current = ((degrees % 360) + 360) % 360;
+			motion.cancel();
+		};
+	}, [playing]);
 
 	useEffect(() => {
 		if (endsAt === null) return;
@@ -40,6 +61,7 @@ export function ProfileMusicPlayer({ children }: { children: ReactNode }) {
 
 	return (
 		<div
+			ref={record}
 			className="profile-record relative inline-grid shrink-0 self-start"
 			data-playing={playing}
 		>
@@ -66,7 +88,7 @@ export function ProfileMusicPlayer({ children }: { children: ReactNode }) {
 			<Button
 				type="button"
 				size="icon"
-				className="absolute right-0 bottom-0 z-10 ring-2 ring-background after:absolute after:-inset-1.5 after:rounded-full"
+				className="pointer-events-auto absolute right-0 bottom-0 z-10 ring-2 ring-background hover:bg-[color-mix(in_srgb,var(--primary)_90%,var(--primary-foreground))] after:absolute after:-inset-1.5 after:rounded-full"
 				onClick={togglePreview}
 				aria-label={label}
 				title={label}
