@@ -60,13 +60,11 @@
 	stroke-width: 2.5;
 }
 
-/* Pivot at the Play end to clear the crown without shortening the drag path. */
-.profile-record:has([data-slot="premium-avatar-crown"]) {
-	--volume-arc-tilt: 50deg;
+.profile-record [data-slot="premium-avatar-crown"] {
+	left: -8%;
+	right: auto;
+	rotate: -12deg;
 }
-
-.profile-volume-arc { rotate: var(--volume-arc-tilt, 0deg); }
-.profile-volume-speaker { rotate: calc(0deg - var(--volume-arc-tilt, 0deg)); }
 
 @keyframes profile-note-drift {
 	0% { opacity: 0; transform: translate(0, 0) rotate(0deg) scale(.95); }
