@@ -133,6 +133,7 @@ export function ProfileMusicControls({ playing, onToggle, volume, onVolume }: {
 			<svg
 				className="profile-volume-arc absolute -left-3 -top-3 size-[calc(100%+24px)] touch-none overflow-visible text-foreground outline-none"
 				viewBox="0 0 100 100"
+				style={{ transformOrigin: `${start.x}% ${start.y}%` }}
 				role="slider"
 				tabIndex={open ? 0 : -1}
 				aria-hidden={!open}
@@ -175,7 +176,9 @@ export function ProfileMusicControls({ playing, onToggle, volume, onVolume }: {
 				<g className="profile-volume-thumb">
 					<g transform={`translate(${thumb.x} ${thumb.y})`}>
 						<circle r="7" fill="var(--primary)" stroke="var(--background)" strokeWidth="1.5" />
-						<Speaker x="-4" y="-4" size={8} color="var(--primary-foreground)" />
+						<g className="profile-volume-speaker">
+							<Speaker x="-4" y="-4" size={8} color="var(--primary-foreground)" />
+						</g>
 					</g>
 				</g>
 				<path className="profile-volume-hit" d={track} stroke="transparent" strokeWidth="24" />
