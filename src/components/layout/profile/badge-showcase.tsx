@@ -18,9 +18,9 @@ import { cn } from "@/lib/utils";
 export const PROFILE_BADGE_CATALOG = {
 	premium: {
 		category: "membership",
-		label: "Premium",
+		label: "Familiar +",
 		description: "Helping Familiar become a home for creativity.",
-		detail: "Available while your Premium subscription is active.",
+		detail: "Available while your Familiar + subscription is active.",
 		icon: IconCrown,
 		scale: 0.35,
 		centroid: [12, 12.72],

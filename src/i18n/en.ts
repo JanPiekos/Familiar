@@ -46,7 +46,7 @@ const en = {
 		hide: "Hide {{name}}",
 		hide_badge: "Hide {{name}} badge",
 		show_badge: "Show {{name}} badge",
-		premium_hint: "Your avatar crown stays visible while Premium is active.",
+		premium_hint: "Your avatar crown stays visible while Familiar + is active.",
 		edit: "Edit badges",
 		close: "Close badge editor",
 		save: "Save badges",
@@ -54,9 +54,9 @@ const en = {
 		drag_instructions: "Press Space to pick up a badge. Use the arrow keys to move it, Space to drop it, or Escape to cancel.",
 		catalog: {
 			premium: {
-				label: "Premium",
+				label: "Familiar +",
 				description: "Supporting Familiar.",
-				detail: "Available while your Premium subscription is active.",
+				detail: "Available while your Familiar + subscription is active.",
 			},
 			verified: {
 				label: "Verified",

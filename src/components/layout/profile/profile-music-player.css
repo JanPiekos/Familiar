@@ -60,12 +60,6 @@
 	stroke-width: 2.5;
 }
 
-.profile-record [data-slot="premium-avatar-crown"] {
-	left: -8%;
-	right: auto;
-	rotate: -12deg;
-}
-
 @keyframes profile-note-drift {
 	0% { opacity: 0; transform: translate(0, 0) rotate(0deg) scale(.95); }
 	12%, 28% { opacity: .8; }
