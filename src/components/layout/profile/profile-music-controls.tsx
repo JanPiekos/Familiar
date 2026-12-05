@@ -1,6 +1,8 @@
 import { IconPause } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconPause";
 import { IconPlay } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconPlay";
 import { IconVolumeFull } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconVolumeFull";
+import { IconVolumeHalf } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconVolumeHalf";
+import { IconVolumeMinimum } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconVolumeMinimum";
 import { IconVolumeOff } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconVolumeOff";
 import { type PointerEvent as ReactPointerEvent, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -20,6 +22,13 @@ function arcTo(point: ReturnType<typeof arcPoint>) {
 }
 const track = arcTo(arcPoint(100));
 
+function speakerForVolume(volume: number) {
+	if (volume === 0) return IconVolumeOff;
+	if (volume <= 33) return IconVolumeMinimum;
+	if (volume <= 66) return IconVolumeHalf;
+	return IconVolumeFull;
+}
+
 export function ProfileMusicControls({ playing, onToggle, volume, onVolume }: {
 	playing: boolean;
 	onToggle: () => void;
@@ -35,7 +44,7 @@ export function ProfileMusicControls({ playing, onToggle, volume, onVolume }: {
 	const held = useRef(false);
 	const dragPointer = useRef<number | null>(null);
 	const thumb = arcPoint(volume);
-	const Speaker = volume ? IconVolumeFull : IconVolumeOff;
+	const Speaker = speakerForVolume(volume);
 
 	function setVolumeFromPoint(event: ReactPointerEvent<SVGSVGElement>) {
 		const matrix = event.currentTarget.getScreenCTM();
