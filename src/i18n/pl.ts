@@ -1269,6 +1269,9 @@ const pl = {
 				message: "Wiadomość",
 			},
 			music: {
+				volume: "Głośność podglądu",
+				volume_hint: "Najedź lub przytrzymaj, aby pokazać ustawienia głośności. Użyj klawisza Tab, aby wybrać poziom.",
+				volume_level: "Głośność {{value}}%",
 				progress: "Postęp podglądu",
 				play: "Odtwórz animację {{track}}",
 				pause: "Wstrzymaj animację {{track}}",

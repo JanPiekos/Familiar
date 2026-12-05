@@ -1,11 +1,8 @@
 import { IconMusicalNote } from "@central-icons-react/round-filled-radius-3-stroke-2/IconMusicalNote";
 import { IconAudio } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconAudio";
-import { IconCd } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconCd";
-import { IconPause } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconPause";
-import { IconPlay } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconPlay";
 import { type ReactNode, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Button } from "@/components/ui/button";
+import { ProfileMusicControls } from "./profile-music-controls";
 import "./profile-music-player.css";
 
 const durationMs = 22_000;
@@ -53,7 +50,7 @@ function PlaybackArc({ endsAt, remainingMs }: { endsAt: number | null; remaining
 }
 
 export function ProfileMusicPlayer({ children }: { children: ReactNode }) {
-	const { t } = useTranslation();
+	const [volume, setVolume] = useState(100);
 	const [endsAt, setEndsAt] = useState<number | null>(null);
 	const [remainingMs, setRemainingMs] = useState(durationMs);
 	const record = useRef<HTMLDivElement>(null);
@@ -99,11 +96,6 @@ export function ProfileMusicPlayer({ children }: { children: ReactNode }) {
 		}
 	}
 
-	const label = t(
-		playing ? "components.profile.music.pause" : "components.profile.music.play",
-		{ track: "Window Seat" },
-	);
-
 	return (
 		<div
 			ref={record}
@@ -111,7 +103,7 @@ export function ProfileMusicPlayer({ children }: { children: ReactNode }) {
 			data-playing={playing}
 		>
 			{children}
-			{playing && (
+			{playing && volume > 0 && (
 				<svg
 					className="profile-record-meter pointer-events-none absolute inset-0 size-full"
 					viewBox="0 0 100 100"
@@ -120,7 +112,7 @@ export function ProfileMusicPlayer({ children }: { children: ReactNode }) {
 					{Array.from({ length: barCount }, (_, index) => (
 						<g key={index} transform={`rotate(${(index * 360) / barCount} 50 50)`}>
 							<rect
-								x="49.2" y="2.5" width="1.6" height="7" rx=".8"
+								x="49.2" y="2.5" width="1.6" height={7 * volume / 100} rx=".8"
 								style={{
 									animationDuration: `${620 + (index * 73) % 500}ms`,
 									animationDelay: `-${(index * 223) % 911}ms`,
@@ -135,19 +127,9 @@ export function ProfileMusicPlayer({ children }: { children: ReactNode }) {
 				<span aria-hidden="true" className="profile-record-notes pointer-events-none absolute right-[82%] top-[90%] text-foreground">
 					<IconMusicalNote size={14} />
 					<IconAudio size={16} />
-					<IconCd size={12} />
 				</span>
 			)}
-			<Button
-				type="button"
-				size="icon"
-				className="pointer-events-auto absolute right-0 bottom-0 z-10 ring-2 ring-background hover:bg-[color-mix(in_srgb,var(--primary)_90%,var(--primary-foreground))] after:absolute after:-inset-1.5 after:rounded-full"
-				onClick={togglePreview}
-				aria-label={label}
-				title={label}
-			>
-				{playing ? <IconPause aria-hidden="true" /> : <IconPlay aria-hidden="true" />}
-			</Button>
+			<ProfileMusicControls playing={playing} onToggle={togglePreview} volume={volume} onVolume={setVolume} />
 		</div>
 	);
 }

@@ -1259,6 +1259,9 @@ const en = {
 				message: "Message",
 			},
 			music: {
+				volume: "Preview volume",
+				volume_hint: "Hover or hold to show volume controls. With a keyboard, use Tab to choose a level.",
+				volume_level: "Volume {{value}}%",
 				progress: "Preview progress",
 				play: "Play {{track}} animation",
 				pause: "Pause {{track}} animation",
