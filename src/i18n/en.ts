@@ -1019,6 +1019,8 @@ const en = {
 			no_results: "No language found",
 		},
 		portfolio: {
+			load_more: "Load more posts",
+			retry_loading: "Retry loading posts",
 			filters: {
 				all: "All",
 				commissions_only: "Commissions only",

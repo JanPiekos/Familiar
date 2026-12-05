@@ -1,4 +1,4 @@
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { type InfiniteData, useInfiniteQuery } from "@tanstack/react-query";
 import {
 	getArtistCatalogs,
 	getMyCatalogs,
@@ -11,7 +11,10 @@ import {
 	getArtistPortfolioPosts,
 	getMyPortfolioPosts,
 } from "@/api/portfolio/posts/post";
-import type { PortfolioPostResponse } from "@/api/portfolio/posts/post-types";
+import type {
+	CreatePortfolioPostRequest,
+	PortfolioPostResponse,
+} from "@/api/portfolio/posts/post-types";
 import {
 	useCreateCatalog,
 	useCreatePortfolioPost,
@@ -29,6 +32,23 @@ export type ProfileContent = {
 	characters: Character[];
 };
 
+const POSTS_PER_PAGE = 5;
+
+type ProfilePage = ProfileContent & { nextPage?: number };
+
+function collectPages({ pages }: InfiniteData<ProfilePage>): ProfileContent {
+	const seen = new Set<string>();
+	const portfolioPosts = pages
+		.flatMap((page) => page.portfolioPosts)
+		.filter((post) => {
+			if (!post.id) return true;
+			if (seen.has(post.id)) return false;
+			seen.add(post.id);
+			return true;
+		});
+	return { ...pages[0], portfolioPosts };
+}
+
 function normalizeUsername(value?: string | null) {
 	return decodeURIComponent(value ?? "")
 		.replace(/^@/, "")
@@ -42,7 +62,6 @@ export function useProfileContent(
 	tab: string,
 	enabled = true,
 ) {
-	const queryClient = useQueryClient();
 	const { user: authenticatedUser } = useAuth();
 
 	/*
@@ -71,37 +90,51 @@ export function useProfileContent(
 	const createCatalogMutation = useCreateCatalog();
 	const createPostMutation = useCreatePortfolioPost();
 
-	const query = useQuery<ProfileContent>({
+	const query = useInfiniteQuery({
 		queryKey,
 		enabled: enabled && Boolean(username && userId) && !isAuthPending,
 
-		queryFn: async () => {
+		initialPageParam: 0,
+		getNextPageParam: (lastPage: ProfilePage) => lastPage.nextPage,
+		select: collectPages,
+		queryFn: async ({ pageParam }): Promise<ProfilePage> => {
 			if (tab === "portfolio") {
 				try {
+					const params = { page: pageParam, size: POSTS_PER_PAGE };
 					const [postsResponse, catalogsResponse] = await Promise.all([
 						isCurrentUser
-							? getMyPortfolioPosts({
-									page: 0,
-									size: 100,
-								})
-							: getArtistPortfolioPosts(username, {
-									page: 0,
-									size: 100,
-								}),
-						isCurrentUser ? getMyCatalogs() : getArtistCatalogs(username),
+							? getMyPortfolioPosts(params)
+							: getArtistPortfolioPosts(username, params),
+						pageParam === 0
+							? isCurrentUser
+								? getMyCatalogs()
+								: getArtistCatalogs(username)
+							: [],
 					]);
+
+					const posts = postsResponse.content ?? [];
+					const hasMore =
+						postsResponse.totalPages !== undefined
+							? pageParam + 1 < postsResponse.totalPages
+							: postsResponse.last === false || posts.length === POSTS_PER_PAGE;
 
 					return {
 						hasPortfolio: true,
-						portfolioPosts: Array.isArray(postsResponse.content)
-							? postsResponse.content
-							: [],
+						portfolioPosts: posts,
+						nextPage:
+							posts.length > 0 && !postsResponse.last && hasMore
+								? pageParam + 1
+								: undefined,
 						feedPosts: [],
 						folders: Array.isArray(catalogsResponse) ? catalogsResponse : [],
 						characters: [],
 					};
 				} catch (error) {
-					if (error instanceof ApiFetchError && error.status === 404) {
+					if (
+						pageParam === 0 &&
+						error instanceof ApiFetchError &&
+						error.status === 404
+					) {
 						return {
 							hasPortfolio: false,
 							portfolioPosts: [],
@@ -132,59 +165,27 @@ export function useProfileContent(
 			throw new Error("You cannot create catalogs for this profile.");
 		}
 
-		const createdCatalog = await createCatalogMutation.mutateAsync(data);
-
-		queryClient.setQueryData<ProfileContent>(queryKey, (currentContent) => {
-			if (!currentContent) {
-				return currentContent;
-			}
-
-			const alreadyExists = currentContent.folders.some(
-				(folder) => folder.id === createdCatalog.id,
-			);
-
-			if (alreadyExists) {
-				return currentContent;
-			}
-
-			return {
-				...currentContent,
-				folders: [...currentContent.folders, createdCatalog],
-			};
-		});
-
-		return createdCatalog;
+		return createCatalogMutation.mutateAsync(data);
 	}
 
 	async function createProfilePost(
-		data: import("@/api/portfolio/posts/post-types").CreatePortfolioPostRequest,
+		data: CreatePortfolioPostRequest,
 	): Promise<PortfolioPostResponse> {
 		if (!enabled || !isCurrentUser || tab !== "portfolio") {
 			throw new Error("You cannot create posts for this profile.");
 		}
 
-		const createdPost = await createPostMutation.mutateAsync(data);
-
-		queryClient.setQueryData<ProfileContent>(queryKey, (currentContent) => {
-			if (!currentContent) {
-				return currentContent;
-			}
-
-			return {
-				...currentContent,
-				portfolioPosts: [createdPost, ...currentContent.portfolioPosts],
-			};
-		});
-
-		// Force invalidate to ensure images/fresh data loads if it was altered elsewhere
-		queryClient.invalidateQueries({ queryKey: ["portfolio"] });
-		queryClient.invalidateQueries({ queryKey });
-
-		return createdPost;
+		return createPostMutation.mutateAsync(data);
 	}
 
 	return {
 		...query,
+		pagination: {
+			hasNextPage: query.hasNextPage,
+			isFetching: query.isFetching,
+			isFetchNextPageError: query.isFetchNextPageError,
+			fetchNextPage: query.fetchNextPage,
+		},
 
 		isPending: isAuthPending || query.isPending,
 

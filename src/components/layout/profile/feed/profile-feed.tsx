@@ -106,10 +106,6 @@ export function ProfileFeed({
 	const { buckets, isMeasuring } = usePortfolioImageBuckets(posts);
 
 	const tiles = useMemo<Tile[]>(() => {
-		if (isMeasuring) {
-			return [];
-		}
-
 		const nextTiles: Tile[] = [];
 
 		for (const post of posts) {
@@ -140,7 +136,9 @@ export function ProfileFeed({
 		}
 
 		return nextTiles;
-	}, [posts, buckets, isMeasuring, t]);
+	}, [posts, buckets, t]);
+
+	const showSkeleton = isMeasuring && tiles.length === 0;
 
 	const mobileTiles = useMemo<Tile[]>(
 		() =>
@@ -348,10 +346,10 @@ export function ProfileFeed({
 				className,
 			)}
 		>
-			{isMeasuring && <PortfolioGridSkeleton />}
+			{showSkeleton && <PortfolioGridSkeleton />}
 			{variant === "portfolio" ? (
 				<div className="lg:hidden">
-					{isMeasuring ? null : (
+					{showSkeleton ? null : (
 						<div
 							className={cn(
 								"relative w-full transition-opacity duration-150 ease-out motion-reduce:transition-none",
@@ -386,7 +384,7 @@ export function ProfileFeed({
 
 			{variant === "portfolio" ? (
 				<div className="hidden lg:block xl:hidden">
-					{isMeasuring ? null : (
+					{showSkeleton ? null : (
 						<div
 							className={cn(
 								"relative w-full transition-opacity duration-150 ease-out motion-reduce:transition-none",
@@ -420,7 +418,7 @@ export function ProfileFeed({
 			) : null}
 
 			<div className={cn(variant === "portfolio" && "hidden xl:block")}>
-				{isMeasuring ? null : tiles.length === 0 ? (
+				{showSkeleton ? null : tiles.length === 0 ? (
 					emptyState
 				) : (
 					<div
