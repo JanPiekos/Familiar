@@ -40,7 +40,6 @@ export function ProfileMusicControls({ playing, onToggle, volume, onVolume }: {
 	const controls = useRef<HTMLDivElement>(null);
 	const playButton = useRef<HTMLButtonElement>(null);
 	const hold = useRef(0);
-	const dismiss = useRef(0);
 	const held = useRef(false);
 	const dragPointer = useRef<number | null>(null);
 	const thumb = arcPoint(volume);
@@ -56,16 +55,34 @@ export function ProfileMusicControls({ playing, onToggle, volume, onVolume }: {
 	const label = t(playing ? "components.profile.music.pause" : "components.profile.music.play", { track: "Window Seat" });
 	useEffect(() => () => {
 		window.clearTimeout(hold.current);
-		window.clearTimeout(dismiss.current);
 	}, []);
 
 	useEffect(() => {
 		if (!open) return;
+		// The portrait between Play and the curved track is part of the hover area.
+		// Listen on their shared wrapper so clicks on the portrait still reach zoom.
+		const record = controls.current?.closest<HTMLElement>(".profile-record");
+		let dismiss = 0;
+		const cancelDismiss = () => window.clearTimeout(dismiss);
+		const leaveRecord = (event: PointerEvent) => {
+			if (event.pointerType !== "mouse") return;
+			cancelDismiss();
+			dismiss = window.setTimeout(() => {
+				if (dragPointer.current === null && !controls.current?.querySelector(":focus-visible")) setOpen(false);
+			}, 200);
+		};
 		const outside = (event: PointerEvent) => {
 			if (!controls.current?.contains(event.target as Node)) setOpen(false);
 		};
+		record?.addEventListener("pointerenter", cancelDismiss);
+		record?.addEventListener("pointerleave", leaveRecord);
 		document.addEventListener("pointerdown", outside);
-		return () => document.removeEventListener("pointerdown", outside);
+		return () => {
+			cancelDismiss();
+			record?.removeEventListener("pointerenter", cancelDismiss);
+			record?.removeEventListener("pointerleave", leaveRecord);
+			document.removeEventListener("pointerdown", outside);
+		};
 	}, [open]);
 
 	return (
@@ -74,17 +91,9 @@ export function ProfileMusicControls({ playing, onToggle, volume, onVolume }: {
 			className="profile-record-controls pointer-events-none absolute inset-0 z-10"
 			data-open={open}
 			onPointerEnter={(event) => {
-				window.clearTimeout(dismiss.current);
 				if (event.pointerType === "mouse") setOpen(true);
 			}}
-			onPointerLeave={(event) => {
-				window.clearTimeout(hold.current);
-				if (event.pointerType === "mouse") {
-					dismiss.current = window.setTimeout(() => {
-						if (dragPointer.current === null && !controls.current?.querySelector(":focus-visible")) setOpen(false);
-					}, 200);
-				}
-			}}
+			onPointerLeave={() => window.clearTimeout(hold.current)}
 			onFocus={(event) => {
 				if (event.target.matches(":focus-visible")) setOpen(true);
 			}}
