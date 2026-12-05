@@ -7,8 +7,12 @@ import "./profile-music-player.css";
 
 const durationMs = 22_000;
 const barCount = 40;
-// Lower rim, ending before the play button.
-const progressArc = "M 3.015 67.101 A 50 50 0 0 0 62.941 98.296";
+// Trace one continuous section of the lower rim, from 130° toward Play at 69°.
+function progressArc(fraction: number) {
+	const angle = (130 - 61 * fraction) * Math.PI / 180;
+	return `M 17.8606 88.3022 A 50 50 0 0 0 ${50 + 50 * Math.cos(angle)} ${50 + 50 * Math.sin(angle)}`;
+}
+const progressTrack = progressArc(1);
 
 function PlaybackArc({ endsAt, remainingMs }: { endsAt: number | null; remainingMs: number }) {
 	const { t } = useTranslation();
@@ -24,7 +28,7 @@ function PlaybackArc({ endsAt, remainingMs }: { endsAt: number | null; remaining
 	const elapsed = Math.floor((durationMs - left) / 1000);
 	return (
 		<svg
-			className="pointer-events-none absolute -left-1 -top-1 size-[calc(100%+8px)] overflow-visible text-foreground"
+			className="pointer-events-none absolute -left-1 -top-1 size-[calc(100%+8px)] overflow-visible text-foreground md:-rotate-6"
 			viewBox="0 0 100 100"
 			role="progressbar"
 			aria-label={t("components.profile.music.progress")}
@@ -37,15 +41,10 @@ function PlaybackArc({ endsAt, remainingMs }: { endsAt: number | null; remaining
 			strokeWidth="2"
 			strokeLinecap="round"
 		>
-			<path d={progressArc} strokeOpacity=".22" vectorEffect="non-scaling-stroke" />
-			<path
-				d={progressArc}
-				vectorEffect="non-scaling-stroke"
-				pathLength="100"
-				strokeDasharray="100"
-				strokeDashoffset={(left / durationMs) * 100}
-				opacity={left >= durationMs ? 0 : 1}
-			/>
+			<path d={progressTrack} strokeOpacity=".22" vectorEffect="non-scaling-stroke" />
+			{left < durationMs && (
+				<path d={progressArc(1 - left / durationMs)} vectorEffect="non-scaling-stroke" />
+			)}
 		</svg>
 	);
 }
