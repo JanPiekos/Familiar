@@ -24,7 +24,13 @@ import { cn } from "@/lib/utils";
 import { PortfolioFeedItem } from "../../feed/item";
 import { PortfolioGridSkeleton } from "./portfolio-skeleton";
 
+import {
+	PortfolioPagination,
+	type PortfolioPaginationState,
+} from "./portfolio-pagination";
+
 interface ProfileFeedProps {
+	pagination?: PortfolioPaginationState;
 	emptyActions?: ReactNode;
 	emptyDescription?: string;
 	posts: PortfolioPostResponse[];
@@ -84,6 +90,7 @@ function createPostById(posts: PortfolioPostResponse[]) {
 }
 
 export function ProfileFeed({
+	pagination,
 	emptyActions,
 	emptyDescription,
 	posts,
@@ -106,10 +113,6 @@ export function ProfileFeed({
 	const { buckets, isMeasuring } = usePortfolioImageBuckets(posts);
 
 	const tiles = useMemo<Tile[]>(() => {
-		if (isMeasuring) {
-			return [];
-		}
-
 		const nextTiles: Tile[] = [];
 
 		for (const post of posts) {
@@ -140,7 +143,9 @@ export function ProfileFeed({
 		}
 
 		return nextTiles;
-	}, [posts, buckets, isMeasuring, t]);
+	}, [posts, buckets, t]);
+
+	const showSkeleton = isMeasuring && tiles.length === 0;
 
 	const mobileTiles = useMemo<Tile[]>(
 		() =>
@@ -335,12 +340,16 @@ export function ProfileFeed({
 					className,
 				)}
 			>
-				{emptyState}
+				{pagination?.hasNextPage ? (
+					<PortfolioPagination pagination={pagination} />
+				) : (
+					emptyState
+				)}
 			</div>
 		);
 	}
 
-	return (
+	const grid = (
 		<div
 			ref={containerRef}
 			className={cn(
@@ -348,10 +357,10 @@ export function ProfileFeed({
 				className,
 			)}
 		>
-			{isMeasuring && <PortfolioGridSkeleton />}
+			{showSkeleton && <PortfolioGridSkeleton />}
 			{variant === "portfolio" ? (
 				<div className="lg:hidden">
-					{isMeasuring ? null : (
+					{showSkeleton ? null : (
 						<div
 							className={cn(
 								"relative w-full transition-opacity duration-150 ease-out motion-reduce:transition-none",
@@ -386,7 +395,7 @@ export function ProfileFeed({
 
 			{variant === "portfolio" ? (
 				<div className="hidden lg:block xl:hidden">
-					{isMeasuring ? null : (
+					{showSkeleton ? null : (
 						<div
 							className={cn(
 								"relative w-full transition-opacity duration-150 ease-out motion-reduce:transition-none",
@@ -420,7 +429,7 @@ export function ProfileFeed({
 			) : null}
 
 			<div className={cn(variant === "portfolio" && "hidden xl:block")}>
-				{isMeasuring ? null : tiles.length === 0 ? (
+				{showSkeleton ? null : tiles.length === 0 ? (
 					emptyState
 				) : (
 					<div
@@ -455,5 +464,14 @@ export function ProfileFeed({
 				)}
 			</div>
 		</div>
+	);
+	const pageLaidOut = width > 0 && tiles.length === postById.size;
+	return (
+		<>
+			{grid}
+			{pagination?.hasNextPage && pageLaidOut && (
+				<PortfolioPagination pagination={pagination} />
+			)}
+		</>
 	);
 }

@@ -46,7 +46,7 @@ const en = {
 		hide: "Hide {{name}}",
 		hide_badge: "Hide {{name}} badge",
 		show_badge: "Show {{name}} badge",
-		premium_hint: "Your avatar crown stays visible while Premium is active.",
+		premium_hint: "Your avatar crown stays visible while Familiar + is active.",
 		edit: "Edit badges",
 		close: "Close badge editor",
 		save: "Save badges",
@@ -54,9 +54,9 @@ const en = {
 		drag_instructions: "Press Space to pick up a badge. Use the arrow keys to move it, Space to drop it, or Escape to cancel.",
 		catalog: {
 			premium: {
-				label: "Premium",
+				label: "Familiar +",
 				description: "Supporting Familiar.",
-				detail: "Available while your Premium subscription is active.",
+				detail: "Available while your Familiar + subscription is active.",
 			},
 			verified: {
 				label: "Verified",
@@ -925,6 +925,7 @@ const en = {
 		},
 		bio: {
 			label: "Bio",
+			format_hint: "Use Markdown for **bold**, *italics*, and [links](https://…).",
 			placeholder: "Tell us about yourself...",
 		},
 		socials: {
@@ -1018,6 +1019,8 @@ const en = {
 			no_results: "No language found",
 		},
 		portfolio: {
+			load_more: "Load more posts",
+			retry_loading: "Retry loading posts",
 			filters: {
 				all: "All",
 				commissions_only: "Commissions only",
@@ -1257,8 +1260,17 @@ const en = {
 				queue: "Queue",
 				message: "Message",
 			},
+			music: {
+				volume: "Preview volume",
+				volume_hint: "Hover or hold to show the volume slider. Use Tab to focus it and the arrow keys to adjust.",
+				volume_level: "Volume {{value}}%",
+				progress: "Preview progress",
+				play: "Play {{track}} animation",
+				pause: "Pause {{track}} animation",
+			},
 			info: {
 				local_time: "Local time",
+				pronouns: "Pronouns",
 				suspended: "This account is suspended.",
 				about_me: "About me",
 			},
@@ -1271,7 +1283,7 @@ const en = {
 				joined: "Joined",
 				local: "local",
 				bio: "Bio",
-				languages: "Languages",
+				languages: "Spoken languages",
 				description: "More about {{name}}.",
 				links: "Links",
 			},
@@ -2473,6 +2485,7 @@ const en = {
 		more_333b55: "more",
 		no_fields_yet: "No fields yet",
 		edit: "Edit",
+		share: "Share",
 		delete_template: "Delete Template",
 		on_hold: "On Hold",
 		archived: "Archived",

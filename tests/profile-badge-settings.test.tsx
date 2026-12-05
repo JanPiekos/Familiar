@@ -77,25 +77,25 @@ describe("badges in real profile settings", () => {
     expect(displayed()).toEqual(["pioneer", "premium", "verified"]);
     fireEvent.click(within(screen.getByRole("region", { name: "Public profile" })).getByRole("button", { name: "Beta pioneer" }));
     const list = await screen.findByRole("list", { name: "All badges" });
-    expect(within(list).getAllByRole("listitem").map(el => el.querySelector("[data-badge-id]")?.getAttribute("aria-label"))).toEqual(["Beta pioneer", "Premium", "Verified", "Founding artist", "Kindred spirit", "Bug hunter"]);
+    expect(within(list).getAllByRole("listitem").map(el => el.querySelector("[data-badge-id]")?.getAttribute("aria-label"))).toEqual(["Beta pioneer", "Familiar +", "Verified", "Founding artist", "Kindred spirit", "Bug hunter"]);
     fireEvent.focus(within(screen.getByRole("dialog")).getAllByRole("img", { name: "Beta pioneer" })[0]);
     expect((await screen.findByRole("tooltip")).textContent).toContain("Joined Familiar during the closed beta.");
   });
 
   it("discards unsaved choices when settings are closed", async () => {
     const view = await mount();
-    await click("Hide Premium");
+    await click("Hide Familiar +");
     await click("Show Founding artist badge");
     view.unmount();
     await mount();
     expect(displayed()).toEqual(["premium", "verified"]);
-    expect(screen.getByRole("button", { name: "Options for Premium" })).toBeDefined();
+    expect(screen.getByRole("button", { name: "Options for Familiar +" })).toBeDefined();
     expect(stored()).toBeNull();
   });
 
   it("persists an empty selection while keeping the active subscriber's avatar crown", async () => {
     const view = await mount();
-    await click("Hide Premium"); await click("Hide Verified"); await click("Save changes");
+    await click("Hide Familiar +"); await click("Hide Verified"); await click("Save changes");
     await waitFor(() => expect(stored()).toBe("[]"));
     expect(displayed()).toEqual([]);
     expect(screen.getByRole("region", { name: "Public profile" }).querySelector('[data-slot="premium-avatar-crown"]')).not.toBeNull();
@@ -105,14 +105,14 @@ describe("badges in real profile settings", () => {
 
   it("retains the draft and public badges when device storage fails", async () => {
     await mount();
-    await click("Hide Premium");
+    await click("Hide Familiar +");
     vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => { throw new DOMException("Full", "QuotaExceededError"); });
     await click("Save changes");
     await waitFor(() => expect(toast.error).toHaveBeenCalledWith(en.profile_badges.save_failed, { id: "save-toast" }));
     expect(toast.success).not.toHaveBeenCalled();
     expect(displayed()).toEqual(["premium", "verified"]);
     expect(stored()).toBeNull();
-    expect(screen.queryByRole("button", { name: "Options for Premium" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Options for Familiar +" })).toBeNull();
   });
 
   it("keeps badge preferences out of the third-party request and waits for a successful profile save", async () => {
@@ -146,7 +146,7 @@ describe("device badge preferences", () => {
     act(() => first.result.current.save([]));
     expect(first.result.current.collection).toEqual(["premium", "verified", "pioneer", "artist", "helper", "bug"]);
   });
-  it("removes Premium and Verified when their account flags change", () => {
+  it("removes Familiar + and Verified when their account flags change", () => {
     const hook = renderHook((flags) => useProfileBadges({ ...account, ...flags }), { initialProps: { isPremium: true, isVerified: true } });
     act(() => hook.result.current.save(["premium", "pioneer", "verified"]));
     hook.rerender({ isPremium: false, isVerified: false });

@@ -9,6 +9,7 @@ interface FolderCardProps {
 	folder: CatalogResponse;
 	className?: string;
 	fallbackCoverSrc?: string;
+	coverPending?: boolean;
 	itemCount?: number;
 	/** Warnings for the displayed cover, or folder warnings when its source is unknown. */
 	contentWarnings: string[];
@@ -18,11 +19,14 @@ export function FolderCard({
 	folder,
 	className,
 	fallbackCoverSrc,
+	coverPending,
 	itemCount,
 	contentWarnings,
 }: FolderCardProps) {
 	const { name, description, thumbnail, fullSize } = folder;
-	const coverSrc = fullSize?.path ?? thumbnail?.path ?? fallbackCoverSrc;
+	const coverSrc = coverPending
+		? undefined
+		: (fullSize?.path ?? thumbnail?.path ?? fallbackCoverSrc);
 
 	return (
 		<article

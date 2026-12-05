@@ -2,6 +2,7 @@ const flagAssets: Readonly<Record<string, string | undefined>> = {
 	"🇺🇸": "/assets/twemoji/us.svg",
 	"🇬🇧": "/assets/twemoji/gb.svg",
 	"🇵🇱": "/assets/twemoji/pl.svg",
+	"🇨🇿": "/assets/twemoji/cz.svg",
 };
 
 export function LanguageFlag({ flag }: { flag: string }) {

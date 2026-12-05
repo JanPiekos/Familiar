@@ -200,7 +200,7 @@ export function PortfolioFolderStrip({
 				data-edge="right"
 				className="pointer-events-none absolute inset-y-0 right-0 z-30 w-[var(--folder-fade-right,0px)] bg-linear-to-l from-background to-transparent"
 			/>
-			<div className="pointer-events-none absolute inset-x-0 top-1/2 z-40 flex -translate-y-1/2 items-center justify-between lg:-inset-x-3">
+			<div className="pointer-events-none absolute -inset-x-3 top-1/2 z-40 hidden -translate-y-1/2 items-center justify-between lg:flex">
 				{showControls && (
 					<div
 						className="portfolio-folder-arrow"

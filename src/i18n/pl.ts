@@ -48,7 +48,7 @@ const pl = {
 		hide: "Ukryj: {{name}}",
 		hide_badge: "Ukryj odznakę {{name}}",
 		show_badge: "Pokaż odznakę {{name}}",
-		premium_hint: "Korona przy awatarze pozostaje widoczna przy aktywnym Premium.",
+		premium_hint: "Korona przy awatarze pozostaje widoczna przy aktywnej subskrypcji Familiar +.",
 		edit: "Edytuj odznaki",
 		close: "Zamknij edytor odznak",
 		save: "Zapisz odznaki",
@@ -56,9 +56,9 @@ const pl = {
 		drag_instructions: "Naciśnij spację, aby podnieść odznakę. Przesuń ją strzałkami, naciśnij spację, aby upuścić, lub Escape, aby anulować.",
 		catalog: {
 			premium: {
-				label: "Premium",
+				label: "Familiar +",
 				description: "Wspiera rozwój Familiar.",
-				detail: "Dostępna przy aktywnej subskrypcji Premium.",
+				detail: "Dostępna przy aktywnej subskrypcji Familiar +.",
 			},
 			verified: {
 				label: "Zweryfikowano",
@@ -932,6 +932,7 @@ const pl = {
 			placeholder: "nazwa_uzytkownika",
 		},
 		bio: {
+			format_hint: "Markdown obsługuje **pogrubienie**, *kursywę* i [linki](https://…).",
 			label: "Biografia",
 			placeholder: "Napisz kilka słów o sobie...",
 		},
@@ -1028,6 +1029,8 @@ const pl = {
 			no_results: "Nie znaleziono języka",
 		},
 		portfolio: {
+			load_more: "Wczytaj więcej postów",
+			retry_loading: "Spróbuj ponownie wczytać posty",
 			filters: {
 				all: "Wszystkie",
 				commissions_only: "Tylko zlecenia",
@@ -1267,8 +1270,17 @@ const pl = {
 				queue: "Kolejka",
 				message: "Wiadomość",
 			},
+			music: {
+				volume: "Głośność podglądu",
+				volume_hint: "Najedź lub przytrzymaj, aby pokazać suwak głośności. Przejdź do niego klawiszem Tab i zmień głośność strzałkami.",
+				volume_level: "Głośność {{value}}%",
+				progress: "Postęp podglądu",
+				play: "Odtwórz animację {{track}}",
+				pause: "Wstrzymaj animację {{track}}",
+			},
 			info: {
 				local_time: "Czas lokalny",
+				pronouns: "Zaimki",
 				suspended: "To konto jest zawieszone.",
 				about_me: "O mnie",
 			},
@@ -1281,7 +1293,7 @@ const pl = {
 				joined: "Dołączył(a)",
 				local: "lokalnie",
 				bio: "Biografia",
-				languages: "Języki",
+				languages: "Znajomość języków",
 				description: "Więcej o {{name}}.",
 				links: "Linki",
 			},
@@ -2494,6 +2506,7 @@ const pl = {
 		more_333b55: "więcej",
 		no_fields_yet: "Brak pól",
 		edit: "Edytuj",
+		share: "Udostępnij",
 		delete_template: "Usuń szablon",
 		on_hold: "Wstrzymane",
 		archived: "Zarchiwizowane",
