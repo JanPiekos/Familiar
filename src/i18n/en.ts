@@ -1570,11 +1570,14 @@ const en = {
 					"Crop your avatar and cover in Settings before saving. In the same editor, you can choose up to three badges to display beside your name on this device.",
 					"Posts with several images show a stacked-photo icon in the top-left corner, opposite the **…** menu.",
 					"Portfolio filters show which options are selected and keep the back button beside search.",
+					"As you scroll through a portfolio, the next posts start loading before you reach the end.",
 					"Notices on the home and error pages adjust their corners when the text wraps.",
 				],
 				Fixed: [
 					"The avatar edit menu now opens in Chrome on mobile.",
 					"Your profile shows your updated bio as soon as you save it.",
+					"The **About me** link sits beside short bios and lines up with the text when it wraps onto its own line.",
+					"On mobile, portfolio posts now open at the top.",
 					"English registration links now say **Sign up**.",
 				],
 				Security: [

@@ -1581,11 +1581,14 @@ const pl = {
 					"W ustawieniach możesz przyciąć awatar i zdjęcie w tle przed zapisaniem zmian. W tym samym edytorze wybierzesz maksymalnie trzy odznaki widoczne obok Twojej nazwy na tym urządzeniu.",
 					"Posty z kilkoma obrazami mają w lewym górnym rogu ikonę stosu zdjęć, naprzeciwko menu **…**.",
 					"W filtrach portfolio lepiej widać zaznaczone opcje, a przycisk powrotu znajduje się obok wyszukiwarki.",
+					"Gdy przewijasz portfolio, kolejne posty zaczynają się wczytywać, zanim dotrzesz do końca listy.",
 					"Zaokrąglenie komunikatów na stronie głównej i stronach błędów dopasowuje się do liczby wierszy tekstu.",
 				],
 				Fixed: [
 					"Menu edycji awatara otwiera się w mobilnym Chrome.",
 					"Po zapisaniu opisu profilu od razu widać nową treść.",
+					"Link **O mnie** znajduje się tuż obok krótkiego opisu profilu. Gdy przechodzi do nowego wiersza, zaczyna się równo z tekstem.",
+					"Na telefonie posty w portfolio otwierają się teraz na początku strony.",
 					"Linki do rejestracji w angielskiej wersji mają teraz etykietę **Sign up**.",
 				],
 				Security: [
