@@ -34,41 +34,30 @@
 	animation-delay: 2.4s;
 }
 
-.profile-record-controls[data-open="true"]::before {
-	content: "";
-	position: absolute;
-	left: 50%;
-	bottom: 0;
-	width: 70px;
-	height: 112px;
-	clip-path: polygon(0 100%, 0 78%, 42% 45%, 29% 0, 77% 0, 100% 52%, 77% 90%, 32% 100%);
-}
-
-.profile-record-level {
-	position: absolute;
-	top: 0;
-	left: 0;
+.profile-volume-track,
+.profile-volume-thumb {
 	opacity: 0;
-	transform: translate(calc(var(--arc-x) * .85), calc(var(--arc-y) * .85)) scale(.95);
-	transition: opacity 140ms, transform 180ms ease-out;
-	transition-delay: calc(60ms - var(--arc-delay));
+	transition: opacity 140ms ease-out;
 }
 
-.profile-record-level:nth-child(1) { --arc-x: 43px; --arc-y: -8px; --arc-delay: 0ms; }
-.profile-record-level:nth-child(2) { --arc-x: 58px; --arc-y: -49px; --arc-delay: 30ms; }
-.profile-record-level:nth-child(3) { --arc-x: 43px; --arc-y: -91px; --arc-delay: 60ms; }
-
-.profile-record-level::after {
-	content: "";
-	position: absolute;
-	inset: -5px;
-	border-radius: 50%;
-}
-
-.profile-record-controls[data-open="true"] .profile-record-level {
+.profile-record-controls[data-open="true"] .profile-volume-track,
+.profile-record-controls[data-open="true"] .profile-volume-thumb {
 	opacity: 1;
-	transform: translate(var(--arc-x), var(--arc-y)) scale(1);
-	transition-delay: var(--arc-delay);
+}
+
+.profile-record-controls[data-open="true"] .profile-volume-thumb {
+	transition-delay: 50ms;
+}
+
+.profile-volume-hit { pointer-events: none; }
+.profile-record-controls[data-open="true"] .profile-volume-hit {
+	pointer-events: stroke;
+	cursor: pointer;
+}
+
+.profile-volume-arc:focus-visible circle {
+	stroke: var(--ring);
+	stroke-width: 2.5;
 }
 
 @keyframes profile-note-drift {
@@ -78,7 +67,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-	.profile-record-level { transition: none; }
+	.profile-volume-track, .profile-volume-thumb { transition: none; }
 	.profile-record-notes { display: none; }
 	.profile-record [data-slot="avatar"] { rotate: none !important; }
 	.profile-record-meter rect { animation: none; }

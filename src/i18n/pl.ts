@@ -1270,7 +1270,7 @@ const pl = {
 			},
 			music: {
 				volume: "Głośność podglądu",
-				volume_hint: "Najedź lub przytrzymaj, aby pokazać ustawienia głośności. Użyj klawisza Tab, aby wybrać poziom.",
+				volume_hint: "Najedź lub przytrzymaj, aby pokazać suwak głośności. Przejdź do niego klawiszem Tab i zmień głośność strzałkami.",
 				volume_level: "Głośność {{value}}%",
 				progress: "Postęp podglądu",
 				play: "Odtwórz animację {{track}}",

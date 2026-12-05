@@ -105,6 +105,21 @@ async function show(user = artist, locale = "en") {
 	return { trigger, dialog: await screen.findByRole("dialog") };
 }
 describe("profile music preview", () => {
+	it("adjusts the volume slider by keyboard without starting playback", async () => {
+		const i18n = await profileI18n("en");
+		render(<I18nextProvider i18n={i18n}><ProfileMusicPlayer>Avatar</ProfileMusicPlayer></I18nextProvider>);
+		const play = screen.getByRole("button", { name: "Play Window Seat animation" });
+		fireEvent.keyDown(play, { key: "ArrowUp" });
+		const slider = screen.getByRole("slider", { name: "Preview volume" });
+		for (const [key, expected] of [["Home", "0"], ["ArrowUp", "1"], ["PageUp", "11"], ["End", "100"]]) {
+			fireEvent.keyDown(slider, { key });
+			expect(slider.getAttribute("aria-valuenow")).toBe(expected);
+		}
+		fireEvent.keyDown(slider, { key: "Escape" });
+		expect(screen.queryByRole("slider")).toBeNull();
+		expect(document.activeElement).toBe(play);
+	});
+
 	it("runs a silent timeline, pauses, and restarts at zero after it finishes", async () => {
 		const i18n = await profileI18n("en");
 		vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "setInterval", "clearInterval", "performance"] });

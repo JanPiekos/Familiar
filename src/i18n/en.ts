@@ -1260,7 +1260,7 @@ const en = {
 			},
 			music: {
 				volume: "Preview volume",
-				volume_hint: "Hover or hold to show volume controls. With a keyboard, use Tab to choose a level.",
+				volume_hint: "Hover or hold to show the volume slider. Use Tab to focus it and the arrow keys to adjust.",
 				volume_level: "Volume {{value}}%",
 				progress: "Preview progress",
 				play: "Play {{track}} animation",
