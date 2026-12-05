@@ -17,9 +17,44 @@
 	100% { transform: scaleY(1); }
 }
 
+.profile-record-notes > svg {
+	position: absolute;
+	right: 0;
+	opacity: 0;
+	--drift-x: -12px;
+	--drift-y: -19px;
+	--tilt: -14deg;
+	animation: profile-note-drift 4.8s ease-out infinite;
+}
+
+.profile-record-notes > svg:nth-child(2) {
+	--drift-x: -18px;
+	--drift-y: -7px;
+	--tilt: 8deg;
+	animation-delay: 1.6s;
+}
+
+.profile-record-notes > svg:nth-child(3) {
+	--drift-x: -3px;
+	--drift-y: -23px;
+	--tilt: 22deg;
+	animation-delay: 3.2s;
+}
+
+@keyframes profile-note-drift {
+	0% { opacity: 0; transform: translate(0, 0) rotate(0deg) scale(.95); }
+	12%, 28% { opacity: .8; }
+	48%, 100% { opacity: 0; transform: translate(var(--drift-x), var(--drift-y)) rotate(var(--tilt)) scale(1); }
+}
+
 @media (prefers-reduced-motion: reduce) {
+	.profile-record-notes { display: none; }
 	.profile-record [data-slot="avatar"] { rotate: none !important; }
 	.profile-record-meter rect { animation: none; }
+}
+
+:root[data-a11y-reduce-motion="true"] .profile-record-notes {
+	display: none;
 }
 
 :root[data-a11y-reduce-motion="true"] .profile-record [data-slot="avatar"] {

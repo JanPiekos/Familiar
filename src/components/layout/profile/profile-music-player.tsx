@@ -1,3 +1,6 @@
+import { IconMusicalNote } from "@central-icons-react/round-filled-radius-3-stroke-2/IconMusicalNote";
+import { IconAudio } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconAudio";
+import { IconCd } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconCd";
 import { IconPause } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconPause";
 import { IconPlay } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconPlay";
 import { type ReactNode, useEffect, useLayoutEffect, useRef, useState } from "react";
@@ -128,6 +131,13 @@ export function ProfileMusicPlayer({ children }: { children: ReactNode }) {
 				</svg>
 			)}
 			<PlaybackArc endsAt={endsAt} remainingMs={remainingMs} />
+			{playing && (
+				<span aria-hidden="true" className="profile-record-notes pointer-events-none absolute right-[82%] top-[90%] text-foreground">
+					<IconMusicalNote size={14} />
+					<IconAudio size={16} />
+					<IconCd size={12} />
+				</span>
+			)}
 			<Button
 				type="button"
 				size="icon"
