@@ -51,8 +51,7 @@ export const PROFILE_BADGE_CATALOG = {
 		icon: IconBrush,
 		scale: 0.42,
 		centroid: [12.54, 11.45],
-		// Lift the broad bristles toward the handle at profile-name sizes.
-		opticalCenter: [13.25, 10.75],
+		opticalCenter: [12.5, 11.5],
 		color: "text-orange-700 dark:text-orange-300",
 	},
 	helper: {
