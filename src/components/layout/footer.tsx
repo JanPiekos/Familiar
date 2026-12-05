@@ -26,7 +26,7 @@ export default function Footer() {
 
 	return (
 		<Elevated asChild shadowLevel={0}>
-			<footer className="mx-4 mt-4 mb-5 rounded-3xl px-5 sm:px-8 lg:mt-6 lg:px-10">
+			<footer className="mt-4 px-4 max-lg:border-t max-lg:border-border max-lg:shadow-none sm:px-8 lg:mx-4 lg:mt-6 lg:mb-5 lg:rounded-3xl lg:px-10">
 				<div className="grid grid-cols-2 gap-x-4 gap-y-7 py-7 sm:grid-cols-[2fr_1fr_1fr] sm:gap-8 sm:py-9 lg:gap-12">
 					<div className="col-span-2 sm:col-span-1">
 						<Link
