@@ -1551,6 +1551,7 @@ const en = {
 		latest: "Latest",
 		tags: {
 			Added: "Added",
+			Experimental: "Experimental",
 			Improved: "Improved",
 			Fixed: "Fixed",
 			Deprecated: "Deprecated",
@@ -1562,12 +1563,14 @@ const en = {
 			v0_9_0: {
 				Added: [
 					"Artists can open **+** in the floating dock to create a post or folder. When you finish, you return to where you started.",
-					"Pick icons for your portfolio folders so you can tell them apart at a glance. Your choices stay in this browser.",
 					"English (US), English (GB), and Polish are available in the searchable language menu. Emoji and language flags use Twemoji.",
+				],
+				Experimental: [
+					"Try the profile badge demo in Settings to see how up to three badges look beside your name. Your choices stay on this device.",
+					"Pick icons for your portfolio folders so you can tell them apart at a glance. Your choices stay in this browser.",
 				],
 				Improved: [
 					"Crop your avatar and cover in Settings before saving.",
-					"Try the profile badge demo in Settings to see how up to three badges look beside your name. Your choices stay on this device.",
 					"Posts with several images show a stacked-photo icon in the top-left corner, opposite the **…** menu.",
 					"Portfolio filters show which options are selected and keep the back button beside search.",
 					"As you scroll through a portfolio, the next posts start loading before you reach the end.",

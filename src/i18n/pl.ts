@@ -1562,6 +1562,7 @@ const pl = {
 		latest: "Najnowsze",
 		tags: {
 			Added: "Dodano",
+			Experimental: "Eksperymentalne",
 			Improved: "Ulepszono",
 			Fixed: "Poprawiono",
 			Deprecated: "Deprecowano",
@@ -1573,12 +1574,14 @@ const pl = {
 			v0_9_0: {
 				Added: [
 					"Twórcy mogą użyć przycisku **+** na pływającym pasku, aby utworzyć post lub folder. Po zakończeniu wracasz na poprzednią stronę.",
-					"Wybierz ikony dla folderów w portfolio, żeby łatwiej je rozpoznać. Twój wybór zapisuje się w tej przeglądarce.",
 					"W menu języków z wyszukiwarką możesz wybrać polski, angielski amerykański (US) lub angielski brytyjski (GB). Emoji i flagi pochodzą z zestawu Twemoji.",
+				],
+				Experimental: [
+					"W ustawieniach możesz wypróbować wersję demonstracyjną odznak i zobaczyć, jak obok Twojej nazwy wyglądają maksymalnie trzy odznaki. Twój wybór zapisuje się tylko na tym urządzeniu.",
+					"Wybierz ikony dla folderów w portfolio, żeby łatwiej je rozpoznać. Twój wybór zapisuje się w tej przeglądarce.",
 				],
 				Improved: [
 					"W ustawieniach możesz przyciąć awatar i zdjęcie w tle przed zapisaniem zmian.",
-					"W ustawieniach możesz wypróbować wersję demonstracyjną odznak i zobaczyć, jak obok Twojej nazwy wyglądają maksymalnie trzy odznaki. Twój wybór zapisuje się tylko na tym urządzeniu.",
 					"Posty z kilkoma obrazami mają w lewym górnym rogu ikonę stosu zdjęć, naprzeciwko menu **…**.",
 					"W filtrach portfolio lepiej widać zaznaczone opcje, a przycisk powrotu znajduje się obok wyszukiwarki.",
 					"Gdy przewijasz portfolio, kolejne posty zaczynają się wczytywać, zanim dotrzesz do końca listy.",

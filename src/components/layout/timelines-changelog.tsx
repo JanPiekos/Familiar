@@ -9,6 +9,8 @@ import { MarkdownDisplay } from "../ui/markdown-display";
 export const TAG_STYLES = {
 	Added:
 		"bg-emerald-500/12 text-emerald-700 dark:text-emerald-400 dark:selection:text-emerald-200! dark:selection:bg-emerald-200/12! selection:text-emerald-900! selection:bg-emerald-900/12!",
+	Experimental:
+		"bg-violet-500/12 text-violet-700 dark:text-violet-300",
 	Improved:
 		"bg-indigo-500/12 text-indigo-700 dark:text-indigo-400 dark:selection:text-indigo-200! dark:selection:bg-indigo-200/12! selection:text-indigo-900! selection:bg-indigo-900/12!",
 	Fixed:
