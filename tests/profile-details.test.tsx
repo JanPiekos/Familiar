@@ -107,22 +107,32 @@ async function show(user = artist, locale = "en") {
 describe("profile music preview", () => {
 	it("runs a silent timeline, pauses, and restarts at zero after it finishes", async () => {
 		const i18n = await profileI18n("en");
-		vi.useFakeTimers({ toFake: ["setInterval", "clearInterval", "performance"] });
+		vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "performance"] });
 		try {
-			const { container } = render(<I18nextProvider i18n={i18n}><ProfileMusicPlayer /></I18nextProvider>);
+			const zoom = vi.fn();
+			const { container } = render(
+				<I18nextProvider i18n={i18n}>
+					<ProfileMusicPlayer><button onClick={zoom}>Zoom avatar</button></ProfileMusicPlayer>
+				</I18nextProvider>,
+			);
 			expect(container.querySelector("audio, video")).toBeNull();
-			expect(screen.getByText("0:22")).toBeDefined();
 			const play = () => fireEvent.click(screen.getByRole("button", { name: "Play Window Seat animation" }));
 			play();
-			act(() => vi.advanceTimersByTime(1800));
-			fireEvent.click(screen.getByRole("button", { name: "Pause Window Seat animation" }));
+			expect(container.querySelector("svg.profile-record-meter")).toBeTruthy();
+			expect(zoom).not.toHaveBeenCalled();
+			fireEvent.click(screen.getByRole("button", { name: "Zoom avatar" }));
+			expect(zoom).toHaveBeenCalledOnce();
 			act(() => vi.advanceTimersByTime(2000));
-			expect(screen.getByRole("slider").getAttribute("aria-valuetext")).toBe("0:01");
+			fireEvent.click(screen.getByRole("button", { name: "Pause Window Seat animation" }));
+			expect(container.querySelector("svg.profile-record-meter")).toBeNull();
+			act(() => vi.advanceTimersByTime(30000));
 			play();
-			act(() => vi.advanceTimersByTime(22000));
-			expect(screen.getByRole("slider").getAttribute("aria-valuetext")).toBe("0:22");
+			act(() => vi.advanceTimersByTime(19999));
+			expect(screen.getByRole("button", { name: "Pause Window Seat animation" })).toBeDefined();
+			act(() => vi.advanceTimersByTime(1));
 			play();
-			expect(screen.getByRole("slider").getAttribute("aria-valuetext")).toBe("0:00");
+			act(() => vi.advanceTimersByTime(21999));
+			expect(screen.getByRole("button", { name: "Pause Window Seat animation" })).toBeDefined();
 		} finally {
 			cleanup();
 			vi.useRealTimers();

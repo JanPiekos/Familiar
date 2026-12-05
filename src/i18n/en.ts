@@ -1259,10 +1259,8 @@ const en = {
 				message: "Message",
 			},
 			music: {
-				title: "Music",
 				play: "Play {{track}} animation",
 				pause: "Pause {{track}} animation",
-				seek: "Animation position",
 			},
 			info: {
 				local_time: "Local time",

@@ -1,103 +1,78 @@
-import { IconHeadphones } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconHeadphones";
 import { IconPause } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconPause";
 import { IconPlay } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconPlay";
-import { useEffect, useState } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
-import { Slider } from "@/components/ui/slider";
+import "./profile-music-player.css";
 
-const trackTitle = "Window Seat";
-const duration = 22;
+const durationMs = 22_000;
+const barCount = 40;
 
-function trackTime(seconds: number) {
-	const whole = Math.floor(seconds);
-	return `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, "0")}`;
-}
-
-function elapsedSince(startedAt: number) {
-	return Math.min(duration, (performance.now() - startedAt) / 1000);
-}
-
-export function ProfileMusicPlayer() {
+export function ProfileMusicPlayer({ children }: { children: ReactNode }) {
 	const { t } = useTranslation();
-	const [elapsed, setElapsed] = useState(0);
-	const [startedAt, setStartedAt] = useState<number | null>(null);
-	const playing = startedAt !== null;
+	const [endsAt, setEndsAt] = useState<number | null>(null);
+	const remaining = useRef(durationMs);
+	const playing = endsAt !== null;
 
 	useEffect(() => {
-		if (startedAt === null) return;
-		const timer = window.setInterval(() => {
-			const seconds = elapsedSince(startedAt);
-			setElapsed(seconds);
-			if (seconds === duration) setStartedAt(null);
-		}, 100);
-		return () => window.clearInterval(timer);
-	}, [startedAt]);
+		if (endsAt === null) return;
+		const timeout = window.setTimeout(() => {
+			remaining.current = durationMs;
+			setEndsAt(null);
+		}, Math.max(0, endsAt - performance.now()));
+		return () => window.clearTimeout(timeout);
+	}, [endsAt]);
 
 	function togglePreview() {
-		if (startedAt !== null) {
-			setElapsed(elapsedSince(startedAt));
-			setStartedAt(null);
-			return;
+		const now = performance.now();
+		if (endsAt === null) {
+			setEndsAt(now + remaining.current);
+		} else {
+			remaining.current = Math.max(0, endsAt - now) || durationMs;
+			setEndsAt(null);
 		}
-		const position = elapsed >= duration ? 0 : elapsed;
-		setElapsed(position);
-		setStartedAt(performance.now() - position * 1000);
 	}
 
-	function seek([seconds]: number[]) {
-		setElapsed(seconds);
-		if (playing) {
-			setStartedAt(
-				seconds < duration ? performance.now() - seconds * 1000 : null,
-			);
-		}
-	}
+	const label = t(
+		playing ? "components.profile.music.pause" : "components.profile.music.play",
+		{ track: "Window Seat" },
+	);
 
 	return (
-		<section
-			aria-label={t("components.profile.music.title")}
-			className="flex h-12 w-full items-center gap-3 rounded-full bg-primary/5 ps-3.5 pe-2"
+		<div
+			className="profile-record relative inline-grid shrink-0 self-start"
+			data-playing={playing}
 		>
-			<IconHeadphones
-				aria-hidden="true"
-				className="size-5 shrink-0 text-muted-foreground"
-			/>
-			<div className="min-w-0 flex-1">
-				<p className="truncate text-sm leading-4 font-semibold">{trackTitle}</p>
-				<div className="grid grid-cols-[4ch_minmax(0,1fr)_4ch] items-center gap-x-1.5 whitespace-nowrap font-mono text-[11px] leading-none text-muted-foreground lining-nums tabular-nums">
-					<span aria-hidden="true">{trackTime(elapsed)}</span>
-					<Slider
-						className="h-5 min-w-0 [&_[data-slot=slider-track]]:h-1 [&_[data-slot=slider-track]]:bg-foreground/50 [&_[data-slot=slider-thumb]]:size-2 [&_[data-slot=slider-thumb]]:bg-primary [&_[data-slot=slider-thumb]]:shadow-none"
-						value={[elapsed]}
-						max={duration}
-						step={1}
-						thumbProps={{
-							"aria-label": t("components.profile.music.seek"),
-							"aria-valuetext": trackTime(elapsed),
-						}}
-						onValueChange={seek}
-					/>
-					<span className="text-end">{trackTime(duration)}</span>
-				</div>
-			</div>
+			{children}
+			{playing && (
+				<svg
+					className="profile-record-meter pointer-events-none absolute inset-0 size-full"
+					viewBox="0 0 100 100"
+					aria-hidden="true"
+				>
+					{Array.from({ length: barCount }, (_, index) => (
+						<g key={index} transform={`rotate(${(index * 360) / barCount} 50 50)`}>
+							<rect
+								x="49.2" y="2.5" width="1.6" height="7" rx=".8"
+								style={{
+									animationDuration: `${620 + (index * 73) % 500}ms`,
+									animationDelay: `-${(index * 223) % 911}ms`,
+								}}
+							/>
+						</g>
+					))}
+				</svg>
+			)}
 			<Button
 				type="button"
 				size="icon"
+				className="absolute right-0 bottom-0 z-10 ring-2 ring-background after:absolute after:-inset-1.5 after:rounded-full"
 				onClick={togglePreview}
-				aria-label={t(
-					playing
-						? "components.profile.music.pause"
-						: "components.profile.music.play",
-					{ track: trackTitle },
-				)}
+				aria-label={label}
+				title={label}
 			>
-				{playing ? (
-					<IconPause aria-hidden="true" />
-				) : (
-					<IconPlay aria-hidden="true" />
-				)}
+				{playing ? <IconPause aria-hidden="true" /> : <IconPlay aria-hidden="true" />}
 			</Button>
-		</section>
+		</div>
 	);
 }

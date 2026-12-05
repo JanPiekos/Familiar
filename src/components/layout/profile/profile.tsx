@@ -495,20 +495,22 @@ export function UserProfileSidebar({
 		});
 	};
 
+	const avatar = (
+		<ImageZoom
+			src={user.avatarPath}
+			alt={t("ui.image_zoom.avatar", { name: user.displayName || user.username })}
+			circle
+			className="self-start"
+		>
+			<UserAvatar user={user} isHuge hasOutline />
+		</ImageZoom>
+	);
+
 	return (
 		<>
 			<aside className="-mt-12 h-fit flex flex-col gap-3 max-lg:px-4 lg:sticky lg:top-20 lg:-mt-16 lg:pb-10 lg:pl-4">
 				<div className="relative z-10 flex items-end justify-between gap-2">
-					<ImageZoom
-						src={user.avatarPath}
-						alt={t("ui.image_zoom.avatar", {
-							name: user.displayName || user.username,
-						})}
-						circle
-						className="self-start"
-					>
-						<UserAvatar user={user} isHuge hasOutline />
-					</ImageZoom>
+					{showProfilePreview ? <ProfileMusicPlayer>{avatar}</ProfileMusicPlayer> : avatar}
 
 					<dl className="flex min-w-0 flex-wrap justify-end gap-x-3 gap-y-1 pb-1 text-center lg:max-xl:flex-col lg:max-xl:items-end">
 						{[
@@ -645,7 +647,6 @@ export function UserProfileSidebar({
 
 					{/* Public profile links */}
 					<ProfileSocials socials={user.socials} />
-					{showProfilePreview && <ProfileMusicPlayer />}
 				</div>
 			</aside>
 		</>

@@ -1,0 +1,41 @@
+.profile-record [data-slot="avatar"] {
+	animation: profile-record-turn 12s linear infinite;
+	animation-play-state: paused;
+}
+
+.profile-record[data-playing="true"] [data-slot="avatar"] {
+	animation-play-state: running;
+}
+
+.profile-record-meter {
+	border-radius: 50%;
+	background: radial-gradient(circle closest-side, transparent 79%, rgb(0 0 0 / 40%) 100%);
+	fill: white;
+}
+
+.profile-record-meter rect {
+	transform-box: fill-box;
+	transform-origin: center top;
+	animation: profile-record-level ease-in-out infinite alternate;
+}
+
+@keyframes profile-record-turn {
+	to { transform: rotate(1turn); }
+}
+
+@keyframes profile-record-level {
+	0% { transform: scaleY(.25); }
+	40% { transform: scaleY(.65); }
+	65% { transform: scaleY(.45); }
+	100% { transform: scaleY(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.profile-record [data-slot="avatar"],
+	.profile-record-meter rect { animation: none; }
+}
+
+:root[data-a11y-reduce-motion="true"] .profile-record [data-slot="avatar"],
+:root[data-a11y-reduce-motion="true"] .profile-record-meter rect {
+	animation: none;
+}

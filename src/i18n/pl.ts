@@ -1269,10 +1269,8 @@ const pl = {
 				message: "Wiadomość",
 			},
 			music: {
-				title: "Muzyka",
 				play: "Odtwórz animację {{track}}",
 				pause: "Wstrzymaj animację {{track}}",
-				seek: "Pozycja animacji",
 			},
 			info: {
 				local_time: "Czas lokalny",
