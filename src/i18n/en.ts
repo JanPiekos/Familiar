@@ -1564,10 +1564,10 @@ const en = {
 					"Artists can open **+** in the floating dock to create a post or folder. When you finish, you return to where you started.",
 					"Pick icons for your portfolio folders so you can tell them apart at a glance. Your choices stay in this browser.",
 					"English (US), English (GB), and Polish are available in the searchable language menu. Emoji and language flags use Twemoji.",
-					"An optional reading guide follows your pointer or keyboard focus. You can adjust its height in Accessibility settings.",
 				],
 				Improved: [
-					"Crop your avatar and cover in Settings before saving. In the same editor, you can choose up to three badges to display beside your name on this device.",
+					"Crop your avatar and cover in Settings before saving.",
+					"Try the profile badge demo in Settings to see how up to three badges look beside your name. Your choices stay on this device.",
 					"Posts with several images show a stacked-photo icon in the top-left corner, opposite the **…** menu.",
 					"Portfolio filters show which options are selected and keep the back button beside search.",
 					"As you scroll through a portfolio, the next posts start loading before you reach the end.",
