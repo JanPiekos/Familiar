@@ -1259,6 +1259,7 @@ const en = {
 				message: "Message",
 			},
 			music: {
+				progress: "Preview progress",
 				play: "Play {{track}} animation",
 				pause: "Pause {{track}} animation",
 			},

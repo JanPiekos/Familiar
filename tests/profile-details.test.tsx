@@ -107,7 +107,7 @@ async function show(user = artist, locale = "en") {
 describe("profile music preview", () => {
 	it("runs a silent timeline, pauses, and restarts at zero after it finishes", async () => {
 		const i18n = await profileI18n("en");
-		vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "performance"] });
+		vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "setInterval", "clearInterval", "performance"] });
 		try {
 			const zoom = vi.fn();
 			const { container } = render(
@@ -116,6 +116,8 @@ describe("profile music preview", () => {
 				</I18nextProvider>,
 			);
 			expect(container.querySelector("audio, video")).toBeNull();
+			const arc = screen.getByRole("progressbar", { name: "Preview progress" });
+			expect(arc.getAttribute("aria-valuenow")).toBe("0");
 			const play = () => fireEvent.click(screen.getByRole("button", { name: "Play Window Seat animation" }));
 			play();
 			expect(container.querySelector("svg.profile-record-meter")).toBeTruthy();
@@ -123,13 +125,16 @@ describe("profile music preview", () => {
 			fireEvent.click(screen.getByRole("button", { name: "Zoom avatar" }));
 			expect(zoom).toHaveBeenCalledOnce();
 			act(() => vi.advanceTimersByTime(2000));
+			expect(arc.getAttribute("aria-valuenow")).toBe("2");
 			fireEvent.click(screen.getByRole("button", { name: "Pause Window Seat animation" }));
 			expect(container.querySelector("svg.profile-record-meter")).toBeNull();
 			act(() => vi.advanceTimersByTime(30000));
+			expect(arc.getAttribute("aria-valuenow")).toBe("2");
 			play();
 			act(() => vi.advanceTimersByTime(19999));
 			expect(screen.getByRole("button", { name: "Pause Window Seat animation" })).toBeDefined();
 			act(() => vi.advanceTimersByTime(1));
+			expect(arc.getAttribute("aria-valuenow")).toBe("0");
 			play();
 			act(() => vi.advanceTimersByTime(21999));
 			expect(screen.getByRole("button", { name: "Pause Window Seat animation" })).toBeDefined();

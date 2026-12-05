@@ -1269,6 +1269,7 @@ const pl = {
 				message: "Wiadomość",
 			},
 			music: {
+				progress: "Postęp podglądu",
 				play: "Odtwórz animację {{track}}",
 				pause: "Wstrzymaj animację {{track}}",
 			},

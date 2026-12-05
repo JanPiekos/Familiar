@@ -7,11 +7,45 @@ import "./profile-music-player.css";
 
 const durationMs = 22_000;
 const barCount = 40;
+const progressArc = "M 15.4 70 A 40 40 0 0 0 70 84.6";
+
+function PlaybackArc({ endsAt, remainingMs }: { endsAt: number | null; remainingMs: number }) {
+	const { t } = useTranslation();
+	const [sample, setSample] = useState(durationMs);
+	useLayoutEffect(() => {
+		if (endsAt === null) return;
+		const update = () => setSample(Math.max(0, endsAt - performance.now()));
+		update();
+		const timer = window.setInterval(update, 250);
+		return () => window.clearInterval(timer);
+	}, [endsAt]);
+	const left = endsAt === null ? remainingMs : sample;
+	const elapsed = Math.floor((durationMs - left) / 1000);
+	return (
+		<svg
+			className="pointer-events-none absolute inset-0 size-full"
+			viewBox="0 0 100 100"
+			role="progressbar"
+			aria-label={t("components.profile.music.progress")}
+			aria-valuemin={0}
+			aria-valuemax={durationMs / 1000}
+			aria-valuenow={elapsed}
+			aria-valuetext={`0:${String(elapsed).padStart(2, "0")} / 0:22`}
+			fill="none"
+			strokeLinecap="round"
+		>
+			<path d={progressArc} stroke="black" strokeOpacity=".5" strokeWidth="3.4" />
+			<path d={progressArc} stroke="white" strokeOpacity=".42" strokeWidth="1.8" />
+			<path d={progressArc} stroke="white" strokeWidth="1.8" pathLength="100"
+				strokeDasharray="100" strokeDashoffset={(left / durationMs) * 100} />
+		</svg>
+	);
+}
 
 export function ProfileMusicPlayer({ children }: { children: ReactNode }) {
 	const { t } = useTranslation();
 	const [endsAt, setEndsAt] = useState<number | null>(null);
-	const remaining = useRef(durationMs);
+	const [remainingMs, setRemainingMs] = useState(durationMs);
 	const record = useRef<HTMLDivElement>(null);
 	const angle = useRef(0);
 	const playing = endsAt !== null;
@@ -21,11 +55,12 @@ export function ProfileMusicPlayer({ children }: { children: ReactNode }) {
 		if (!portrait || (!playing && angle.current === 0)) return;
 
 		const from = angle.current;
+		const upright = from > 180 ? 360 : 0;
 		const motion = portrait.animate(
-			[{ rotate: `${from}deg` }, { rotate: `${playing ? from + 360 : 0}deg` }],
+			[{ rotate: `${from}deg` }, { rotate: `${playing ? from + 360 : upright}deg` }],
 			playing
 				? { duration: 12_000, iterations: Infinity }
-				: { duration: 180 + from, easing: "cubic-bezier(.22,.68,.22,1)" },
+				: { duration: 180 + Math.abs(upright - from), easing: "cubic-bezier(.22,.68,.22,1)" },
 		);
 		return () => {
 			// Start the next motion at the visible angle, even midway through a rewind.
@@ -38,7 +73,7 @@ export function ProfileMusicPlayer({ children }: { children: ReactNode }) {
 	useEffect(() => {
 		if (endsAt === null) return;
 		const timeout = window.setTimeout(() => {
-			remaining.current = durationMs;
+			setRemainingMs(durationMs);
 			setEndsAt(null);
 		}, Math.max(0, endsAt - performance.now()));
 		return () => window.clearTimeout(timeout);
@@ -47,9 +82,9 @@ export function ProfileMusicPlayer({ children }: { children: ReactNode }) {
 	function togglePreview() {
 		const now = performance.now();
 		if (endsAt === null) {
-			setEndsAt(now + remaining.current);
+			setEndsAt(now + remainingMs);
 		} else {
-			remaining.current = Math.max(0, endsAt - now) || durationMs;
+			setRemainingMs(Math.max(0, endsAt - now) || durationMs);
 			setEndsAt(null);
 		}
 	}
@@ -85,6 +120,7 @@ export function ProfileMusicPlayer({ children }: { children: ReactNode }) {
 					))}
 				</svg>
 			)}
+			<PlaybackArc endsAt={endsAt} remainingMs={remainingMs} />
 			<Button
 				type="button"
 				size="icon"
