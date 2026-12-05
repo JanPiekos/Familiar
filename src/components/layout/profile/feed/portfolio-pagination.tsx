@@ -31,7 +31,7 @@ export function PortfolioPagination({
 					void fetchNextPage({ cancelRefetch: false });
 				}
 			},
-			{ rootMargin: "0px 0px 80px" },
+			{ rootMargin: `0px 0px ${document.documentElement.clientHeight}px 0px` },
 		);
 		observer.observe(end);
 		return () => observer.disconnect();

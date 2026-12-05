@@ -825,6 +825,7 @@ export function ProfilePortfolio({
 				>
 					{filteredPosts.length > 0 ? (
 						<ProfileFeed
+							pagination={pagination}
 							posts={filteredPosts}
 							onPostClick={handlePostClick}
 							variant="portfolio"
@@ -836,7 +837,6 @@ export function ProfilePortfolio({
 						/>
 					) : loadMore ?? undefined}
 				</PortfolioFolderView>
-				{filteredPosts.length > 0 && loadMore}
 				{managementDialog}
 			</>
 		);
@@ -921,6 +921,7 @@ export function ProfilePortfolio({
 				)}
 
 				<ProfileFeed
+					pagination={pagination}
 					posts={filteredPosts}
 					emptyActions={emptyActions}
 					emptyDescription={emptyDescription}
@@ -930,7 +931,6 @@ export function ProfilePortfolio({
 					onManagePost={managePost}
 					className="lg:mx-0 xl:mx-4"
 				/>
-				{loadMore}
 			</div>
 
 			{managementDialogs}

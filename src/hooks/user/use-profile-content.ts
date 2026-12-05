@@ -32,8 +32,6 @@ export type ProfileContent = {
 	characters: Character[];
 };
 
-const POSTS_PER_PAGE = 5;
-
 type ProfilePage = ProfileContent & { nextPage?: number };
 
 function collectPages({ pages }: InfiniteData<ProfilePage>): ProfileContent {
@@ -100,7 +98,7 @@ export function useProfileContent(
 		queryFn: async ({ pageParam }): Promise<ProfilePage> => {
 			if (tab === "portfolio") {
 				try {
-					const params = { page: pageParam, size: POSTS_PER_PAGE };
+					const params = { page: pageParam };
 					const [postsResponse, catalogsResponse] = await Promise.all([
 						isCurrentUser
 							? getMyPortfolioPosts(params)
@@ -116,7 +114,9 @@ export function useProfileContent(
 					const hasMore =
 						postsResponse.totalPages !== undefined
 							? pageParam + 1 < postsResponse.totalPages
-							: postsResponse.last === false || posts.length === POSTS_PER_PAGE;
+							: postsResponse.last === false ||
+								postsResponse.size === undefined ||
+								posts.length >= postsResponse.size;
 
 					return {
 						hasPortfolio: true,

@@ -24,7 +24,13 @@ import { cn } from "@/lib/utils";
 import { PortfolioFeedItem } from "../../feed/item";
 import { PortfolioGridSkeleton } from "./portfolio-skeleton";
 
+import {
+	PortfolioPagination,
+	type PortfolioPaginationState,
+} from "./portfolio-pagination";
+
 interface ProfileFeedProps {
+	pagination?: PortfolioPaginationState;
 	emptyActions?: ReactNode;
 	emptyDescription?: string;
 	posts: PortfolioPostResponse[];
@@ -84,6 +90,7 @@ function createPostById(posts: PortfolioPostResponse[]) {
 }
 
 export function ProfileFeed({
+	pagination,
 	emptyActions,
 	emptyDescription,
 	posts,
@@ -333,12 +340,16 @@ export function ProfileFeed({
 					className,
 				)}
 			>
-				{emptyState}
+				{pagination?.hasNextPage ? (
+					<PortfolioPagination pagination={pagination} />
+				) : (
+					emptyState
+				)}
 			</div>
 		);
 	}
 
-	return (
+	const grid = (
 		<div
 			ref={containerRef}
 			className={cn(
@@ -453,5 +464,14 @@ export function ProfileFeed({
 				)}
 			</div>
 		</div>
+	);
+	const pageLaidOut = width > 0 && tiles.length === postById.size;
+	return (
+		<>
+			{grid}
+			{pagination?.hasNextPage && pageLaidOut && (
+				<PortfolioPagination pagination={pagination} />
+			)}
+		</>
 	);
 }
