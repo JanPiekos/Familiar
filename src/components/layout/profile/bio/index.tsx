@@ -66,8 +66,8 @@ export function ProfileBio({ user, previewAction, className }: ProfileBioProps) 
 			ref={previewRef}
 			className={cn("profile-bio-preview relative text-sm leading-5", className)}
 		>
-			<MarkdownDisplay content={bio} className="profile-bio-text" />
-			<span ref={actionRef} className="inline-flex align-top ps-1.5">
+			<MarkdownDisplay content={bio} className="profile-bio-text" />{" "}
+			<span ref={actionRef} className="inline-flex align-top">
 				{previewAction}
 			</span>
 		</div>

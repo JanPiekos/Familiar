@@ -39,7 +39,7 @@
 .profile-bio-preview[data-clamped] .profile-bio-text::before {
 	content: "";
 	float: inline-end;
-	width: var(--bio-action-width);
+	width: calc(var(--bio-action-width) + 0.375rem);
 	height: 2lh;
 	shape-outside: inset(50% 0 0);
 }
