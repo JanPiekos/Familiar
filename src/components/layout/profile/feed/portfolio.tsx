@@ -60,7 +60,7 @@ import {
 	useDeleteCatalog,
 	useUpdateCatalog,
 } from "@/hooks/portfolio/use-portfolio";
-import { useIsTablet } from "@/hooks/ui/use-mobile";
+import { useIsMobile, useIsTablet } from "@/hooks/ui/use-mobile";
 import { defaultFolderAppearance, saveFolderAppearance } from "@/lib/folder-icons";
 import { getLocaleParam } from "@/lib/i18n";
 import { FolderCard, type FolderCoverPreview } from "./folder-card";
@@ -238,6 +238,7 @@ export function ProfilePortfolio({
 }: ProfilePortfolioProps) {
 	const locale = RouteLocale();
 	const isCompact = useIsTablet();
+	const isMobile = useIsMobile();
 	const location = useLocation();
 	const navigate = useNavigate();
 	const { t } = useTranslation();
@@ -583,6 +584,10 @@ export function ProfilePortfolio({
 	const handlePostClick = (post: PortfolioPostResponse) => {
 		if (!post.id) return;
 
+		const postNavigation = {
+			state: { isModal: !isMobile },
+			resetScroll: isMobile,
+		};
 		if (folderId) {
 			navigate({
 				to: "/{-$locale}/user/$username/$tab/folder/$folderSlug/$postId",
@@ -593,10 +598,7 @@ export function ProfilePortfolio({
 					folderSlug: folderId,
 					postId: post.id,
 				},
-				state: {
-					isModal: true,
-				},
-				resetScroll: false,
+				...postNavigation,
 			});
 		} else {
 			navigate({
@@ -607,10 +609,7 @@ export function ProfilePortfolio({
 					tab: "portfolio",
 					postId: post.id,
 				},
-				state: {
-					isModal: true,
-				},
-				resetScroll: false,
+				...postNavigation,
 			});
 		}
 	};

@@ -2,6 +2,7 @@ import {
 	createFileRoute,
 	useLocation,
 	useNavigate,
+	useRouter,
 } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import {
@@ -33,8 +34,7 @@ function RouteComponent() {
 	const isMobile = useIsMobile();
 	const location = useLocation();
 
-	const isModal =
-		(location.state as { isModal?: boolean } | undefined)?.isModal === true;
+	const isModal = location.state.isModal;
 
 	if (!user) {
 		return null;
@@ -75,9 +75,10 @@ function PostContent({
 	postId: string;
 	navigate: ReturnType<typeof useNavigate>;
 	isMobile: boolean;
-	isModal: boolean;
+	isModal?: boolean;
 }) {
 	const { t } = useTranslation();
+	const router = useRouter();
 	const handleClose = () => {
 		navigate({
 			to: "/{-$locale}/user/$username/$tab/folder/$folderSlug",
@@ -93,7 +94,7 @@ function PostContent({
 				<PortfolioPostPage
 					postId={postId}
 					username={user.username}
-					onBack={handleClose}
+					onBack={isModal !== undefined && router.history.canGoBack() ? () => router.history.back() : handleClose}
 					onDeleted={handleClose}
 				/>
 				{!isMobile && (
