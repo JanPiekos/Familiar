@@ -1,3 +1,4 @@
+import { KI_PROFILE_ID } from "@/lib/profile-preview";
 import { Typography } from "@heroui/react";
 import { useNavigate, useParams } from "@tanstack/react-router";
 import { IconChevronRight } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconChevronRight";
@@ -18,7 +19,6 @@ import {
 	DropdownMenuSeparator,
 	DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { KI_PROFILE_ID } from "@/lib/profile-preview";
 import { MusicAvatarZoom } from "./profile-music-player";
 import { ImageZoom as StandardImageZoom } from "@/components/ui/image-zoom";
 import { Skeleton, SkeletonText } from "@/components/ui/skeleton";
