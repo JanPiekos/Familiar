@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-export const PAYMENT_DEMO_PROFILE_ID = "675b7a6f-ee6f-4838-8f3e-9a0707851759";
+export { KI_PROFILE_ID as PAYMENT_DEMO_PROFILE_ID } from "./profile-preview";
 export const EXAMPLE_PAYMENT_LINKS = [
 	{ label: "PayPal", url: "https://paypal.me/example" },
 ];

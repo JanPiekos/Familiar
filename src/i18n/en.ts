@@ -1298,6 +1298,7 @@ const en = {
 			},
 			info: {
 				local_time: "Local time",
+				pronouns: "Pronouns",
 				suspended: "This account is suspended.",
 				about_me: "About me",
 			},
@@ -1310,7 +1311,7 @@ const en = {
 				joined: "Joined",
 				local: "local",
 				bio: "Bio",
-				languages: "Languages",
+				languages: "Spoken languages",
 				description: "More about {{name}}.",
 				links: "Links",
 			},

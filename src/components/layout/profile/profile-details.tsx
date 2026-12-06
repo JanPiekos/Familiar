@@ -13,7 +13,12 @@ import {
 import type { TUserProfile } from "@/types/user";
 import UserAvatar from "./avatar";
 import { ProfileBio } from "./bio";
+import { KI_PROFILE_ID } from "@/lib/profile-preview";
 import { ProfileSocials } from "./socials";
+import {
+	ProfileLanguagePreview,
+	ProfilePronounsSummary,
+} from "./profile-language-preview";
 import { BadgeNameMarks } from "./badge-showcase";
 import { ProfileBadgeCollectionPreview } from "./badge-collection";
 import { useProfileBadges } from "@/hooks/user/use-profile-badges";
@@ -80,12 +85,7 @@ export const ProfileDetailsContent = memo(function ProfileDetailsContent({
 							</div>
 							<div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground [overflow-wrap:anywhere]">
 								<span>@{user.username}</span>
-								{user.pronouns && (
-									<>
-										<span aria-hidden="true">·</span>
-										<span>{user.pronouns}</span>
-									</>
-								)}
+								<ProfilePronounsSummary user={user} />
 							</div>
 						</div>
 					</div>
@@ -107,6 +107,7 @@ export const ProfileDetailsContent = memo(function ProfileDetailsContent({
 						/>
 					</section>
 				)}
+				{user.userId === KI_PROFILE_ID && <ProfileLanguagePreview />}
 				{collection.length > 0 && (
 					<section
 						className="flex flex-col gap-3"
