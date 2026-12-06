@@ -165,6 +165,7 @@ describe("mobile account dock", () => {
 
 	it.each([
 		["Strona główna", "/pl"],
+		["Historia zmian", "/pl/release-notes"],
 		["Zapytania", "/pl/my-requests"],
 		["Oferty", "/pl/dashboard/services"],
 		["Formularze", "/pl/dashboard/forms_templates"],
@@ -180,6 +181,7 @@ describe("mobile account dock", () => {
 				within(drawer).getByRole("link", { name: "Strona główna" }),
 			).toBeDefined();
 			expect(within(drawer).queryByRole("link", { name: "Sklep" })).toBeNull();
+			expect(within(drawer).queryByRole("link", { name: "Plan rozwoju" })).toBeNull();
 			fireEvent.click(within(drawer).getByRole("link", { name: label }));
 			await waitFor(() => expect(router.state.location.pathname).toBe(path));
 			await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());

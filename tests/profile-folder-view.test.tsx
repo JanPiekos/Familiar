@@ -336,7 +336,7 @@ describe("folder contents", () => {
 			key: "Enter",
 		});
 		expect(
-			await screen.findByRole("menuitem", { name: "Rename folder" }),
+			await screen.findByRole("menuitem", { name: "Edit folder" }),
 		).toBeDefined();
 		expect(
 			screen.getByRole("menuitem", { name: "Delete folder" }),

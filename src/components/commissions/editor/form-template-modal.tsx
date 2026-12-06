@@ -5,7 +5,7 @@ import { IconAlignmentLeft } from "@central-icons-react/round-outlined-radius-3-
 import { IconCalendarDays } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconCalendarDays";
 import { IconCheckmark1 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconCheckmark1";
 import { IconCircleRecord } from "@central-icons-react/round-filled-radius-3-stroke-2/IconCircleRecord";
-import { IconCrossLarge } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconCrossLarge";
+import { IconCrossMedium } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconCrossMedium";
 import { IconDotGrid2x3 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconDotGrid2x3";
 import { IconEyeOpen } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconEyeOpen";
 import { IconHashtag } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconHashtag";
@@ -1012,7 +1012,7 @@ function FieldsTopbar({
 					onClick={onClose}
 					type="button"
 				>
-					<IconCrossLarge />
+					<IconCrossMedium />
 				</Button>
 			</div>
 		</div>

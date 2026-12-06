@@ -1,5 +1,6 @@
 export type TReleaseTag =
 	| "Added"
+	| "Experimental"
 	| "Improved"
 	| "Fixed"
 	| "Deprecated"

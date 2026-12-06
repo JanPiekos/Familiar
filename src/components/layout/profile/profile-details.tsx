@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { memo } from "react";
 import { useTranslation } from "react-i18next";
 import { IconCalendarDays } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconCalendarDays";
-import { IconCrossLarge } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconCrossLarge";
+import { IconCrossMedium } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconCrossMedium";
 import { Button } from "@/components/ui/button";
 import {
 	DialogClose,
@@ -68,7 +68,7 @@ export const ProfileDetailsContent = memo(function ProfileDetailsContent({
 						className="-mr-2"
 						aria-label={t("ui.close")}
 					>
-						<IconCrossLarge aria-hidden="true" />
+						<IconCrossMedium aria-hidden="true" />
 					</Button>
 				</DialogClose>
 			</header>

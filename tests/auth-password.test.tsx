@@ -21,6 +21,7 @@ import { PasswordUpdateForm } from "@/components/layout/auth/form/password";
 import ForgotForm from "@/components/layout/auth/form/forgot";
 import { Route as ResetRoute } from "@/routes/{-$locale}/_main/auth/reset-password";
 import { UserSettingsPanel } from "@/components/layout/modal/profile/settings/settings-modal";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import AuthModal from "@/components/layout/auth/modal";
 
 const auth = vi.hoisted(() => ({
@@ -175,7 +176,9 @@ async function route(path: string, settings = false) {
 	render(
 		<I18nextProvider i18n={i18n}>
 			<StrictMode>
-				<RouterProvider router={router as never} />
+				<QueryClientProvider client={new QueryClient()}>
+					<RouterProvider router={router as never} />
+				</QueryClientProvider>
 			</StrictMode>
 		</I18nextProvider>,
 	);

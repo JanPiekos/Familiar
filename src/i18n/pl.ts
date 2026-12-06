@@ -243,6 +243,27 @@ const pl = {
 		},
 	},
 	settings: {
+		payment_links: {
+			methods_title: "Metody płatności",
+			public_description: "Zapisz metodę, aby pokazać jej nazwę i stronę na swoim profilu. W wersji demonstracyjnej odwiedzający mogą zobaczyć listę, ale płatności są wyłączone.",
+			incomplete: "Podaj nazwę i poprawny adres HTTPS każdej metody płatności lub usuń dany wiersz.",
+			save_failed: "Nie udało się zapisać metod płatności. Spróbuj ponownie.",
+			loading: "Wczytywanie metod płatności…",
+			load_failed: "Nie udało się wczytać metod płatności.",
+			retry: "Spróbuj ponownie",
+			demo: "Demo",
+			title: "Linki do płatności",
+			description: "Wypróbuj PayPal lub własną bramkę płatniczą. Tylko Ty widzisz ten podgląd. Zmiany znikną po wyjściu z ustawień profilu.",
+			add: "Dodaj link",
+			label: "Nazwa linku",
+			label_hint: "np. Zapłać za zlecenie",
+			url: "Adres strony płatności",
+			number: "Link {{count}}",
+			remove: "Usuń {{name}}",
+			invalid: "Podaj adres płatności zaczynający się od https://, bez loginu ani hasła w adresie.",
+			preview: "Podgląd profilu",
+			empty: "Wpisz nazwę i adres strony płatności, aby zobaczyć link.",
+		},
 		profile: {
 			edit_avatar: "Edytuj zdjęcie profilowe",
 			edit_cover: "Edytuj zdjęcie w tle",
@@ -1040,9 +1061,24 @@ const pl = {
 			},
 			folder: {
 				back: "Powrót do portfolio",
+				icon: {
+					label: "Ikona folderu",
+					hint: "Ikona i kolor folderu są zapisywane w tej przeglądarce.",
+					color: "Kolor folderu",
+					reset_color: "Przywróć domyślny kolor",
+					options: {
+						folder: "Folder",
+						brush: "Pędzel",
+						image: "Obrazy",
+						star: "Gwiazda",
+						heart: "Serce",
+					},
+				},
 				manage: {
 					options: "Zarządzaj folderem: {{name}}",
-					rename: "Zmień nazwę folderu",
+					edit: "Edytuj folder",
+					description: "Zmień nazwę, opis, ikonę lub kolor folderu.",
+					save_error: "Nie udało się zapisać folderu.",
 					delete: "Usuń folder",
 				},
 				delete: {
@@ -1542,15 +1578,14 @@ const pl = {
 		},
 	},
 	footer: {
-		about: {
-			title: "$t(meta.app_name)",
-			description:
-				"$t(meta.app_name) to platforma społecznościowa dla artystów, aby łączyć się ze sobą.",
+		credits: {
+			made_by: "Stworzone z <heart/> przez <studio>MoonLeaf</studio>",
+			love: "sercem",
+			designed_by: "Projekt strony — <designer>Kiro</designer>",
 		},
 		sections: {
-			socials: "Sociale",
-			navigation: "Nawigacja",
-			resources: "Zasoby",
+			explore: "Odkrywaj",
+			community: "Społeczność",
 		},
 		links: {
 			home: "Strona główna",
@@ -1565,24 +1600,50 @@ const pl = {
 		},
 		copyright: {
 			rights: "Wszelkie prawa zastrzeżone",
-			made_with: "Stworzone z ❤️",
 		},
 	},
 	releaseNotes: {
 		title: "Nowinki Familiarowe",
 		eyebrow: "Lista zmian",
 		latest: "Najnowsze",
-		latestRelease: "Najnowsza wersja",
 		tags: {
 			Added: "Dodano",
+			Experimental: "Eksperymentalne",
 			Improved: "Ulepszono",
 			Fixed: "Poprawiono",
 			Deprecated: "Deprecowano",
 			Removed: "Usunięto",
-			Security: "Bezpieczństwo",
-			Breaking: "Zepsuto",
+			Security: "Bezpieczeństwo",
+			Breaking: "Zmiany niezgodne wstecznie",
 		},
 		releases: {
+			v0_9_0: {
+				Added: [
+					"Twórcy mogą użyć przycisku **+** na pływającym pasku, aby utworzyć post lub folder. Po zakończeniu wracasz na poprzednią stronę.",
+					"W menu języków z wyszukiwarką możesz wybrać polski, angielski amerykański (US) lub angielski brytyjski (GB). Emoji i flagi pochodzą z zestawu Twemoji.",
+				],
+				Experimental: [
+					"W ustawieniach możesz wypróbować wersję demonstracyjną odznak i zobaczyć, jak obok Twojej nazwy wyglądają maksymalnie trzy odznaki. Twój wybór zapisuje się tylko na tym urządzeniu.",
+					"Wybierz ikony dla folderów w portfolio, żeby łatwiej je rozpoznać. Twój wybór zapisuje się w tej przeglądarce.",
+				],
+				Improved: [
+					"W ustawieniach możesz przyciąć awatar i zdjęcie w tle przed zapisaniem zmian.",
+					"Posty z kilkoma obrazami mają w lewym górnym rogu ikonę stosu zdjęć, naprzeciwko menu **…**.",
+					"W filtrach portfolio lepiej widać zaznaczone opcje, a przycisk powrotu znajduje się obok wyszukiwarki.",
+					"Gdy przewijasz portfolio, kolejne posty zaczynają się wczytywać, zanim dotrzesz do końca listy.",
+					"Zaokrąglenie komunikatów na stronie głównej i stronach błędów dopasowuje się do liczby wierszy tekstu.",
+				],
+				Fixed: [
+					"Menu edycji awatara otwiera się w mobilnym Chrome.",
+					"Po zapisaniu opisu profilu od razu widać nową treść.",
+					"Link **O mnie** znajduje się tuż obok krótkiego opisu profilu. Gdy przechodzi do nowego wiersza, zaczyna się równo z tekstem.",
+					"Na telefonie posty w portfolio otwierają się teraz na początku strony.",
+					"Linki do rejestracji w angielskiej wersji mają teraz etykietę **Sign up**.",
+				],
+				Security: [
+					"Przed otwarciem zewnętrznego linku Familiar pokazuje adres docelowy i pozwala pozostać w aplikacji. Linki do zatwierdzonych serwisów płatniczych otwierają się bezpośrednio.",
+				],
+			},
 			v0_1_0: {
 				Added: [
 					"Familiar jest już dostępny. To nasze pierwsze publiczne wydanie.",

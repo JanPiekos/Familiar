@@ -19,8 +19,10 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { createInstance } from "i18next";
 import { I18nextProvider } from "react-i18next";
 import type { ReactNode } from "react";
+import { parseColor } from "react-aria-components/ColorSlider";
 import en from "@/i18n/en";
 import pl from "@/i18n/pl";
+import { getUserAccentStylesFromHex } from "@/lib/colors";
 
 const state = vi.hoisted(() => ({ rename: vi.fn(), remove: vi.fn() }));
 vi.mock("@/hooks/portfolio/use-portfolio", async () => {
@@ -54,6 +56,7 @@ const folders = [
 ];
 const clients: QueryClient[] = [];
 beforeEach(() => {
+	window.localStorage.clear();
 	state.rename.mockReset().mockResolvedValue(folders[1]);
 	state.remove.mockReset().mockResolvedValue(undefined);
 	window.scrollTo = vi.fn();
@@ -144,9 +147,9 @@ describe("folder card management", () => {
 	it("renames the selected folder without entering it", async () => {
 		const router = await app();
 		fireEvent.click(
-			within(await menu()).getByRole("menuitem", { name: "Rename folder" }),
+			within(await menu()).getByRole("menuitem", { name: "Edit folder" }),
 		);
-		const dialog = await screen.findByRole("dialog", { name: "Rename folder" });
+		const dialog = await screen.findByRole("dialog", { name: "Edit folder" });
 		expect(router.state.location.pathname).toBe("/user/artist/portfolio");
 		const name = within(dialog).getByRole("textbox", {
 			name: /Folder name/,
@@ -167,6 +170,102 @@ describe("folder card management", () => {
 		);
 		await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
 		expect(state.remove).not.toHaveBeenCalled();
+	});
+
+	it("previews, cancels, and saves a local icon for the selected folder", async () => {
+		await app();
+		const card = screen.getByRole("group", { name: "Sketches" });
+		const other = screen.getByRole("group", { name: "Illustrations" });
+		async function edit() {
+			fireEvent.click(
+				within(await menu()).getByRole("menuitem", { name: "Edit folder" }),
+			);
+			return screen.findByRole("dialog", { name: "Edit folder" });
+		}
+
+		let dialog = await edit();
+		fireEvent.click(within(dialog).getByRole("radio", { name: "Star" }));
+		expect(dialog.querySelector('[data-folder-icon="star"]')).not.toBeNull();
+		expect(card.querySelector('[data-folder-icon="folder"]')).not.toBeNull();
+		fireEvent.click(within(dialog).getByRole("button", { name: "Cancel" }));
+		await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+
+		dialog = await edit();
+		expect(
+			within(dialog).getByRole("radio", { name: "Folder", checked: true }),
+		).toBeDefined();
+		fireEvent.click(within(dialog).getByRole("radio", { name: "Heart" }));
+		fireEvent.click(
+			within(dialog).getByRole("button", { name: "Save changes" }),
+		);
+		await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+		expect(card.querySelector('[data-folder-icon="heart"]')).not.toBeNull();
+		expect(other.querySelector('[data-folder-icon="folder"]')).not.toBeNull();
+		expect(state.rename).not.toHaveBeenCalled();
+		expect(window.localStorage.getItem("familiar:folder-icon:folder-2")).toBe(
+			"heart",
+		);
+	});
+
+	it("previews a hue, saves it with a legacy icon, and restores the default color", async () => {
+		const key = "familiar:folder-icon:folder-2";
+		window.localStorage.setItem(key, "star");
+		await app();
+		const card = screen.getByRole("group", { name: "Sketches" });
+		const editColor = async () => {
+			fireEvent.click(within(await menu()).getByRole("menuitem", { name: "Edit folder" }));
+			const dialog = await screen.findByRole("dialog", { name: "Edit folder" });
+			return { dialog, slider: within(dialog).getByRole("slider", { name: "Folder color" }) };
+		};
+		const { dialog, slider } = await editColor();
+		expect(within(dialog).queryByRole("tab", { name: "Wheel" })).toBeNull();
+		const previewIcon = dialog.querySelector('[data-folder-icon="star"]')!;
+		const savedIcon = card.querySelector('[data-folder-icon="star"]')!;
+		const initialInk = getComputedStyle(savedIcon).color;
+		let lastInk = initialInk;
+		fireEvent.change(slider, { target: { value: "360" } });
+		expect((slider as HTMLInputElement).value).toBe("360");
+		for (const hue of ["285", "286", "210"]) {
+			fireEvent.change(slider, { target: { value: hue } });
+			expect(within(dialog).queryByText(/^#[\da-f]{6}$/i)).toBeNull();
+			const hex = parseColor(`hsl(${hue}, 75%, 50%)`).toString("hex");
+			const { avatarForegroundStyle } = getUserAccentStylesFromHex(hex);
+			const swatch = document.createElement("span");
+			swatch.style.color = String(avatarForegroundStyle.color);
+			expect(getComputedStyle(previewIcon).color).toBe(swatch.style.color);
+			expect(getComputedStyle(previewIcon).color).not.toBe(lastInk);
+			expect(getComputedStyle(savedIcon).color).toBe(initialInk);
+			lastInk = swatch.style.color;
+		}
+		expect(window.localStorage.getItem(key)).toBe("star");
+		fireEvent.click(await screen.findByRole("button", { name: "Save changes" }));
+		await waitFor(() => expect(window.localStorage.getItem(key)).toMatch(/^star:#[\da-f]{6}$/i));
+		expect(getComputedStyle(savedIcon).color).toBe(lastInk);
+		const reopened = await editColor();
+		expect(Number((reopened.slider as HTMLInputElement).value)).toBeCloseTo(210, 0);
+		fireEvent.click(screen.getByRole("button", { name: "Use default color" }));
+		fireEvent.click(await screen.findByRole("button", { name: "Save changes" }));
+		await waitFor(() => expect(window.localStorage.getItem(key)).toBe("star"));
+		expect(getComputedStyle(savedIcon).color).toBe(initialInk);
+		expect(state.rename).not.toHaveBeenCalled();
+	});
+
+	it.each(["#AF20DF", "#B320DF", "#20DF80", "#A29AAB", "#888"])(
+		"uses a consistent hue and theme-limited saturation for all layers of %s",
+		(hex) => {
+			const source = parseColor(hex).toFormat("hsl");
+			const channels = `${source.getChannelValue("hue")} min(${source.getChannelValue("saturation")}%, var(--profile-saturation-limit))`;
+			const styles = getUserAccentStylesFromHex(hex);
+			expect(styles.coverBgStyle.backgroundColor).toBe(`hsl(${channels} var(--profile-cover-lightness))`);
+			expect(styles.avatarBgStyle.backgroundColor).toBe(`hsl(${channels} var(--profile-accent-lightness))`);
+			expect(styles.avatarForegroundStyle.color).toBe(`hsl(${channels} var(--profile-ink-lightness))`);
+		},
+	);
+
+	it("uses neutral theme surfaces for the default folder color", () => {
+		const styles = getUserAccentStylesFromHex(null);
+		expect(styles.coverBgStyle.backgroundColor).toBe("var(--profile-default-cover)");
+		expect(styles.avatarBgStyle.backgroundColor).toBe("var(--profile-default-accent)");
 	});
 
 	it.each(["en", "pl"])(

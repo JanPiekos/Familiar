@@ -1,6 +1,6 @@
 import { type ReactNode, useRef } from "react";
 import { useTranslation } from "react-i18next";
-import { IconCrossLarge } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconCrossLarge";
+import { IconCrossMedium } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconCrossMedium";
 import { Button } from "@/components/ui/button";
 import {
 	Dialog,
@@ -73,7 +73,7 @@ export function CreationDialogLayout({
 						aria-label={t("ui.close", "Close")}
 						onClick={() => changeOpen(false)}
 					>
-						<IconCrossLarge aria-hidden="true" />
+						<IconCrossMedium aria-hidden="true" />
 					</Button>
 				</header>
 				<div

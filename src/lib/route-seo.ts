@@ -59,7 +59,7 @@ export const ROUTE_SEO = {
 	"/{-$locale}/_main/privacy": { key: "privacy-policy" },
 	"/{-$locale}/_main/tos": { key: "terms_of_service" },
 	"/{-$locale}/_main/support": { key: "support" },
-	"/{-$locale}/_main/roadmap": { key: "roadmap" },
+	"/{-$locale}/_main/roadmap": { key: "release-notes", private: true },
 	"/{-$locale}/_main/release-notes": { key: "release-notes" },
 	"/{-$locale}/_main/user/$username": { key: "profile" },
 	"/{-$locale}/_main/user/$username/$tab": { key: "portfolio" },

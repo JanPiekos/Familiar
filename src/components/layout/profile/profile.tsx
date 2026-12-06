@@ -45,6 +45,7 @@ import {
 } from "./profile-language-preview";
 import { ProfileSocials } from "./socials";
 import { ProfileMusicPlayer } from "./profile-music-player";
+import { ProfilePaymentMethods } from "./payment-methods";
 
 const CHARACTER_SKELETON_ITEMS = createStaticList("character-skeleton", 10);
 const COMMISSION_SKELETON_ITEMS = createStaticList("commission-skeleton", 2);
@@ -500,7 +501,7 @@ export function UserProfileSidebar({
 			src={user.avatarPath}
 			alt={t("ui.image_zoom.avatar", { name: user.displayName || user.username })}
 			circle
-			className="self-start"
+			className="pointer-events-auto self-start"
 		>
 			<UserAvatar user={user} isHuge hasOutline />
 		</ImageZoom>
@@ -508,7 +509,7 @@ export function UserProfileSidebar({
 
 	return (
 		<>
-			<aside className="-mt-12 h-fit flex flex-col gap-3 max-lg:px-4 lg:sticky lg:top-20 lg:-mt-16 lg:pb-10 lg:pl-4">
+			<aside className="pointer-events-none -mt-12 h-fit flex flex-col gap-3 max-lg:px-4 lg:sticky lg:top-20 lg:-mt-16 lg:pb-10 lg:pl-4">
 				<div className="relative z-10 flex items-end justify-between gap-2">
 					{showProfilePreview ? <ProfileMusicPlayer>{avatar}</ProfileMusicPlayer> : avatar}
 
@@ -525,7 +526,7 @@ export function UserProfileSidebar({
 					</dl>
 				</div>
 
-				<div className="flex flex-col gap-4">
+				<div className="pointer-events-auto flex flex-col gap-4">
 					{/* User identity */}
 					<div>
 						<Typography.Heading
@@ -647,6 +648,7 @@ export function UserProfileSidebar({
 
 					{/* Public profile links */}
 					<ProfileSocials socials={user.socials} />
+					{!isSuspended && <ProfilePaymentMethods profileId={user.userId} />}
 				</div>
 			</aside>
 		</>

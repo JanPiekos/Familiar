@@ -1,6 +1,6 @@
 import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { IconCrossLarge } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconCrossLarge";
+import { IconCrossMedium } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconCrossMedium";
 import { IconMagnifyingGlass } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconMagnifyingGlass";
 import { Button } from "@/components/ui/button";
 import {
@@ -186,7 +186,7 @@ function BadgeCollectionContent({
 						className="-mr-1 shrink-0"
 						aria-label={t("profile_badges.browse.close")}
 					>
-						<IconCrossLarge />
+						<IconCrossMedium />
 					</Button>
 				</DialogClose>
 			</header>

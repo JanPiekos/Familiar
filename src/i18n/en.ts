@@ -241,6 +241,27 @@ const en = {
 		},
 	},
 	settings: {
+		payment_links: {
+			methods_title: "Payment methods",
+			public_description: "Save a method to show its name and website on your profile. Visitors can view the list, but checkout is disabled during the demo.",
+			incomplete: "Give each payment method a name and a valid HTTPS address, or remove the row.",
+			save_failed: "Your payment methods couldn’t be saved. Try again.",
+			loading: "Loading payment methods…",
+			load_failed: "Your payment methods couldn’t be loaded.",
+			retry: "Try again",
+			demo: "Demo",
+			title: "Payment links",
+			description: "Try PayPal or your own checkout. This preview resets when you leave Profile settings. Only you can see it.",
+			add: "Add link",
+			label: "Link label",
+			label_hint: "e.g. Pay for a commission",
+			url: "Payment URL",
+			number: "Link {{count}}",
+			remove: "Remove {{name}}",
+			invalid: "Use an https:// payment address without a sign-in or password in the URL.",
+			preview: "Profile preview",
+			empty: "Add a label and payment URL to preview a link.",
+		},
 		profile: {
 			edit_avatar: "Edit profile picture",
 			edit_cover: "Edit cover image",
@@ -1030,9 +1051,24 @@ const en = {
 			},
 			folder: {
 				back: "Back to portfolio",
+				icon: {
+					label: "Folder icon",
+					hint: "Your icon and color are saved in this browser.",
+					color: "Folder color",
+					reset_color: "Use default color",
+					options: {
+						folder: "Folder",
+						brush: "Paintbrush",
+						image: "Pictures",
+						star: "Star",
+						heart: "Heart",
+					},
+				},
 				manage: {
 					options: "Manage folder: {{name}}",
-					rename: "Rename folder",
+					edit: "Edit folder",
+					description: "Change the folder name, description, icon, or color.",
+					save_error: "The folder could not be saved.",
 					delete: "Delete folder",
 				},
 				delete: {
@@ -1531,15 +1567,14 @@ const en = {
 		},
 	},
 	footer: {
-		about: {
-			title: "$t(meta.app_name)",
-			description:
-				"$t(meta.app_name) is a social platform for artists to connect with each other.",
+		credits: {
+			made_by: "Made with <heart/> by <studio>MoonLeaf</studio>",
+			love: "love",
+			designed_by: "Web design by <designer>Kiro</designer>",
 		},
 		sections: {
-			socials: "Socials",
-			navigation: "Navigation",
-			resources: "Resources",
+			explore: "Explore",
+			community: "Community",
 		},
 		links: {
 			home: "Home",
@@ -1554,24 +1589,50 @@ const en = {
 		},
 		copyright: {
 			rights: "All rights reserved",
-			made_with: "Made with ❤️",
 		},
 	},
 	releaseNotes: {
 		title: "What's new with Familiar",
 		eyebrow: "Changelog",
 		latest: "Latest",
-		latestRelease: "Latest release",
 		tags: {
 			Added: "Added",
+			Experimental: "Experimental",
 			Improved: "Improved",
 			Fixed: "Fixed",
 			Deprecated: "Deprecated",
 			Removed: "Removed",
 			Security: "Security",
-			Breaking: "Broken",
+			Breaking: "Breaking changes",
 		},
 		releases: {
+			v0_9_0: {
+				Added: [
+					"Artists can open **+** in the floating dock to create a post or folder. When you finish, you return to where you started.",
+					"English (US), English (GB), and Polish are available in the searchable language menu. Emoji and language flags use Twemoji.",
+				],
+				Experimental: [
+					"Try the profile badge demo in Settings to see how up to three badges look beside your name. Your choices stay on this device.",
+					"Pick icons for your portfolio folders so you can tell them apart at a glance. Your choices stay in this browser.",
+				],
+				Improved: [
+					"Crop your avatar and cover in Settings before saving.",
+					"Posts with several images show a stacked-photo icon in the top-left corner, opposite the **…** menu.",
+					"Portfolio filters show which options are selected and keep the back button beside search.",
+					"As you scroll through a portfolio, the next posts start loading before you reach the end.",
+					"Notices on the home and error pages adjust their corners when the text wraps.",
+				],
+				Fixed: [
+					"The avatar edit menu now opens in Chrome on mobile.",
+					"Your profile shows your updated bio as soon as you save it.",
+					"The **About me** link sits beside short bios and lines up with the text when it wraps onto its own line.",
+					"On mobile, portfolio posts now open at the top.",
+					"English registration links now say **Sign up**.",
+				],
+				Security: [
+					"Before opening an external link, Familiar shows you the destination and lets you stay. Approved payment destinations open directly.",
+				],
+			},
 			v0_1_0: {
 				Added: ["Familiar is now live. This is our first public release."],
 			},

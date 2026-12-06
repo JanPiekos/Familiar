@@ -11,7 +11,7 @@ import {
 } from "./menu-styles";
 
 const DROPDOWN_ITEM_CLASS_NAME =
-	"relative flex cursor-default items-center rounded-lg outline-hidden select-none data-disabled:pointer-events-none data-disabled:opacity-50 data-inset:pl-9 hover:bg-primary/6 hover:text-foreground focus:bg-primary/6 focus:text-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 [&_svg:not([class*='text-'])]:text-muted-foreground";
+	"relative flex cursor-default items-center rounded-lg outline-hidden select-none data-disabled:cursor-not-allowed data-disabled:opacity-50 data-inset:pl-9 not-data-disabled:hover:bg-primary/6 not-data-disabled:hover:text-foreground focus:bg-primary/6 focus:text-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 [&_svg:not([class*='text-'])]:text-muted-foreground";
 
 function DropdownMenu({
 	...props
@@ -132,6 +132,8 @@ function DropdownMenuGroup({
 function DropdownMenuItem({
 	className,
 	inset,
+	disabled,
+	onClick,
 	variant = "default",
 	...props
 }: React.ComponentProps<typeof DropdownMenuPrimitive.Item> & {
@@ -143,6 +145,8 @@ function DropdownMenuItem({
 			data-slot="dropdown-menu-item"
 			data-inset={inset}
 			data-variant={variant}
+			disabled={disabled}
+			onClick={disabled ? undefined : onClick}
 			className={cn(
 				MENU_ITEM_LAYOUT_CLASS_NAME,
 				DROPDOWN_ITEM_CLASS_NAME,

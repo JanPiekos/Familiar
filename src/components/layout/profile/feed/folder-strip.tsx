@@ -214,7 +214,7 @@ export function PortfolioFolderStrip({
 							size="icon-xl"
 							disabled={!canScroll.left}
 							tabIndex={canScroll.left ? 0 : -1}
-							className="pointer-events-auto bg-background shadow-sm hover:bg-muted focus-visible:bg-muted active:translate-y-0! disabled:opacity-100 lg:size-9 dark:bg-background dark:hover:bg-muted"
+							className="enabled:pointer-events-auto bg-background shadow-sm hover:bg-muted focus-visible:bg-muted active:translate-y-0! disabled:opacity-100 lg:size-9 dark:bg-background dark:hover:bg-muted"
 							aria-label={t(
 								"components.portfolio.folder.scroll_left",
 								"Scroll folders left",
@@ -239,7 +239,7 @@ export function PortfolioFolderStrip({
 							size="icon-xl"
 							disabled={!canScroll.right}
 							tabIndex={canScroll.right ? 0 : -1}
-							className="pointer-events-auto bg-background shadow-sm hover:bg-muted focus-visible:bg-muted active:translate-y-0! disabled:opacity-100 lg:size-9 dark:bg-background dark:hover:bg-muted"
+							className="enabled:pointer-events-auto bg-background shadow-sm hover:bg-muted focus-visible:bg-muted active:translate-y-0! disabled:opacity-100 lg:size-9 dark:bg-background dark:hover:bg-muted"
 							aria-label={t(
 								"components.portfolio.folder.scroll_right",
 								"Scroll folders right",
