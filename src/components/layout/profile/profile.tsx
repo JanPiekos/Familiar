@@ -34,6 +34,12 @@ import { ProfileBio } from "./bio";
 import { ProfileCover, ProfileCoverSkeleton } from "./cover";
 import { PortfolioContentSkeleton } from "@/components/layout/profile/feed/portfolio-skeleton";
 import { ProfileDetailsContent } from "./profile-details";
+import { KI_PROFILE_ID } from "@/lib/profile-preview";
+import {
+	ProfileLanguageSummary,
+	ProfileLocalTimeSummary,
+	ProfilePronounsSummary,
+} from "./profile-language-preview";
 import { ProfileSocials } from "./socials";
 import { ProfilePaymentMethods } from "./payment-methods";
 
@@ -729,6 +735,14 @@ export function UserProfileSidebar({
 
 						<ProfileDetailsContent user={user} />
 					</Dialog>
+
+					{!isSuspended && user.userId === KI_PROFILE_ID && (
+						<div className="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-2">
+							<ProfilePronounsSummary user={user} />
+							<ProfileLocalTimeSummary />
+							<ProfileLanguageSummary />
+						</div>
+					)}
 
 					{/* Public profile links */}
 					<ProfileSocials socials={user.socials} />

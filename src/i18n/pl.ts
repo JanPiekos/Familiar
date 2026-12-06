@@ -1305,6 +1305,7 @@ const pl = {
 			},
 			info: {
 				local_time: "Czas lokalny",
+				pronouns: "Zaimki",
 				suspended: "To konto jest zawieszone.",
 				about_me: "O mnie",
 			},
