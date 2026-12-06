@@ -946,6 +946,7 @@ const en = {
 		},
 		bio: {
 			label: "Bio",
+			format_hint: "Use Markdown for **bold**, *italics*, and [links](https://…).",
 			placeholder: "Tell us about yourself...",
 		},
 		socials: {
@@ -2536,6 +2537,7 @@ const en = {
 		more_333b55: "more",
 		no_fields_yet: "No fields yet",
 		edit: "Edit",
+		share: "Share",
 		delete_template: "Delete Template",
 		on_hold: "On Hold",
 		archived: "Archived",

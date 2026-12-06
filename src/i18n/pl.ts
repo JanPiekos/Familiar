@@ -953,6 +953,7 @@ const pl = {
 			placeholder: "nazwa_uzytkownika",
 		},
 		bio: {
+			format_hint: "Markdown obsługuje **pogrubienie**, *kursywę* i [linki](https://…).",
 			label: "Biografia",
 			placeholder: "Napisz kilka słów o sobie...",
 		},
@@ -2557,6 +2558,7 @@ const pl = {
 		more_333b55: "więcej",
 		no_fields_yet: "Brak pól",
 		edit: "Edytuj",
+		share: "Udostępnij",
 		delete_template: "Usuń szablon",
 		on_hold: "Wstrzymane",
 		archived: "Zarchiwizowane",
