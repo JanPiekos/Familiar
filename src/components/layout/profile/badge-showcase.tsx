@@ -18,9 +18,9 @@ import { cn } from "@/lib/utils";
 export const PROFILE_BADGE_CATALOG = {
 	premium: {
 		category: "membership",
-		label: "Premium",
+		label: "Familiar +",
 		description: "Helping Familiar become a home for creativity.",
-		detail: "Available while your Premium subscription is active.",
+		detail: "Available while your Familiar + subscription is active.",
 		icon: IconCrown,
 		scale: 0.35,
 		centroid: [12, 12.72],
@@ -51,8 +51,7 @@ export const PROFILE_BADGE_CATALOG = {
 		icon: IconBrush,
 		scale: 0.42,
 		centroid: [12.54, 11.45],
-		// Lift the broad bristles toward the handle at profile-name sizes.
-		opticalCenter: [13.25, 10.75],
+		opticalCenter: [12.5, 11.5],
 		color: "text-orange-700 dark:text-orange-300",
 	},
 	helper: {
