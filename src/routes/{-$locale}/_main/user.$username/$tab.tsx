@@ -69,6 +69,7 @@ export function UserFeedContent({
 	const portfolioUnavailable = tab === "portfolio" && !hasArtistPortfolio(user);
 	const {
 		data: content,
+		pagination,
 		isPending,
 		isError,
 		error,
@@ -92,7 +93,7 @@ export function UserFeedContent({
 		return <PortfolioUnavailable />;
 	}
 
-	if (isError) {
+	if (isError && !content) {
 		return <ErrorPage error={error} compact onRetry={() => refetch()} />;
 	}
 
@@ -103,6 +104,7 @@ export function UserFeedContent({
 		case "portfolio":
 			return (
 				<ProfilePortfolio
+					pagination={pagination}
 					posts={content?.portfolioPosts ?? []}
 					folders={content?.folders ?? []}
 					username={user.username}

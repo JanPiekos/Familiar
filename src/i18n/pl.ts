@@ -48,7 +48,7 @@ const pl = {
 		hide: "Ukryj: {{name}}",
 		hide_badge: "Ukryj odznakę {{name}}",
 		show_badge: "Pokaż odznakę {{name}}",
-		premium_hint: "Korona przy awatarze pozostaje widoczna przy aktywnym Premium.",
+		premium_hint: "Korona przy awatarze pozostaje widoczna przy aktywnej subskrypcji Familiar +.",
 		edit: "Edytuj odznaki",
 		close: "Zamknij edytor odznak",
 		save: "Zapisz odznaki",
@@ -56,9 +56,9 @@ const pl = {
 		drag_instructions: "Naciśnij spację, aby podnieść odznakę. Przesuń ją strzałkami, naciśnij spację, aby upuścić, lub Escape, aby anulować.",
 		catalog: {
 			premium: {
-				label: "Premium",
+				label: "Familiar +",
 				description: "Wspiera rozwój Familiar.",
-				detail: "Dostępna przy aktywnej subskrypcji Premium.",
+				detail: "Dostępna przy aktywnej subskrypcji Familiar +.",
 			},
 			verified: {
 				label: "Zweryfikowano",
@@ -953,6 +953,7 @@ const pl = {
 			placeholder: "nazwa_uzytkownika",
 		},
 		bio: {
+			format_hint: "Markdown obsługuje **pogrubienie**, *kursywę* i [linki](https://…).",
 			label: "Biografia",
 			placeholder: "Napisz kilka słów o sobie...",
 		},
@@ -1049,6 +1050,8 @@ const pl = {
 			no_results: "Nie znaleziono języka",
 		},
 		portfolio: {
+			load_more: "Wczytaj więcej postów",
+			retry_loading: "Spróbuj ponownie wczytać posty",
 			filters: {
 				all: "Wszystkie",
 				commissions_only: "Tylko zlecenia",
@@ -1313,6 +1316,7 @@ const pl = {
 			},
 			info: {
 				local_time: "Czas lokalny",
+				pronouns: "Zaimki",
 				suspended: "To konto jest zawieszone.",
 				about_me: "O mnie",
 			},
@@ -1325,7 +1329,7 @@ const pl = {
 				joined: "Dołączył(a)",
 				local: "lokalnie",
 				bio: "Biografia",
-				languages: "Języki",
+				languages: "Znajomość języków",
 				description: "Więcej o {{name}}.",
 				links: "Linki",
 			},
@@ -1574,15 +1578,14 @@ const pl = {
 		},
 	},
 	footer: {
-		about: {
-			title: "$t(meta.app_name)",
-			description:
-				"$t(meta.app_name) to platforma społecznościowa dla artystów, aby łączyć się ze sobą.",
+		credits: {
+			made_by: "Stworzone z <heart/> przez <studio>MoonLeaf</studio>",
+			love: "sercem",
+			designed_by: "Projekt strony — <designer>Kiro</designer>",
 		},
 		sections: {
-			socials: "Sociale",
-			navigation: "Nawigacja",
-			resources: "Zasoby",
+			explore: "Odkrywaj",
+			community: "Społeczność",
 		},
 		links: {
 			home: "Strona główna",
@@ -1597,7 +1600,6 @@ const pl = {
 		},
 		copyright: {
 			rights: "Wszelkie prawa zastrzeżone",
-			made_with: "Stworzone z ❤️",
 		},
 	},
 	releaseNotes: {
@@ -2565,6 +2567,7 @@ const pl = {
 		more_333b55: "więcej",
 		no_fields_yet: "Brak pól",
 		edit: "Edytuj",
+		share: "Udostępnij",
 		delete_template: "Usuń szablon",
 		on_hold: "Wstrzymane",
 		archived: "Zarchiwizowane",

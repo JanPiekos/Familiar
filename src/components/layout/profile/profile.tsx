@@ -4,7 +4,9 @@ import { useNavigate, useParams } from "@tanstack/react-router";
 import { IconChevronRight } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconChevronRight";
 import { IconDotGrid1x3Horizontal } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconDotGrid1x3Horizontal";
 import { IconFlag1 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconFlag1";
+import { IconPencil } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconPencil";
 import { IconShareOs } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconShareOs";
+import { IconTasks } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconTasks";
 import { IconUser } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconUser";
 import { IconUserKey } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconUserKey";
 import { useTranslation } from "react-i18next";
@@ -22,6 +24,7 @@ import {
 import { MusicAvatarZoom } from "./profile-music-player";
 import { ImageZoom as StandardImageZoom } from "@/components/ui/image-zoom";
 import { Skeleton, SkeletonText } from "@/components/ui/skeleton";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { usePostConversationDirect } from "@/hooks/chat/use-chat";
 import { useAvailableFeeds } from "@/hooks/feed/use-available-feeds";
 import { useIsTablet } from "@/hooks/ui/use-mobile";
@@ -36,6 +39,11 @@ import { ProfileBio } from "./bio";
 import { ProfileCover, ProfileCoverSkeleton } from "./cover";
 import { PortfolioContentSkeleton } from "@/components/layout/profile/feed/portfolio-skeleton";
 import { ProfileDetailsContent } from "./profile-details";
+import {
+	ProfileLanguageSummary,
+	ProfileLocalTimeSummary,
+	ProfilePronounsSummary,
+} from "./profile-language-preview";
 import { ProfileSocials } from "./socials";
 import { ProfilePaymentMethods } from "./payment-methods";
 
@@ -70,12 +78,10 @@ const FollowButton = ({
 };
 
 export function UserInfoSkeleton({
-	isMe = false,
 	hasQueue = false,
 	hasBio = true,
 	linkCount = 2,
 }: {
-	isMe?: boolean;
 	hasQueue?: boolean;
 	hasBio?: boolean;
 	linkCount?: number;
@@ -85,8 +91,16 @@ export function UserInfoSkeleton({
 			aria-hidden="true"
 			className="-mt-12 h-fit flex flex-col gap-3 max-lg:px-4 lg:sticky lg:top-20 lg:-mt-16 lg:pb-10 lg:pl-4"
 		>
-			<div className="relative z-10 flex">
+			<div className="relative z-10 flex items-end justify-between gap-2">
 				<Skeleton className="size-24 rounded-full ring-6 ring-background md:size-32" />
+				<div className="flex items-end gap-3 pb-1 lg:max-xl:flex-col lg:max-xl:gap-1">
+					{["following", "followers"].map((stat) => (
+						<div key={stat} className="flex flex-col items-center gap-1 lg:max-xl:flex-row">
+							<Skeleton className="h-4 w-4" />
+							<Skeleton className="h-3 w-12" />
+						</div>
+					))}
+				</div>
 			</div>
 			<div className="flex flex-col gap-4">
 				<div>
@@ -100,31 +114,19 @@ export function UserInfoSkeleton({
 						<SkeletonText className="w-24" />
 					</Typography.Paragraph>
 				</div>
-				<div className="flex flex-col gap-2">
-					<div className="flex gap-2">
-						<Skeleton className="h-11 flex-1 rounded-full lg:h-10" />
-						{isMe && <Skeleton className="h-11 flex-1 rounded-full lg:h-10" />}
-						{!isMe && <Skeleton className="h-11 flex-1 rounded-full lg:h-10" />}
-					</div>
+				<div className="flex items-center gap-2">
+					<Skeleton className="h-11 flex-1 rounded-full lg:h-10" />
+					<Skeleton className="h-11 flex-1 rounded-full lg:h-10" />
 					{hasQueue && (
-						<Skeleton className="h-11 w-full rounded-full lg:h-10" />
+						<Skeleton className="size-11 shrink-0 rounded-full lg:size-10" />
 					)}
 				</div>
-				<div className="flex h-4 items-center gap-2">
-					<Skeleton className="h-3 w-20" />
-					<Skeleton className="h-3 w-20" />
-				</div>
 				{hasBio && (
-					<div className="text-sm whitespace-pre-wrap prose-p:m-0 prose prose-sm dark:prose-invert max-w-none">
-						<p>
-							<SkeletonText className="w-full" />
-							<SkeletonText className="w-4/5" />
-						</p>
+					<div className="flex flex-col gap-2 py-1">
+						<Skeleton className="h-3 w-full" />
+						<Skeleton className="h-3 w-4/5" />
 					</div>
 				)}
-				<div className="link h-auto w-fit self-start text-left text-xs">
-					<SkeletonText className="w-20" />
-				</div>
 				{linkCount > 0 && (
 					<div className="flex flex-wrap gap-1.5">
 						{Array.from({ length: linkCount }, (_, index) => (
@@ -254,7 +256,6 @@ export function UserProfileSkeleton({ user }: { user?: TUserProfile } = {}) {
 				<div className={PROFILE_COLUMNS_CLASS_NAME}>
 					<div className={PROFILE_SIDEBAR_COLUMN_CLASS_NAME}>
 						<UserInfoSkeleton
-							isMe={isMe}
 							hasQueue={hasQueue}
 							hasBio={user ? Boolean(user.bio?.trim()) : true}
 							linkCount={user?.socials.length ?? 2}
@@ -398,6 +399,19 @@ export function UserProfileSidebar({
 	const ImageZoom = !isSuspended && user.userId === KI_PROFILE_ID ? MusicAvatarZoom : StandardImageZoom;
 	const createDirectConversation = usePostConversationDirect();
 	const actionButtonSize = isTablet ? "2xl" : "xl";
+	const aboutTrigger = (
+		<DialogTrigger asChild>
+			<Button
+				type="button"
+				variant="link"
+				size="sm"
+				className="link h-5 w-fit gap-0.5 border-0 text-sm leading-5 focus-visible:ring-inset"
+			>
+				{t("components.profile.info.about_me", "About me")}
+				<IconChevronRight aria-hidden="true" />
+			</Button>
+		</DialogTrigger>
+	);
 
 	const { locale } = useParams({ strict: false }) as { locale?: string };
 	const { shareProfile, isSharing } = useShareProfile({
@@ -485,7 +499,7 @@ export function UserProfileSidebar({
 	return (
 		<>
 			<aside className="pointer-events-none -mt-12 h-fit flex flex-col gap-3 max-lg:px-4 lg:sticky lg:top-20 lg:-mt-16 lg:pb-10 lg:pl-4">
-				<div className="relative z-10 flex flex-row items-start justify-between gap-4 lg:flex-col lg:justify-start">
+				<div className="relative z-10 flex items-end justify-between gap-2">
 					<ImageZoom
 						src={user.avatarPath}
 						alt={t("ui.image_zoom.avatar", {
@@ -497,80 +511,17 @@ export function UserProfileSidebar({
 						<UserAvatar user={user} isHuge hasOutline />
 					</ImageZoom>
 
-					{/* Mobile actions */}
-					{/* <div className="flex w-fit max-w-full shrink-0 gap-2 self-end sm:hidden">
-						{!isMe ? (
-							<>
-								<FollowButton
-									isFollowing={false}
-									loading={false}
-									canFollow={false}
-									onToggle={() => { }}
-									showText
-								/>
-
-								{user.roles.includes(
-									TRoles.Artist,
-								) &&
-									user.isVerified && (
-										<Button
-											type="button"
-											variant="secondary"
-											size="icon-xl"
-										>
-											<OutlineListBoxes />
-										</Button>
-									)}
-
-								<Button
-									type="button"
-									variant="secondary"
-									disabled
-									size="icon-xl"
-								>
-									<OutlineChat />
-								</Button>
-
-								<Button
-									type="button"
-									variant="ghost"
-									size="icon-xl"
-								>
-									<OutlineMore />
-								</Button>
-							</>
-						) : (
-							<>
-								<Button
-									type="button"
-									className="flex-1"
-									size={actionButtonSize}
-									variant="secondary"
-									onClick={
-										handleOpenSettings
-									}
-								>
-									{t(
-										"components.profile.actions.edit_profile",
-										"Edit profile",
-									)}
-								</Button>
-
-								{user.roles.includes(
-									TRoles.Artist,
-								) &&
-									user.isVerified && (
-										<Button
-											type="button"
-											variant="secondary"
-											size="icon-2xl"
-										>
-											<OutlineListBoxes />
-										</Button>
-									)}
-							</>
-						)}
-					</div> */}
+					<dl className="flex min-w-0 flex-wrap justify-end gap-x-3 gap-y-1 pb-1 text-center lg:max-xl:flex-col lg:max-xl:items-end">
+						{[
+							t("components.profile.actions.following"),
+							t("components.profile.actions.followers"),
+						].map((label) => (
+							<div key={label} className="flex flex-col-reverse lg:max-xl:flex-row-reverse lg:max-xl:items-baseline lg:max-xl:gap-1.5">
+								<dt className="text-xs leading-4 text-muted-foreground">{label}</dt>
+								<dd className="text-sm leading-5 font-semibold tabular-nums">0</dd>
+							</div>
+						))}
+					</dl>
 				</div>
 
 				<div className="pointer-events-auto flex flex-col gap-4">
@@ -593,18 +544,19 @@ export function UserProfileSidebar({
 						</Typography.Paragraph>
 					</div>
 
-					{/* Desktop actions */}
-					<div className="flex flex-col gap-2">
+					<div className="flex items-center gap-2">
 						{isMe ? (
-							<div className="flex flex-wrap gap-2">
+							<>
 								<Button
 									type="button"
 									className="min-w-0 flex-1 px-2.5 text-sm"
 									variant={"outline"}
 									size={actionButtonSize}
+									aria-label={t("components.profile.actions.edit_profile", "Edit profile")}
 									onClick={handleOpenSettings}
 								>
-									{t("components.profile.actions.edit_profile", "Edit profile")}
+									<IconPencil aria-hidden="true" />
+									{t("ui.edit", "Edit")}
 								</Button>
 								<Button
 									type="button"
@@ -612,126 +564,85 @@ export function UserProfileSidebar({
 									size={actionButtonSize}
 									className="min-w-0 flex-1 px-2.5 text-sm"
 									aria-busy={isSharing}
+									aria-label={t("components.profile.actions.share_profile", "Share profile")}
 									disabled={isSharing}
 									onClick={() => {
 										void shareProfile();
 									}}
 								>
-									{t(
-										"components.profile.actions.share_profile",
-										"Share Profile",
-									)}
+									<IconShareOs aria-hidden="true" />
+									{t("ui.share", "Share")}
 								</Button>
-
-								{user.roles.includes(TRoles.Artist) && user.isVerified && (
-									<Button
-										disabled
-										type="button"
-										variant="secondary"
-										size={actionButtonSize}
-										className="w-full"
-									>
-										{t("components.profile.actions.queue", "Queue")}
-										{/* <OutlineListBoxes /> */}
-									</Button>
-								)}
-							</div>
+							</>
 						) : (
-							<div className="flex flex-col gap-2">
-								<div className="flex w-full gap-2">
-									<FollowButton
-										isFollowing={false}
-										loading={false}
-										canFollow={false}
-										onToggle={handleFollow}
-										showText
-										size={actionButtonSize}
-										className="flex-1"
-									/>
-
-									<Button
-										type="button"
-										variant="secondary"
-										className="flex-1"
-										disabled={createDirectConversation.isPending}
-										size={actionButtonSize}
-										onClick={handleMessage}
-									>
-										{t("components.profile.actions.message", "Message")}
-										{/* <OutlineChat /> */}
-									</Button>
-								</div>
-
-								{user.roles.includes(TRoles.Artist) && user.isVerified && (
-									<Button
-										disabled
-										type="button"
-										variant="secondary"
-										size={actionButtonSize}
-										className="w-full"
-									>
-										{t("components.profile.actions.queue", "Queue")}
-										{/* <OutlineListBoxes /> */}
-									</Button>
-								)}
-							</div>
+							<>
+								<FollowButton
+									isFollowing={false}
+									loading={false}
+									canFollow={false}
+									onToggle={handleFollow}
+									showText
+									size={actionButtonSize}
+									className="min-w-0 flex-1 px-2.5"
+								/>
+								<Button
+									type="button"
+									variant="secondary"
+									className="min-w-0 flex-1 px-2.5"
+									disabled={createDirectConversation.isPending}
+									size={actionButtonSize}
+									onClick={handleMessage}
+								>
+									{t("components.profile.actions.message", "Message")}
+								</Button>
+							</>
+						)}
+						{user.roles.includes(TRoles.Artist) && user.isVerified && (
+							<Tooltip delayDuration={150}>
+								<TooltipTrigger asChild>
+									<span className="inline-flex shrink-0 cursor-not-allowed rounded-full">
+										<Button
+											disabled
+											type="button"
+											variant="secondary"
+											size={actionButtonSize}
+											className="aspect-square px-0"
+											aria-label={t("components.profile.actions.queue")}
+										>
+											<IconTasks aria-hidden="true" className="size-[18px]" />
+										</Button>
+									</span>
+								</TooltipTrigger>
+								<TooltipContent variant="popover">
+									{t("components.profile.actions.queue")}
+								</TooltipContent>
+							</Tooltip>
 						)}
 					</div>
 
-					{/* Follow statistics */}
-					<div className="flex gap-2 text-xs text-muted-foreground">
-						<div className="flex items-center gap-2">
-							<span className="flex items-center gap-2">
-								<Typography.Root type={"body-xs"} className="font-semibold">
-									0
-								</Typography.Root>
-
-								{t("components.profile.actions.following", "following")}
-							</span>
-						</div>
-
-						<div className="flex items-center gap-2">
-							<span className="flex items-center gap-2">
-								<Typography.Root type={"body-xs"} className="font-semibold">
-									0
-								</Typography.Root>
-
-								{t("components.profile.actions.followers", "followers")}
-							</span>
-						</div>
-					</div>
-
-					{/* Biography */}
-					{!isSuspended ? (
-						<ProfileBio user={user} isShort />
-					) : (
-						!isMe && (
-							<p className="text-sm text-muted-foreground">
-								{t(
-									"components.profile.info.suspended",
-									"This account is suspended.",
-								)}
-							</p>
-						)
-					)}
-
-					{/* About dialog */}
 					<Dialog>
-						<DialogTrigger asChild>
-							<Button
-								type="button"
-								variant="link"
-								size="sm"
-								className="link h-auto w-fit self-start justify-start text-left text-xs text-muted-foreground hover:text-foreground"
-							>
-								{t("components.profile.info.about_me", "About me")}
-
-								<IconChevronRight />
-							</Button>
-						</DialogTrigger>
-
+						{isSuspended ? (
+							<div className="flex flex-col items-start">
+								{!isMe && (
+									<p className="text-sm text-muted-foreground">
+										{t("components.profile.info.suspended", "This account is suspended.")}
+									</p>
+								)}
+								{aboutTrigger}
+							</div>
+						) : (
+							<ProfileBio user={user} previewAction={aboutTrigger} />
+						)}
 						<ProfileDetailsContent user={user} />
 					</Dialog>
+
+					{!isSuspended && user.userId === KI_PROFILE_ID && (
+						<div className="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-2">
+							<ProfilePronounsSummary user={user} />
+							<ProfileLocalTimeSummary />
+							<ProfileLanguageSummary />
+						</div>
+					)}
 
 					{/* Public profile links */}
 					<ProfileSocials socials={user.socials} />

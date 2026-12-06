@@ -80,9 +80,9 @@ export default function UserAvatar({
 				<span
 					data-slot="premium-avatar-crown"
 					role="img"
-					aria-label={t("profile_badges.catalog.premium.label", "Premium")}
-					title={t("profile_badges.catalog.premium.label", "Premium")}
-					className="pointer-events-none absolute -top-[18%] -right-[8%] z-20 flex aspect-square w-[34%] min-w-3.5 rotate-12 items-center justify-center text-amber-500"
+					aria-label={t("profile_badges.catalog.premium.label", "Familiar +")}
+					title={t("profile_badges.catalog.premium.label", "Familiar +")}
+					className="pointer-events-none absolute -top-[12%] -left-[3%] z-20 flex aspect-square w-[34%] min-w-3.5 -rotate-[24deg] items-center justify-center text-amber-500"
 				>
 					<IconCrown
 						mode="raw"

@@ -141,7 +141,7 @@ export function DefaultPortfolioTabContent({ username }: { username: string }) {
 	const { user: artist } = useLiveProfile();
 	const artistId = artist.userId ?? "";
 	const hasPortfolio = hasArtistPortfolio(artist);
-	const { data: content, isPending: isContentPending } = useProfileContent(
+	const { data: content, pagination, isPending: isContentPending } = useProfileContent(
 		username,
 		artistId,
 		"portfolio",
@@ -162,6 +162,7 @@ export function DefaultPortfolioTabContent({ username }: { username: string }) {
 
 	return (
 		<ProfilePortfolio
+			pagination={pagination}
 			posts={content?.portfolioPosts ?? []}
 			folders={content?.folders ?? []}
 			username={username}

@@ -46,7 +46,7 @@ const en = {
 		hide: "Hide {{name}}",
 		hide_badge: "Hide {{name}} badge",
 		show_badge: "Show {{name}} badge",
-		premium_hint: "Your avatar crown stays visible while Premium is active.",
+		premium_hint: "Your avatar crown stays visible while Familiar + is active.",
 		edit: "Edit badges",
 		close: "Close badge editor",
 		save: "Save badges",
@@ -54,9 +54,9 @@ const en = {
 		drag_instructions: "Press Space to pick up a badge. Use the arrow keys to move it, Space to drop it, or Escape to cancel.",
 		catalog: {
 			premium: {
-				label: "Premium",
+				label: "Familiar +",
 				description: "Supporting Familiar.",
-				detail: "Available while your Premium subscription is active.",
+				detail: "Available while your Familiar + subscription is active.",
 			},
 			verified: {
 				label: "Verified",
@@ -946,6 +946,7 @@ const en = {
 		},
 		bio: {
 			label: "Bio",
+			format_hint: "Use Markdown for **bold**, *italics*, and [links](https://…).",
 			placeholder: "Tell us about yourself...",
 		},
 		socials: {
@@ -1039,6 +1040,8 @@ const en = {
 			no_results: "No language found",
 		},
 		portfolio: {
+			load_more: "Load more posts",
+			retry_loading: "Retry loading posts",
 			filters: {
 				all: "All",
 				commissions_only: "Commissions only",
@@ -1303,6 +1306,7 @@ const en = {
 			},
 			info: {
 				local_time: "Local time",
+				pronouns: "Pronouns",
 				suspended: "This account is suspended.",
 				about_me: "About me",
 			},
@@ -1315,7 +1319,7 @@ const en = {
 				joined: "Joined",
 				local: "local",
 				bio: "Bio",
-				languages: "Languages",
+				languages: "Spoken languages",
 				description: "More about {{name}}.",
 				links: "Links",
 			},
@@ -1563,15 +1567,14 @@ const en = {
 		},
 	},
 	footer: {
-		about: {
-			title: "$t(meta.app_name)",
-			description:
-				"$t(meta.app_name) is a social platform for artists to connect with each other.",
+		credits: {
+			made_by: "Made with <heart/> by <studio>MoonLeaf</studio>",
+			love: "love",
+			designed_by: "Web design by <designer>Kiro</designer>",
 		},
 		sections: {
-			socials: "Socials",
-			navigation: "Navigation",
-			resources: "Resources",
+			explore: "Explore",
+			community: "Community",
 		},
 		links: {
 			home: "Home",
@@ -1586,7 +1589,6 @@ const en = {
 		},
 		copyright: {
 			rights: "All rights reserved",
-			made_with: "Made with ❤️",
 		},
 	},
 	releaseNotes: {
@@ -2544,6 +2546,7 @@ const en = {
 		more_333b55: "more",
 		no_fields_yet: "No fields yet",
 		edit: "Edit",
+		share: "Share",
 		delete_template: "Delete Template",
 		on_hold: "On Hold",
 		archived: "Archived",

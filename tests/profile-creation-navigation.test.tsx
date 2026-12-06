@@ -40,7 +40,7 @@ vi.mock("@/providers/auth", () => ({
 		isPending: false,
 	}),
 }));
-vi.mock("@/hooks/ui/use-mobile", () => ({ useIsTablet: () => state.compact }));
+vi.mock("@/hooks/ui/use-mobile", () => ({ useIsTablet: () => state.compact, useIsMobile: () => state.compact }));
 beforeEach(() => {
 	state.create.mockReset();
 	state.compact = false;

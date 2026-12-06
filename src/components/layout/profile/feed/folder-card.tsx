@@ -10,6 +10,7 @@ import { cn } from "@/lib/utils";
 import { FolderCardArtwork } from "./folder-artwork";
 
 export interface FolderCoverPreview {
+	coverPending?: boolean;
 	coverSrc?: string;
 	contentWarnings: string[];
 }
@@ -19,6 +20,7 @@ interface FolderCardProps {
 	appearance?: FolderAppearance;
 	className?: string;
 	fallbackCoverSrc?: string;
+	coverPending?: boolean;
 	itemCount?: number;
 	/** Warnings for the displayed cover, or folder warnings when its source is unknown. */
 	contentWarnings: string[];
@@ -29,11 +31,14 @@ export function FolderCard({
 	appearance,
 	className,
 	fallbackCoverSrc,
+	coverPending,
 	itemCount,
 	contentWarnings,
 }: FolderCardProps) {
 	const { name, description, thumbnail, fullSize } = folder;
-	const coverSrc = fullSize?.path ?? thumbnail?.path ?? fallbackCoverSrc;
+	const coverSrc = coverPending
+		? undefined
+		: (fullSize?.path ?? thumbnail?.path ?? fallbackCoverSrc);
 	const savedAppearance = useFolderAppearance(folder.id);
 	const { icon: iconId, color } = appearance ?? savedAppearance;
 	const TabIcon = folderIcons[iconId];
