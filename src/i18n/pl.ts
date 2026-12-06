@@ -1049,6 +1049,8 @@ const pl = {
 			no_results: "Nie znaleziono języka",
 		},
 		portfolio: {
+			load_more: "Wczytaj więcej postów",
+			retry_loading: "Spróbuj ponownie wczytać posty",
 			filters: {
 				all: "Wszystkie",
 				commissions_only: "Tylko zlecenia",
