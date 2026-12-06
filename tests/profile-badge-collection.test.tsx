@@ -32,7 +32,7 @@ const labels = (list: HTMLElement) => within(list).getAllByRole("listitem").map(
 describe("full badge collection", () => {
   it("previews at most six, opens all badges, combines search and categories, and clears empty results", async () => {
     await show(<ProfileBadgeCollectionPreview ids={expanded} displayName="Mika" />);
-    expect(labels(screen.getByRole("list", { name: "All badges" }))).toEqual(["Kindred spirit", "Premium", "Bug hunter", "Verified", "Beta pioneer", "Founding artist"]);
+    expect(labels(screen.getByRole("list", { name: "All badges" }))).toEqual(["Kindred spirit", "Familiar +", "Bug hunter", "Verified", "Beta pioneer", "Founding artist"]);
     const trigger = screen.getByRole("button", { name: "View all badges (8)" });
     fireEvent.click(trigger);
     const dialog = await screen.findByRole("dialog", { name: "Badge collection" });
@@ -93,17 +93,17 @@ describe("pinned choices in badge settings", () => {
     expect(pinned.contains(results)).toBe(false);
     fireEvent.click(screen.getByRole("button", { name: "Achievements" }));
     fireEvent.change(screen.getByRole("searchbox"), { target: { value: "bug" } });
-    expect(chosen()).toEqual(["Replace Premium", "Replace Verified", "Replace Kindred spirit"]);
+    expect(chosen()).toEqual(["Replace Familiar +", "Replace Verified", "Replace Kindred spirit"]);
     expect(within(results).getAllByRole("button").map(el => el.getAttribute("aria-label"))).toEqual(["Show Bug hunter badge"]);
     expect(onChange).not.toHaveBeenCalled();
     fireEvent.click(within(results).getByRole("button", { name: "Show Bug hunter badge" }));
     fireEvent.click(within(pinned).getByRole("button", { name: "Replace Verified" }));
-    expect(chosen()).toEqual(["Replace Premium", "Replace Bug hunter", "Replace Kindred spirit"]);
+    expect(chosen()).toEqual(["Replace Familiar +", "Replace Bug hunter", "Replace Kindred spirit"]);
     expect(onChange).toHaveBeenLastCalledWith(["premium", "bug", "helper"]);
     expect(within(results).getByText(en.profile_badges.browse.no_results)).toBeDefined();
     fireEvent.keyDown(within(pinned).getByRole("button", { name: "Options for Bug hunter" }), { key: "ArrowDown" });
     fireEvent.click(await screen.findByRole("menuitem", { name: "Move Bug hunter earlier" }));
-    await waitFor(() => expect(chosen()).toEqual(["Replace Bug hunter", "Replace Premium", "Replace Kindred spirit"]));
+    await waitFor(() => expect(chosen()).toEqual(["Replace Bug hunter", "Replace Familiar +", "Replace Kindred spirit"]));
     expect(onChange).toHaveBeenLastCalledWith(["bug", "premium", "helper"]);
     fireEvent.click(within(results).getByRole("button", { name: "Clear filters" }));
     expect(screen.getByRole("searchbox").getAttribute("value")).toBe("");

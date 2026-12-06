@@ -48,7 +48,7 @@ const pl = {
 		hide: "Ukryj: {{name}}",
 		hide_badge: "Ukryj odznakę {{name}}",
 		show_badge: "Pokaż odznakę {{name}}",
-		premium_hint: "Korona przy awatarze pozostaje widoczna przy aktywnym Premium.",
+		premium_hint: "Korona przy awatarze pozostaje widoczna przy aktywnej subskrypcji Familiar +.",
 		edit: "Edytuj odznaki",
 		close: "Zamknij edytor odznak",
 		save: "Zapisz odznaki",
@@ -56,9 +56,9 @@ const pl = {
 		drag_instructions: "Naciśnij spację, aby podnieść odznakę. Przesuń ją strzałkami, naciśnij spację, aby upuścić, lub Escape, aby anulować.",
 		catalog: {
 			premium: {
-				label: "Premium",
+				label: "Familiar +",
 				description: "Wspiera rozwój Familiar.",
-				detail: "Dostępna przy aktywnej subskrypcji Premium.",
+				detail: "Dostępna przy aktywnej subskrypcji Familiar +.",
 			},
 			verified: {
 				label: "Zweryfikowano",
