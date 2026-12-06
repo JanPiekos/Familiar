@@ -67,8 +67,10 @@ import { FolderCard, type FolderCoverPreview } from "./folder-card";
 import { PortfolioFolderStrip } from "./folder-strip";
 import { PortfolioFolderView } from "./folder-view";
 import { ProfileFeed } from "./profile-feed";
+import { PortfolioPagination, type PortfolioPaginationState } from "./portfolio-pagination";
 
 interface ProfilePortfolioProps {
+	pagination?: PortfolioPaginationState;
 	posts: PortfolioPostResponse[];
 	folderId?: string;
 	username?: string;
@@ -169,6 +171,7 @@ function matchesMultiOptionFilter(
 function getFolderPreview(
 	folder: CatalogResponse,
 	posts: PortfolioPostResponse[],
+	hasMorePosts: boolean,
 ): FolderCoverPreview {
 	const folderCoverPaths = new Set(
 		[folder.fullSize?.path, folder.thumbnail?.path].filter(
@@ -208,6 +211,7 @@ function getFolderPreview(
 		.find((image) => image.fullSize?.path || image.thumbnail?.path);
 
 	return {
+		coverPending: hasMorePosts && folderCoverPaths.size > 0 && !postMatchingFolderCover,
 		coverSrc:
 			folder.fullSize?.path ??
 			folder.thumbnail?.path ??
@@ -224,6 +228,7 @@ function getFolderPreview(
 }
 
 export function ProfilePortfolio({
+	pagination,
 	posts,
 	folderId,
 	username,
@@ -241,6 +246,8 @@ export function ProfilePortfolio({
 	const location = useLocation();
 	const navigate = useNavigate();
 	const { t } = useTranslation();
+	const hasMorePosts = Boolean(pagination?.hasNextPage);
+	const loadMore = pagination?.hasNextPage ? <PortfolioPagination pagination={pagination} /> : null;
 
 	const [filters, setFilters] =
 		useState<ManagedFiltersState>(INITIAL_FILTER_STATE);
@@ -365,9 +372,10 @@ export function ProfilePortfolio({
 				? getFolderPreview(
 						managedFolder,
 						postsByCatalogId.get(managedFolder.id) ?? [],
+						hasMorePosts,
 					)
 				: undefined,
-		[managedFolder, postsByCatalogId],
+		[managedFolder, postsByCatalogId, hasMorePosts],
 	);
 
 	const currentFolderPosts = useMemo(
@@ -804,7 +812,7 @@ export function ProfilePortfolio({
 					folder={currentFolder}
 					username={username ?? ""}
 					locale={locale}
-					postCount={currentFolderPosts.length}
+					postCount={hasMorePosts ? undefined : currentFolderPosts.length}
 					isOwner={canManageCatalogs}
 					actions={folderActions}
 					isFiltered={hasSearchOrFilters}
@@ -835,6 +843,7 @@ export function ProfilePortfolio({
 				>
 					{filteredPosts.length > 0 ? (
 						<ProfileFeed
+							pagination={pagination}
 							posts={filteredPosts}
 							onPostClick={handlePostClick}
 							variant="portfolio"
@@ -844,7 +853,7 @@ export function ProfilePortfolio({
 								canManageCatalogs ? handleRemovePostFromCatalog : undefined
 							}
 						/>
-					) : undefined}
+					) : loadMore ?? undefined}
 				</PortfolioFolderView>
 				{managementDialog}
 			</>
@@ -892,7 +901,7 @@ export function ProfilePortfolio({
 						<PortfolioFolderStrip>
 							{filteredFolders.map((folder) => {
 								const catalogPosts = postsByCatalogId.get(folder.id) ?? [];
-								const preview = getFolderPreview(folder, catalogPosts);
+								const preview = getFolderPreview(folder, catalogPosts, hasMorePosts);
 
 								return (
 									// biome-ignore lint/a11y/useSemanticElements: This groups folder navigation and management controls, not form fields.
@@ -916,8 +925,9 @@ export function ProfilePortfolio({
 											<FolderCard
 												folder={folder}
 												fallbackCoverSrc={preview.coverSrc}
+												coverPending={preview.coverPending}
 												contentWarnings={preview.contentWarnings}
-												itemCount={catalogPosts.length}
+												itemCount={hasMorePosts ? undefined : catalogPosts.length}
 											/>
 										</Link>
 										{canManageCatalogs && folderMenu(folder, true)}
@@ -929,6 +939,7 @@ export function ProfilePortfolio({
 				)}
 
 				<ProfileFeed
+					pagination={pagination}
 					posts={filteredPosts}
 					emptyActions={emptyActions}
 					emptyDescription={emptyDescription}

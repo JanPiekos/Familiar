@@ -49,6 +49,7 @@ export function FolderContent({
 	const portfolioUnavailable = tab === "portfolio" && !hasArtistPortfolio(user);
 	const {
 		data: content,
+		pagination,
 		isPending,
 		isCurrentUser,
 	} = useProfileContent(user.username, user.userId, tab, !portfolioUnavailable);
@@ -89,6 +90,7 @@ export function FolderContent({
 
 	return (
 		<ProfilePortfolio
+			pagination={pagination}
 			posts={posts}
 			currentFolder={currentFolder}
 			folderId={currentFolder.id}

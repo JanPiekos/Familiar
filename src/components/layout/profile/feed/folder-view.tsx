@@ -25,7 +25,7 @@ export function PortfolioFolderView({
 	folder: CatalogResponse;
 	username: string;
 	locale?: string;
-	postCount: number;
+	postCount?: number;
 	isOwner: boolean;
 	actions?: ReactNode;
 	toolbar: ReactNode;
@@ -61,9 +61,11 @@ export function PortfolioFolderView({
 							<h1 className="break-words text-xl leading-snug font-semibold text-foreground">
 								{folder.name}
 							</h1>
-							<span className="text-xs whitespace-nowrap text-muted-foreground tabular-nums">
-								{t("components.portfolio.folder.items", { count: postCount })}
-							</span>
+							{postCount !== undefined && (
+								<span className="text-xs whitespace-nowrap text-muted-foreground tabular-nums">
+									{t("components.portfolio.folder.items", { count: postCount })}
+								</span>
+							)}
 						</div>
 						{description && (
 							<p className="mt-1 max-w-3xl whitespace-pre-line break-words text-sm leading-relaxed text-muted-foreground">
