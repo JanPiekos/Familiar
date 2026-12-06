@@ -1,8 +1,9 @@
 import { Link, useLocation } from "@tanstack/react-router";
+import { IconFileText as FilledIconFileText } from "@central-icons-react/round-filled-radius-3-stroke-2/IconFileText";
 import { IconChecklist } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconChecklist";
 import { IconFileText } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconFileText";
-import { IconHome as FilledIconHome } from "@central-icons-react/round-filled-radius-3-stroke-2/IconHome";
-import { IconHome } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconHome";
+import { IconHomeCircle as FilledIconHomeCircle } from "@central-icons-react/round-filled-radius-3-stroke-2/IconHomeCircle";
+import { IconHomeCircle } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconHomeCircle";
 import { IconSettingsGear5 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconSettingsGear5";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
@@ -34,9 +35,18 @@ export function SiteNavigationLinks({
 			path: "/",
 			label: t("header.navigation.home", "Home"),
 			icon: isActive("/") ? (
-				<FilledIconHome aria-hidden="true" />
+				<FilledIconHomeCircle aria-hidden="true" />
 			) : (
-				<IconHome aria-hidden="true" />
+				<IconHomeCircle aria-hidden="true" />
+			),
+		},
+		{
+			path: "/release-notes",
+			label: t("footer.links.release-notes"),
+			icon: isActive("/release-notes") ? (
+				<FilledIconFileText aria-hidden="true" />
+			) : (
+				<IconFileText aria-hidden="true" />
 			),
 		},
 	];
@@ -83,6 +93,7 @@ export function SiteNavigationLinks({
 			>
 				<Link
 					to={localizePath(item.path, i18n.language)}
+					activeOptions={{ exact: item.path === "/" }}
 					preload={false}
 					aria-current={isActive(item.path) ? "page" : undefined}
 					onClick={onNavigate}

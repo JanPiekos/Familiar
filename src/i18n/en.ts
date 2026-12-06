@@ -1555,15 +1555,14 @@ const en = {
 		},
 	},
 	footer: {
-		about: {
-			title: "$t(meta.app_name)",
-			description:
-				"$t(meta.app_name) is a social platform for artists to connect with each other.",
+		credits: {
+			made_by: "Made with <heart/> by <studio>MoonLeaf</studio>",
+			love: "love",
+			designed_by: "Web design by <designer>Kiro</designer>",
 		},
 		sections: {
-			socials: "Socials",
-			navigation: "Navigation",
-			resources: "Resources",
+			explore: "Explore",
+			community: "Community",
 		},
 		links: {
 			home: "Home",
@@ -1578,7 +1577,6 @@ const en = {
 		},
 		copyright: {
 			rights: "All rights reserved",
-			made_with: "Made with ❤️",
 		},
 	},
 	releaseNotes: {

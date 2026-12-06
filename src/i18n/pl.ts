@@ -1566,15 +1566,14 @@ const pl = {
 		},
 	},
 	footer: {
-		about: {
-			title: "$t(meta.app_name)",
-			description:
-				"$t(meta.app_name) to platforma społecznościowa dla artystów, aby łączyć się ze sobą.",
+		credits: {
+			made_by: "Stworzone z <heart/> przez <studio>MoonLeaf</studio>",
+			love: "sercem",
+			designed_by: "Projekt strony — <designer>Kiro</designer>",
 		},
 		sections: {
-			socials: "Sociale",
-			navigation: "Nawigacja",
-			resources: "Zasoby",
+			explore: "Odkrywaj",
+			community: "Społeczność",
 		},
 		links: {
 			home: "Strona główna",
@@ -1589,7 +1588,6 @@ const pl = {
 		},
 		copyright: {
 			rights: "Wszelkie prawa zastrzeżone",
-			made_with: "Stworzone z ❤️",
 		},
 	},
 	releaseNotes: {
