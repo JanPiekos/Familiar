@@ -1585,17 +1585,44 @@ const en = {
 		title: "What's new with Familiar",
 		eyebrow: "Changelog",
 		latest: "Latest",
-		latestRelease: "Latest release",
 		tags: {
 			Added: "Added",
+			Experimental: "Experimental",
 			Improved: "Improved",
 			Fixed: "Fixed",
 			Deprecated: "Deprecated",
 			Removed: "Removed",
 			Security: "Security",
-			Breaking: "Broken",
+			Breaking: "Breaking changes",
 		},
 		releases: {
+			v0_9_0: {
+				Added: [
+					"Artists can open **+** in the floating dock to create a post or folder. When you finish, you return to where you started.",
+					"English (US), English (GB), and Polish are available in the searchable language menu. Emoji and language flags use Twemoji.",
+				],
+				Experimental: [
+					"Try the profile badge demo in Settings to see how up to three badges look beside your name. Your choices stay on this device.",
+					"Pick icons for your portfolio folders so you can tell them apart at a glance. Your choices stay in this browser.",
+				],
+				Improved: [
+					"Crop your avatar and cover in Settings before saving.",
+					"Posts with several images show a stacked-photo icon in the top-left corner, opposite the **…** menu.",
+					"Portfolio filters show which options are selected and keep the back button beside search.",
+					"As you scroll through a portfolio, the next posts start loading before you reach the end.",
+					"Notices on the home and error pages adjust their corners when the text wraps.",
+				],
+				Fixed: [
+					"The avatar edit menu now opens in Chrome on mobile.",
+					"Your profile shows your updated bio as soon as you save it.",
+					"The **About me** link sits beside short bios and lines up with the text when it wraps onto its own line.",
+					"On mobile, portfolio posts now open at the top.",
+					"English registration links now say **Sign up**.",
+				],
+				Security: [
+					"Before opening an external link, Familiar shows you the destination and lets you stay. Approved payment destinations open directly.",
+				],
+			},
 			v0_1_0: {
 				Added: ["Familiar is now live. This is our first public release."],
 			},

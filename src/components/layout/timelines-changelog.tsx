@@ -3,13 +3,14 @@ import { useTranslation } from "react-i18next";
 import { cn, dateFormat, getReleaseTranslationKey } from "@/lib/utils";
 import type { TRelease, TReleaseInput } from "@/types/release-notes";
 import { IconStar as FilledIconStar } from "@central-icons-react/round-filled-radius-3-stroke-2/IconStar";
-import { IconStar } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconStar";
 import { Badge } from "../ui/badge";
 import { MarkdownDisplay } from "../ui/markdown-display";
 
 export const TAG_STYLES = {
 	Added:
 		"bg-emerald-500/12 text-emerald-700 dark:text-emerald-400 dark:selection:text-emerald-200! dark:selection:bg-emerald-200/12! selection:text-emerald-900! selection:bg-emerald-900/12!",
+	Experimental:
+		"bg-violet-500/12 text-violet-700 dark:text-violet-300",
 	Improved:
 		"bg-indigo-500/12 text-indigo-700 dark:text-indigo-400 dark:selection:text-indigo-200! dark:selection:bg-indigo-200/12! selection:text-indigo-900! selection:bg-indigo-900/12!",
 	Fixed:
@@ -142,7 +143,23 @@ function ReleaseNoteItem({ release }: { release: TRelease }) {
 				</header>
 
 				<div className="min-w-0 space-y-5">
-					<ReleaseMedia release={release} />
+					{release.image && (
+						<figure className="aspect-video w-full overflow-hidden rounded-xl border border-border/60 sm:aspect-16/7">
+							<img
+								src={release.image.src}
+								alt={
+									release.image.altKey
+										? t(release.image.altKey, {
+												defaultValue: release.image.alt ?? "",
+											})
+										: (release.image.alt ?? "")
+								}
+								className="size-full object-cover"
+								loading="lazy"
+								decoding="async"
+							/>
+						</figure>
+					)}
 
 					<div className="space-y-5">
 						{release.groups.map((group) => (
@@ -157,48 +174,6 @@ function ReleaseNoteItem({ release }: { release: TRelease }) {
 				</div>
 			</article>
 		</li>
-	);
-}
-
-function ReleaseMedia({ release }: { release: TRelease }) {
-	const { t } = useTranslation();
-
-	if (release.image) {
-		return (
-			<figure className="aspect-video w-full overflow-hidden rounded-xl border border-border/60 sm:aspect-16/7">
-				<img
-					src={release.image.src}
-					alt={release.image.alt}
-					className="size-full object-cover"
-					loading="lazy"
-					decoding="async"
-				/>
-			</figure>
-		);
-	}
-
-	if (!release.highlight) {
-		return null;
-	}
-
-	return (
-		<figure
-			aria-label={t("releaseNotes.latestRelease", "Latest release")}
-			className="aspect-video w-full overflow-hidden rounded-xl border border-border/60 bg-linear-to-br from-neutral-900/10 to-neutral-100/10 sm:aspect-16/7"
-		>
-			<div className="grid size-full place-items-center p-6">
-				<figcaption className="text-center dark:mix-blend-difference">
-					<IconStar
-						aria-hidden="true"
-						className="mx-auto text-neutral-700 opacity-50 dark:text-neutral-300"
-					/>
-
-					<span className="mt-2 block font-heading text-neutral-700 text-sm dark:text-neutral-300 sm:text-lg">
-						{t("releaseNotes.latestRelease", "Latest release")}
-					</span>
-				</figcaption>
-			</div>
-		</figure>
 	);
 }
 
