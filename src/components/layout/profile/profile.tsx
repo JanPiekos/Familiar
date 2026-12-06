@@ -1,3 +1,4 @@
+import { KI_PROFILE_ID } from "@/lib/profile-preview";
 import { Typography } from "@heroui/react";
 import { useNavigate, useParams } from "@tanstack/react-router";
 import { IconChevronRight } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconChevronRight";
@@ -34,7 +35,6 @@ import { ProfileBio } from "./bio";
 import { ProfileCover, ProfileCoverSkeleton } from "./cover";
 import { PortfolioContentSkeleton } from "@/components/layout/profile/feed/portfolio-skeleton";
 import { ProfileDetailsContent } from "./profile-details";
-import { KI_PROFILE_ID } from "@/lib/profile-preview";
 import {
 	ProfileLanguageSummary,
 	ProfileLocalTimeSummary,
