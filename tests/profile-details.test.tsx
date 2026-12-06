@@ -17,6 +17,7 @@ import {
 } from "@tanstack/react-router";
 import { createInstance } from "i18next";
 import { I18nextProvider } from "react-i18next";
+import { ProfileBio } from "@/components/layout/profile/bio";
 import { ProfileDetailsContent } from "@/components/layout/profile/profile-details";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogTrigger } from "@/components/ui/dialog";
@@ -91,6 +92,29 @@ async function show(user = artist, locale = "en") {
 	return { trigger, dialog: await screen.findByRole("dialog") };
 }
 describe("About me dialog", () => {
+	it("keeps a second bio paragraph and its inline Markdown in the compact preview", () => {
+		const { container } = render(
+			<ProfileBio
+				user={{
+					...artist,
+					bio: "Love & art rule the world~\n\n✦ **Furry Artist**\n[Portfolio](https://example.com/art)\n\n",
+				}}
+				previewAction={<button type="button">About me</button>}
+			/>,
+		);
+		const paragraphs = container.querySelectorAll("p");
+		expect(paragraphs).toHaveLength(2);
+		expect(paragraphs[0].textContent).toBe("Love & art rule the world~");
+		expect(paragraphs[1].querySelector("strong")?.textContent).toBe(
+			"Furry Artist",
+		);
+		expect(paragraphs[1].querySelector("br")).toBeTruthy();
+		expect(within(paragraphs[1]).getByRole("link").getAttribute("href")).toBe(
+			"https://example.com/art",
+		);
+		expect(screen.getByRole("button", { name: "About me" })).toBeDefined();
+	});
+
 	it("shows the profile identity, localized date, markdown bio, and website links", async () => {
 		const { dialog } = await show();
 		expect(dialog.getAttribute("aria-labelledby")).toBe(

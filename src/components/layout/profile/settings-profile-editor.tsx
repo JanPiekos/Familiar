@@ -3,6 +3,7 @@ import {
 	type ChangeEvent,
 	type RefObject,
 	useEffect,
+	useId,
 	useRef,
 	useState,
 } from "react";
@@ -72,6 +73,7 @@ export function SettingsProfileEditor({
 	onSubmit,
 }: SettingsProfileEditorProps) {
 	const { t } = useTranslation();
+	const bioFormatId = useId();
 	const { requestCrop, cropDialog } = useProfileImageCrop();
 	const [submitError, setSubmitError] = useState<string | null>(null);
 	const submittingRef = useRef(false);
@@ -381,6 +383,7 @@ export function SettingsProfileEditor({
 																	}
 																	aria-invalid={isInvalid}
 																	className={bioClassName}
+																	aria-describedby={bioFormatId}
 																	placeholder={t(
 																		"auth.bio.placeholder",
 																		"Tell us about yourself...",
@@ -388,9 +391,10 @@ export function SettingsProfileEditor({
 																	maxLength={150}
 																/>
 															</InputGroup>
-															<p className="text-right text-xs tabular-nums text-muted-foreground">
-																{field.state.value?.length ?? 0} / 150
-															</p>
+														<div className="flex items-start justify-between gap-3 text-xs text-muted-foreground">
+															<span id={bioFormatId}>{t("auth.bio.format_hint")}</span>
+															<span className="shrink-0 tabular-nums">{field.state.value?.length ?? 0} / 150</span>
+														</div>
 															{isInvalid ? (
 																<FieldError errors={field.state.meta.errors} />
 															) : null}
