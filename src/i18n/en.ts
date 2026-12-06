@@ -1308,7 +1308,7 @@ const en = {
 				joined: "Joined",
 				local: "local",
 				bio: "Bio",
-				languages: "Languages",
+				languages: "Spoken languages",
 				description: "More about {{name}}.",
 				links: "Links",
 			},
