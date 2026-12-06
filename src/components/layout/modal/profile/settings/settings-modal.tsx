@@ -16,7 +16,7 @@ import { IconCheckmark1 } from "@central-icons-react/round-outlined-radius-3-str
 import { IconChevronBottom } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconChevronBottom";
 import { IconCirclePerson } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconCirclePerson";
 import { IconColorPalette } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconColorPalette";
-import { IconCrossLarge } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconCrossLarge";
+import { IconCrossMedium } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconCrossMedium";
 import { IconGlobe } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconGlobe";
 import { IconKey1 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconKey1";
 import { IconMoon } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconMoon";
@@ -325,7 +325,7 @@ export function UserSettingsModal({
 										"Close settings dialog",
 									)}
 								>
-									<IconCrossLarge aria-hidden="true" />
+									<IconCrossMedium aria-hidden="true" />
 								</Button>
 							</DialogClose>
 						}

@@ -30,7 +30,10 @@ import {
 	RenameCatalogModal,
 } from "@/components/layout/modal/profile/portfolio/portfolio";
 
-afterEach(cleanup);
+afterEach(() => {
+	cleanup();
+	window.localStorage.clear();
+});
 async function language(locale = "en") {
 	const instance = createInstance();
 	await instance.init({
@@ -91,6 +94,10 @@ describe("folder editor", () => {
 			screen.getByRole("heading", { name: "Illustrations" }),
 		).toBeDefined();
 		expect(submit).not.toHaveBeenCalled();
+		fireEvent.click(screen.getByRole("radio", { name: "Paintbrush" }));
+		expect(
+			screen.getByRole("dialog").querySelector('[data-folder-icon="brush"]'),
+		).not.toBeNull();
 		fireEvent.click(screen.getByRole("button", { name: /Create folder/ }));
 		await waitFor(() =>
 			expect(submit).toHaveBeenCalledWith({
@@ -99,7 +106,13 @@ describe("folder editor", () => {
 			}),
 		);
 		await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+		expect(window.localStorage.getItem("familiar:folder-icon:folder-1")).toBe(
+			"brush",
+		);
 		fireEvent.click(screen.getByRole("button", { name: "Open folder form" }));
+		expect(
+			screen.getByRole("radio", { name: "Folder", checked: true }),
+		).toBeDefined();
 		expect(
 			(screen.getByRole("textbox", { name: /Folder name/ }) as HTMLInputElement)
 				.value,
@@ -119,11 +132,15 @@ describe("folder editor", () => {
 		fireEvent.change(screen.getByRole("textbox", { name: /Nazwa folderu/ }), {
 			target: { value: "Ilustracje" },
 		});
+		fireEvent.click(screen.getByRole("radio", { name: "Gwiazda" }));
 		fireEvent.click(screen.getByRole("button", { name: /Utwórz folder/ }));
 		expect(await screen.findByRole("alert")).toHaveProperty(
 			"textContent",
 			"Nie udało się utworzyć folderu.",
 		);
+		expect(
+			window.localStorage.getItem("familiar:folder-icon:folder-1"),
+		).toBeNull();
 		expect(
 			(
 				screen.getByRole("textbox", {
@@ -134,6 +151,9 @@ describe("folder editor", () => {
 		fireEvent.click(screen.getByRole("button", { name: /Utwórz folder/ }));
 		await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
 		expect(submit).toHaveBeenCalledTimes(2);
+		expect(window.localStorage.getItem("familiar:folder-icon:folder-1")).toBe(
+			"star",
+		);
 	});
 
 	it("keeps the pending form open and blocks duplicate submission or dismissal", async () => {

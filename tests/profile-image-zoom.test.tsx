@@ -38,6 +38,18 @@ function Artwork({ src = "/art.png" }: { src?: string | null }) {
 }
 
 describe("animated image viewer", () => {
+	it("uses native zoom cursors for the trigger and enlarged image", async () => {
+		await mount(<Artwork />);
+		const trigger = screen.getByRole("button", { name: "Enlarge Artwork" });
+		expect(trigger.classList.contains("cursor-zoom-in")).toBe(true);
+		fireEvent.click(trigger);
+		const dialog = await screen.findByRole("dialog");
+		const media = within(dialog).getByRole("img").closest("button");
+		expect(media?.classList.contains("cursor-zoom-out")).toBe(true);
+		const close = within(dialog).getByRole("button", { name: "Close" });
+		expect(close.classList.contains("cursor-zoom-out")).toBe(false);
+	});
+
 	it.each(["en", "pl"])(
 		"opens by keyboard, closes with Escape, and returns focus in %s",
 		async (locale) => {

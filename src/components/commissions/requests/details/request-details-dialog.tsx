@@ -4,6 +4,7 @@ import { IconBubble2 } from "@central-icons-react/round-outlined-radius-3-stroke
 import { IconCheckmark1 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconCheckmark1";
 import { IconClock3OClock } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconClock3OClock";
 import { IconCrossLarge } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconCrossLarge";
+import { IconCrossMedium } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconCrossMedium";
 import { IconDollar } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconDollar";
 import { IconExclamationTriangle } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconExclamationTriangle";
 import { IconFileZip } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconFileZip";
@@ -521,7 +522,7 @@ function ModalTabs({
 					className="hidden lg:flex"
 					onClick={() => onOpenChange(false)}
 				>
-					<IconCrossLarge />
+					<IconCrossMedium />
 				</Button>
 			</div>
 		</div>

@@ -600,7 +600,7 @@ export function FilterBar<TData>({
 						filters={filters}
 						actions={wrappedActions}
 						strategy={strategy}
-						backButtonMode="floating"
+						backButtonMode="inside"
 						compact={isMobile}
 						locale={locale}
 					/>

@@ -2,7 +2,7 @@ import { Link } from "@tanstack/react-router";
 import React from "react";
 import { useTranslation } from "react-i18next";
 import { SolidLogo } from "@/components/icons/assets/logo/logo";
-import { IconCrossLarge } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconCrossLarge";
+import { IconCrossMedium } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconCrossMedium";
 import { IconUser } from "@central-icons-react/round-filled-radius-3-stroke-2/IconUser";
 import {
 	AuthArtworkImage,
@@ -90,7 +90,7 @@ function AuthModal({ defaultTab = "login" }: AuthModalProps) {
 									size="icon"
 									aria-label={t("ui.close", "Close")}
 								>
-									<IconCrossLarge />
+									<IconCrossMedium />
 								</Button>
 							</DrawerClose>
 						</DrawerHeader>
@@ -228,7 +228,7 @@ function AuthContent({
 							size="icon"
 							aria-label={t("ui.close", "Close")}
 						>
-							<IconCrossLarge />
+							<IconCrossMedium />
 						</Button>
 					</DialogClose>
 				</div>

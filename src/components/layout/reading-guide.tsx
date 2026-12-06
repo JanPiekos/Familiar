@@ -1,4 +1,4 @@
-import { IconCrossLarge } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconCrossLarge";
+import { IconCrossMedium } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconCrossMedium";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
@@ -91,7 +91,7 @@ function ActiveReadingGuide({
 				aria-label={t("accessibility.guide_exit")}
 				onClick={onExit}
 			>
-				<IconCrossLarge className="size-4" />
+				<IconCrossMedium className="size-4" />
 				{t("accessibility.guide_exit")}
 				<span className="hidden text-xs text-white/70 sm:inline">Esc</span>
 			</Button>

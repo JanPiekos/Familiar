@@ -8,7 +8,7 @@ import {
 	AlertDialogFooter,
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
-import { IconCrossLarge } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconCrossLarge";
+import { IconCrossMedium } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconCrossMedium";
 import { IconLoadingCircle } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconLoadingCircle";
 import type { ReactNode } from "react";
 import appI18n from "@/lib/i18n";
@@ -64,7 +64,7 @@ export function ConfirmDialog({
 							aria-label={t("ui.close", "Close")}
 							disabled={isPending}
 						>
-							<IconCrossLarge />
+							<IconCrossMedium />
 						</AlertDialogCancel>
 					</div>
 					<AlertDialogDescription className="text-base">

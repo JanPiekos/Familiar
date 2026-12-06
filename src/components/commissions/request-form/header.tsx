@@ -1,5 +1,5 @@
 import { IconArrowLeft } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconArrowLeft";
-import { IconCrossLarge } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconCrossLarge";
+import { IconCrossMedium } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconCrossMedium";
 import { Button } from "@/components/ui/button";
 import {
 	DialogClose,
@@ -44,7 +44,7 @@ export function CommissionRequestHeader({
 			</div>
 			<DialogClose asChild>
 				<Button aria-label={t("ui.close")} variant={"ghost"} size={"icon"} type="button">
-					<IconCrossLarge />
+					<IconCrossMedium />
 				</Button>
 			</DialogClose>
 		</div>

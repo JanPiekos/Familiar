@@ -413,7 +413,7 @@ export function CreatePostModal({
 							disabled={isBusy}
 							onClick={() => fileInput.current?.click()}
 							className={cn(
-								"flex min-h-64 w-full flex-col items-center justify-center gap-3 rounded-3xl border border-dashed border-muted-foreground/30 bg-background px-6 py-10 text-center transition-colors hover:bg-secondary/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-50",
+								"flex min-h-64 w-full flex-col items-center justify-center gap-3 rounded-3xl border border-dashed border-muted-foreground/30 bg-background px-6 py-10 text-center transition-colors hover:bg-secondary/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-50",
 								!isPage && "flex-1",
 							)}
 						>

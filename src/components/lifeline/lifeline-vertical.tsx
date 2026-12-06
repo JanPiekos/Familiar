@@ -133,7 +133,7 @@ function LifelineVerticalEvent({ event }: { event: LifelineEvent }) {
 				ref={textRef}
 				className={cn(
 					"max-w-[18rem] text-left text-[14px] leading-[1.55] tracking-[-0.01em]",
-					isInteractive && "cursor-pointer",
+					image ? "cursor-zoom-in" : isInteractive && "cursor-pointer",
 				)}
 				data-lifeline-interactive={isInteractive ? "" : undefined}
 				role={isInteractive ? "button" : undefined}
