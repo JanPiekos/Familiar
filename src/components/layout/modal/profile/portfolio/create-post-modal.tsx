@@ -558,7 +558,8 @@ export function CreatePostModal({
 
 									<InputGroup className="rounded-xl">
 										<InputGroupTextArea
-											className="min-h-28 resize-y"
+											resizable
+											className="min-h-28"
 											id="post-description"
 											value={description}
 											rows={5}
