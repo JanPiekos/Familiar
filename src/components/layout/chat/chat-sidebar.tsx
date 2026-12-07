@@ -157,7 +157,7 @@ function SidebarConversationScroller({
 					<div className="flex flex-col gap-1 p-3">
 						<EmptyPage
 							className="px-2 py-8"
-							iconContainerClassName="size-10 rounded-full"
+							iconContainerClassName="size-12 rounded-full"
 							titleClassName="text-base! leading-snug!"
 							descriptionClassName="text-sm! leading-relaxed!"
 							title={emptyTitle}
