@@ -11,8 +11,8 @@ import type {
 	CreateCatalogRequest,
 	UpdateCatalogRequest,
 } from "@/api/portfolio/catalogs/catalog-types";
-import { IconFolder1 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconFolder1";
-import { IconFolderAddRight } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconFolderAddRight";
+import { IconFolder1 } from "@central-icons-react/round-filled-radius-3-stroke-2/IconFolder1";
+import { IconFolderAddRight } from "@central-icons-react/round-filled-radius-3-stroke-2/IconFolderAddRight";
 import { CreationDialogLayout } from "@/components/layout/creation-dialog-layout";
 import { CreationPageLayout } from "@/components/layout/creation-page-layout";
 import {

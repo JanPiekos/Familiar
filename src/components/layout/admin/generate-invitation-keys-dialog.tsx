@@ -1,7 +1,7 @@
 import { Surface } from "@heroui/react";
 import { IconClipboard } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconClipboard";
 import { IconKey1 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconKey1";
-import { IconPlusLarge } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconPlusLarge";
+import { IconPlusLarge } from "@central-icons-react/round-filled-radius-3-stroke-2/IconPlusLarge";
 import { useEffect, useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {

@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { cn } from "@/lib/utils";
-import { IconBookmark } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconBookmark";
+import { IconBookmark } from "@central-icons-react/round-filled-radius-3-stroke-2/IconBookmark";
 import { Button } from "../ui/button";
 
 export function BookmarkButton({ className }: { className?: string }) {

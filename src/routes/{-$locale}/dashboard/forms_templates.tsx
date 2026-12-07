@@ -5,7 +5,7 @@ import { IconClock3OClock } from "@central-icons-react/round-outlined-radius-3-s
 import { IconLoadingCircle } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconLoadingCircle";
 import { IconMagnifyingGlass } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconMagnifyingGlass";
 import { IconPencil } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconPencil";
-import { IconPlusLarge } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconPlusLarge";
+import { IconPlusLarge } from "@central-icons-react/round-filled-radius-3-stroke-2/IconPlusLarge";
 import { IconTrashCan } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconTrashCan";
 import { useCallback, useMemo, useReducer } from "react";
 import { toast } from "sonner";

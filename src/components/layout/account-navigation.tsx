@@ -1,3 +1,4 @@
+import { IconLayoutDashboard as FilledIconLayoutDashboard } from "@central-icons-react/round-filled-radius-3-stroke-2/IconLayoutDashboard";
 import { Link, useLocation } from "@tanstack/react-router";
 import { IconBubble2 as FilledIconBubble2 } from "@central-icons-react/round-filled-radius-3-stroke-2/IconBubble2";
 import { IconBubble2 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconBubble2";
@@ -45,6 +46,7 @@ export function AccountNavigation({ className }: { className?: string }) {
 	const isDashboard =
 		pathname === "/dashboard" || pathname.startsWith("/dashboard/");
 
+	const DashboardIcon = isDashboard ? FilledIconLayoutDashboard : IconLayoutDashboard;
 	return (
 		<div
 			className={cn(
@@ -95,7 +97,7 @@ export function AccountNavigation({ className }: { className?: string }) {
 									to={localizePath("/dashboard", i18n.language)}
 									aria-current={isDashboard ? "page" : undefined}
 								>
-									<IconLayoutDashboard
+									<DashboardIcon
 										aria-hidden="true"
 										className="size-5 lg:hidden"
 									/>

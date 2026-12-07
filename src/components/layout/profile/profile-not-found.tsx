@@ -1,6 +1,6 @@
 import { useRouter } from "@tanstack/react-router";
 import { IconArrowLeft } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconArrowLeft";
-import { IconHome } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconHome";
+import { IconHome } from "@central-icons-react/round-filled-radius-3-stroke-2/IconHome";
 import { IconUserRemove } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconUserRemove";
 import { useEffect, useId, useRef } from "react";
 import { useTranslation } from "react-i18next";

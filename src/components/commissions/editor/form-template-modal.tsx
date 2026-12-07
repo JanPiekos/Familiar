@@ -10,7 +10,7 @@ import { IconDotGrid2x3 } from "@central-icons-react/round-outlined-radius-3-str
 import { IconEyeOpen } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconEyeOpen";
 import { IconHashtag } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconHashtag";
 import { IconListBullets } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconListBullets";
-import { IconLoadingCircle } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconLoadingCircle";
+import { IconLoadingCircle } from "@central-icons-react/round-filled-radius-3-stroke-2/IconLoadingCircle";
 import { IconPlusLarge } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconPlusLarge";
 import { IconSquareCheck } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconSquareCheck";
 import { IconSquareChecklist } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconSquareChecklist";

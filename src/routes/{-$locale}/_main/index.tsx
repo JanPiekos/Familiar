@@ -1,4 +1,4 @@
-import { IconArrowRight } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconArrowRight";
+import { IconArrowRight } from "@central-icons-react/round-filled-radius-3-stroke-2/IconArrowRight";
 import { IconKey1 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconKey1";
 import { IconTestTube } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconTestTube";
 import { Surface } from "@heroui/react";

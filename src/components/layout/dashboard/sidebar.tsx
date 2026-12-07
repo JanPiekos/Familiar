@@ -1,3 +1,7 @@
+import { IconFileText as FilledIconFileText } from "@central-icons-react/round-filled-radius-3-stroke-2/IconFileText";
+import { IconSuitcaseWork as FilledIconSuitcaseWork } from "@central-icons-react/round-filled-radius-3-stroke-2/IconSuitcaseWork";
+import { IconInboxChecked as FilledIconInboxChecked } from "@central-icons-react/round-filled-radius-3-stroke-2/IconInboxChecked";
+import { IconLayoutDashboard as FilledIconLayoutDashboard } from "@central-icons-react/round-filled-radius-3-stroke-2/IconLayoutDashboard";
 import { Link, useLocation } from "@tanstack/react-router";
 import { IconFileText } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconFileText";
 import { IconImages2 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconImages2";
@@ -31,24 +35,24 @@ export function DashboardNavigation({
 		{
 			path: "/dashboard",
 			label: t("dashboard_workspace.overview"),
-			icon: IconLayoutDashboard,
+			icon: path === "/dashboard" ? FilledIconLayoutDashboard : IconLayoutDashboard,
 		},
 		...(user?.roles.includes(TRoles.Artist)
 			? [
 					{
 						path: "/dashboard/commissions_requests",
 						label: t("ui.commissions_requests"),
-						icon: IconInboxChecked,
+						icon: path === "/dashboard/commissions_requests" ? FilledIconInboxChecked : IconInboxChecked,
 					},
 					{
 						path: "/dashboard/services",
 						label: t("ui.services"),
-						icon: IconSuitcaseWork,
+						icon: path === "/dashboard/services" ? FilledIconSuitcaseWork : IconSuitcaseWork,
 					},
 					{
 						path: "/dashboard/forms_templates",
 						label: t("ui.forms"),
-						icon: IconFileText,
+						icon: path === "/dashboard/forms_templates" ? FilledIconFileText : IconFileText,
 					},
 				]
 			: []),

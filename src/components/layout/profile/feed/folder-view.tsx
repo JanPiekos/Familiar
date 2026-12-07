@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { IconArrowLeft } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconArrowLeft";
 import { IconFolderOpen } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconFolderOpen";
 import { IconMoveFolderInside } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconMoveFolderInside";
+import { IconMoveFolderInside as IconMoveFolderInsideFilled } from "@central-icons-react/round-filled-radius-3-stroke-2/IconMoveFolderInside";
 import { IconPageCross } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconPageCross";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
@@ -121,7 +122,7 @@ export function PortfolioFolderView({
 							</Button>
 						) : onAddPosts ? (
 							<Button type="button" size="xl" onClick={onAddPosts}>
-								<IconMoveFolderInside aria-hidden="true" />
+								<IconMoveFolderInsideFilled aria-hidden="true" />
 								{t("components.portfolio.folder.add.action")}
 							</Button>
 						) : isOwner ? (

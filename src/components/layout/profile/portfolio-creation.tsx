@@ -1,7 +1,8 @@
-import { IconAddImage } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconAddImage";
-import { IconCrossMedium } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconCrossMedium";
+import { IconAddImage } from "@central-icons-react/round-filled-radius-3-stroke-2/IconAddImage";
+import { IconFolderAddRight as FilledIconFolderAddRight } from "@central-icons-react/round-filled-radius-3-stroke-2/IconFolderAddRight";
+import { IconCrossMedium } from "@central-icons-react/round-filled-radius-3-stroke-2/IconCrossMedium";
 import { IconFolderAddRight } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconFolderAddRight";
-import { IconPlusLarge } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconPlusLarge";
+import { IconPlusLarge } from "@central-icons-react/round-filled-radius-3-stroke-2/IconPlusLarge";
 import { useLocation, useNavigate, useParams } from "@tanstack/react-router";
 import { Dialog } from "radix-ui";
 import {
@@ -141,7 +142,7 @@ export function PortfolioCreationMenu() {
 		},
 		{
 			kind: "folder",
-			Icon: IconFolderAddRight,
+			Icon: FilledIconFolderAddRight,
 			label: t("ui.create_folder", "Create folder"),
 			action: actions?.onCreateFolder,
 		},

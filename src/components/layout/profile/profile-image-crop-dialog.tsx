@@ -2,6 +2,7 @@ import { IconArrowRotateClockwise } from "@central-icons-react/round-outlined-ra
 import { IconArrowRotateCounterClockwise } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconArrowRotateCounterClockwise";
 import { IconCrossMedium } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconCrossMedium";
 import { IconLoadingCircle } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconLoadingCircle";
+import { IconLoadingCircle as IconLoadingCircleFilled } from "@central-icons-react/round-filled-radius-3-stroke-2/IconLoadingCircle";
 import { IconMinusLarge } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconMinusLarge";
 import { IconPhone } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconPhone";
 import { IconPlusLarge } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconPlusLarge";
@@ -458,7 +459,7 @@ export function ProfileImageCropDialog({
 						aria-busy={busy}
 						onClick={() => void apply()}
 					>
-						{busy && <IconLoadingCircle className="animate-spin" />}
+						{busy && <IconLoadingCircleFilled className="animate-spin" />}
 						{t("image_crop.apply")}
 					</Button>
 				</footer>

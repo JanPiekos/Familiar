@@ -3,6 +3,7 @@ import { IconArrowLeft } from "@central-icons-react/round-outlined-radius-3-stro
 import { IconCheckmark1 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconCheckmark1";
 import { IconChevronLeft } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconChevronLeft";
 import { IconChevronRight } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconChevronRight";
+import { IconChevronRight as IconChevronRightFilled } from "@central-icons-react/round-filled-radius-3-stroke-2/IconChevronRight";
 import { IconCrossMedium } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconCrossMedium";
 import { IconExclamationTriangle } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconExclamationTriangle";
 import { IconEyeOpen } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconEyeOpen";
@@ -1608,7 +1609,7 @@ export function CommissionForm({
 									disabled={isBusy}
 								>
 									{t("ui.continue", "Continue")}
-									<IconChevronRight />
+									<IconChevronRightFilled />
 								</Button>
 							) : (
 								<Button
