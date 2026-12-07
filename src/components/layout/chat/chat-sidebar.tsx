@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/button";
 import { Skeleton as BoneyardSkeleton } from "boneyard-js/react";
 import type { TFunction } from "i18next";
 import type { IconComponent } from "@/components/icons/icons-props";
@@ -141,7 +142,7 @@ function SidebarConversationScroller({
 					<div className="flex flex-col gap-1 p-3">
 						<EmptyPage
 							className="px-2 py-8"
-							iconContainerClassName="size-10 rounded-lg"
+							iconContainerClassName="size-10 rounded-full"
 							titleClassName="text-base! leading-snug!"
 							descriptionClassName="text-sm! leading-relaxed!"
 							title={t(
@@ -149,17 +150,14 @@ function SidebarConversationScroller({
 								"Could not load conversations.",
 							)}
 							icon={IconExclamationCircle}
-							description={t(
-								"ui.check_console_for_more_details",
-								"Check console for more details.",
-							)}
+							description={t("ui.chat_retry_hint")}
 						/>
 					</div>
 				) : !isPending && conversations.length === 0 ? (
 					<div className="flex flex-col gap-1 p-3">
 						<EmptyPage
 							className="px-2 py-8"
-							iconContainerClassName="size-10 rounded-lg"
+							iconContainerClassName="size-10 rounded-full"
 							titleClassName="text-base! leading-snug!"
 							descriptionClassName="text-sm! leading-relaxed!"
 							title={emptyTitle}
@@ -184,6 +182,10 @@ function SidebarConversationScroller({
 export function ChatSidebar({
 	conversations,
 	activeConversationId,
+	isThreadOpen = Boolean(activeConversationId),
+	onLoadMore,
+	isLoadingMore,
+	onRetry,
 	searchQuery,
 	isPending,
 	error,
@@ -207,7 +209,13 @@ export function ChatSidebar({
 
 	const directConversations = useMemo(() => {
 		return conversations.filter(
-			(conversation) => !isRequestConversation(conversation),
+			(conversation) =>
+				!isRequestConversation(conversation) &&
+				Boolean(
+					conversation.lastMessageAt ||
+						conversation.lastMessagePreview ||
+						conversation.unreadCount,
+				),
 		);
 	}, [conversations]);
 
@@ -238,13 +246,11 @@ export function ChatSidebar({
 	const directEmptyState = getEmptyState("direct", searchQuery, t);
 	const requestEmptyState = getEmptyState("requests", searchQuery, t);
 
-	if (error) console.error(error);
-
 	return (
 		<aside
 			className={cn(
-				"flex min-h-0 w-full shrink-0 flex-col md:w-72 md:border-r lg:w-96",
-				activeConversationId ? "hidden md:flex" : "flex",
+				"flex min-h-0 w-full shrink-0 flex-col overflow-hidden bg-surface md:w-72 md:rounded-3xl md:border lg:w-80 xl:w-[22rem]",
+				isThreadOpen ? "hidden md:flex" : "flex",
 			)}
 		>
 			<Tabs
@@ -252,21 +258,24 @@ export function ChatSidebar({
 				onValueChange={(value) => setActiveTab(value as ChatSidebarTab)}
 				className="min-h-0 flex-1 gap-0"
 			>
-				{/* Concentric corners: 24px shell - 12px inset = 12px controls; 4px tab padding leaves 8px buttons. */}
-				<div className="flex flex-col gap-3 p-3 pb-0">
-					<InputGroup className="h-11 rounded-xl">
+				<div className="flex flex-col gap-3 border-b px-4 pb-4 pt-5">
+					<h1 className="text-2xl font-semibold tracking-tight">
+						{t("ui.chat_inbox")}
+					</h1>
+					<InputGroup className="h-10 rounded-full bg-surface-2">
 						<InputGroupAddon align="inline-start">
 							<IconMagnifyingGlass />
 						</InputGroupAddon>
 
 						<InputGroupInput
 							value={searchQuery}
+							aria-label={t("ui.search_messages")}
 							onChange={(event) => onSearchChange(event.target.value)}
 							placeholder={t("ui.search_messages", "Search messages...")}
 						/>
 					</InputGroup>
 
-					<TabsList className="grid h-13 w-full grid-cols-2 rounded-xl p-1">
+					<TabsList className="grid h-10 w-full grid-cols-2 rounded-full bg-surface-2 p-1">
 						{chatSidebarTabs.map((tab) => {
 							const count =
 								tab.value === "requests"
@@ -279,7 +288,7 @@ export function ChatSidebar({
 									value={tab.value}
 									title={tab.title}
 									aria-label={`${tab.title} (${count})`}
-									className="group/chat-tab h-11 min-w-0 gap-1.5 rounded-lg px-2 text-sm whitespace-nowrap"
+									className="group/chat-tab h-8 min-w-0 gap-1.5 rounded-full px-2 text-sm whitespace-nowrap"
 								>
 									<span className="min-w-0 truncate">{tab.label}</span>
 									<span
@@ -318,7 +327,9 @@ export function ChatSidebar({
 						activeConversationId={activeConversationId}
 						conversations={filteredRequestConversations}
 						emptyTitle={requestEmptyState.title}
-						emptyIcon={searchQuery.trim() ? IconMagnifyingGlass : IconInboxChecked}
+						emptyIcon={
+							searchQuery.trim() ? IconMagnifyingGlass : IconInboxChecked
+						}
 						emptyDescription={requestEmptyState.description}
 						error={error}
 						isPending={isPending}
@@ -326,6 +337,22 @@ export function ChatSidebar({
 					/>
 				</TabsContent>
 			</Tabs>
+			{error && onRetry ? (
+				<Button variant="outline" className="m-3" onClick={onRetry}>
+					{t("error_pages.retry")}
+				</Button>
+			) : (
+				onLoadMore && (
+					<Button
+						variant="ghost"
+						className="m-2"
+						disabled={isLoadingMore}
+						onClick={onLoadMore}
+					>
+						{t("ui.chat_older")}
+					</Button>
+				)
+			)}
 		</aside>
 	);
 }

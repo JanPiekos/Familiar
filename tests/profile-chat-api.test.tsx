@@ -1,4 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { MessageComposer } from "@/components/layout/chat/message-composer";
 vi.mock("@/lib/supabase", () => ({ getAccessToken: async () => "test-token" }));
 import { postConversationDirect } from "@/api/chat/chat";
 import { ApiFetchError } from "@/lib/fetch";
@@ -19,6 +22,44 @@ beforeEach(() => {
  vi.spyOn(console, "error").mockImplementation(() => {});
 });
 afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals(); vi.unstubAllEnvs(); });
+afterEach(cleanup);
+
+function openDraft(onSent = vi.fn()) {
+ return render(<QueryClientProvider client={new QueryClient()}>
+  <MessageComposer conversationId={null} recipientId={recipient} onSent={onSent} />
+ </QueryClientProvider>);
+}
+
+describe("first direct message", () => {
+ it("can type and leave without creating a conversation", () => {
+  const view = openDraft();
+  fireEvent.change(screen.getByRole("textbox"), { target: { value: "Unsent draft" } });
+  view.unmount();
+  expect(fetchMock).not.toHaveBeenCalled();
+ });
+
+ it("retains a failed first message and reuses the conversation on retry", async () => {
+  const onSent = vi.fn();
+  fetchMock.mockResolvedValueOnce(page()).mockResolvedValueOnce(json(direct))
+   .mockResolvedValueOnce(json({ message: "Failed to send" }, 503))
+   .mockResolvedValueOnce(page([direct]))
+   .mockResolvedValueOnce(json({ id: "message-1", conversationId: direct.id }));
+  openDraft(onSent);
+  const input = screen.getByRole("textbox");
+  fireEvent.change(input, { target: { value: "Hello!" } });
+  fireEvent.keyDown(input, { key: "Enter" });
+  await waitFor(() => {
+   expect(fetchMock).toHaveBeenCalledTimes(3);
+   expect(input).toHaveProperty("disabled", false);
+  });
+  expect(input).toHaveProperty("value", "Hello!");
+  expect(onSent).not.toHaveBeenCalled();
+  fireEvent.keyDown(input, { key: "Enter" });
+  await waitFor(() => expect(onSent).toHaveBeenCalledWith(direct.id));
+  const writes = fetchMock.mock.calls.filter(([, init]) => init?.method === "POST");
+  expect(writes.map(([url]) => new URL(String(url)).pathname.split("/").pop())).toEqual(["direct", "messages", "messages"]);
+ });
+});
 
 describe("direct conversation API client", () => {
  it("opens an existing direct conversation without calling the failing create endpoint", async () => {

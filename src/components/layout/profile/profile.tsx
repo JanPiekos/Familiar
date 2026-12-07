@@ -24,7 +24,6 @@ import {
 import { ImageZoom } from "@/components/ui/image-zoom";
 import { Skeleton, SkeletonText } from "@/components/ui/skeleton";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
-import { usePostConversationDirect } from "@/hooks/chat/use-chat";
 import { useAvailableFeeds } from "@/hooks/feed/use-available-feeds";
 import { useIsTablet } from "@/hooks/ui/use-mobile";
 import { useShareProfile } from "@/hooks/user/use-share-profile";
@@ -395,7 +394,6 @@ export function UserProfileSidebar({
 	const navigate = useNavigate();
 	const { user: currentUser } = useAuth();
 	const isTablet = useIsTablet();
-	const createDirectConversation = usePostConversationDirect();
 	const actionButtonSize = isTablet ? "2xl" : "xl";
 	const aboutTrigger = (
 		<DialogTrigger asChild>
@@ -463,35 +461,7 @@ export function UserProfileSidebar({
 	const handleMessage = () => {
 		if (!requireAuthentication("message")) return;
 
-		createDirectConversation.mutate(user.userId, {
-			onSuccess: (conversation) => {
-				if (!conversation.id) {
-					toast.error(
-						t(
-							"components.profile.actions.message_failed",
-							"Could not start the conversation. Please try again.",
-						),
-					);
-					return;
-				}
-
-				void navigate({
-					to: "/{-$locale}/chat/conversation/$conversationId",
-					params: {
-						locale,
-						conversationId: conversation.id,
-					},
-				});
-			},
-			onError: () => {
-				toast.error(
-					t(
-						"components.profile.actions.message_failed",
-						"Could not start the conversation. Please try again.",
-					),
-				);
-			},
-		});
+		void navigate({ to: "/{-$locale}/chat", params: { locale }, search: { to: user.userId } });
 	};
 
 	return (
@@ -587,7 +557,6 @@ export function UserProfileSidebar({
 									type="button"
 									variant="secondary"
 									className="min-w-0 flex-1 px-2.5"
-									disabled={createDirectConversation.isPending}
 									size={actionButtonSize}
 									onClick={handleMessage}
 								>

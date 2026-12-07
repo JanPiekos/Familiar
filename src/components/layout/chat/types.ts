@@ -1,10 +1,14 @@
-import type { TChatConversation, TChatMessage } from "@/api/chat/chat-types";
+import type { TChatConversation, TChatMessage, TChatParticipant } from "@/api/chat/chat-types";
 
 export type ChatSidebarProps = {
 	conversations: TChatConversation[];
 	activeConversationId: string | null;
 	searchQuery: string;
-	isAuthPending: boolean;
+	isAuthPending?: boolean;
+	isThreadOpen?: boolean;
+	onLoadMore?: () => void;
+	isLoadingMore?: boolean;
+	onRetry?: () => void;
 	isPending: boolean;
 	error: Error | null;
 	onSearchChange: (query: string) => void;
@@ -24,7 +28,12 @@ export type ChatSidebarItemProps = {
 };
 
 export type ChatPanelProps = {
-	conversation: TChatConversation | undefined;
+	participant?: TChatParticipant;
+	recipientId?: string;
+	unreadCount: number;
+	hasSelection: boolean;
+	onSent: (id: string) => void;
+	onRetry: () => void;
 	conversationId: string | null;
 	messages: TChatMessage[];
 	isPending: boolean;
@@ -33,6 +42,6 @@ export type ChatPanelProps = {
 };
 
 export type ChatHeaderProps = {
-	conversation: TChatConversation;
+	participant: TChatParticipant;
 	onBack: () => void;
 };

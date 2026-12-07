@@ -77,4 +77,16 @@ describe("translated chat sidebar", () => {
 		expect(screen.getByText("Brak pasujących rozmów")).toBeDefined();
 		expect(screen.queryByText("Brak rozmów")).toBeNull();
 	});
+
+	it("hides untouched DMs while keeping attachment-only threads and commission requests", async () => {
+		const empty = {
+			id: "empty", otherParticipant: { userId: "artist", username: "artist", displayName: "Artist", avatarPath: null },
+			commissionRequestId: null, createdAt: "2026-01-01", lastMessageAt: null, lastMessagePreview: null, unreadCount: 0,
+		};
+		render(<I18nextProvider i18n={await language()}>
+			<ChatSidebar {...props} conversations={[empty, { ...empty, id: "attachment", lastMessageAt: "2026-01-02" }, { ...empty, id: "inquiry", commissionRequestId: "request" }]} />
+		</I18nextProvider>);
+		expect(screen.getByRole("tab", { name: "Direct messages (1)" })).toBeDefined();
+		expect(screen.getByRole("tab", { name: "Requests (1)" })).toBeDefined();
+	});
 });

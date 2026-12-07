@@ -1,10 +1,12 @@
 import { IconFileText } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconFileText";
-import { type SyntheticEvent, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { TChatMessageAttachment } from "@/api/chat/chat-types";
 import { Bubble, BubbleContent } from "@/components/ui/bubble";
+import { ImageZoom } from "@/components/ui/image-zoom";
 import { Message, MessageContent } from "@/components/ui/message";
 import { cn } from "@/lib/utils";
 import { useTranslation } from "react-i18next";
+import { messageBubbleCorners } from "./helpers";
 
 type MessageAttachmentBubbleProps = {
 	attachment: TChatMessageAttachment;
@@ -25,9 +27,18 @@ export function MessageAttachmentBubble({
 }: MessageAttachmentBubbleProps) {
 	const { t } = useTranslation();
 	const isMine = align === "end";
-	const title = getAttachmentTitle(attachment, index);
-	const imageUrl = getAttachmentImageUrl(attachment);
-	const href = attachment.fullSizeUrl || imageUrl;
+	const position = Number.isFinite(attachment.position)
+		? attachment.position
+		: index;
+	const title = t("ui.attachment_value0", { value0: position + 1 });
+	const original = attachment.fullSizeUrl || "";
+	const thumbnail = attachment.thumbnailUrl || "";
+	const imageUrl = isImageUrl(original)
+		? original
+		: (!original || !/\.[a-z0-9]+$/i.test(original.split(/[?#]/)[0])) &&
+				isImageUrl(thumbnail)
+			? original || thumbnail
+			: "";
 
 	return (
 		<Message
@@ -36,19 +47,21 @@ export function MessageAttachmentBubble({
 		>
 			<MessageContent
 				className={cn(
-					// Keep media constrained by the same chat bubble width rule.
-					// The image itself then only fits inside this max width instead of
-					// creating its own oversized square/cropped layout.
-					"w-fit max-w-[80%]",
+					imageUrl ? "w-4/5 max-w-md" : "w-fit max-w-[80%]",
 					isMine && "items-end",
 				)}
 			>
 				{imageUrl ? (
 					<ImageAttachmentBubble
-						align={align}
-						href={href}
+						key={JSON.stringify([imageUrl, thumbnail])}
+						corners={messageBubbleCorners(
+							isMine,
+							isFirstInGroup,
+							isLastInGroup,
+						)}
+						zoomUrl={imageUrl}
 						title={title}
-						imageUrl={imageUrl}
+						imageUrl={isImageUrl(thumbnail) ? thumbnail : imageUrl}
 						time={time}
 					/>
 				) : (
@@ -60,7 +73,7 @@ export function MessageAttachmentBubble({
 
 							<div className="min-w-0 flex-1">
 								<a
-									href={href}
+									href={original || thumbnail}
 									target="_blank"
 									rel="noreferrer"
 									className="block truncate text-sm font-medium underline-offset-4 hover:underline"
@@ -84,98 +97,89 @@ export function MessageAttachmentBubble({
 }
 
 type ImageAttachmentBubbleProps = {
-	align: "start" | "end";
-	href: string;
+	corners: string;
+	zoomUrl: string;
 	title: string;
 	imageUrl: string;
 	time: string;
 };
 
 function ImageAttachmentBubble({
-	align,
-	href,
+	corners,
+	zoomUrl,
 	title,
 	imageUrl,
 	time,
 }: ImageAttachmentBubbleProps) {
-	const { t } = useTranslation();
-	const [isLoaded, setIsLoaded] = useState(false);
-	const isMine = align === "end";
+	const imageRef = useRef<HTMLImageElement>(null);
+	const [size, setSize] = useState({ width: 0, height: 0 });
+	const [quality, setQuality] = useState<"thumbnail" | "original" | "fallback">(
+		"thumbnail",
+	);
+	const ratio = size.height ? size.width / size.height : 1;
+	const hasOriginal = zoomUrl !== imageUrl;
 
-	function handleLoad(event: SyntheticEvent<HTMLImageElement>) {
-		const image = event.currentTarget;
-
-		if (image.naturalWidth > 0 && image.naturalHeight > 0) {
-			image.style.aspectRatio = `${image.naturalWidth} / ${image.naturalHeight}`;
+	useEffect(() => {
+		const image = imageRef.current;
+		if (!image || !hasOriginal || !size.width || quality !== "thumbnail")
+			return;
+		function checkResolution() {
+			if (
+				image &&
+				image.clientWidth * window.devicePixelRatio > size.width + 1
+			) {
+				setQuality("original");
+			}
 		}
-
-		setIsLoaded(true);
-	}
+		checkResolution();
+		const observer = new ResizeObserver(checkResolution);
+		observer.observe(image);
+		window.addEventListener("resize", checkResolution);
+		return () => {
+			observer.disconnect();
+			window.removeEventListener("resize", checkResolution);
+		};
+	}, [hasOriginal, quality, size.width]);
 
 	return (
-		<Bubble
-			align={align}
-			variant={isMine ? "default" : "secondary"}
-			className="w-fit max-w-full overflow-hidden p-0"
+		<div
+			className="w-full"
+			style={{ maxWidth: `min(${28 * ratio}rem, ${70 * ratio}dvh)` }}
 		>
-			<BubbleContent className="p-0">
-				<a
-					href={href}
-					target="_blank"
-					rel="noreferrer"
-					className="group/image relative block w-fit max-w-full overflow-hidden rounded-[inherit] outline-none focus-visible:ring-ring/50 focus-visible:ring-[3px]"
-					aria-label={t("ui.open_value0", {
-						defaultValue: "Open {{value0}}",
-						value0: title,
-					})}
-				>
-					<img
-						src={imageUrl}
-						alt=""
-						loading="lazy"
-						onLoad={handleLoad}
-						className={cn(
-							// Fit the image into the bubble width instead of forcing a square/crop.
-							"block h-auto w-auto max-h-[min(28rem,70vh)] max-w-full object-contain transition-opacity",
-							!isLoaded && "opacity-0",
-						)}
-					/>
+			<ImageZoom
+				src={quality === "fallback" ? imageUrl : zoomUrl}
+				alt={title}
+				className={cn(
+					"group/image relative block w-full overflow-hidden",
+					corners,
+				)}
+			>
+				<img
+					ref={imageRef}
+					src={quality === "original" ? zoomUrl : imageUrl}
+					alt=""
+					loading="lazy"
+					onLoad={({ currentTarget: image }) => {
+						setSize({ width: image.naturalWidth, height: image.naturalHeight });
+					}}
+					onError={() => {
+						if (hasOriginal && quality !== "fallback") {
+							setQuality(quality === "thumbnail" ? "original" : "fallback");
+						}
+					}}
+					className="block h-auto w-full object-contain"
+				/>
 
-					<span className="absolute right-2 bottom-2 rounded-full bg-primary/20 px-2 py-0.5 text-[11px] text-primary-foreground opacity-100 backdrop-blur transition-opacity lg:opacity-0 lg:group-hover/image:opacity-100 lg:group-focus-visible/image:opacity-100">
-						{time}
-					</span>
-				</a>
-			</BubbleContent>
-		</Bubble>
+				<span className="pointer-events-none absolute right-2 bottom-2 rounded-full bg-black/70 px-2 py-0.5 text-[11px] font-medium text-white tabular-nums backdrop-blur-sm transition-opacity lg:opacity-0 lg:group-hover/image:opacity-100 lg:group-focus-visible/image:opacity-100">
+					{time}
+				</span>
+			</ImageZoom>
+		</div>
 	);
 }
 
-function getAttachmentTitle(attachment: TChatMessageAttachment, index: number) {
-	const position = Number.isFinite(attachment.position)
-		? attachment.position + 1
-		: index + 1;
-
-	return `Attachment ${position}`;
-}
-
-function getAttachmentImageUrl(attachment: TChatMessageAttachment) {
-	const fullSizeUrl = attachment.fullSizeUrl ?? "";
-
-	if (isImageUrl(fullSizeUrl)) {
-		return fullSizeUrl;
-	}
-
-	const thumbnailUrl = attachment.thumbnailUrl ?? "";
-
-	if (isImageUrl(thumbnailUrl)) {
-		return thumbnailUrl;
-	}
-
-	return "";
-}
-
 function isImageUrl(url: string) {
-	const cleanUrl = url.split("?")[0] ?? "";
+	const cleanUrl = url.split(/[?#]/)[0] ?? "";
 
 	return /\.(avif|bmp|gif|jpe?g|png|svg|webp)$/i.test(cleanUrl);
 }

@@ -1,9 +1,22 @@
 import appI18n from "@/lib/i18n";
+import { cn } from "@/lib/utils";
 import type { TChatConversation, TChatMessage } from "@/api/chat/chat-types";
 import {
 	CHAT_SIDEBAR_SKELETON_DATE,
 	CHAT_SIDEBAR_SKELETON_ROWS,
 } from "./constants";
+
+export function messageBubbleCorners(
+	isMine: boolean,
+	first: boolean,
+	last: boolean,
+) {
+	return cn(
+		"rounded-[20px]",
+		!first && (isMine ? "rounded-tr-md" : "rounded-tl-md"),
+		!last && (isMine ? "rounded-br-md" : "rounded-bl-md"),
+	);
+}
 
 export function createSidebarLayoutConversations(): TChatConversation[] {
 	return CHAT_SIDEBAR_SKELETON_ROWS.map((row, index) => ({

@@ -11,9 +11,12 @@ import {
 	MessageScrollerProvider,
 	MessageScrollerViewport,
 } from "@/components/ui/message-scroller";
-import { Elevated } from "@/lib/elevated";
 import { cn } from "@/lib/utils";
-import { formatMessageTime, getMessageDateLabel } from "./helpers";
+import {
+	formatMessageTime,
+	getMessageDateLabel,
+	messageBubbleCorners,
+} from "./helpers";
 import { MessageAttachmentBubble } from "./message-attachments";
 import { useTranslation } from "react-i18next";
 
@@ -36,7 +39,7 @@ export function MessageList({ messages, unreadCount = 0 }: MessageListProps) {
 		<MessageScrollerProvider autoScroll>
 			<MessageScroller className="min-h-0 flex-1">
 				<MessageScrollerViewport>
-					<MessageScrollerContent className="flex flex-col gap-0.5 p-4">
+					<MessageScrollerContent className="flex w-full flex-col gap-0.5 px-4 py-3 sm:px-5">
 						{timelineItems.map((item) => {
 							if (item.type === "date") {
 								return (
@@ -97,9 +100,9 @@ export function MessageList({ messages, unreadCount = 0 }: MessageListProps) {
 function DatePill({ children }: { children: string }) {
 	return (
 		<div className="my-4 flex justify-center select-none">
-			<Elevated className="rounded-full px-3 py-1 text-[11px] tracking-wide text-primary/70 shadow-none!">
+			<span className="rounded-full bg-surface-2 px-3 py-1 text-xs font-medium text-muted-foreground">
 				{children}
-			</Elevated>
+			</span>
 		</div>
 	);
 }
@@ -183,11 +186,25 @@ function ChatTextMessageRow({
 					align={align}
 					variant={message.isMine ? "default" : "secondary"}
 				>
-					<BubbleContent className="block whitespace-pre-wrap break-words text-sm leading-relaxed">
-						<span>{message.body}</span>
+					<BubbleContent
+						className={cn(
+							"block whitespace-pre-wrap break-words px-3.5 py-2 text-sm leading-relaxed",
+							messageBubbleCorners(
+								message.isMine,
+								isFirstInGroup,
+								isLastInGroup,
+							),
+							message.isMine
+								? "bg-primary! text-primary-foreground!"
+								: "bg-surface-2! text-foreground!",
+						)}
+					>
+						<span className="cursor-text select-text selection:bg-[Highlight] selection:text-[HighlightText]">
+							{message.body}
+						</span>
 						<span
 							className={cn(
-								"ml-2 inline-flex translate-y-[1px] items-center align-baseline text-[11px] leading-none",
+								"ml-2 inline-flex translate-y-[1px] select-none items-center align-baseline text-[11px] leading-none",
 								message.isMine
 									? "text-primary-foreground/70"
 									: "text-muted-foreground",

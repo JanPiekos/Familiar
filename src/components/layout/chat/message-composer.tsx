@@ -3,7 +3,7 @@ import { IconCrossLarge } from "@central-icons-react/round-outlined-radius-3-str
 import { IconFileJpg } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconFileJpg";
 import { IconFileText } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconFileText";
 import { IconPaperclip1 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconPaperclip1";
-import { IconSend } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconSend";
+import { IconSend } from "@central-icons-react/round-filled-radius-3-stroke-2/IconSend";
 import { IconVideoRoll } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconVideoRoll";
 import { useEffect, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
@@ -59,14 +59,19 @@ const ACCEPTED_MEDIA_TYPES = [
 
 export function MessageComposer({
 	conversationId,
+	recipientId,
+	onSent,
 }: {
-	conversationId: string;
+	conversationId: string | null;
+	recipientId?: string;
+	onSent?: (id: string) => void;
 }) {
 	const { t } = useTranslation();
 	const fileInputRef = useRef<HTMLInputElement | null>(null);
 	const textareaRef = useRef<HTMLTextAreaElement | null>(null);
 	const [files, setFiles] = useState<File[]>([]);
-	const sendMessage = usePostChatMessage(conversationId);
+	const sendMessage = usePostChatMessage(conversationId, recipientId);
+	const sending = useRef(false);
 
 	const form = useForm<MessageComposerValues>({
 		resolver: zodResolver(messageComposerSchema),
@@ -101,11 +106,20 @@ export function MessageComposer({
 			return;
 		}
 
+		if (sending.current) return;
+		sending.current = true;
 		try {
-			await sendMessage.mutateAsync({ body, files });
+			await sendMessage.mutateAsync(
+				{ body, files },
+				{
+					onSuccess: (message) => onSent?.(message.conversationId),
+				},
+			);
 		} catch {
 			// Keep the draft and attachments so the user can retry.
 			return;
+		} finally {
+			sending.current = false;
 		}
 
 		form.reset({ body: "" });
@@ -142,7 +156,7 @@ export function MessageComposer({
 	}
 
 	return (
-		<footer className="shrink-0 border-t p-3">
+		<footer className="shrink-0 bg-surface px-4 pb-3 pt-2 sm:px-5 sm:pb-5">
 			<form onSubmit={submitMessage} className="w-full">
 				<FieldGroup className="gap-0">
 					<Field
@@ -155,22 +169,20 @@ export function MessageComposer({
 						</FieldLabel>
 
 						{files.length > 0 && (
-							<div className="max-w-full overflow-x-auto pb-1">
-								<AttachmentGroup
-									className="w-max max-w-none gap-2"
-									role="group"
-									aria-label={t("ui.selected_media", "Selected media")}
-								>
-									{files.map((file, index) => (
-										<SelectedMediaAttachment
-											key={`${file.name}-${file.size}-${file.lastModified}`}
-											file={file}
-											isUploading={isSubmitting}
-											onRemove={() => removeFile(index)}
-										/>
-									))}
-								</AttachmentGroup>
-							</div>
+							<AttachmentGroup
+								className="max-w-full gap-2"
+								role="group"
+								aria-label={t("ui.selected_media", "Selected media")}
+							>
+								{files.map((file, index) => (
+									<SelectedMediaAttachment
+										key={`${file.name}-${file.size}-${file.lastModified}`}
+										file={file}
+										isUploading={isSubmitting}
+										onRemove={() => removeFile(index)}
+									/>
+								))}
+							</AttachmentGroup>
 						)}
 
 						<input
@@ -182,7 +194,7 @@ export function MessageComposer({
 							onChange={(event) => addFiles(event.target.files)}
 						/>
 
-						<InputGroup className="min-h-12 items-end gap-1 rounded-[26px] p-1.5">
+						<InputGroup className="min-h-12 w-full items-end gap-1 rounded-3xl bg-surface-2 p-1.5">
 							<InputGroupAddon
 								align="inline-start"
 								className="self-end py-0 pr-0 pl-2"
@@ -221,7 +233,11 @@ export function MessageComposer({
 									resizeTextarea(event.currentTarget);
 								}}
 								onKeyDown={(event) => {
-									if (event.key === "Enter" && !event.shiftKey) {
+									if (
+										event.key === "Enter" &&
+										!event.shiftKey &&
+										!event.nativeEvent.isComposing
+									) {
 										event.preventDefault();
 										void submitMessage();
 									}
@@ -236,7 +252,7 @@ export function MessageComposer({
 									type="submit"
 									size="icon-sm"
 									disabled={!canSubmit}
-									className="size-9 rounded-full bg-accent text-accent-foreground hover:bg-accent/90"
+									className="size-9 rounded-full bg-primary text-primary-foreground hover:bg-primary/90"
 									aria-label={t("ui.send_message", "Send message")}
 								>
 									<IconSend data-icon="inline-start" />
