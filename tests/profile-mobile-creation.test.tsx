@@ -152,7 +152,10 @@ async function app(path = "/user/artist/portfolio", locale = "en") {
 		path: "/{-$locale}/user/$username/portfolio",
 		component: function TestPortfolio() {
 			const { username } = useParams({ strict: false });
-			const canCreate = Boolean(username && state.user?.username === username && state.user.roles?.includes(TRoles.Artist));
+			const viewer = state.user;
+			const canCreate = Boolean(
+				viewer && viewer.username === username && viewer.roles?.includes(TRoles.Artist),
+			);
 			return (
 				<PortfolioCreationProvider>
 					<Header />
