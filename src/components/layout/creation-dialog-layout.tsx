@@ -13,6 +13,7 @@ import { cn } from "@/lib/utils";
 export function CreationDialogLayout({
 	open,
 	onOpenChange,
+	onCloseAutoFocus,
 	title,
 	description,
 	isBusy,
@@ -23,6 +24,7 @@ export function CreationDialogLayout({
 }: {
 	open: boolean;
 	onOpenChange: (open: boolean) => void;
+	onCloseAutoFocus?: (event: Event) => void;
 	title: string;
 	description: string;
 	isBusy: boolean;
@@ -40,6 +42,7 @@ export function CreationDialogLayout({
 		<Dialog open={open} onOpenChange={changeOpen}>
 			<DialogContent
 				ref={content}
+				onCloseAutoFocus={onCloseAutoFocus}
 				tabIndex={-1}
 				showCloseButton={false}
 				onOpenAutoFocus={(event) => {
