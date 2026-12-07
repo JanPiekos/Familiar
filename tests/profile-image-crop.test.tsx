@@ -147,7 +147,7 @@ function ProfileHarness() {
 describe("profile image cropping", () => {
 	it("keeps registration's File contract and retains its text draft", async () => {
 		const view = await show(<RegistrationHarness />);
-		expect(screen.getByText("Recommended cover: 1600 × 360 px.")).toBeTruthy();
+		expect(screen.getByText("Recommended cover: 1600 × 400 px.")).toBeTruthy();
 		expect(screen.getByText("Recommended avatar: 512 × 512 px.")).toBeTruthy();
 		fireEvent.change(
 			view.container.querySelector('input[type="file"][id$="-avatar"]')!,
@@ -250,7 +250,7 @@ describe("profile image cropping", () => {
 			"pl",
 		);
 		const mobile = await screen.findByRole("button", { name: "Telefon" });
-		expect(screen.getByText("Zalecane tło: 1600 × 360 px.")).toBeTruthy();
+		expect(screen.getByText("Zalecane tło: 1600 × 400 px.")).toBeTruthy();
 		expect(state.props.aspect).toBe(COVER_IMAGE_ASPECT);
 		expect(mobile.getAttribute("aria-pressed")).toBe("true");
 		const slider = screen.getByRole("slider", { name: "Zbliżenie" });
@@ -345,13 +345,13 @@ describe("profile image cropping", () => {
 	it("exports the selected rotated region as a size-limited PNG without filling transparent pixels", async () => {
 		const result = await cropProfileImage(
 			"blob:test",
-			{ x: 100, y: 200, width: 2000, height: 450 },
+			{ x: 100, y: 200, width: 2400, height: 600 },
 			180,
 			"cover",
 			"picture.jpg",
 		);
 		const canvas = toBlob.mock.instances[0] as HTMLCanvasElement;
-		expect([canvas.width, canvas.height]).toEqual([1600, 360]);
+		expect([canvas.width, canvas.height]).toEqual([1600, 400]);
 		expect(result.file.name).toBe("picture-cropped.png");
 		expect(result.file.type).toBe("image/png");
 		expect(result.dataUrl).toMatch(/^data:image\/png/);
@@ -364,6 +364,18 @@ describe("profile image cropping", () => {
 				"bad.png",
 			),
 		).rejects.toThrow();
+	});
+
+	it("keeps a smaller cover at 4:1 when the source crop falls between pixels", async () => {
+		await cropProfileImage(
+			"blob:test",
+			{ x: 0, y: 0, width: 1001, height: 250 },
+			0,
+			"cover",
+			"cover.png",
+		);
+		const canvas = toBlob.mock.instances[0] as HTMLCanvasElement;
+		expect([canvas.width, canvas.height]).toEqual([1000, 250]);
 	});
 
 	it("places screen guides at the centered object-cover bounds used by the profile cover", () => {
