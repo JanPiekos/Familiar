@@ -1,3 +1,5 @@
+import { ProfileFollowButton } from "./follow-button";
+import { IconBubble2 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconBubble2";
 import { KI_PROFILE_ID } from "@/lib/profile-preview";
 import { Typography } from "@heroui/react";
 import { useNavigate, useParams } from "@tanstack/react-router";
@@ -51,30 +53,6 @@ const COMMISSION_SKELETON_ITEMS = createStaticList("commission-skeleton", 2);
 const PROFILE_COLUMNS_CLASS_NAME = "flex flex-1 flex-col gap-4 lg:flex-row";
 const PROFILE_SIDEBAR_COLUMN_CLASS_NAME =
 	"min-w-0 shrink-0 lg:w-72 xl:w-80";
-
-// Temporary stubs for missing components
-const FollowButton = ({
-	isFollowing,
-	loading,
-	canFollow,
-	onToggle,
-	className,
-	size = "xl",
-}: any) => {
-	const { t } = useTranslation();
-	return (
-		<Button
-			className={className}
-			disabled={!canFollow || loading}
-			onClick={onToggle}
-			size={size}
-		>
-			{isFollowing
-				? t("components.profile.actions.unfollow")
-				: t("components.profile.actions.follow")}
-		</Button>
-	);
-};
 
 export function UserInfoSkeleton({
 	hasQueue = false,
@@ -435,33 +413,11 @@ export function UserProfileSidebar({
 		});
 	};
 
-	const requireAuthentication = (action: "follow" | "message") => {
-		if (currentUser) return true;
-
-		toast.info(
-			action === "follow"
-				? t(
-						"components.profile.actions.sign_in_to_follow",
-						"Please sign in to follow this user.",
-					)
-				: t(
-						"components.profile.actions.sign_in_to_message",
-						"Please sign in to message this user.",
-					),
-		);
-
-		return false;
-	};
-
-	const handleFollow = () => {
-		if (!requireAuthentication("follow")) return;
-
-		// TODO: replace this toast with the follow-user mutation
-		toast.info(`Follow user: @${user.username}`);
-	};
-
 	const handleMessage = () => {
-		if (!requireAuthentication("message")) return;
+		if (!currentUser) {
+			toast.info(t("components.profile.actions.sign_in_to_message"));
+			return;
+		}
 
 		createDirectConversation.mutate(user.userId, {
 			onSuccess: (conversation) => {
@@ -574,12 +530,7 @@ export function UserProfileSidebar({
 							</>
 						) : (
 							<>
-								<FollowButton
-									isFollowing={false}
-									loading={false}
-									canFollow={false}
-									onToggle={handleFollow}
-									showText
+								<ProfileFollowButton
 									size={actionButtonSize}
 									className="min-w-0 flex-1 px-2.5"
 								/>
@@ -591,6 +542,7 @@ export function UserProfileSidebar({
 									size={actionButtonSize}
 									onClick={handleMessage}
 								>
+									<IconBubble2 aria-hidden="true" />
 									{t("components.profile.actions.message", "Message")}
 								</Button>
 							</>

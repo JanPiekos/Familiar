@@ -946,7 +946,7 @@ const en = {
 		},
 		bio: {
 			label: "Bio",
-			format_hint: "Use Markdown for **bold**, *italics*, and [links](https://…).",
+			format_hint: "Use Markdown for **bold**, *italics*, and [links](https://…). Mention people with @username.",
 			placeholder: "Tell us about yourself...",
 		},
 		socials: {
@@ -1277,7 +1277,9 @@ const en = {
 				title: "This content is private",
 				description: "You do not have permission to view this content.",
 			},
+			mention: { unavailable: "Profile preview unavailable." },
 			actions: {
+				follow_unavailable: "Following is unavailable.",
 				follow: "Follow",
 				unfollow: "Unfollow",
 				edit_profile: "Edit Profile",

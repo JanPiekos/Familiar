@@ -43,6 +43,7 @@ export type TUserResponse = {
 	displayName: string;
 	pronouns: string | null;
 	bio: string | null;
+	dateOfBirth?: string | null;
 	avatarPath: string | null;
 	coverPath: string | null;
 	accentColor: string | null;

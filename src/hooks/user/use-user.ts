@@ -29,6 +29,7 @@ export function toUserProfile(user: TUserResponse): TUserProfile {
 		displayName: user.displayName,
 		pronouns: user.pronouns ?? null,
 		bio: user.bio ?? null,
+		dateOfBirth: user.dateOfBirth ?? null,
 		avatarPath: user.avatarPath ?? null,
 		coverPath: user.coverPath ?? null,
 		accentColor: user.accentColor ?? null,
