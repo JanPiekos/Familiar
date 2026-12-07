@@ -1,3 +1,4 @@
+import { TooltipProvider } from "@/components/ui/tooltip";
 import { TanStackDevtools } from "@tanstack/react-devtools";
 import type { QueryClient } from "@tanstack/react-query";
 import {
@@ -94,21 +95,23 @@ function RootApp() {
 			<MotionProvider>
 				<AbilityProvider>
 					<CurrencyProvider>
-						<Toaster />
-						<Outlet />
-						<RoutedUserSettings />
-						{!isCompact && (
-							<TanStackDevtools
-								config={{ position: "bottom-right" }}
-								plugins={[
-									{
-										name: "Tanstack Router",
-										render: <TanStackRouterDevtoolsPanel />,
-									},
-									TanStackQueryDevtools,
-								]}
-							/>
-						)}
+						<TooltipProvider>
+							<Toaster />
+							<Outlet />
+							<RoutedUserSettings />
+							{!isCompact && (
+								<TanStackDevtools
+									config={{ position: "bottom-right" }}
+									plugins={[
+										{
+											name: "Tanstack Router",
+											render: <TanStackRouterDevtoolsPanel />,
+										},
+										TanStackQueryDevtools,
+									]}
+								/>
+							)}
+						</TooltipProvider>
 					</CurrencyProvider>
 				</AbilityProvider>
 			</MotionProvider>

@@ -91,10 +91,6 @@ function ProfileInfoTooltip({
 				asChild
 				tabIndex={0}
 				className="inline-flex shrink-0 cursor-default items-center gap-1.5 whitespace-nowrap rounded-xs text-xs font-medium text-muted-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring [&>svg]:size-4 [&>svg]:shrink-0"
-				onPointerDown={(event) => {
-					// Touch browsers can synthesize focus after a tap.
-					if (event.pointerType === "touch") event.preventDefault();
-				}}
 			>
 				{children}
 			</TooltipTrigger>
