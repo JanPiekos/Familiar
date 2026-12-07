@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useSyncExternalStore } from "react";
 import { useTranslation } from "react-i18next";
 import ReactMarkdown from "react-markdown";
 import {
@@ -40,7 +40,11 @@ function PreviewBody({ username, href }: { username: string; href: string }) {
 					style={coverBgStyle}
 				>
 					{user.coverPath && (
-						<img src={user.coverPath} alt="" className="size-full object-cover" />
+						<img
+							src={user.coverPath}
+							alt=""
+							className="size-full object-cover"
+						/>
 					)}
 				</div>
 				<div className="absolute start-3 top-full flex -translate-y-1/2">
@@ -89,6 +93,24 @@ function PreviewBody({ username, href }: { username: string; href: string }) {
 	);
 }
 
+// The sidebar and About me can both render mentions for the same username.
+// Track the active trigger instance so only its card owns the popover.
+let activeMention: string | null = null;
+const listeners = new Set<() => void>();
+function subscribe(listener: () => void) {
+	listeners.add(listener);
+	return () => {
+		listeners.delete(listener);
+	};
+}
+const getActiveMention = () => activeMention;
+const getServerMention = () => null;
+function setActiveMention(id: string | null) {
+	if (activeMention === id) return;
+	activeMention = id;
+	for (const notify of listeners) notify();
+}
+
 export function ProfileMention({
 	username,
 	href,
@@ -96,28 +118,43 @@ export function ProfileMention({
 	username: string;
 	href: string;
 }) {
-	const [open, setOpen] = useState(false);
+	const id = useId();
+	const active = useSyncExternalStore(
+		subscribe,
+		getActiveMention,
+		getServerMention,
+	);
+	const open = active === id;
 	const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 	const trigger = useRef<HTMLAnchorElement>(null);
 	const panel = useRef<HTMLDivElement>(null);
 	const touch = useRef(false);
 	const restoreFocus = useRef(false);
 	const keyboardEntry = useRef(false);
-	useEffect(() => () => clearTimeout(timer.current), []);
+	useEffect(
+		() => () => {
+			clearTimeout(timer.current);
+			if (activeMention === id) setActiveMention(null);
+		},
+		[id],
+	);
 	function change(next: boolean) {
 		clearTimeout(timer.current);
-		setOpen(next);
+		if (next) setActiveMention(id);
+		else if (activeMention === id) setActiveMention(null);
 	}
 	function schedule(next: boolean) {
 		clearTimeout(timer.current);
 		timer.current = setTimeout(
 			() => {
+				const focused = document.activeElement;
 				if (
 					next ||
-					(!panel.current?.contains(document.activeElement) &&
-						document.activeElement !== trigger.current)
-				)
-					setOpen(next);
+					!focused?.matches(":focus-visible") ||
+					(focused !== trigger.current && !panel.current?.contains(focused))
+				) {
+					change(next);
+				}
 			},
 			next ? 180 : 160,
 		);
@@ -138,8 +175,13 @@ export function ProfileMention({
 					onPointerDown={(event) => {
 						touch.current = event.pointerType === "touch";
 					}}
-					onFocus={() => {
-						if (!touch.current && !restoreFocus.current) change(true);
+					onFocus={(event) => {
+						if (
+							!touch.current &&
+							!restoreFocus.current &&
+							event.currentTarget.matches(":focus-visible")
+						)
+							change(true);
 					}}
 					onBlur={() => schedule(false)}
 					onClick={(event) => {
@@ -167,37 +209,40 @@ export function ProfileMention({
 					@{username}
 				</Link>
 			</PopoverAnchor>
-			<PopoverContent
-				ref={panel}
-				side="top"
-				align="start"
-				sideOffset={7}
-				collisionPadding={12}
-				aria-label={`@${username}`}
-				className="w-80 max-w-[calc(100vw-1.5rem)] overflow-hidden p-0 shadow-lg"
-				onPointerEnter={() => clearTimeout(timer.current)}
-				onPointerLeave={() => schedule(false)}
-				onInteractOutside={(event) => {
-					if (trigger.current?.contains(event.target as Node))
+			{(open || active === null) && (
+				<PopoverContent
+					ref={panel}
+					side="top"
+					align="start"
+					sideOffset={7}
+					collisionPadding={12}
+					aria-label={`@${username}`}
+					className="w-80 max-w-[calc(100vw-1.5rem)] overflow-hidden p-0 shadow-lg"
+					onPointerEnter={() => clearTimeout(timer.current)}
+					onPointerLeave={() => schedule(false)}
+					onInteractOutside={(event) => {
+						if (trigger.current?.contains(event.target as Node))
+							event.preventDefault();
+					}}
+					onOpenAutoFocus={(event) => {
 						event.preventDefault();
-				}}
-				onOpenAutoFocus={(event) => {
-					event.preventDefault();
-					if (keyboardEntry.current) panel.current?.querySelector("a")?.focus();
-					keyboardEntry.current = false;
-				}}
-				onEscapeKeyDown={() => {
-					restoreFocus.current = true;
-				}}
-				onCloseAutoFocus={(event) => {
-					event.preventDefault();
-					if (restoreFocus.current)
-						trigger.current?.focus({ preventScroll: true });
-					restoreFocus.current = false;
-				}}
-			>
-				<PreviewBody username={username} href={href} />
-			</PopoverContent>
+						if (keyboardEntry.current)
+							panel.current?.querySelector("a")?.focus();
+						keyboardEntry.current = false;
+					}}
+					onEscapeKeyDown={() => {
+						restoreFocus.current = true;
+					}}
+					onCloseAutoFocus={(event) => {
+						event.preventDefault();
+						if (restoreFocus.current && activeMention === null)
+							trigger.current?.focus({ preventScroll: true });
+						restoreFocus.current = false;
+					}}
+				>
+					<PreviewBody username={username} href={href} />
+				</PopoverContent>
+			)}
 		</Popover>
 	);
 }
