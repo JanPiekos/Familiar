@@ -36,7 +36,7 @@ function PreviewBody({ username, href }: { username: string; href: string }) {
 		<>
 			<div className="relative mx-1 mt-1">
 				<div
-					className="aspect-[3/1] overflow-hidden rounded-[calc(var(--popover-content-radius)-0.25rem)] bg-muted"
+					className="aspect-[4/1] overflow-hidden rounded-[calc(var(--popover-content-radius)-0.25rem)] bg-muted"
 					style={coverBgStyle}
 				>
 					{user.coverPath && (
