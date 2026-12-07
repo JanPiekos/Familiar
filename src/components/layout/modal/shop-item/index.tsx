@@ -1,4 +1,5 @@
-import { ScrollShadow, Typography } from "@heroui/react";
+import { HorizontalScrollShadow } from "@/components/ui/drag-scroll";
+import { Typography } from "@heroui/react";
 import { IconBubble2 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconBubble2";
 import { IconCrossLarge } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconCrossLarge";
 import { IconImport } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconImport";
@@ -89,8 +90,7 @@ export function ShopItemModal({
 			mediaContent={
 				<>
 					{/* Mobile & Tablet View (< lg) */}
-					<ScrollShadow
-						orientation="horizontal"
+					<HorizontalScrollShadow
 						className="flex w-full gap-4 p-4 lg:hidden"
 						hideScrollBar
 					>
@@ -106,7 +106,7 @@ export function ShopItemModal({
 								/>
 							</div>
 						))}
-					</ScrollShadow>
+					</HorizontalScrollShadow>
 
 					{/* Desktop View (>= lg) */}
 					<div className="hidden flex-col gap-4 p-4 lg:flex">

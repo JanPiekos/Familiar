@@ -1,3 +1,4 @@
+import { DragScroll } from "@/components/ui/drag-scroll";
 import { Typography } from "@heroui/react";
 import {
 	createFileRoute,
@@ -233,7 +234,7 @@ function ShopPage() {
 										</div>
 
 										<div className="flex-1 min-w-0">
-											<div className="w-full flex overflow-x-auto sm:grid sm:grid-cols-3 gap-3 pb-4 px-4 lg:px-0 lg:pb-0 snap-x snap-mandatory scrollbar-hide">
+											<DragScroll className="w-full flex overflow-x-auto sm:grid sm:grid-cols-3 gap-3 pb-4 px-4 lg:px-0 lg:pb-0 snap-x snap-mandatory scrollbar-hide">
 												{group.items.slice(0, 3).map((item) => (
 													<div
 														key={item.id}
@@ -242,7 +243,7 @@ function ShopPage() {
 														<ShopItemCard item={item} />
 													</div>
 												))}
-											</div>
+											</DragScroll>
 										</div>
 									</div>
 								);
