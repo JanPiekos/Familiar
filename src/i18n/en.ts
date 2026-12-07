@@ -1569,6 +1569,9 @@ const en = {
 			community: "Community",
 		},
 		links: {
+			discord: "Discord",
+			telegram_group: "Telegram community",
+			telegram_news: "Telegram news",
 			home: "Home",
 			blog: "Blog",
 			faq: "FAQ",
