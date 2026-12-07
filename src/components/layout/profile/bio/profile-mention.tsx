@@ -73,7 +73,7 @@ function PreviewBody({ username, href }: { username: string; href: string }) {
 					</span>
 				</Link>
 				{user.bio && (
-					<div className="mt-2 line-clamp-3 text-sm leading-5 text-foreground/80 [overflow-wrap:anywhere]">
+					<div className="mt-2 line-clamp-3 text-sm leading-5 text-foreground [overflow-wrap:anywhere]">
 						<ReactMarkdown
 							remarkPlugins={[
 								[
