@@ -6,7 +6,9 @@ import { useTranslation } from "react-i18next";
 import { ProfileMusicControls } from "./profile-music-controls";
 import "./profile-music-player.css";
 
-const durationMs = 22_000;
+const previewTrack = { durationMs: 22_000, bpm: 96 };
+const { durationMs } = previewTrack;
+const beatsPerRotation = 16;
 const barCount = 40;
 // Trace one continuous section of the lower rim, from 130° toward Play at 69°.
 function progressArc(fraction: number) {
@@ -50,13 +52,14 @@ function PlaybackArc({ endsAt, remainingMs }: { endsAt: number | null; remaining
 	);
 }
 
-export function ProfileMusicPlayer({ children }: { children: ReactNode }) {
+export function ProfileMusicPlayer({ children, bpm = previewTrack.bpm }: { children: ReactNode; bpm?: number }) {
 	const [volume, setVolume] = useState(100);
 	const [endsAt, setEndsAt] = useState<number | null>(null);
 	const [remainingMs, setRemainingMs] = useState(durationMs);
 	const record = useRef<HTMLDivElement>(null);
 	const angle = useRef(0);
 	const playing = endsAt !== null;
+	const tempo = Number.isFinite(bpm) && bpm > 0 ? bpm : previewTrack.bpm;
 
 	useLayoutEffect(() => {
 		const portrait = record.current?.querySelector<HTMLElement>('[data-slot="avatar"]');
@@ -67,7 +70,7 @@ export function ProfileMusicPlayer({ children }: { children: ReactNode }) {
 		const motion = portrait.animate(
 			[{ rotate: `${from}deg` }, { rotate: `${playing ? from + 360 : upright}deg` }],
 			playing
-				? { duration: 12_000, iterations: Infinity }
+				? { duration: beatsPerRotation * 60_000 / tempo, iterations: Infinity }
 				: { duration: 180 + Math.abs(upright - from), easing: "cubic-bezier(.22,.68,.22,1)" },
 		);
 		return () => {
@@ -76,7 +79,7 @@ export function ProfileMusicPlayer({ children }: { children: ReactNode }) {
 			angle.current = ((degrees % 360) + 360) % 360;
 			motion.cancel();
 		};
-	}, [playing]);
+	}, [playing, tempo]);
 
 	useEffect(() => {
 		if (endsAt === null) return;

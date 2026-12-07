@@ -20,6 +20,22 @@ async function profileI18n(locale: string) {
 }
 
 describe("profile music preview", () => {
+	it("rotates twice as fast when the track tempo doubles", async () => {
+		const i18n = await profileI18n("en");
+		const player = (bpm: number) => (
+			<I18nextProvider i18n={i18n}>
+				<ProfileMusicPlayer bpm={bpm}><span data-slot="avatar" /></ProfileMusicPlayer>
+			</I18nextProvider>
+		);
+		const view = render(player(80));
+		const animate = vi.fn((_frames: Keyframe[], _timing: { duration: number }) => ({ cancel: vi.fn() }));
+		Object.defineProperty(view.container.querySelector('[data-slot="avatar"]')!, "animate", { value: animate });
+		fireEvent.click(screen.getByRole("button", { name: "Play Window Seat animation" }));
+		const slowTurn = animate.mock.calls[0][1].duration;
+		view.rerender(player(160));
+		expect(animate.mock.lastCall?.[1].duration).toBe(slowTurn / 2);
+	});
+
 	it("adjusts the volume slider by keyboard without starting playback", async () => {
 		const i18n = await profileI18n("en");
 		render(<I18nextProvider i18n={i18n}><ProfileMusicPlayer>Avatar</ProfileMusicPlayer></I18nextProvider>);
