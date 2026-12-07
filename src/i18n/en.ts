@@ -1257,6 +1257,10 @@ const en = {
 				liked: "Liked",
 			},
 			portfolio: {
+				member: {
+					title: "Community member",
+					description: "This member is here to explore art and follow artists.",
+				},
 				unavailable: {
 					title: "No portfolio",
 					description: "This account doesn't have an artist portfolio.",

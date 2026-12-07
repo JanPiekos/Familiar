@@ -90,7 +90,7 @@ export function UserFeedContent({
 	}
 
 	if (tab === "portfolio" && content?.hasPortfolio === false) {
-		return <PortfolioUnavailable />;
+		return <PortfolioUnavailable isArtist />;
 	}
 
 	if (isError && !content) {

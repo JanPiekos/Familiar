@@ -1267,6 +1267,10 @@ const pl = {
 				liked: "Polubione",
 			},
 			portfolio: {
+				member: {
+					title: "Profil społecznościowy",
+					description: "To konto służy do odkrywania prac i obserwowania artystów.",
+				},
 				unavailable: {
 					title: "Brak portfolio",
 					description: "To konto nie ma portfolio artysty.",

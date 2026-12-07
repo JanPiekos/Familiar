@@ -15,6 +15,7 @@ import {
 	createRouter,
 	Outlet,
 	RouterProvider,
+	useParams,
 } from "@tanstack/react-router";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { createInstance } from "i18next";
@@ -60,14 +61,17 @@ vi.mock("@/api/commissions/categories", () => ({
 vi.mock("@/components/layout/filter-bar", () => ({
 	FilterBar: ({
 		endAction,
+		searchQuery,
 		onSearchChange,
 	}: {
 		endAction: React.ReactNode;
+		searchQuery: string;
 		onSearchChange?: (value: string) => void;
 	}) => (
 		<section aria-label="Portfolio filters">
 			<input
 				aria-label="Search portfolio"
+				value={searchQuery}
 				onChange={(event) => onSearchChange?.(event.target.value)}
 			/>
 			{endAction}
@@ -146,27 +150,25 @@ async function app(path = "/user/artist/portfolio", locale = "en") {
 	const profile = createRoute({
 		getParentRoute: () => root,
 		path: "/{-$locale}/user/$username/portfolio",
-		component: () => (
-			<PortfolioCreationProvider>
-				<Header />
-				<h1>Portfolio</h1>
-				<ProfilePortfolio
-					username={profile.useParams().username}
-					posts={[]}
-					folders={[]}
-					canManageCatalogs={
-						state.user?.username === profile.useParams().username &&
-						state.user?.roles?.includes(TRoles.Artist)
-					}
-					canCreatePosts={
-						state.user?.username === profile.useParams().username &&
-						state.user?.roles?.includes(TRoles.Artist)
-					}
-					onCreateCatalog={state.createFolder}
-					onCreatePost={state.createPost}
-				/>
-			</PortfolioCreationProvider>
-		),
+		component: function TestPortfolio() {
+			const { username } = useParams({ strict: false });
+			const canCreate = Boolean(username && state.user?.username === username && state.user.roles?.includes(TRoles.Artist));
+			return (
+				<PortfolioCreationProvider>
+					<Header />
+					<h1>Portfolio</h1>
+					<ProfilePortfolio
+						username={username}
+						posts={[]}
+						folders={[]}
+						canManageCatalogs={canCreate}
+						canCreatePosts={canCreate}
+						onCreateCatalog={state.createFolder}
+						onCreatePost={state.createPost}
+					/>
+				</PortfolioCreationProvider>
+			);
+		},
 	});
 	const creation = createRoute({
 		getParentRoute: () => root,
@@ -238,6 +240,17 @@ const openFolder = () => {
 };
 
 describe("mobile creation pages", () => {
+	it("shows a recoverable search result when an artist's portfolio has no matches", async () => {
+		await app();
+		const search = screen.getByRole("textbox", { name: "Search portfolio" });
+		fireEvent.change(search, { target: { value: "landscape" } });
+		expect(screen.getByText("No matching posts")).toBeDefined();
+		expect(screen.queryByText("No posts yet.")).toBeNull();
+		fireEvent.click(screen.getByRole("button", { name: "Clear search and filters" }));
+		expect((search as HTMLInputElement).value).toBe("");
+		expect(screen.getByText("No posts yet.")).toBeDefined();
+	});
+
 	it("keeps creation in its own container to the right of account navigation", async () => {
 		await app();
 		const dock = screen.getByRole("navigation", { name: "Account navigation" });

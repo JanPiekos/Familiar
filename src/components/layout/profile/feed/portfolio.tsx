@@ -1,3 +1,5 @@
+import { EmptyPage } from "@/components/layout/empty-page";
+import { IconMagnifyingGlass } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconMagnifyingGlass";
 import { Surface } from "@heroui/react";
 import {
 	PortfolioEmptyActions,
@@ -937,17 +939,32 @@ export function ProfilePortfolio({
 					</section>
 				)}
 
-				<ProfileFeed
-					pagination={pagination}
-					posts={filteredPosts}
-					emptyActions={emptyActions}
-					emptyDescription={emptyDescription}
-					onPostClick={handlePostClick}
-					variant="portfolio"
-					isOwner={canManageCatalogs}
-					onManagePost={managePost}
-					className="lg:mx-0 xl:mx-4"
-				/>
+				{hasSearchOrFilters && !hasMorePosts && filteredPosts.length === 0 ? (
+					showFolders && filteredFolders.length > 0 ? null : (
+						<EmptyPage
+							icon={IconMagnifyingGlass}
+							title={t("components.portfolio.folder.empty.search_title")}
+							description={t("components.portfolio.folder.empty.search_description")}
+							className="min-h-80 px-6 py-12"
+						>
+							<Button type="button" variant="secondary" size="xl" onClick={handleClearAll}>
+								{t("components.portfolio.folder.empty.clear")}
+							</Button>
+						</EmptyPage>
+					)
+				) : (
+					<ProfileFeed
+						pagination={pagination}
+						posts={filteredPosts}
+						emptyActions={emptyActions}
+						emptyDescription={emptyDescription}
+						onPostClick={handlePostClick}
+						variant="portfolio"
+						isOwner={canManageCatalogs}
+						onManagePost={managePost}
+						className="lg:mx-0 xl:mx-4"
+					/>
+				)}
 			</div>
 
 			{managementDialogs}
