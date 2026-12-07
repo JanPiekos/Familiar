@@ -572,18 +572,29 @@ code {
 			transform 180ms cubic-bezier(0.23, 1, 0.32, 1);
 	}
 
+	.portfolio-folder-options,
 	.portfolio-post-options {
 		opacity: 1;
 	}
 
 	@media (min-width: 64rem) and (hover: hover) and (pointer: fine) {
+		.portfolio-folder-options,
 		.portfolio-post-options {
 			opacity: 0;
 			pointer-events: none;
 		}
 
-		.portfolio-feed-item:hover .portfolio-post-options,
-		.portfolio-feed-item:focus-within .portfolio-post-options,
+		:where(body:not(:has(.portfolio-folder-options[data-state="open"], .portfolio-post-options[data-open="true"]))) {
+			.portfolio-folder-item:hover:not([data-card-input="keyboard"] *) .portfolio-folder-options,
+			.portfolio-feed-item:hover:not([data-card-input="keyboard"] *) .portfolio-post-options,
+			.portfolio-folder-item:has(:focus-visible):not([data-card-input="pointer"] *) .portfolio-folder-options,
+			.portfolio-feed-item:has(:focus-visible):not([data-card-input="pointer"] *) .portfolio-post-options {
+				opacity: 1;
+				pointer-events: auto;
+			}
+		}
+
+		.portfolio-folder-options[data-state="open"],
 		.portfolio-post-options[data-open="true"] {
 			opacity: 1;
 			pointer-events: auto;
@@ -601,8 +612,8 @@ code {
 			transform: translateY(4px);
 		}
 
-		.portfolio-feed-item:hover .portfolio-title-overlay,
-		.portfolio-feed-item:focus-within .portfolio-title-overlay {
+		.portfolio-feed-item:hover:not([data-card-input="keyboard"] *) .portfolio-title-overlay,
+		.portfolio-feed-item:has(:focus-visible):not([data-card-input="pointer"] *) .portfolio-title-overlay {
 			opacity: 1;
 			filter: blur(0);
 			transform: translateY(0);

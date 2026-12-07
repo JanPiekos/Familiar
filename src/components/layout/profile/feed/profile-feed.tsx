@@ -23,6 +23,7 @@ import { cn } from "@/lib/utils";
 
 import { PortfolioFeedItem } from "../../feed/item";
 import { PortfolioGridSkeleton } from "./portfolio-skeleton";
+import { useCardInput } from "./use-card-input";
 
 import {
 	PortfolioPagination,
@@ -105,6 +106,7 @@ export function ProfileFeed({
 	const isMobile = useIsMobile();
 	const isTablet = useIsTablet();
 	const containerRef = useRef<HTMLDivElement>(null);
+	useCardInput(containerRef);
 	const resizeFrameRef = useRef<number | null>(null);
 	const [width, setWidth] = useState(0);
 	const [animateGate, setAnimateGate] = useState(false);

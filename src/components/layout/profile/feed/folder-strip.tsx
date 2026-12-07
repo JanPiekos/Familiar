@@ -11,6 +11,7 @@ import { IconChevronLeft } from "@central-icons-react/round-outlined-radius-3-st
 import { IconChevronRight } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconChevronRight";
 import { Button } from "@/components/ui/button";
 import "./folder-strip.css";
+import { useCardInput } from "./use-card-input";
 
 type FolderDrag = {
 	id: number;
@@ -30,6 +31,7 @@ export function PortfolioFolderStrip({
 	const { t } = useTranslation();
 	const id = useId();
 	const viewportRef = useRef<HTMLDivElement>(null);
+	useCardInput(viewportRef);
 	const rowRef = useRef<HTMLDivElement>(null);
 	const contentRef = useRef<HTMLDivElement>(null);
 	const leftButtonRef = useRef<HTMLButtonElement>(null);
