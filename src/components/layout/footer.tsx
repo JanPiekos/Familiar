@@ -8,8 +8,9 @@ import { getLocaleParam } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
 const communityLinks = [
-	{ label: "Discord", href: "https://discord.gg/DW8rqjmpPZ" },
-	{ label: "Telegram", href: "https://t.me/familiar_art" },
+	{ label: "footer.links.discord", href: "https://discord.gg/DW8rqjmpPZ" },
+	{ label: "footer.links.telegram_group", href: "https://t.me/familiar_art_community" },
+	{ label: "footer.links.telegram_news", href: "https://t.me/familiar_art_news" },
 ];
 
 const focusRing =
@@ -114,7 +115,7 @@ export default function Footer() {
 										rel="noopener noreferrer"
 										className={navLink}
 									>
-										{label}
+										{t(label)}
 										<IconArrowUpRight aria-hidden="true" className="size-3.5" />
 									</a>
 								</li>

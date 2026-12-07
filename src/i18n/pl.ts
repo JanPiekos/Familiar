@@ -1580,6 +1580,9 @@ const pl = {
 			community: "Społeczność",
 		},
 		links: {
+			discord: "Discord",
+			telegram_group: "Społeczność na Telegramie",
+			telegram_news: "Aktualności na Telegramie",
 			home: "Strona główna",
 			blog: "Blog",
 			faq: "FAQ",
