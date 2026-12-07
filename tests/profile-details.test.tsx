@@ -104,6 +104,21 @@ async function show(user = artist, locale = "en") {
 	return { trigger, dialog: await screen.findByRole("dialog") };
 }
 describe("profile language flags", () => {
+	it("keeps an informational tooltip open after a touch tap and closes it on the next tap", async () => {
+		const i18n = await profileI18n("en");
+		render(<I18nextProvider i18n={i18n}><ProfileLanguageSummary /></I18nextProvider>);
+		const flag = screen.getByRole("img", { name: /PL, / });
+		const tap = () => {
+			fireEvent.pointerDown(flag, { pointerType: "touch" });
+			fireEvent.pointerUp(flag, { pointerType: "touch" });
+			fireEvent.click(flag);
+		};
+		tap();
+		expect((await screen.findByRole("tooltip")).textContent).toContain("Polish");
+		tap();
+		expect(screen.queryByRole("tooltip")).toBeNull();
+	});
+
 	it("labels saved pronouns on focus without making them a button", async () => {
 		const i18n = await profileI18n("pl");
 		render(<I18nextProvider i18n={i18n}><ProfilePronounsSummary user={artist} /></I18nextProvider>);
