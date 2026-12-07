@@ -84,10 +84,7 @@ export function PostManagementDialog({
 			: Boolean(destination) &&
 				(!memberships.current.has(destination) ||
 					memberships.current.size !== 1);
-	const finish = () => {
-		if (isConfirmation) setOpen(false);
-		else onClose();
-	};
+	const finish = () => setOpen(false);
 	const close = () => {
 		if (!lock.current) finish();
 	};
@@ -211,7 +208,10 @@ export function PostManagementDialog({
 		);
 	return (
 		<CreationDialogLayout
-			open
+			open={open}
+			onCloseAutoFocus={() => {
+				if (!open && mounted.current) onClose();
+			}}
 			onOpenChange={(open) => {
 				if (!open) close();
 			}}
