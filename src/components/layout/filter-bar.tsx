@@ -1,4 +1,4 @@
-import { ScrollShadow } from "@heroui/react";
+import { HorizontalScrollShadow } from "@/components/ui/drag-scroll";
 import { IconMagnifyingGlass } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconMagnifyingGlass";
 import type React from "react";
 import { useMemo } from "react";
@@ -609,26 +609,27 @@ export function FilterBar<TData>({
 			</div>
 
 			{filters.length > 0 && (
-				<ScrollShadow
-					orientation="horizontal"
-					hideScrollBar
-					className="flex w-full justify-between"
-				>
-					<div className="flex min-w-max items-start gap-2 pb-1">
-						<ActiveFilters
-							columns={columns}
-							filters={filters}
-							actions={wrappedActions}
-							strategy={strategy}
-							locale={locale}
-						/>
-					</div>
+				<div className="flex min-w-0 items-start gap-2">
+					<HorizontalScrollShadow
+						hideScrollBar
+						className="min-w-0 flex-1"
+					>
+						<div className="flex min-w-max items-start gap-2 pb-1">
+							<ActiveFilters
+								columns={columns}
+								filters={filters}
+								actions={wrappedActions}
+								strategy={strategy}
+								locale={locale}
+							/>
+						</div>
+					</HorizontalScrollShadow>
 					<FilterActions
 						hasFilters={filters.length > 0}
 						actions={wrappedActions}
 						locale={locale}
 					/>
-				</ScrollShadow>
+				</div>
 			)}
 		</div>
 	);

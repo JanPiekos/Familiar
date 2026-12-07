@@ -1,4 +1,4 @@
-import { ScrollShadow } from "@heroui/react";
+import { HorizontalScrollShadow } from "@/components/ui/drag-scroll";
 import { IconWallet1 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconWallet1";
 import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
@@ -15,8 +15,7 @@ export function PaymentMethodList({
 	methods: readonly PaymentMethod[];
 }) {
 	return (
-		<ScrollShadow
-			orientation="horizontal"
+		<HorizontalScrollShadow
 			hideScrollBar
 			size={32}
 			className="mt-3 min-w-0 max-w-full overscroll-x-contain data-[left-scroll=false]:data-[right-scroll=false]:mask-none! lg:overflow-visible lg:mask-none!"
@@ -37,7 +36,7 @@ export function PaymentMethodList({
 					);
 				})}
 			</ul>
-		</ScrollShadow>
+		</HorizontalScrollShadow>
 	);
 }
 

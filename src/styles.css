@@ -662,3 +662,20 @@ code {
 )) {
   --dropdown-menu-radius: 9999px !important;
 }
+
+@media (hover: hover) and (pointer: fine) {
+	[data-drag-scroll][data-can-drag] {
+		cursor: grab;
+		user-select: none;
+		scroll-snap-type: none;
+	}
+
+	[data-drag-scroll][data-can-drag] :is(button:enabled, a[href], [role="option"]) {
+		cursor: inherit;
+	}
+
+	[data-drag-scroll][data-dragging="true"] {
+		cursor: grabbing;
+		scroll-behavior: auto;
+	}
+}

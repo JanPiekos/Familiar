@@ -1,3 +1,4 @@
+import { HorizontalScrollShadow } from "@/components/ui/drag-scroll";
 import { ScrollShadow } from "@heroui/react";
 import type { IconComponent } from "@/components/icons/icons-props";
 import { IconArrowRotateClockwise } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconArrowRotateClockwise";
@@ -190,8 +191,7 @@ function MobileCommissionMedia({
 	const { t } = useTranslation();
 
 	return (
-		<ScrollShadow
-			orientation="horizontal"
+		<HorizontalScrollShadow
 			className="flex w-full gap-4 p-4 lg:hidden"
 		>
 			{commission?.multimedia?.length ? (
@@ -222,7 +222,7 @@ function MobileCommissionMedia({
 					{t("components.profile.commissions.modal.no_media")}
 				</div>
 			)}
-		</ScrollShadow>
+		</HorizontalScrollShadow>
 	);
 }
 

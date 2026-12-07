@@ -155,22 +155,20 @@ export function MessageComposer({
 						</FieldLabel>
 
 						{files.length > 0 && (
-							<div className="max-w-full overflow-x-auto pb-1">
-								<AttachmentGroup
-									className="w-max max-w-none gap-2"
-									role="group"
-									aria-label={t("ui.selected_media", "Selected media")}
-								>
-									{files.map((file, index) => (
-										<SelectedMediaAttachment
-											key={`${file.name}-${file.size}-${file.lastModified}`}
-											file={file}
-											isUploading={isSubmitting}
-											onRemove={() => removeFile(index)}
-										/>
-									))}
-								</AttachmentGroup>
-							</div>
+							<AttachmentGroup
+								className="max-w-full gap-2"
+								role="group"
+								aria-label={t("ui.selected_media", "Selected media")}
+							>
+								{files.map((file, index) => (
+									<SelectedMediaAttachment
+										key={`${file.name}-${file.size}-${file.lastModified}`}
+										file={file}
+										isUploading={isSubmitting}
+										onRemove={() => removeFile(index)}
+									/>
+								))}
+							</AttachmentGroup>
 						)}
 
 						<input
