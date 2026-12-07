@@ -22,7 +22,7 @@ export const PROFILE_BADGE_CATALOG = {
 		description: "Helping Familiar become a home for creativity.",
 		detail: "Available while your Familiar + subscription is active.",
 		icon: IconCrown,
-		scale: 0.35,
+		scale: 0.4,
 		centroid: [12, 12.72],
 		color: "text-amber-700 dark:text-amber-300",
 	},
@@ -39,7 +39,7 @@ export const PROFILE_BADGE_CATALOG = {
 		description: "Here for the very first chapter.",
 		detail: "Joined Familiar during the closed beta.",
 		icon: IconFlag1,
-		scale: 0.39,
+		scale: 0.45,
 		centroid: [11.75, 9.51],
 		color: "text-violet-700 dark:text-violet-300",
 	},
@@ -49,7 +49,7 @@ export const PROFILE_BADGE_CATALOG = {
 		description: "Making this place a little more colorful.",
 		detail: "One of the first artists to share work on Familiar.",
 		icon: IconBrush,
-		scale: 0.42,
+		scale: 0.48,
 		centroid: [12.54, 11.45],
 		opticalCenter: [12.5, 11.5],
 		color: "text-orange-700 dark:text-orange-300",
@@ -60,7 +60,7 @@ export const PROFILE_BADGE_CATALOG = {
 		description: "A little kindness goes a long way.",
 		detail: "Recognized for helping the Familiar community.",
 		icon: IconHeartDonation,
-		scale: 0.385,
+		scale: 0.44,
 		centroid: [12.02, 10.97],
 		color: "text-emerald-700 dark:text-emerald-300",
 	},
@@ -70,7 +70,7 @@ export const PROFILE_BADGE_CATALOG = {
 		description: "Finding the little things that make a big difference.",
 		detail: "Helped make Familiar better by reporting a bug.",
 		icon: IconBug,
-		scale: 0.405,
+		scale: 0.46,
 		centroid: [12, 12.5],
 		color: "text-rose-700 dark:text-rose-300",
 	},
@@ -182,7 +182,7 @@ export function BadgeNameMarks({
 				const label = t(`profile_badges.catalog.${id}.label`, badge.label);
 				const className = cn(
 					"inline-flex items-center justify-center rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring",
-					compact ? "size-5" : "size-6",
+					compact ? "size-6.5" : "size-7.5",
 				);
 				const emblem = <BadgeEmblem id={id} className="size-full" />;
 				return (
