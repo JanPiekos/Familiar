@@ -27,7 +27,7 @@ function measureFrame(
 ) {
 	const image = button.querySelector("img");
 	const intrinsicImage = loadedImage?.naturalWidth ? loadedImage : image;
-	const bounds = (image ?? button).getBoundingClientRect();
+	const bounds = (circle ? button : image ?? button).getBoundingClientRect();
 	let { x, y, width, height } = bounds;
 	const ratio = circle
 		? 1

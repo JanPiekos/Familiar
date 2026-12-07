@@ -1296,6 +1296,14 @@ const en = {
 				queue: "Queue",
 				message: "Message",
 			},
+			music: {
+				volume: "Preview volume",
+				volume_hint: "Hover or hold to show the volume slider. Use Tab to focus it and the arrow keys to adjust.",
+				volume_level: "Volume {{value}}%",
+				progress: "Preview progress",
+				play: "Play {{track}} animation",
+				pause: "Pause {{track}} animation",
+			},
 			info: {
 				local_time: "Local time",
 				pronouns: "Pronouns",

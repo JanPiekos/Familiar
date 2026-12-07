@@ -21,7 +21,8 @@ import {
 	DropdownMenuSeparator,
 	DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { ImageZoom } from "@/components/ui/image-zoom";
+import { MusicAvatarZoom } from "./profile-music-player";
+import { ImageZoom as StandardImageZoom } from "@/components/ui/image-zoom";
 import { Skeleton, SkeletonText } from "@/components/ui/skeleton";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { usePostConversationDirect } from "@/hooks/chat/use-chat";
@@ -395,6 +396,7 @@ export function UserProfileSidebar({
 	const navigate = useNavigate();
 	const { user: currentUser } = useAuth();
 	const isTablet = useIsTablet();
+	const ImageZoom = !isSuspended && user.userId === KI_PROFILE_ID ? MusicAvatarZoom : StandardImageZoom;
 	const createDirectConversation = usePostConversationDirect();
 	const actionButtonSize = isTablet ? "2xl" : "xl";
 	const aboutTrigger = (

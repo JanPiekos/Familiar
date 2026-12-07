@@ -1,0 +1,86 @@
+.profile-record-meter {
+	border-radius: 50%;
+	background: radial-gradient(circle closest-side, transparent 79%, rgb(0 0 0 / 40%) 100%);
+	fill: white;
+}
+
+.profile-record-meter rect {
+	transform-box: fill-box;
+	transform-origin: center top;
+	animation: profile-record-level ease-in-out infinite alternate;
+}
+
+@keyframes profile-record-level {
+	0% { transform: scaleY(.25); }
+	40% { transform: scaleY(.65); }
+	65% { transform: scaleY(.45); }
+	100% { transform: scaleY(1); }
+}
+
+.profile-record-notes > svg {
+	position: absolute;
+	right: 0;
+	opacity: 0;
+	--drift-x: -12px;
+	--drift-y: -19px;
+	--tilt: -14deg;
+	animation: profile-note-drift 4.8s ease-out infinite;
+}
+
+.profile-record-notes > svg:nth-child(2) {
+	--drift-x: -18px;
+	--drift-y: -7px;
+	--tilt: 8deg;
+	animation-delay: 2.4s;
+}
+
+.profile-volume-track,
+.profile-volume-thumb {
+	opacity: 0;
+	transition: opacity 140ms ease-out;
+}
+
+.profile-record-controls[data-open="true"] .profile-volume-track,
+.profile-record-controls[data-open="true"] .profile-volume-thumb {
+	opacity: 1;
+}
+
+.profile-record-controls[data-open="true"] .profile-volume-thumb {
+	transition-delay: 50ms;
+}
+
+.profile-volume-hit { pointer-events: none; }
+.profile-record-controls[data-open="true"] .profile-volume-hit {
+	pointer-events: stroke;
+	cursor: pointer;
+}
+
+.profile-volume-arc:focus-visible circle {
+	stroke: var(--ring);
+	stroke-width: 2.5;
+}
+
+@keyframes profile-note-drift {
+	0% { opacity: 0; transform: translate(0, 0) rotate(0deg) scale(.95); }
+	12%, 28% { opacity: .8; }
+	48%, 100% { opacity: 0; transform: translate(var(--drift-x), var(--drift-y)) rotate(var(--tilt)) scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.profile-volume-track, .profile-volume-thumb { transition: none; }
+	.profile-record-notes { display: none; }
+	.profile-record [data-slot="avatar"] { rotate: none !important; }
+	.profile-record-meter rect { animation: none; }
+}
+
+:root[data-a11y-reduce-motion="true"] .profile-record-notes {
+	display: none;
+}
+
+:root[data-a11y-reduce-motion="true"] .profile-record [data-slot="avatar"] {
+	rotate: none !important;
+}
+
+:root[data-a11y-reduce-motion="true"] .profile-record-meter rect {
+	animation: none;
+}
