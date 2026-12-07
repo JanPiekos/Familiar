@@ -1268,6 +1268,7 @@ export function CommissionForm({
 												{t("ui.description", "Description")}
 											</Label>
 											<Textarea
+												resizable
 												id="commission-description"
 												value={state.description}
 												onChange={(event) =>

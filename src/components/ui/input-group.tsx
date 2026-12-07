@@ -67,7 +67,7 @@ function InputGroup({ className, variant, ...props }: InputGroupProps) {
 			data-variant={variant || "default"}
 			className={cn(
 				inputGroupVariants({ variant }),
-				"h-10 min-w-0 has-[>textarea]:h-auto peer",
+				"h-10 min-w-0 has-[textarea]:h-auto peer",
 
 				// Focus state.
 				"has-[[data-slot=input-group-control]:focus-visible]:ring-3 has-[[data-slot=input-group-control]:focus-visible]:ring-primary/40",

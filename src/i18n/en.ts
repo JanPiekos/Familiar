@@ -2193,6 +2193,7 @@ const en = {
 		},
 	},
 	ui: {
+		resize_textarea: "Resize text area",
 		open_chat: "Open chat",
 		remove_attachment: "Remove attachment",
 		views_label: "Views",

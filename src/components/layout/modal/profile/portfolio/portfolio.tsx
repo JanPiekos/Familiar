@@ -177,7 +177,8 @@ export function CreateCatalogModal({
 
 							<InputGroup className="rounded-xl">
 								<InputGroupTextArea
-									className="min-h-28 resize-y"
+									resizable
+									className="min-h-28"
 									id={descriptionInputId}
 									value={description}
 									rows={4}
@@ -407,7 +408,8 @@ export function RenameCatalogModal({
 
 							<InputGroup className="rounded-xl">
 								<InputGroupTextArea
-									className="min-h-28 resize-y"
+									resizable
+									className="min-h-28"
 									id={descriptionInputId}
 									value={description}
 									rows={4}

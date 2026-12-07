@@ -2208,6 +2208,7 @@ const pl = {
 		},
 	},
 	ui: {
+		resize_textarea: "Zmień wysokość pola tekstowego",
 		open_chat: "Otwórz czat",
 		remove_attachment: "Usuń załącznik",
 		views_label: "Wyświetlenia",
