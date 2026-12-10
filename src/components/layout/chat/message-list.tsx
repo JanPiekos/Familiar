@@ -39,8 +39,8 @@ export function MessageList({ messages, unreadCount = 0 }: MessageListProps) {
 		<MessageScrollerProvider autoScroll>
 			<MessageScroller className="min-h-0 flex-1">
 				<MessageScrollerViewport>
-					<MessageScrollerContent className="flex w-full flex-col gap-0.5 px-4 py-3 sm:px-5">
-						{timelineItems.map((item) => {
+					<MessageScrollerContent className="flex w-full flex-col gap-0.5 p-(--chat-inset) pb-1">
+						{timelineItems.map((item, itemIndex) => {
 							if (item.type === "date") {
 								return (
 									<MessageScrollerItem key={item.id} messageId={item.id}>
@@ -73,7 +73,9 @@ export function MessageList({ messages, unreadCount = 0 }: MessageListProps) {
 									key={item.id}
 									messageId={item.id}
 									scrollAnchor={lastMessage.isMine}
-									className="mb-4"
+									className={
+										itemIndex < timelineItems.length - 1 ? "mb-4" : undefined
+									}
 								>
 									<MessageGroup>
 										{item.messages.map((message, index) => (

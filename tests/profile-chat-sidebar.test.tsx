@@ -17,9 +17,6 @@ vi.mock("@/components/layout/content-warning-overlay", () => ({
 		<>{children}</>
 	),
 }));
-vi.mock("boneyard-js/react", () => ({
-	Skeleton: ({ children }: { children: ReactNode }) => <>{children}</>,
-}));
 import { ChatSidebar } from "@/components/layout/chat/chat-sidebar";
 
 afterEach(cleanup);
@@ -54,18 +51,34 @@ describe("translated chat sidebar", () => {
 		);
 		expect(
 			screen.getByRole("tab", { name: "Direct messages (0)" }),
-		).toHaveProperty("textContent", "DMs0");
+		).toHaveProperty("textContent", "DMs");
 		expect(screen.getByText("No conversations yet")).toBeDefined();
 		await act(async () => i18n.changeLanguage("pl"));
 		expect(
 			screen.getByRole("tab", { name: "Wiadomości prywatne (0)" }),
-		).toHaveProperty("textContent", "Prywatne0");
+		).toHaveProperty("textContent", "Prywatne");
 		expect(screen.getByText("Brak rozmów")).toBeDefined();
 		fireEvent.mouseDown(screen.getByRole("tab", { name: "Zapytania (0)" }), {
 			button: 0,
 			ctrlKey: false,
 		});
 		expect(await screen.findByText("Brak zapytań")).toBeDefined();
+	});
+
+	it("shows conversation placeholders during the first fetch and the empty state once it resolves", async () => {
+		const i18n = await language();
+		const sidebar = (isPending: boolean) => (
+			<I18nextProvider i18n={i18n}>
+				<ChatSidebar {...props} isPending={isPending} />
+			</I18nextProvider>
+		);
+		const { rerender } = render(sidebar(true));
+		expect(screen.getByRole("status").querySelector('[data-slot="skeleton"]')).toBeTruthy();
+		expect(screen.getByRole("tab", { name: "Direct messages" })).toBeDefined();
+		expect(screen.queryByText("No conversations yet")).toBeNull();
+		rerender(sidebar(false));
+		expect(screen.queryByRole("status")).toBeNull();
+		expect(screen.getByText("No conversations yet")).toBeDefined();
 	});
 
 	it("distinguishes an empty search from having no conversations", async () => {

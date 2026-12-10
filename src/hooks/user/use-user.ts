@@ -32,6 +32,8 @@ export function toUserProfile(user: TUserResponse): TUserProfile {
 		avatarPath: user.avatarPath ?? null,
 		coverPath: user.coverPath ?? null,
 		accentColor: user.accentColor ?? null,
+		followersCount: user.followersCount,
+		followingCount: user.followingCount,
 		isVerified: Boolean(user.isVerified),
 		isPremium: Boolean(user.isPremium),
 		roles: Array.isArray(user.roles) ? user.roles : [],

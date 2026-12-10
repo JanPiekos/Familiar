@@ -2246,6 +2246,7 @@ const pl = {
 		commission_request: "Zapytanie o zlecenie #",
 		commission_request_7fac7a: "Zapytanie o zlecenie",
 		request_lookup_failed: "Nie udało się wczytać zapytania",
+		open_full_chat: "Otwórz pełny czat",
 		chat_inbox: "Skrzynka odbiorcza",
 		chat_older: "Wczytaj starsze rozmowy",
 		chat_unavailable: "Rozmowa niedostępna",

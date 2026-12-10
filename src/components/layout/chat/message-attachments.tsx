@@ -66,12 +66,12 @@ export function MessageAttachmentBubble({
 					/>
 				) : (
 					<Bubble align={align} variant={isMine ? "default" : "secondary"}>
-						<BubbleContent className="flex min-w-64 items-center gap-3 p-3">
-							<div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-background/60 text-muted-foreground ring-1 ring-border">
+						<BubbleContent className="icon-row-10 flex min-w-64 gap-3 p-3 text-sm">
+							<div className="row-icon flex size-10 shrink-0 items-center justify-center rounded-xl bg-background/60 text-muted-foreground ring-1 ring-border">
 								<IconFileText className="size-5" />
 							</div>
 
-							<div className="min-w-0 flex-1">
+							<div className="row-copy min-w-0 flex-1">
 								<a
 									href={original || thumbnail}
 									target="_blank"

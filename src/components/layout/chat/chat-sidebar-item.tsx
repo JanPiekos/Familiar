@@ -36,7 +36,7 @@ export function ChatSidebarItem({
 			})}
 			title={user.displayName || user.username}
 			className={cn(
-				"group/user-btn relative flex w-full cursor-pointer items-center gap-3 rounded-2xl px-3 py-3 text-left transition-colors outline-none focus-visible:ring-ring/50 focus-visible:ring-[3px]",
+				"group/user-btn relative flex w-full cursor-pointer items-center gap-3 rounded-full p-1.5 pe-4 text-left transition-colors outline-none focus-visible:ring-ring/50 focus-visible:ring-[3px]",
 				isActive
 					? "bg-primary text-primary-foreground"
 					: "text-foreground hover:bg-surface-2/70",

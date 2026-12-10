@@ -26,7 +26,6 @@ import {
 } from "@/components/ui/field";
 import {
 	InputGroup,
-	InputGroupAddon,
 	InputGroupButton,
 	InputGroupTextArea,
 } from "@/components/ui/input-group";
@@ -156,13 +155,13 @@ export function MessageComposer({
 	}
 
 	return (
-		<footer className="shrink-0 bg-surface px-4 pb-3 pt-2 sm:px-5 sm:pb-5">
+		<footer className="shrink-0 px-(--chat-inset) pt-2 pb-(--chat-inset)">
 			<form onSubmit={submitMessage} className="w-full">
 				<FieldGroup className="gap-0">
 					<Field
 						data-invalid={Boolean(bodyError)}
 						data-disabled={isSubmitting || undefined}
-						className="gap-2"
+						className="min-w-0 gap-2"
 					>
 						<FieldLabel htmlFor="chat-message-body" className="sr-only">
 							{t("ui.message", "Message")}
@@ -194,23 +193,17 @@ export function MessageComposer({
 							onChange={(event) => addFiles(event.target.files)}
 						/>
 
-						<InputGroup className="min-h-12 w-full items-end gap-1 rounded-3xl bg-surface-2 p-1.5">
-							<InputGroupAddon
-								align="inline-start"
-								className="self-end py-0 pr-0 pl-2"
+						<InputGroup className="min-h-12 w-full items-end gap-1 rounded-[1.5rem] bg-surface-2 p-[5px]">
+							<InputGroupButton
+								type="button"
+								variant="ghost"
+								size="icon-sm"
+								disabled={isSubmitting}
+								onClick={() => fileInputRef.current?.click()}
+								aria-label={t("ui.attach_media", "Attach media")}
 							>
-								<InputGroupButton
-									type="button"
-									variant="ghost"
-									size="icon-sm"
-									className="size-9 rounded-full"
-									disabled={isSubmitting}
-									onClick={() => fileInputRef.current?.click()}
-									aria-label={t("ui.attach_media", "Attach media")}
-								>
-									<IconPaperclip1 data-icon="inline-start" />
-								</InputGroupButton>
-							</InputGroupAddon>
+								<IconPaperclip1 aria-hidden="true" />
+							</InputGroupButton>
 
 							<InputGroupTextArea
 								id="chat-message-body"
@@ -221,7 +214,7 @@ export function MessageComposer({
 								rows={1}
 								aria-invalid={Boolean(bodyError)}
 								disabled={isSubmitting}
-								className="h-9 max-h-36 min-h-9 min-w-0 flex-1 resize-none overflow-y-hidden px-2 py-2 text-sm leading-5"
+								className="h-9 max-h-36 min-h-9 min-w-0 flex-1 resize-none overflow-y-hidden px-1 py-2 text-sm leading-5 placeholder-shown:truncate"
 								name={bodyField.name}
 								ref={(element) => {
 									textareaRef.current = element;
@@ -244,20 +237,15 @@ export function MessageComposer({
 								}}
 							/>
 
-							<InputGroupAddon
-								align="inline-end"
-								className="self-end py-0 pr-2 pl-0"
+							<InputGroupButton
+								type="submit"
+								variant="default"
+								size="icon-sm"
+								disabled={!canSubmit}
+								aria-label={t("ui.send_message", "Send message")}
 							>
-								<InputGroupButton
-									type="submit"
-									size="icon-sm"
-									disabled={!canSubmit}
-									className="size-9 rounded-full bg-primary text-primary-foreground hover:bg-primary/90"
-									aria-label={t("ui.send_message", "Send message")}
-								>
-									<IconSend data-icon="inline-start" />
-								</InputGroupButton>
-							</InputGroupAddon>
+								<IconSend aria-hidden="true" />
+							</InputGroupButton>
 						</InputGroup>
 
 						{bodyError && (

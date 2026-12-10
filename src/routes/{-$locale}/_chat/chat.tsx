@@ -85,7 +85,8 @@ function ChatRoute() {
 
 	const resolving =
 		!conversation &&
-		(inbox.isLoading ||
+		(authPending ||
+			inbox.isLoading ||
 			older.isFetching ||
 			Boolean(recipientId && recipient.isLoading));
 	const lookupError =

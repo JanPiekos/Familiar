@@ -2230,6 +2230,7 @@ const en = {
 		commission_request: "Commission request #",
 		commission_request_7fac7a: "Commission request",
 		request_lookup_failed: "request lookup failed",
+		open_full_chat: "Open full chat",
 		chat_inbox: "Inbox",
 		chat_older: "Load older conversations",
 		chat_unavailable: "Conversation unavailable",
