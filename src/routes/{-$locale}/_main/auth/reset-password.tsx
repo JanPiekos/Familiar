@@ -105,7 +105,7 @@ export function ResetPasswordPage() {
 				</p>
 			</header>
 			{state === "checking" && (
-				<div role="status" className="flex items-center gap-3 text-sm">
+				<div role="status" className="icon-row-4 flex gap-3 text-sm">
 					<Spinner />
 					{t("auth.reset.checking")}
 				</div>

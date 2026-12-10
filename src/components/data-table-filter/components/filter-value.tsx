@@ -456,7 +456,7 @@ export function FilterOptionCheck({ checked }: { checked: boolean }) {
 		<span
 			aria-hidden="true"
 			className={cn(
-				"mr-1 grid size-5 shrink-0 place-items-center rounded-md border-2",
+				"row-icon mr-1 grid size-5 shrink-0 [--row-icon-size:1.25rem] place-items-center rounded-md border-2",
 				checked
 					? "border-primary bg-primary text-primary-foreground"
 					: "border-foreground/50 bg-background",
@@ -499,7 +499,7 @@ const OptionItem = memo(function OptionItem({
 			aria-checked={isFolder ? undefined : selected}
 			className="group flex items-center justify-between gap-1.5 cursor-pointer"
 		>
-			<div className="flex items-center gap-1.5">
+			<div className="icon-row-4 flex items-start gap-1.5">
 				{!isFolder && <FilterOptionCheck checked={selected} />}
 				{Icon &&
 					(isValidElement(Icon) ? (
@@ -520,7 +520,7 @@ const OptionItem = memo(function OptionItem({
 					</sup>
 				</span>
 			</div>
-			<div className="flex items-center gap-1">
+			<div className="row-icon flex items-center gap-1">
 				{isFolder && !!selectedChildrenCount && selectedChildrenCount > 0 && (
 					<span className="text-[10px] font-medium text-primary bg-primary/10 px-1.5 rounded-full">
 						{selectedChildrenCount}

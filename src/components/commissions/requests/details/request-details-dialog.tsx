@@ -845,7 +845,7 @@ function MobileRequestHeader({
 					<button
 						type="button"
 						onClick={onBack}
-						className="text-sm text-muted-foreground hover:text-foreground"
+						className="icon-row-4 inline-flex gap-1 text-sm text-muted-foreground hover:text-foreground"
 					>
 						{t("ui.back_88c197", "← Back")}
 					</button>
@@ -927,7 +927,7 @@ function AllowedUsesList() {
 
 function AllowedUseItem({ item }: { item: (typeof ALLOWED_USES)[number] }) {
 	return (
-		<div className="flex items-center gap-3">
+		<div className="icon-row-4 flex gap-3 text-sm">
 			{item.allowed ? (
 				<IconCheckmark1 className="size-4 text-emerald-600 dark:text-emerald-400" />
 			) : (
@@ -960,7 +960,7 @@ function DeliveryFiles({ request }: { request: RequestItem }) {
 			</div>
 			<button
 				type="button"
-				className="mt-3 w-full rounded-2xl border border-border/70 bg-background py-3 text-sm font-medium text-muted-foreground shadow-sm transition-colors hover:bg-muted hover:text-primary"
+				className="mt-3 icon-row-4 flex w-full justify-center gap-1 rounded-2xl border border-border/70 bg-background py-3 text-sm font-medium text-muted-foreground shadow-sm transition-colors hover:bg-muted hover:text-primary"
 			>
 				{t("ui.download_all_files", "Download all files")}
 			</button>
@@ -1093,7 +1093,7 @@ function VerifiedMediaCard({
 
 			<button
 				type="button"
-				className="w-full rounded-2xl border border-border/70 bg-background py-3 text-sm font-medium text-muted-foreground shadow-sm transition-colors hover:bg-muted hover:text-primary"
+				className="icon-row-4 flex w-full justify-center gap-1 rounded-2xl border border-border/70 bg-background py-3 text-sm font-medium text-muted-foreground shadow-sm transition-colors hover:bg-muted hover:text-primary"
 			>
 				{viewType === "artist"
 					? t("ui.manage_media", "Manage media")
@@ -1106,7 +1106,7 @@ function VerifiedMediaCard({
 function VerifiedMediaWarning({ viewType }: { viewType: ViewType }) {
 	const { t } = useTranslation();
 	return (
-		<div className="mb-4 flex items-center gap-2 rounded-2xl border border-amber-500/20 bg-amber-500/10 px-4 py-3">
+		<div className="icon-row-4 mb-4 flex gap-2 rounded-2xl border border-amber-500/20 bg-amber-500/10 px-4 py-3 text-xs">
 			<IconExclamationTriangle className="size-4 text-amber-600 dark:text-amber-400" />
 			<span className="text-xs text-amber-700 dark:text-amber-400">
 				{viewType === "artist"

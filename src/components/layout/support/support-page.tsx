@@ -168,7 +168,7 @@ export function SupportPage() {
         <div className="flex w-full flex-col gap-12 px-4 py-6 sm:gap-16 lg:px-6 lg:gap-20 lg:py-10">
             <section className="rounded-3xl bg-surface-2 p-6 sm:p-8 lg:p-10">
                 <div className="flex max-w-3xl flex-col items-start gap-5">
-                    <Typography.Paragraph size="sm" className="inline-flex items-center gap-2 font-medium text-muted-foreground!">
+                    <Typography.Paragraph size="sm" className="icon-row-5 inline-flex gap-2 font-medium text-muted-foreground!">
                         <IconHeart className="size-5" aria-hidden="true" />
                         {t("support.eyebrow", "Support Familiar")}
                     </Typography.Paragraph>
@@ -289,7 +289,7 @@ export function SupportPage() {
                 <div className="flex flex-col gap-10 lg:flex-row lg:gap-16">
                     <div className="flex min-w-0 flex-1 flex-col gap-7">
                         <div className="flex flex-col gap-3">
-                            <Typography.Paragraph size="sm" className="flex items-center gap-2 font-medium text-muted-foreground!">
+                            <Typography.Paragraph size="sm" className="icon-row-5 flex gap-2 font-medium text-muted-foreground!">
                                 <IconHeart
                                     className="size-5"
                                     aria-hidden="true"
@@ -326,7 +326,7 @@ export function SupportPage() {
                     </div>
 
                     <aside className="flex min-w-0 flex-1 flex-col gap-5">
-                        <Typography.Paragraph size={'sm'} className="flex items-center gap-2 font-medium">
+                        <Typography.Paragraph size={'sm'} className="icon-row-5 flex gap-2 font-medium">
                             <IconCheckCircle2
                                 className="size-5"
                                 aria-hidden="true"

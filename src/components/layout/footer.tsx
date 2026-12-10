@@ -114,8 +114,10 @@ export default function Footer() {
 										rel="noopener noreferrer"
 										className={navLink}
 									>
-										{label}
-										<IconArrowUpRight aria-hidden="true" className="size-3.5" />
+										<span className="icon-row-3.5 inline-flex gap-1.5">
+											{label}
+											<IconArrowUpRight aria-hidden="true" className="size-3.5" />
+										</span>
 									</a>
 								</li>
 							))}

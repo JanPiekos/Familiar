@@ -39,24 +39,21 @@ export function CommissionRequestFooter({
 					)}
 				</span>
 				<div className="flex flex-wrap gap-x-4 gap-y-2">
-					<div className="flex items-center gap-1.5">
+					<div className="icon-row-3.5 flex gap-1.5">
 						<IconCheckmark1
-							size={14}
-							className="rounded-full bg-primary p-0.5 text-primary-foreground"
+							className="size-3.5 rounded-full bg-primary p-0.5 text-primary-foreground"
 						/>
 						<span>{t("ui.track_requests", "Track requests")}</span>
 					</div>
-					<div className="flex items-center gap-1.5">
+					<div className="icon-row-3.5 flex gap-1.5">
 						<IconCheckmark1
-							size={14}
-							className="rounded-full bg-primary p-0.5 text-primary-foreground"
+							className="size-3.5 rounded-full bg-primary p-0.5 text-primary-foreground"
 						/>
 						<span>{t("ui.follow_artists", "Follow artists")}</span>
 					</div>
-					<div className="flex items-center gap-1.5">
+					<div className="icon-row-3.5 flex gap-1.5">
 						<IconCheckmark1
-							size={14}
-							className="rounded-full bg-primary p-0.5 text-primary-foreground"
+							className="size-3.5 rounded-full bg-primary p-0.5 text-primary-foreground"
 						/>
 						<span>{t("ui.priority_support", "Priority support")}</span>
 					</div>

@@ -210,9 +210,9 @@ export function AdminInvitationKeys({ userId }: { userId: string }) {
 				{counters.map(({ label, value, icon: Icon }) => (
 					<Surface
 						key={label}
-						className="flex items-center justify-between gap-4 rounded-2xl border p-3 sm:rounded-3xl sm:p-5"
+						className="flex items-center justify-between gap-4 rounded-2xl border p-3 sm:icon-row-11 sm:rounded-3xl sm:p-5 sm:text-sm"
 					>
-						<div>
+						<div className="row-copy">
 							<p className="text-xs text-muted-foreground sm:text-sm">
 								{t(label)}
 							</p>
@@ -226,7 +226,7 @@ export function AdminInvitationKeys({ userId }: { userId: string }) {
 								</p>
 							)}
 						</div>
-						<div className="hidden size-11 items-center justify-center rounded-2xl bg-muted text-muted-foreground sm:flex">
+						<div className="row-icon hidden size-11 items-center justify-center rounded-2xl bg-muted text-muted-foreground sm:flex">
 							<Icon aria-hidden="true" className="size-5" />
 						</div>
 					</Surface>

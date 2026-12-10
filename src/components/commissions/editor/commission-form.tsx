@@ -382,12 +382,12 @@ function CommissionFormSidebar({
 								completed={isComplete}
 								className="relative items-start not-last:flex-1"
 							>
-								<StepperTrigger className="items-start gap-3 pb-8 last:pb-0">
-									<StepperIndicator className="data-[state=completed]:bg-emerald-500 data-[state=completed]:text-white">
+								<StepperTrigger className="icon-row-6 items-start gap-3 pb-8 text-sm leading-5 last:pb-0">
+									<StepperIndicator className="row-icon data-[state=completed]:bg-emerald-500 data-[state=completed]:text-white">
 										{index + 1}
 									</StepperIndicator>
-									<div className="mt-0.5 text-left">
-										<StepperTitle>{item.label}</StepperTitle>
+									<div className="row-copy text-left">
+										<StepperTitle className="leading-5">{item.label}</StepperTitle>
 										<StepperDescription>{item.description}</StepperDescription>
 									</div>
 								</StepperTrigger>
@@ -1077,7 +1077,7 @@ export function CommissionForm({
 																						)}
 																					</span>
 																				</div>
-																				<div className="ml-2 flex items-center gap-1">
+																				<div className="row-icon ml-2 flex items-center gap-1">
 																					<IconCheckmark1
 																						className={cn(
 																							"size-4",
@@ -1134,7 +1134,7 @@ export function CommissionForm({
 																							{option.pathLabel}
 																						</span>
 																					</div>
-																					<div className="ml-2 flex items-center gap-1">
+																					<div className="row-icon ml-2 flex items-center gap-1">
 																						<IconCheckmark1
 																							className={cn(
 																								"size-4",
@@ -1346,11 +1346,11 @@ export function CommissionForm({
 
 								{state.activeTab === "media" ? (
 									<div className="flex flex-col gap-6">
-										<div className="flex items-start gap-3 rounded-xl border border-sky-500/20 bg-sky-500/5 p-4">
-											<div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-sky-500/15">
+										<div className="icon-row-9 flex gap-3 rounded-xl border border-sky-500/20 bg-sky-500/5 p-4 text-sm">
+											<div className="row-icon flex size-9 shrink-0 items-center justify-center rounded-lg bg-sky-500/15">
 												<IconImages1 className="size-4 text-sky-600 dark:text-sky-400" />
 											</div>
-											<div>
+											<div className="row-copy">
 												<h4 className="text-sm font-medium text-sky-700 dark:text-sky-100">
 													{t("ui.show_your_best_work", "Show your best work")}
 												</h4>
@@ -1567,8 +1567,8 @@ export function CommissionForm({
 											</div>
 										</div>
 
-										<div className="flex items-start gap-3 rounded-xl bg-warning/10 p-4">
-											<IconExclamationTriangle className="mt-0.5 size-4 shrink-0 text-warning" />
+										<div className="icon-row-4 flex gap-3 rounded-xl bg-warning/10 p-4 text-sm">
+											<IconExclamationTriangle className="size-4 shrink-0 text-warning" />
 											<div>
 												<p className="font-medium text-sm text-warning">
 													{t(

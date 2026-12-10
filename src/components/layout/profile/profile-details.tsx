@@ -90,7 +90,7 @@ export const ProfileDetailsContent = memo(function ProfileDetailsContent({
 						</div>
 					</div>
 					{joinDate && (
-						<p className="mt-4 flex items-center gap-2 text-xs text-muted-foreground">
+						<p className="icon-row-4 mt-4 flex gap-2 text-xs text-muted-foreground">
 							<IconCalendarDays aria-hidden="true" className="size-4 shrink-0" />
 							<span>
 								{t("components.profile.details.joined")} {joinDate}

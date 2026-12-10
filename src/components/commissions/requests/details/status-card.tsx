@@ -53,17 +53,17 @@ export function StatusCard({
 
 	return (
 		<div className={cn("rounded-[24px] border p-2", toneStyles.wrap)}>
-			<div className="flex items-start gap-3">
+			<div className="icon-row-9 flex gap-3 text-sm">
 				<div
 					className={cn(
-						"flex size-9 shrink-0 items-center justify-center rounded-xl",
+						"row-icon flex size-9 shrink-0 items-center justify-center rounded-xl",
 						toneStyles.iconWrap,
 					)}
 				>
 					<Icon className="size-4" />
 				</div>
 
-				<div className="min-w-0 flex-1">
+				<div className="row-copy min-w-0 flex-1">
 					<div className="flex items-start justify-between gap-3">
 						<div className="min-w-0">
 							<h6 className="text-sm font-semibold text-primary">{title}</h6>
@@ -104,12 +104,12 @@ export function DangerActionCard({
 }) {
 	return (
 		<div className="rounded-[24px] border border-destructive/60 dark:border-destructive/40 bg-card p-2">
-			<div className="flex items-start gap-3">
-				<div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-destructive/10 text-destructive">
+			<div className="icon-row-9 flex gap-3 text-sm">
+				<div className="row-icon flex size-9 shrink-0 items-center justify-center rounded-xl bg-destructive/10 text-destructive">
 					<IconExclamationTriangle className="size-4" />
 				</div>
 
-				<div className="min-w-0 flex-1">
+				<div className="row-copy min-w-0 flex-1">
 					<h6 className="text-sm font-semibold text-primary">{title}</h6>
 					<p className="mt-1 text-xs leading-relaxed text-muted-foreground">
 						{description}

@@ -118,7 +118,7 @@ export function PostWarningsDialog({
 						<label
 							key={tag.id}
 							htmlFor={id + tag.id}
-							className="flex cursor-pointer items-center gap-3 rounded-xl p-3 hover:bg-muted"
+							className="icon-row-4 flex cursor-pointer gap-3 rounded-xl p-3 text-sm hover:bg-muted"
 						>
 							<Checkbox
 								id={id + tag.id}

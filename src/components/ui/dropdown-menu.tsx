@@ -176,7 +176,7 @@ function DropdownMenuCheckboxItem({
 			checked={checked}
 			{...props}
 		>
-			<span className="pointer-events-none absolute left-3 flex size-4 items-center justify-center">
+			<span className="row-icon pointer-events-none absolute left-3 flex size-4 items-center justify-center">
 				<DropdownMenuPrimitive.ItemIndicator>
 					<IconCheckmark1 className="size-4" />
 				</DropdownMenuPrimitive.ItemIndicator>
@@ -218,7 +218,7 @@ function DropdownMenuRadioItem({
 		>
 			<span
 				className={cn(
-					"pointer-events-none absolute flex size-4 items-center justify-center",
+					"row-icon pointer-events-none absolute flex size-4 items-center justify-center",
 					indicator === "check" ? "right-3" : "left-3",
 				)}
 			>

@@ -184,16 +184,13 @@ export function ErrorPage({
 				</div>
 				<div
 					className={cn(
-						"mt-7 flex w-full gap-3 border bg-secondary/30 p-4 text-left",
-						hintFits ? "items-center rounded-full" : "items-start rounded-2xl",
+						"icon-row-4 mt-7 flex w-full gap-3 border bg-secondary/30 p-4 text-left text-sm leading-relaxed",
+						hintFits ? "rounded-full" : "rounded-2xl",
 					)}
 				>
 					<IconCircleInfo
 						aria-hidden="true"
-						className={cn(
-							"size-4 shrink-0 text-muted-foreground",
-							!hintFits && "mt-0.5",
-						)}
+						className="size-4 shrink-0 text-muted-foreground"
 					/>
 					<p
 						ref={hintRef}

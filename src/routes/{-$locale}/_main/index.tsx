@@ -73,8 +73,8 @@ export function HomePage() {
 								</Button>
 							)}
 						</div>
-						<p className="mt-4 flex items-start gap-2 text-sm leading-relaxed text-foreground/60">
-							<IconKey1 aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
+						<p className="icon-row-4 mt-4 flex gap-2 text-sm leading-relaxed text-foreground/60">
+							<IconKey1 aria-hidden="true" className="size-4 shrink-0" />
 							{t(
 								profilePath
 									? "pages.home.welcome_back"
@@ -108,17 +108,17 @@ export function HomePage() {
 			<Surface
 				variant="secondary"
 				className={cn(
-					"flex gap-4 border border-border p-5 sm:p-6",
-					noticeFits ? "items-center rounded-full" : "items-start rounded-3xl",
+					"icon-row-10 flex gap-4 border border-border p-5 leading-6 sm:p-6",
+					noticeFits ? "rounded-full" : "rounded-3xl",
 				)}
 			>
 				<Surface
-					className="flex size-10 shrink-0 items-center justify-center rounded-full"
+					className="row-icon flex size-10 shrink-0 items-center justify-center rounded-full"
 					aria-hidden="true"
 				>
 					<IconTestTube className="size-5" />
 				</Surface>
-				<div ref={noticeCopyRef} className="min-w-0 wrap-break-word">
+				<div ref={noticeCopyRef} className="row-copy min-w-0 wrap-break-word">
 					<h2 className="font-semibold leading-6 text-foreground">
 						{t("pages.home.testing_title")}
 					</h2>

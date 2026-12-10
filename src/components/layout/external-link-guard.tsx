@@ -130,10 +130,10 @@ export function ExternalLinkGuard() {
 						</Surface>
 						<Surface
 							variant="secondary"
-							className="flex items-start gap-3 rounded-2xl border border-border p-4"
+							className="icon-row-5 flex gap-3 rounded-2xl border border-border p-4 text-sm"
 						>
 							<IconShieldCheck
-								className="mt-0.5 size-5 shrink-0"
+								className="size-5 shrink-0"
 								aria-hidden="true"
 							/>
 							<div className="space-y-1.5 text-sm">

@@ -208,7 +208,7 @@ function RequestTimelineCell({ request }: { request: RequestListItem }) {
 				<p className="truncate text-[14px] font-medium leading-5 text-foreground">
 					{timeline.primary}
 				</p>
-				<p className="flex items-center gap-1.5 text-xs leading-5 text-muted-foreground">
+				<p className="icon-row-3 flex gap-1.5 text-xs leading-5 text-muted-foreground">
 					<IconFlag1 className="size-3 shrink-0" />
 					<span className="line-clamp-2">{timeline.secondary}</span>
 				</p>

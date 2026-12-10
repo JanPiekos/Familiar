@@ -234,10 +234,10 @@ export function BadgeShowcase({ ids }: { ids: ProfileBadgeId[] }) {
 								PROFILE_BADGE_CATALOG[id].label,
 							)}
 							data-badge-id={id}
-							className="flex h-full min-h-16 items-center gap-3 rounded-full border border-border bg-card py-2 pr-5 pl-3 outline-none focus-visible:ring-2 focus-visible:ring-ring"
+							className="icon-row-10 flex h-full min-h-16 gap-3 text-sm leading-5 rounded-full border border-border bg-card py-2 pr-5 pl-3 outline-none focus-visible:ring-2 focus-visible:ring-ring"
 						>
 							<BadgeEmblem id={id} className="size-10" />
-							<div className="min-w-0 self-center [overflow-wrap:anywhere]">
+							<div className="row-copy min-w-0 [overflow-wrap:anywhere]">
 								<p className="text-sm leading-5 font-semibold text-foreground">
 									{t(
 										`profile_badges.catalog.${id}.label`,
