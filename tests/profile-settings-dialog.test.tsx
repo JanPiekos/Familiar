@@ -19,7 +19,7 @@ vi.mock("@/providers/auth", () => ({
 vi.mock("@/hooks/user/use-update-profile", () => ({
 	useUpdateProfile: () => ({ isPending: false }),
 }));
-vi.mock("@/hooks/ui/use-mobile", () => ({ useIsMobile: () => false }));
+vi.mock("@/hooks/ui/use-mobile", () => ({ useIsMobile: () => false, useIsTablet: () => false }));
 vi.mock("@/components/layout/profile/settings-profile-editor", () => ({
 	SettingsProfileEditor: () => (
 		<form id="profile-settings-form">

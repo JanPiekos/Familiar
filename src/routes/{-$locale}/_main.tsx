@@ -21,19 +21,21 @@ function MainLayout() {
 			select: (match) => match.id,
 		}),
 	);
+	const isSettingsPage = Boolean(useMatch({ from: "/{-$locale}/_main/settings/profile", shouldThrow: false }));
+	const hasFooter = !isSettingsPage && !isAuthPage;
 	return (
 		<PortfolioCreationProvider>
-			<div className="mobile-dock-layout flex min-h-dvh flex-col">
-				<Container className="flex h-full flex-1 flex-col">
+			<div className={`mobile-dock-layout flex min-h-dvh flex-col ${hasFooter ? "has-site-footer" : ""}`}>
+				<Container className={isSettingsPage ? "settings-page flex max-w-none! flex-1 flex-col" : "flex h-full flex-1 flex-col"}>
 					<Header />
 					<main
-						className={
+						className={isSettingsPage ? "flex flex-1 flex-col" :
 							"flex h-full min-h-[calc(100dvh-var(--mobile-dock-space,0px))] lg:min-h-[calc(100dvh-4rem)] flex-1 flex-col lg:px-4 lg:pt-2 lg:pb-4"
 						}
 					>
 						<Outlet />
 					</main>
-					{!isAuthPage && <Footer />}
+					{hasFooter && <Footer />}
 				</Container>
 			</div>
 		</PortfolioCreationProvider>

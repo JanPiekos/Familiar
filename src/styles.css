@@ -29,15 +29,25 @@
 }
 
 /* Reserve space for the mobile account dock, including the home indicator. */
+:root {
+  --mobile-dock-space: 0px;
+}
+@media (width < 64rem) {
+  :root:has(.mobile-dock-layout) {
+    --mobile-dock-space: calc(4rem + max(0.75rem, env(safe-area-inset-bottom, 0px)));
+  }
+}
+
 .mobile-dock-layout {
-  --mobile-dock-space: calc(4rem + max(0.75rem, env(safe-area-inset-bottom, 0px)));
   padding-bottom: var(--mobile-dock-space);
 }
 
-@media (min-width: 64rem) {
-  .mobile-dock-layout {
-    --mobile-dock-space: 0px;
-  }
+.mobile-dock-layout.has-site-footer {
+  padding-bottom: 0;
+}
+
+.has-site-footer [data-slot="site-footer"] {
+  padding-bottom: var(--mobile-dock-space);
 }
 
 @font-face {

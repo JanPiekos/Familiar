@@ -1,3 +1,4 @@
+import { IconRotate360Left } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconRotate360Left";
 import { IconCircleCheck } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconCircleCheck";
 import { IconExclamationTriangle } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconExclamationTriangle";
 import { useEffect, useId, useState } from "react";
@@ -127,11 +128,11 @@ export function AccessibilitySettings({
 					}))}
 				/>
 				<div className="flex flex-wrap gap-3 text-sm">
-					<span className="inline-flex items-center gap-2">
+					<span className="icon-row-4 inline-flex gap-2">
 						<IconCircleCheck className="size-4 text-accent" />
 						{t("accessibility.sample_complete")}
 					</span>
-					<span className="inline-flex items-center gap-2">
+					<span className="icon-row-4 inline-flex gap-2">
 						<IconExclamationTriangle className="size-4 text-destructive" />
 						{t("accessibility.sample_attention")}
 					</span>
@@ -211,7 +212,10 @@ export function AccessibilitySettings({
 				className="h-auto! min-h-10 max-w-full whitespace-normal lg:min-h-9"
 				onClick={() => setDraft({ ...DEFAULT_ACCESSIBILITY })}
 			>
-				{t("accessibility.reset")}
+				<span className="icon-row-4.5 inline-flex gap-1.5">
+					<IconRotate360Left aria-hidden="true" />
+					{t("accessibility.reset")}
+				</span>
 			</Button>
 		</form>
 	);
@@ -240,7 +244,7 @@ function PreferenceSelect({
 				<SelectTrigger
 					id={id}
 					aria-describedby={description ? `${id}-help` : undefined}
-					className="h-auto! min-h-10 w-full min-w-0 whitespace-normal text-left lg:min-h-9 [&_[data-slot=select-value]]:line-clamp-none"
+					className="icon-row-4 h-auto! min-h-10 w-full min-w-0 py-2.5 whitespace-normal text-left lg:min-h-9 lg:py-2 [&_[data-slot=select-value]]:line-clamp-none"
 				>
 					<SelectValue />
 				</SelectTrigger>

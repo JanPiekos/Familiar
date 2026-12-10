@@ -1,5 +1,11 @@
 "use client";
 
+import { IconChainLink2 as FilledIconChainLink2 } from "@central-icons-react/round-filled-radius-3-stroke-2/IconChainLink2";
+import { IconFloppyDisk1 } from "@central-icons-react/round-filled-radius-3-stroke-2/IconFloppyDisk1";
+import { IconColorPalette as FilledColorPalette } from "@central-icons-react/round-filled-radius-3-stroke-2/IconColorPalette";
+import { IconGlobe as FilledGlobe } from "@central-icons-react/round-filled-radius-3-stroke-2/IconGlobe";
+import { IconKey1 as FilledKey } from "@central-icons-react/round-filled-radius-3-stroke-2/IconKey1";
+import { IconUser as FilledUser } from "@central-icons-react/round-filled-radius-3-stroke-2/IconUser";
 import { AccessibilitySettings } from "./accessibility-settings";
 import { PaymentLinksPreview } from "./payment-links-preview";
 import { DemoProfileSettings } from "./demo-profile-settings";
@@ -10,7 +16,7 @@ import { PasswordUpdateForm } from "@/components/layout/auth/form/password";
 
 import { useForm } from "@tanstack/react-form";
 import type { TFunction } from "i18next";
-import { IconBell } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconBell";
+import { IconBell2 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconBell2";
 import { IconChainLink2 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconChainLink2";
 import { IconCheckmark1 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconCheckmark1";
 import { IconChevronBottom } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconChevronBottom";
@@ -35,6 +41,7 @@ import {
 } from "react";
 import { useTranslation } from "react-i18next";
 import { equalProfileBadges, type ProfileBadgeId } from "@/lib/profile-badges";
+import { useIsTablet } from "@/hooks/ui/use-mobile";
 import { useProfileBadges } from "@/hooks/user/use-profile-badges";
 import { useUpdateProfile } from "@/hooks/user/use-update-profile";
 import type { ProfileEditorValues } from "@/components/layout/profile/profile-editor";
@@ -82,15 +89,12 @@ import {
 	SelectTrigger,
 	SelectValue,
 } from "@/components/ui/select";
-import { Separator } from "@/components/ui/separator";
 import {
 	Sidebar,
 	SidebarContent,
 	SidebarGroup,
-	SidebarGroupContent,
 	SidebarGroupLabel,
 	SidebarMenu,
-	SidebarMenuButton,
 	SidebarMenuItem,
 	SidebarProvider,
 } from "@/components/ui/sidebar";
@@ -126,6 +130,7 @@ interface SettingsNavigationItem {
 	name: string;
 	description: string;
 	icon: ComponentType<{ className?: string }>;
+	activeIcon?: ComponentType<{ className?: string }>;
 }
 
 interface UserSettingsModalProps {
@@ -144,6 +149,7 @@ function getSettingsNavigation(t: TFunction): SettingsNavigationItem[] {
 				"Public profile information",
 			),
 			icon: IconUser,
+			activeIcon: FilledUser,
 		},
 		{
 			id: "account",
@@ -153,6 +159,7 @@ function getSettingsNavigation(t: TFunction): SettingsNavigationItem[] {
 				"Email, password and account access",
 			),
 			icon: IconKey1,
+			activeIcon: FilledKey,
 		},
 		{
 			id: "appearance",
@@ -162,6 +169,7 @@ function getSettingsNavigation(t: TFunction): SettingsNavigationItem[] {
 				"Theme and interface preferences",
 			),
 			icon: IconColorPalette,
+			activeIcon: FilledColorPalette,
 		},
 		{
 			id: "notifications",
@@ -170,7 +178,7 @@ function getSettingsNavigation(t: TFunction): SettingsNavigationItem[] {
 				"settings.navigation.notifications.description",
 				"Control when we notify you",
 			),
-			icon: IconBell,
+			icon: IconBell2,
 		},
 		{
 			id: "privacy",
@@ -189,6 +197,7 @@ function getSettingsNavigation(t: TFunction): SettingsNavigationItem[] {
 				"Language, region and formatting",
 			),
 			icon: IconGlobe,
+			activeIcon: FilledGlobe,
 		},
 		{
 			id: "accessibility",
@@ -281,6 +290,9 @@ export function UserSettingsModal({
 				tabIndex={-1}
 				showCloseButton={false}
 				overlayClassName="settings-dialog-overlay"
+				onEscapeKeyDown={(event) => {
+					if (content.current?.querySelector("[data-badge-dragging]")) event.preventDefault();
+				}}
 				onOpenAutoFocus={(event) => {
 					event.preventDefault();
 					returnFocus.current =
@@ -388,103 +400,162 @@ export function UserSettingsPanel({
 
 	const activeItem =
 		navigation.find((item) => item.id === activeSection) ?? navigation[0];
+	const isPage = layout === "page";
+	const isTablet = useIsTablet();
+	const actionsInSidebar = isPage && !isTablet;
+	const Title = isPage ? "h1" : "p";
+	const SectionTitle = isPage ? "h2" : "p";
+	const activeNavVariant = isPage ? "default" : "secondary";
+
+	function selectSection(section: SettingsSection) {
+		if (section === activeSection) return;
+		setActiveSection(section);
+		if (isPage && window.scrollY > 0) window.scrollTo({ top: 0, behavior: "instant" });
+	}
+
+	const actions = (
+		<footer className={cn(
+			"flex shrink-0 items-center justify-end gap-2 bg-inherit py-3 sm:py-4",
+			isPage ? "empty:hidden" : "border-t",
+			!actionsInSidebar && (isPage ? "px-4 sm:px-6" : "px-3 sm:px-4"),
+		)}>
+			{onCancel && (
+				<Button
+					size="responsive-xl"
+					type="button"
+					variant="outline"
+					className="min-w-0 flex-1 sm:flex-none"
+					disabled={savingProfile}
+					onClick={onCancel}
+				>
+					<IconCrossMedium aria-hidden="true" />
+					{t("common.cancel", "Cancel")}
+				</Button>
+			)}
+
+			{activeSection !== "account" && (
+				<Button
+					size="responsive-xl"
+					type="submit"
+					form={`${activeSection}-settings-form`}
+					disabled={savingProfile || activeSection !== "profile"}
+					aria-busy={savingProfile}
+					className={cn("min-w-0 flex-1", !actionsInSidebar && "sm:flex-none")}
+				>
+					<IconFloppyDisk1 aria-hidden="true" />
+					{savingProfile
+						? t("settings.profile.saving", "Saving profile…")
+						: t("common.save_changes", "Save changes")}
+				</Button>
+			)}
+		</footer>
+	);
 
 	return (
 		<SidebarProvider
-			className={cn("settings-panel min-h-0 items-stretch", className)}
+			className={cn("settings-panel min-h-0 flex-1 items-stretch bg-background", !isPage && "overflow-hidden", className)}
 			style={
 				{
-					"--sidebar-width": "14rem",
+					"--sidebar-width": isPage ? "var(--settings-rail-width, 15rem)" : "14rem",
 				} as CSSProperties
 			}
 		>
-			<Sidebar collapsible="none" className="hidden h-full border-r xl:flex">
+			<Sidebar
+				collapsible="none"
+				className={cn("hidden shrink-0 bg-background lg:flex", isPage ? "sticky top-16 h-[calc(100dvh-4rem)] self-start" : "border-r")}
+			>
 				<SidebarContent className="gap-0">
-					<div className="flex min-h-18 shrink-0 items-center px-5">
+					<div className={cn("flex shrink-0 items-center", isPage ? "h-22" : "h-18 border-b px-5")}>
 						<div>
-							<p className="font-semibold">
+							<Title className={cn("font-semibold", isPage && "text-2xl tracking-tight")}>
 								{t("settings.sidebar.title", "Settings")}
-							</p>
+							</Title>
 
-							<p className="text-xs text-muted-foreground">
+							<p className={cn("text-xs text-muted-foreground", isPage && "mt-1 text-sm")}>
 								{t("settings.sidebar.description", "Manage your account")}
 							</p>
 						</div>
 					</div>
 
-					<Separator />
+					<SidebarGroup className={isPage ? "px-0 pt-3" : "gap-1 px-3 py-4"}>
+						{!isPage && (
+							<SidebarGroupLabel>
+								{t("settings.sidebar.group", "User settings")}
+							</SidebarGroupLabel>
+						)}
 
-					<SidebarGroup className="py-4">
-						<SidebarGroupLabel>
-							{t("settings.sidebar.group", "User settings")}
-						</SidebarGroupLabel>
-
-						<SidebarGroupContent>
-							{/* TODO: change URL to active section and make breadcrumb work */}
+						<nav
+							aria-label={t("settings.sidebar.group", "User settings")}
+							data-slot="button-group"
+							className={isPage ? "settings-navigation" : undefined}
+						>
 							<SidebarMenu>
 								{navigation.map((item) => {
 									const isActive = activeSection === item.id;
+									const Icon = isPage && isActive ? (item.activeIcon ?? item.icon) : item.icon;
 
 									return (
-										<SidebarMenuItem key={item.id}>
-											<SidebarMenuButton
+										<SidebarMenuItem key={item.id} className="grid">
+											<Button
 												type="button"
 												disabled={
 													updateProfile.isPending ||
 													!SUPPORTED_SETTINGS_SECTIONS.has(item.id)
 												}
-												isActive={isActive}
-												tooltip={item.name}
-												className="h-10 items-center px-3"
-												onClick={() => setActiveSection(item.id)}
+												variant={isActive ? activeNavVariant : "ghost"}
+												aria-current={isActive ? "page" : undefined}
+												size="xl"
+												className={cn(
+													"w-full justify-start gap-3 px-3",
+													isPage && "min-h-11 rounded-(--settings-nav-item-radius)",
+												)}
+												onClick={() => selectSection(item.id)}
 											>
-												<item.icon className="size-4" />
+												<Icon aria-hidden="true" />
 
-												<div className="min-w-0 text-left">
-													<p className="truncate text-sm font-medium">
-														{item.name}
-													</p>
-												</div>
-											</SidebarMenuButton>
+												<span className="min-w-0 truncate text-start text-sm font-medium">{item.name}</span>
+											</Button>
 										</SidebarMenuItem>
 									);
 								})}
 							</SidebarMenu>
-						</SidebarGroupContent>
+						</nav>
 					</SidebarGroup>
 				</SidebarContent>
+				{actionsInSidebar && actions}
 			</Sidebar>
 
-			<main
-				className={cn(
-					"flex min-h-0 min-w-0 flex-1 flex-col",
-					layout === "dialog" && "overflow-hidden",
-				)}
+			<section
+				aria-label={activeItem.name}
+				className={cn("flex min-h-0 min-w-0 flex-1 flex-col", isPage ? "mx-auto w-full max-w-3xl" : "overflow-hidden")}
 			>
-				<header className="flex min-h-18 shrink-0 items-center justify-between gap-4 border-b px-4 py-3 sm:px-6">
+				<header className={cn(
+					"flex h-18 shrink-0 items-center justify-between gap-4 px-4 py-3 sm:px-6",
+					isPage ? "lg:h-22 lg:px-1" : "border-b",
+				)}>
 					<div className="min-w-0">
-						<p
+						<Title
 							className={cn(
-								"truncate font-semibold xl:hidden",
-								layout === "dialog" && "hidden",
+								"truncate font-semibold lg:hidden",
+								isPage ? "text-xl tracking-tight" : "hidden",
 							)}
 						>
 							{t("settings.title", "User settings")}
-						</p>
+						</Title>
 
-						<p
+						<SectionTitle
 							className={cn(
 								"truncate font-semibold text-foreground",
-								layout === "page" && "hidden xl:block",
+								isPage && "hidden text-2xl tracking-tight lg:block",
 							)}
 						>
 							{activeItem.name}
-						</p>
+						</SectionTitle>
 
 						<p
 							className={cn(
 								"text-sm text-muted-foreground",
-								layout === "page" && "hidden xl:block",
+								isPage && "mt-1 hidden lg:block",
 							)}
 						>
 							{activeItem.description}
@@ -493,7 +564,7 @@ export function UserSettingsPanel({
 					{headerAction}
 				</header>
 
-				<div className="shrink-0 border-b px-4 pb-4 pt-2 sm:px-6 xl:hidden">
+				<div className={cn("shrink-0 px-4 pb-4 pt-2 sm:px-6 lg:hidden", !isPage && "border-b")}>
 					<label htmlFor="mobile-settings-section" className="sr-only">
 						{t("settings.mobile.section_label", "Settings section")}
 					</label>
@@ -501,12 +572,12 @@ export function UserSettingsPanel({
 					<Select
 						value={activeSection}
 						onValueChange={(value) =>
-							setActiveSection(value as SettingsSection)
+							selectSection(value as SettingsSection)
 						}
 					>
 						<SelectTrigger
 							id="mobile-settings-section"
-							className="h-11! w-full rounded-xl bg-muted/40"
+							className="h-11! w-full rounded-full bg-surface-2"
 						>
 							<SelectValue
 								placeholder={t(
@@ -530,13 +601,8 @@ export function UserSettingsPanel({
 					</Select>
 				</div>
 
-				<div
-					className={cn(
-						"min-h-0 flex-1",
-						layout === "dialog" && "overflow-y-auto overscroll-contain",
-					)}
-				>
-					<div className="mx-auto w-full max-w-3xl p-4 sm:p-6">
+				<div className={cn("relative flex-1", !isPage && "min-h-0 overflow-y-auto overscroll-contain")}>
+					<div className={cn("mx-auto w-full max-w-3xl p-4 sm:p-6", isPage && "lg:max-w-none lg:px-1 lg:pt-3")}>
 						<SettingsSectionContent
 							section={activeSection}
 							profileInitialValues={profileInitialValues}
@@ -548,42 +614,8 @@ export function UserSettingsPanel({
 					</div>
 				</div>
 
-				<footer
-					className={cn(
-						"flex shrink-0 items-center justify-end gap-2 border-t bg-background p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:p-4",
-						layout === "page" &&
-							"sticky bottom-[var(--mobile-dock-space,0px)] z-10",
-					)}
-				>
-					{onCancel && (
-						<Button
-							size="responsive-xl"
-							type="button"
-							variant="outline"
-							className="min-w-0 flex-1 sm:flex-none"
-							disabled={savingProfile}
-							onClick={onCancel}
-						>
-							{t("common.cancel", "Cancel")}
-						</Button>
-					)}
-
-					{activeSection !== "account" && (
-						<Button
-							size="responsive-xl"
-							type="submit"
-							form={`${activeSection}-settings-form`}
-							disabled={savingProfile || activeSection !== "profile"}
-							aria-busy={savingProfile}
-							className="min-w-0 flex-1 sm:flex-none"
-						>
-							{savingProfile
-								? t("settings.profile.saving", "Saving profile…")
-								: t("common.save_changes", "Save changes")}
-						</Button>
-					)}
-				</footer>
-			</main>
+				{!actionsInSidebar && actions}
+			</section>
 		</SidebarProvider>
 	);
 }
@@ -1504,6 +1536,7 @@ function ConnectionRow({
 				size="responsive-xl"
 				onClick={() => onConnectedChange(!connected)}
 			>
+				<FilledIconChainLink2 aria-hidden="true" />
 				{connected
 					? t("settings.connections.disconnect", "Disconnect")
 					: t("settings.connections.connect", "Connect")}
