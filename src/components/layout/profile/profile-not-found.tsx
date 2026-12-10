@@ -1,6 +1,6 @@
 import { useRouter } from "@tanstack/react-router";
 import { IconArrowLeft } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconArrowLeft";
-import { IconHome } from "@central-icons-react/round-filled-radius-3-stroke-2/IconHome";
+import { IconHomeCircle } from "@central-icons-react/round-filled-radius-3-stroke-2/IconHomeCircle";
 import { IconUserRemove } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconUserRemove";
 import { useEffect, useId, useRef } from "react";
 import { useTranslation } from "react-i18next";
@@ -69,7 +69,7 @@ function MissingProfile({ username }: { username: string }) {
 				)}
 				<Button asChild size="2xl">
 					<a href={localizePath("/", locale)}>
-						<IconHome aria-hidden="true" />
+						<IconHomeCircle aria-hidden="true" />
 						{t("error_pages.home")}
 					</a>
 				</Button>

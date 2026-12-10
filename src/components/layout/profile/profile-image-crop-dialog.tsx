@@ -1,3 +1,5 @@
+import { IconCheckmark1 } from "@central-icons-react/round-filled-radius-3-stroke-2/IconCheckmark1";
+import { IconRotate360Left } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconRotate360Left";
 import { IconArrowRotateClockwise } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconArrowRotateClockwise";
 import { IconArrowRotateCounterClockwise } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconArrowRotateCounterClockwise";
 import { IconCrossMedium } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconCrossMedium";
@@ -200,6 +202,7 @@ export function ProfileImageCropDialog({
 					{kind === "cover" && (
 						<div className="flex shrink-0 justify-center px-3 pt-5">
 							<fieldset
+								data-slot="button-group"
 								aria-label={t("image_crop.guides")}
 								className="inline-flex min-w-0 gap-1 rounded-full border bg-card p-1 shadow-xs"
 							>
@@ -333,7 +336,7 @@ export function ProfileImageCropDialog({
 					</div>
 					<div className="shrink-0 space-y-3 px-4 pb-5 sm:px-6">
 						<div className="flex flex-wrap items-center justify-center gap-2">
-							<div className="flex w-full max-w-80 items-center gap-2 rounded-full border bg-card p-1 shadow-xs">
+							<div data-slot="button-group" className="flex w-full max-w-80 items-center gap-2 rounded-full border bg-card p-1 shadow-xs">
 								<Button
 									type="button"
 									size="icon-lg"
@@ -429,6 +432,7 @@ export function ProfileImageCropDialog({
 									disabled={disabled}
 									onClick={() => void apply(true)}
 								>
+									<IconRotate360Left aria-hidden="true" />
 									{t("image_crop.original")}
 								</Button>
 							</div>
@@ -449,6 +453,7 @@ export function ProfileImageCropDialog({
 						disabled={busy}
 						onClick={onCancel}
 					>
+						<IconCrossMedium aria-hidden="true" />
 						{t("image_crop.cancel")}
 					</Button>
 					<Button
@@ -459,7 +464,7 @@ export function ProfileImageCropDialog({
 						aria-busy={busy}
 						onClick={() => void apply()}
 					>
-						{busy && <IconLoadingCircleFilled className="animate-spin" />}
+						{busy ? <IconLoadingCircleFilled className="animate-spin" /> : <IconCheckmark1 aria-hidden="true" />}
 						{t("image_crop.apply")}
 					</Button>
 				</footer>

@@ -1,3 +1,5 @@
+import { IconCrossMedium } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconCrossMedium";
+import { IconTrashCan as FilledIconTrashCan } from "@central-icons-react/round-filled-radius-3-stroke-2/IconTrashCan";
 import { Surface } from "@heroui/react";
 import {
 	PortfolioEmptyActions,
@@ -758,6 +760,7 @@ export function ProfilePortfolio({
 										deleteCatalogMutation.isPending || !deleteCatalogOpen
 									}
 								>
+									<IconCrossMedium aria-hidden="true" />
 									{t("components.portfolio.folder.delete.cancel", "Cancel")}
 								</AlertDialogCancel>
 
@@ -773,6 +776,7 @@ export function ProfilePortfolio({
 										void handleDeleteCatalog();
 									}}
 								>
+									<FilledIconTrashCan aria-hidden="true" />
 									{deleteCatalogMutation.isPending
 										? t(
 												"components.portfolio.folder.delete.deleting",

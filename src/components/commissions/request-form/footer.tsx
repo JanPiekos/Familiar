@@ -1,3 +1,6 @@
+import { IconArrowRight as FilledIconArrowRight } from "@central-icons-react/round-filled-radius-3-stroke-2/IconArrowRight";
+import { IconArrowRight } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconArrowRight";
+import { IconEnter } from "@central-icons-react/round-filled-radius-3-stroke-2/IconEnter";
 import { IconArrowLeft } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconArrowLeft";
 import { IconCheckmark1 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconCheckmark1";
 import { Button } from "@/components/ui/button";
@@ -70,6 +73,7 @@ export function CommissionRequestFooter({
 							{t("ui.back", "Back")}
 						</Button>
 						<Button disabled size="xl" className="flex-1" type="button">
+							<IconEnter aria-hidden="true" />
 							{t("ui.sign_up_login", "Sign up / login")}
 						</Button>
 						<Button
@@ -79,6 +83,7 @@ export function CommissionRequestFooter({
 							className="flex-1"
 							type={isPreview ? "button" : "submit"}
 						>
+							<IconArrowRight aria-hidden="true" />
 							{isPreview
 								? t("ui.preview_mode", "Preview Mode")
 								: t("ui.request_as_guest", "Request as Guest")}
@@ -96,6 +101,7 @@ export function CommissionRequestFooter({
 							className="flex-1"
 							type={isPreview ? "button" : "submit"}
 						>
+							<FilledIconArrowRight aria-hidden="true" />
 							{isPreview
 								? t("ui.preview_mode", "Preview Mode")
 								: t("ui.request_commission", "Request commission")}

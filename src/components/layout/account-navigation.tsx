@@ -1,3 +1,5 @@
+import { IconUserAdd } from "@central-icons-react/round-filled-radius-3-stroke-2/IconUserAdd";
+import { IconEnter } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconEnter";
 import { IconLayoutDashboard as FilledIconLayoutDashboard } from "@central-icons-react/round-filled-radius-3-stroke-2/IconLayoutDashboard";
 import { Link, useLocation } from "@tanstack/react-router";
 import { IconBubble2 as FilledIconBubble2 } from "@central-icons-react/round-filled-radius-3-stroke-2/IconBubble2";
@@ -56,6 +58,7 @@ export function AccountNavigation({ className }: { className?: string }) {
 		>
 			<nav
 				aria-label={t("header.navigation.account", "Account navigation")}
+				data-slot="button-group"
 				aria-busy={isPending}
 				className="pointer-events-auto flex min-w-0 max-w-full items-center gap-1.5 rounded-full border border-border/60 bg-background/95 p-1 shadow-lg backdrop-blur-xl lg:gap-1 lg:border-transparent lg:bg-background lg:p-1 lg:shadow-none"
 			>
@@ -97,10 +100,7 @@ export function AccountNavigation({ className }: { className?: string }) {
 									to={localizePath("/dashboard", i18n.language)}
 									aria-current={isDashboard ? "page" : undefined}
 								>
-									<DashboardIcon
-										aria-hidden="true"
-										className="size-5 lg:hidden"
-									/>
+									<DashboardIcon aria-hidden="true" />
 									<span className="truncate">
 										{t("header.artist-dashboard", "Dashboard")}
 									</span>
@@ -129,11 +129,13 @@ export function AccountNavigation({ className }: { className?: string }) {
 					<div className="flex items-center gap-2">
 						<Button asChild variant="secondary" size="xl" className="h-10">
 							<Link to={localizePath("/auth/login", i18n.language)}>
+								<IconEnter aria-hidden="true" />
 								{t("auth.login.cta")}
 							</Link>
 						</Button>
 						<Button asChild size="xl" className="h-10">
 							<Link to={localizePath("/auth/register", i18n.language)}>
+								<IconUserAdd aria-hidden="true" />
 								{t("auth.register.cta")}
 							</Link>
 						</Button>
@@ -157,7 +159,7 @@ function GuestNavigationMenu() {
 			size="icon-xl"
 			aria-label={t("header.navigation.account", "Account navigation")}
 		>
-			<IconPeopleCircle aria-hidden="true" className="size-6" />
+			<IconPeopleCircle aria-hidden="true" />
 		</Button>
 	);
 	if (!compact)
@@ -205,6 +207,7 @@ function GuestNavigationMenu() {
 							to={localizePath("/auth/login", i18n.language)}
 							onClick={() => setOpen(false)}
 						>
+							<IconEnter aria-hidden="true" />
 							{t("auth.login.cta")}
 						</Link>
 					</Button>
@@ -217,6 +220,7 @@ function GuestNavigationMenu() {
 							to={localizePath("/auth/register", i18n.language)}
 							onClick={() => setOpen(false)}
 						>
+							<IconUserAdd aria-hidden="true" />
 							{t("auth.register.cta")}
 						</Link>
 					</Button>

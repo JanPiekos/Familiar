@@ -1,3 +1,4 @@
+import { IconArrowUpRight } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconArrowUpRight";
 import { cn } from "@/lib/utils";
 import { Button } from "../ui/button";
 import type {
@@ -70,6 +71,7 @@ export function LifelineEventText({
 						variant={segment.variant}
 						className={cn("mx-2 inline-flex align-middle", segment.className)}
 					>
+						<IconArrowUpRight aria-hidden="true" />
 						{segment.value}
 					</Button>
 				) : (

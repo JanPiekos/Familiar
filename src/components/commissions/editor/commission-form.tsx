@@ -1,3 +1,6 @@
+import { IconTag as OutlinedIconTag } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconTag";
+import { IconTag } from "@central-icons-react/round-filled-radius-3-stroke-2/IconTag";
+import { IconPencil } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconPencil";
 import { useQueryClient } from "@tanstack/react-query";
 import { IconArrowLeft } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconArrowLeft";
 import { IconCheckmark1 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconCheckmark1";
@@ -1216,6 +1219,7 @@ export function CommissionForm({
 																	dispatchUi({ isTemplateModalOpen: true })
 																}
 															>
+																<IconPencil aria-hidden="true" />
 																{t("ui.edit_template", "Edit template")}
 															</Button>
 														)}
@@ -1300,6 +1304,7 @@ export function CommissionForm({
 																	variant={selected ? "default" : "outline"}
 																	size={"sm"}
 																>
+																	<IconTag aria-hidden="true" />
 																	{tag.name}
 																</Button>
 															);
@@ -1334,6 +1339,7 @@ export function CommissionForm({
 																	// 		: "border-destructive/30 bg-background text-destructive/70 hover:bg-destructive/5",
 																	// )}
 																>
+																	<OutlinedIconTag aria-hidden="true" />
 																	{t("ui.cw", "CW:")} {tag.name}
 																</Button>
 															);

@@ -1,3 +1,5 @@
+import { IconBell2 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconBell2";
+import { IconEyeOpen } from "@central-icons-react/round-filled-radius-3-stroke-2/IconEyeOpen";
 import { ScrollShadow, surfaceVariants } from "@heroui/react";
 import { useNavigate } from "@tanstack/react-router";
 import { IconBookmark } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconBookmark";
@@ -889,6 +891,7 @@ function SensitiveContentOverlay({
 					setIsContentRevealed(true);
 				}}
 			>
+				<IconEyeOpen aria-hidden="true" />
 				{t("components.profile.commissions.card.show_content")}
 			</Button>
 		</div>
@@ -1280,6 +1283,7 @@ function ActiveCommissionActions({
 					});
 				}}
 			>
+				<IconEyeOpen aria-hidden="true" />
 				{shouldBlur
 					? t("components.profile.commissions.card.show_details_18_plus")
 					: t("components.profile.commissions.card.start_request")}
@@ -1313,6 +1317,7 @@ function PassiveCommissionActions({
 				className="flex-1"
 				onClick={(event) => event.stopPropagation()}
 			>
+				<IconBell2 aria-hidden="true" />
 				{t(`components.profile.commissions.card.${actionLabelKey}`)}
 			</Button>
 

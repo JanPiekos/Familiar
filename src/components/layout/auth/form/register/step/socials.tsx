@@ -1,3 +1,4 @@
+import { IconPlusLarge } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconPlusLarge";
 import { useMemo, useState } from "react";
 import {
 	type Control,
@@ -212,6 +213,7 @@ export function RegisterStepSocials({ control }: RegisterStepSocialsProps) {
 						onClick={addSocial}
 						disabled={!selectedPlatform}
 					>
+						<IconPlusLarge aria-hidden="true" />
 						{t("auth.socials.add", "Add")}
 					</Button>
 				</div>

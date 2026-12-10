@@ -1,3 +1,4 @@
+import { IconCrossMedium } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconCrossMedium";
 import {
 	type FormEvent,
 	type ReactNode,
@@ -224,6 +225,7 @@ export function CreateCatalogModal({
 						disabled={isCreating}
 						onClick={() => onOpenChange(false)}
 					>
+						<IconCrossMedium aria-hidden="true" />
 						{t("ui.cancel", "Cancel")}
 					</Button>
 
@@ -454,6 +456,7 @@ export function RenameCatalogModal({
 						disabled={isRenaming}
 						onClick={() => onOpenChange(false)}
 					>
+						<IconCrossMedium aria-hidden="true" />
 						{t("ui.cancel", "Cancel")}
 					</Button>
 

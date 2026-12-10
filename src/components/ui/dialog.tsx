@@ -113,7 +113,7 @@ function DialogFooter({
 			{children}
 			{showCloseButton && (
 				<DialogPrimitive.Close asChild>
-					<Button variant="outline">{t("ui.close", "Close")}</Button>
+					<Button variant="outline"><IconCrossMedium aria-hidden="true" /> {t("ui.close", "Close")}</Button>
 				</DialogPrimitive.Close>
 			)}
 		</div>

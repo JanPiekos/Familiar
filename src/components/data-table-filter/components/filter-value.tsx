@@ -1,3 +1,4 @@
+import { IconChevronBottom } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconChevronBottom";
 import { format, isEqual } from "date-fns";
 import { IconCheckmark1 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconCheckmark1";
 import { IconChevronLeft } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconChevronLeft";
@@ -89,6 +90,7 @@ function __FilterValue<TData, TType extends ColumnDataType>({
 						actions={actions}
 						locale={locale}
 					/>
+				<IconChevronBottom aria-hidden="true" className="size-3.5 text-muted-foreground" />
 				</Button>
 			</PopoverTrigger>
 

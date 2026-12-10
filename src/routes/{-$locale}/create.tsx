@@ -1,3 +1,4 @@
+import { IconArrowLeft } from "@central-icons-react/round-filled-radius-3-stroke-2/IconArrowLeft";
 import {
 	createFileRoute,
 	Link,
@@ -61,6 +62,7 @@ export function CreationLayout() {
 								tab: "portfolio",
 							}}
 						>
+							<IconArrowLeft aria-hidden="true" />
 							{user
 								? t("components.portfolio.folder.back", "Back to portfolio")
 								: t("auth.login.cta")}

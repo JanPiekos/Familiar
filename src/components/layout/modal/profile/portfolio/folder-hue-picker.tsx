@@ -1,3 +1,4 @@
+import { IconRotate360Left } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconRotate360Left";
 import { useMemo, useState } from "react";
 import {
 	type Color,
@@ -92,6 +93,7 @@ export function FolderHuePicker({
 					disabled={disabled || value.color === null}
 					onClick={() => onChange({ ...value, color: null })}
 				>
+					<IconRotate360Left aria-hidden="true" />
 					{t("components.portfolio.folder.icon.reset_color")}
 				</Button>
 			</div>

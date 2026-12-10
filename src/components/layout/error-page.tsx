@@ -4,8 +4,8 @@ import { IconArrowRotateClockwise } from "@central-icons-react/round-outlined-ra
 import { IconArrowRotateClockwise as IconArrowRotateClockwiseFilled } from "@central-icons-react/round-filled-radius-3-stroke-2/IconArrowRotateClockwise";
 import { IconCircleInfo } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconCircleInfo";
 import { IconClock3OClock } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconClock3OClock";
-import { IconHome } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconHome";
-import { IconHome as FilledIconHome } from "@central-icons-react/round-filled-radius-3-stroke-2/IconHome";
+import { IconHomeCircle } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconHomeCircle";
+import { IconHomeCircle as FilledIconHomeCircle } from "@central-icons-react/round-filled-radius-3-stroke-2/IconHomeCircle";
 import { IconLock } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconLock";
 import { IconOffline } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconOffline";
 import { IconPageSearch } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconPageSearch";
@@ -83,7 +83,7 @@ export function ErrorPage({
 		heading.current?.focus({ preventScroll: true });
 	}, []);
 	const secondaryHome = issue.retryable || issue.kind === "unauthorized";
-	const HomeIcon = secondaryHome ? IconHome : FilledIconHome;
+	const HomeIcon = secondaryHome ? IconHomeCircle : FilledIconHomeCircle;
 	const home = localizePath("/", locale);
 	return (
 		<section

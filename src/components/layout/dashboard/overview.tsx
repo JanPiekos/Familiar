@@ -1,3 +1,4 @@
+import { IconPencil } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconPencil";
 import { Surface } from "@heroui/react";
 import { Link } from "@tanstack/react-router";
 import { IconArrowUpRight } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconArrowUpRight";
@@ -96,6 +97,7 @@ export function DashboardOverviewContent({ user }: { user: TUserResponse }) {
 						)}
 						<Button asChild variant="outline" size="xl">
 							<Link to={localizePath("/settings/profile", i18n.language)}>
+								<IconPencil aria-hidden="true" />
 								{t("dashboard_workspace.edit_profile")}
 							</Link>
 						</Button>

@@ -1,3 +1,5 @@
+import { IconArrowLeft } from "@central-icons-react/round-filled-radius-3-stroke-2/IconArrowLeft";
+import { IconKey1 as FilledIconKey1 } from "@central-icons-react/round-filled-radius-3-stroke-2/IconKey1";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { IconCircleCheck } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconCircleCheck";
 import { IconKey1 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconKey1";
@@ -119,6 +121,7 @@ export function ResetPasswordPage() {
 			{state === "invalid" && (
 				<Button asChild size="2xl" className="mt-auto">
 					<Link to="/{-$locale}/auth/forgot" params={{ locale }}>
+						<FilledIconKey1 aria-hidden="true" />
 						{t("auth.reset.request_link")}
 					</Link>
 				</Button>
@@ -126,6 +129,7 @@ export function ResetPasswordPage() {
 			{state === "complete" && (
 				<Button asChild size="2xl" className="mt-auto">
 					<Link to="/{-$locale}/auth/login" params={{ locale }}>
+						<IconArrowLeft aria-hidden="true" />
 						{t("auth.forgot.back_to_login")}
 					</Link>
 				</Button>

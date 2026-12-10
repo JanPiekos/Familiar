@@ -1,3 +1,5 @@
+import { IconTrashCan } from "@central-icons-react/round-filled-radius-3-stroke-2/IconTrashCan";
+import { IconCrossMedium } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconCrossMedium";
 import { Surface } from "@heroui/react";
 import type { ComponentProps, ReactNode } from "react";
 import { useTranslation } from "react-i18next";
@@ -76,6 +78,7 @@ export function PostConfirmationContent({
 						className="flex-1 sm:flex-none"
 						disabled={disabled}
 					>
+						<IconCrossMedium aria-hidden="true" />
 						{t("ui.cancel")}
 					</AlertDialogCancel>
 					<AlertDialogAction
@@ -88,6 +91,7 @@ export function PostConfirmationContent({
 							onConfirm();
 						}}
 					>
+						<IconTrashCan aria-hidden="true" />
 						{confirmText}
 					</AlertDialogAction>
 				</AlertDialogFooter>

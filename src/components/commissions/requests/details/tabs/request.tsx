@@ -1,4 +1,4 @@
-import { IconCrossLarge } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconCrossLarge";
+import { IconCrossLarge as FilledIconCrossLarge } from "@central-icons-react/round-filled-radius-3-stroke-2/IconCrossLarge";
 import { IconImport } from "@central-icons-react/round-filled-radius-3-stroke-2/IconImport";
 import { IconSquareArrowTopRight } from "@central-icons-react/round-filled-radius-3-stroke-2/IconSquareArrowTopRight";
 import { Button } from "@/components/ui/button";
@@ -234,7 +234,7 @@ export function RequestSectionCard({
 													className="shadow-sm"
 													onClick={() => onRemoveMedia(media.id)}
 												>
-													<IconCrossLarge />
+													<FilledIconCrossLarge />
 												</Button>
 											) : null}
 										</div>

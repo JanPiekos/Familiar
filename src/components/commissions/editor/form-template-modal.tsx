@@ -1,3 +1,4 @@
+import { IconTrashCan as FilledIconTrashCan } from "@central-icons-react/round-filled-radius-3-stroke-2/IconTrashCan";
 import { Surface } from "@heroui/react";
 import { memo, useState } from "react";
 import { useFieldArray, useFormContext, useWatch } from "react-hook-form";
@@ -5,6 +6,7 @@ import { IconAlignmentLeft } from "@central-icons-react/round-outlined-radius-3-
 import { IconCalendarDays } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconCalendarDays";
 import { IconCheckmark1 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconCheckmark1";
 import { IconCircleRecord } from "@central-icons-react/round-filled-radius-3-stroke-2/IconCircleRecord";
+import { IconFloppyDisk1 } from "@central-icons-react/round-filled-radius-3-stroke-2/IconFloppyDisk1";
 import { IconCrossMedium } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconCrossMedium";
 import { IconDotGrid2x3 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconDotGrid2x3";
 import { IconEyeOpen } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconEyeOpen";
@@ -15,7 +17,6 @@ import { IconPlusLarge } from "@central-icons-react/round-outlined-radius-3-stro
 import { IconSquareCheck } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconSquareCheck";
 import { IconSquareChecklist } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconSquareChecklist";
 import { IconText1 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconText1";
-import { IconTrashCan } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconTrashCan";
 import { toast } from "sonner";
 import { ConfirmDialog } from "@/components/layout/confirm-dialog";
 import { CommissionRequestModal } from "../request-form/request-dialog";
@@ -338,7 +339,7 @@ function DeleteOptionAction({
 				onClick={() => setIsDeleteOpen(true)}
 				disabled={isBusy}
 			>
-				<IconTrashCan />
+				<FilledIconTrashCan />
 			</Button>
 
 			<ConfirmDialog
@@ -498,7 +499,7 @@ function DeleteFieldAction({
 				disabled={isBusy}
 				type="button"
 			>
-				<IconTrashCan />
+				<FilledIconTrashCan />
 			</Button>
 
 			<ConfirmDialog
@@ -863,6 +864,7 @@ function TemplateSidebarActions({
 				size="xl"
 				type="button"
 			>
+				<IconCrossMedium aria-hidden="true" />
 				{t("ui.cancel", "Cancel")}
 			</Button>
 
@@ -879,7 +881,7 @@ function TemplateSidebarActions({
 						{t("ui.saving", "Saving…")}
 					</span>
 				) : (
-					"Save"
+					<><IconFloppyDisk1 aria-hidden="true" />{t("ui.save_changes")}</>
 				)}
 			</Button>
 		</div>

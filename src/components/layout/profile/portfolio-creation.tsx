@@ -158,7 +158,7 @@ export function PortfolioCreationMenu() {
 		setOpen(false);
 	};
 	return (
-		<div className="pointer-events-auto flex shrink-0 items-center rounded-full border border-border/60 bg-background/95 p-1 shadow-lg backdrop-blur-xl lg:border-transparent lg:bg-background lg:shadow-none">
+		<div data-slot="button-group" className="pointer-events-auto flex shrink-0 items-center rounded-full border border-border/60 bg-background/95 p-1 shadow-lg backdrop-blur-xl lg:border-transparent lg:bg-background lg:shadow-none">
 			<Dialog.Root open={open} onOpenChange={setOpen}>
 				<Dialog.Trigger asChild>
 					<Button
@@ -168,7 +168,7 @@ export function PortfolioCreationMenu() {
 						className="size-10 shrink-0"
 						aria-label={createLabel}
 					>
-						<IconPlusLarge aria-hidden="true" className="size-5" />
+						<IconPlusLarge aria-hidden="true" />
 					</Button>
 				</Dialog.Trigger>
 				<Dialog.Portal>
@@ -207,7 +207,7 @@ export function PortfolioCreationMenu() {
 								className="absolute inset-0 size-full active:translate-y-0!"
 								aria-label={t("ui.close", "Close")}
 							>
-								<IconCrossMedium aria-hidden="true" className="size-5" />
+								<IconCrossMedium aria-hidden="true" />
 							</Button>
 						</Dialog.Close>
 						<div

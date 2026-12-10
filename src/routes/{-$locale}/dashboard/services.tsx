@@ -1,3 +1,4 @@
+import { IconTag } from "@central-icons-react/round-filled-radius-3-stroke-2/IconTag";
 import { Surface } from "@heroui/react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { IconCalendarDays } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconCalendarDays";
@@ -494,6 +495,7 @@ function DashboardServices() {
 							}
 							className="rounded-full"
 						>
+							<IconTag aria-hidden="true" />
 							{cat}
 						</Button>
 					))}
@@ -523,6 +525,7 @@ function DashboardServices() {
 													size={"lg"}
 													className="rounded-full"
 												>
+													<IconPencil aria-hidden="true" />
 													{t("ui.edit", "Edit")}
 												</Button>
 												<Button

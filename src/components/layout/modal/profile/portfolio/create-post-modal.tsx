@@ -1,3 +1,4 @@
+import { IconCrossMedium } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconCrossMedium";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { IconAddImage } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconAddImage";
 import { IconChevronBottom } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconChevronBottom";
@@ -713,6 +714,7 @@ export function CreatePostModal({
 				disabled={isBusy}
 				onClick={() => handleOpenChange(false)}
 			>
+				<IconCrossMedium aria-hidden="true" />
 				{t("components.portfolio.post.create.actions.cancel", "Cancel")}
 			</Button>
 
