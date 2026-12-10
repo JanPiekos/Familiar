@@ -4,7 +4,7 @@ import {
 	Fragment,
 	useCallback,
 	useEffect,
-	useEffectEvent,
+	useLayoutEffect,
 	useMemo,
 	useRef,
 	useState,
@@ -262,6 +262,55 @@ export interface NumberInputProps
 	decimalScale?: number;
 }
 
+function NumberStepButton({
+	onStep,
+	disabled,
+	...props
+}: React.ComponentProps<typeof Button> & { onStep: () => void }) {
+	const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+	const repeated = useRef(false);
+	const step = useRef(onStep);
+	const stop = useCallback(() => clearTimeout(timer.current), []);
+	useLayoutEffect(() => {
+		step.current = onStep;
+		if (disabled) stop();
+	}, [onStep, disabled, stop]);
+	useEffect(() => {
+		window.addEventListener("blur", stop);
+		return () => {
+			stop();
+			window.removeEventListener("blur", stop);
+		};
+	}, [stop]);
+	return (
+		<Button
+			{...props}
+			disabled={disabled}
+			onPointerDown={(event) => {
+				if (event.button !== 0 || event.isPrimary === false) return;
+				stop();
+				repeated.current = false;
+				event.currentTarget.setPointerCapture?.(event.pointerId);
+				const started = performance.now();
+				const repeat = () => {
+					repeated.current = true;
+					step.current();
+					timer.current = setTimeout(repeat, performance.now() - started > 1200 ? 55 : 110);
+				};
+				timer.current = setTimeout(repeat, 400);
+			}}
+			onPointerUp={stop}
+			onPointerCancel={stop}
+			onLostPointerCapture={stop}
+			onBlur={stop}
+			onClick={(event) => {
+				if (!repeated.current || event.detail === 0) onStep();
+				repeated.current = false;
+			}}
+		/>
+	);
+}
+
 function InputGroupNumberInput({
 	ref,
 	stepper,
@@ -286,64 +335,14 @@ function InputGroupNumberInput({
 		controlledValue ?? defaultValue,
 	);
 
-	// TODO: Add accessibility hold to add remove numbers / InputGroupNumberInput
-
-	const handleIncrement = useCallback(() => {
-		const currentValue =
-			value === undefined || Number.isNaN(Number(value)) ? 0 : Number(value);
-		const nextValue =
-			value === undefined
-				? (stepper ?? 1)
-				: Math.min(currentValue + (stepper ?? 1), max);
-
-		setValue(nextValue);
-		onValueChange?.(nextValue);
-	}, [value, stepper, max, onValueChange, t]);
-
-	const handleDecrement = useCallback(() => {
-		const currentValue =
-			value === undefined || Number.isNaN(Number(value)) ? 0 : Number(value);
-		const nextValue =
-			value === undefined
-				? -(stepper ?? 1)
-				: Math.max(currentValue - (stepper ?? 1), min);
-
-		setValue(nextValue);
-		onValueChange?.(nextValue);
-	}, [value, stepper, min, onValueChange, t]);
-
-	const handleIncrementEvent = useEffectEvent(() => {
-		handleIncrement();
-	});
-
-	const handleDecrementEvent = useEffectEvent(() => {
-		handleDecrement();
-	});
-
-	useEffect(() => {
-		const incrementOrDecrementFocusedNumberInput = (event: KeyboardEvent) => {
-			if (document.activeElement !== inputRef.current) {
-				return;
-			}
-
-			if (event.key === "ArrowUp") {
-				event.preventDefault();
-				handleIncrementEvent();
-			} else if (event.key === "ArrowDown") {
-				event.preventDefault();
-				handleDecrementEvent();
-			}
-		};
-
-		window.addEventListener("keydown", incrementOrDecrementFocusedNumberInput);
-
-		return () => {
-			window.removeEventListener(
-				"keydown",
-				incrementOrDecrementFocusedNumberInput,
-			);
-		};
-	}, []);
+	const locked = props.disabled || props.readOnly;
+	function step(direction: 1 | -1) {
+		if (locked) return;
+		const next = Math.min(max, Math.max(min, (value ?? 0) + direction * (stepper ?? 1)));
+		if (next === value) return;
+		setValue(next);
+		onValueChange?.(next);
+	}
 
 	useEffect(() => {
 		if (controlledValue !== undefined) {
@@ -372,7 +371,9 @@ function InputGroupNumberInput({
 		<div className="flex w-full items-center">
 			<NumericFormat
 				value={value}
-				onValueChange={updateNumberInputValue}
+				onValueChange={(values, source) => {
+					if (source.source === "event") updateNumberInputValue(values);
+				}}
 				thousandSeparator={thousandSeparator}
 				decimalScale={decimalScale}
 				fixedDecimalScale={fixedDecimalScale}
@@ -388,32 +389,40 @@ function InputGroupNumberInput({
 				className="[appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none rounded-r-none relative text-primary"
 				getInputRef={mergedInputRef}
 				{...props}
+				onKeyDown={(event) => {
+					props.onKeyDown?.(event);
+					if (event.defaultPrevented || locked) return;
+					if (event.key === "ArrowUp" || event.key === "ArrowDown") {
+						event.preventDefault();
+						step(event.key === "ArrowUp" ? 1 : -1);
+					}
+				}}
 			/>
 
-			<div className="flex flex-col rounded-r-xl border-l border-primary/10">
-				<Button
+			<div className="flex touch-none flex-col rounded-r-xl border-l border-primary/10">
+				<NumberStepButton
 					type="button"
 					size="icon-sm"
 					aria-label={t("ui.increase_value", "Increase value")}
 					className="h-5 rounded-none rounded-tr-xl border-0 border-b border-primary/10 pr-1 focus-visible:z-10"
 					variant="ghost"
-					onClick={handleIncrement}
-					disabled={value !== undefined && value >= max}
+					onStep={() => step(1)}
+					disabled={locked || (value !== undefined && value >= max)}
 				>
 					<IconChevronTop />
-				</Button>
+				</NumberStepButton>
 
-				<Button
+				<NumberStepButton
 					type="button"
 					size="icon-sm"
 					aria-label={t("ui.decrease_value", "Decrease value")}
 					className="h-5 rounded-none rounded-br-xl border-0 pr-1 focus-visible:z-10"
 					variant="ghost"
-					onClick={handleDecrement}
-					disabled={value !== undefined && value <= min}
+					onStep={() => step(-1)}
+					disabled={locked || (value !== undefined && value <= min)}
 				>
 					<IconChevronBottom />
-				</Button>
+				</NumberStepButton>
 			</div>
 		</div>
 	);
