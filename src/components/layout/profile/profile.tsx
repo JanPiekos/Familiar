@@ -1,5 +1,5 @@
+import { ProfileFollowStats, ProfileMessageButton, ProfileQueueButton } from "./profile-actions";
 import { ProfileFollowButton } from "./follow-button";
-import { IconBubble2 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconBubble2";
 import { KI_PROFILE_ID } from "@/lib/profile-preview";
 import { Typography } from "@heroui/react";
 import { useNavigate, useParams } from "@tanstack/react-router";
@@ -8,7 +8,6 @@ import { IconDotGrid1x3Horizontal } from "@central-icons-react/round-outlined-ra
 import { IconFlag1 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconFlag1";
 import { IconPencil } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconPencil";
 import { IconShareOs } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconShareOs";
-import { IconTasks } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconTasks";
 import { IconUser } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconUser";
 import { IconUserKey } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconUserKey";
 import { useTranslation } from "react-i18next";
@@ -25,8 +24,6 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { ImageZoom } from "@/components/ui/image-zoom";
 import { Skeleton, SkeletonText } from "@/components/ui/skeleton";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
-import { usePostConversationDirect } from "@/hooks/chat/use-chat";
 import { useAvailableFeeds } from "@/hooks/feed/use-available-feeds";
 import { useIsTablet } from "@/hooks/ui/use-mobile";
 import { useShareProfile } from "@/hooks/user/use-share-profile";
@@ -371,9 +368,7 @@ export function UserProfileSidebar({
 }) {
 	const { t } = useTranslation();
 	const navigate = useNavigate();
-	const { user: currentUser } = useAuth();
 	const isTablet = useIsTablet();
-	const createDirectConversation = usePostConversationDirect();
 	const actionButtonSize = isTablet ? "2xl" : "xl";
 	const aboutTrigger = (
 		<DialogTrigger asChild>
@@ -413,42 +408,6 @@ export function UserProfileSidebar({
 		});
 	};
 
-	const handleMessage = () => {
-		if (!currentUser) {
-			toast.info(t("components.profile.actions.sign_in_to_message"));
-			return;
-		}
-
-		createDirectConversation.mutate(user.userId, {
-			onSuccess: (conversation) => {
-				if (!conversation.id) {
-					toast.error(
-						t(
-							"components.profile.actions.message_failed",
-							"Could not start the conversation. Please try again.",
-						),
-					);
-					return;
-				}
-
-				void navigate({
-					to: "/{-$locale}/chat/conversation/$conversationId",
-					params: {
-						locale,
-						conversationId: conversation.id,
-					},
-				});
-			},
-			onError: () => {
-				toast.error(
-					t(
-						"components.profile.actions.message_failed",
-						"Could not start the conversation. Please try again.",
-					),
-				);
-			},
-		});
-	};
 
 	return (
 		<>
@@ -465,17 +424,7 @@ export function UserProfileSidebar({
 						<UserAvatar user={user} isHuge hasOutline />
 					</ImageZoom>
 
-					<dl className="flex min-w-0 flex-wrap justify-end gap-x-3 gap-y-1 pb-1 text-center lg:max-xl:flex-col lg:max-xl:items-end">
-						{[
-							t("components.profile.actions.following"),
-							t("components.profile.actions.followers"),
-						].map((label) => (
-							<div key={label} className="flex flex-col-reverse lg:max-xl:flex-row-reverse lg:max-xl:items-baseline lg:max-xl:gap-1.5">
-								<dt className="text-xs leading-4 text-muted-foreground">{label}</dt>
-								<dd className="text-sm leading-5 font-semibold tabular-nums">0</dd>
-							</div>
-						))}
-					</dl>
+					<ProfileFollowStats user={user} />
 				</div>
 
 				<div className="pointer-events-auto flex flex-col gap-4">
@@ -534,40 +483,10 @@ export function UserProfileSidebar({
 									size={actionButtonSize}
 									className="min-w-0 flex-1 px-2.5"
 								/>
-								<Button
-									type="button"
-									variant="secondary"
-									className="min-w-0 flex-1 px-2.5"
-									disabled={createDirectConversation.isPending}
-									size={actionButtonSize}
-									onClick={handleMessage}
-								>
-									<IconBubble2 aria-hidden="true" />
-									{t("components.profile.actions.message", "Message")}
-								</Button>
+								<ProfileMessageButton userId={user.userId} size={actionButtonSize} className="min-w-0 flex-1 px-2.5" />
 							</>
 						)}
-						{user.roles.includes(TRoles.Artist) && user.isVerified && (
-							<Tooltip delayDuration={150}>
-								<TooltipTrigger asChild>
-									<span className="inline-flex shrink-0 cursor-not-allowed rounded-full">
-										<Button
-											disabled
-											type="button"
-											variant="secondary"
-											size={actionButtonSize}
-											className="aspect-square px-0"
-											aria-label={t("components.profile.actions.queue")}
-										>
-											<IconTasks aria-hidden="true" className="size-[18px]" />
-										</Button>
-									</span>
-								</TooltipTrigger>
-								<TooltipContent variant="popover">
-									{t("components.profile.actions.queue")}
-								</TooltipContent>
-							</Tooltip>
-						)}
+						<ProfileQueueButton user={user} size="icon-xl" className={isTablet ? "size-11" : undefined} />
 					</div>
 
 					<Dialog>

@@ -12,6 +12,7 @@ import { getUserAccentStylesFromHex } from "@/lib/colors";
 import { useAuth } from "@/providers/auth";
 import UserAvatar from "../avatar";
 import { ageOnDate, remarkProfileBio } from "./remark-profile-bio";
+import { ProfileFollowStats, ProfileMessageButton, ProfileQueueButton } from "../profile-actions";
 import { ProfileFollowButton } from "../follow-button";
 
 function PreviewBody({ username, href }: { username: string; href: string }) {
@@ -22,7 +23,7 @@ function PreviewBody({ username, href }: { username: string; href: string }) {
 	if (!user)
 		return (
 			<div className="p-4 text-sm">
-				<Link to={href} className="font-semibold hover:underline">
+				<Link to={href} className="font-semibold no-underline">
 					@{username}
 				</Link>
 				<p role="status" className="mt-1 text-muted-foreground">
@@ -47,31 +48,33 @@ function PreviewBody({ username, href }: { username: string; href: string }) {
 						/>
 					)}
 				</div>
-				<div className="absolute start-3 top-full flex -translate-y-1/2">
+				<Link to={href} aria-label={user.displayName || user.username} className="absolute start-3 top-full flex -translate-y-1/2 rounded-full focus-visible:ring-2 focus-visible:ring-ring">
 					<UserAvatar
 						user={user}
 						size="xl"
 						className="rounded-full ring-4 ring-popover"
 					/>
-				</div>
+				</Link>
 			</div>
 			<div className="px-4 pb-4">
-				<div className="flex min-h-8 justify-end pt-3">
+				<div className="flex min-h-11 items-center justify-end gap-1.5 ps-18 pt-2">
 					{viewer?.userId !== user.userId && (
-						<ProfileFollowButton size="default" />
+						<>
+							<ProfileMessageButton userId={user.userId} size="icon" iconOnly />
+							<ProfileFollowButton size="default" />
+						</>
 					)}
+					<ProfileQueueButton user={user} size="icon" />
 				</div>
 				<Link
 					to={href}
-					className="mt-2 block w-fit max-w-full rounded-sm hover:underline"
+					className="mt-2 block w-fit max-w-full rounded-sm underline-offset-2 hover:underline focus-visible:underline"
 				>
 					<strong className="block truncate">
 						{user.displayName || user.username}
 					</strong>
-					<span className="block text-xs text-muted-foreground">
-						@{user.username}
-					</span>
 				</Link>
+				<span className="block text-xs text-muted-foreground">@{user.username}</span>
 				{user.bio && (
 					<div className="mt-2 line-clamp-3 text-sm leading-5 text-foreground [overflow-wrap:anywhere]">
 						<ReactMarkdown
@@ -88,6 +91,7 @@ function PreviewBody({ username, href }: { username: string; href: string }) {
 						</ReactMarkdown>
 					</div>
 				)}
+				<ProfileFollowStats user={user} compact />
 			</div>
 		</>
 	);

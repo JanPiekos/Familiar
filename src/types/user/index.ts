@@ -49,6 +49,8 @@ export type TUserResponse = {
 	accentColor: string | null;
 	isVerified: boolean;
 	isPremium: boolean;
+	followersCount?: number | null;
+	followingCount?: number | null;
 	roles: TRoles[];
 	socials: UserSocials;
 	createdAt: string;
