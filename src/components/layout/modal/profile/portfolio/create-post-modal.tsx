@@ -57,6 +57,7 @@ import {
 } from "@/components/ui/select";
 import { Spinner } from "@/components/ui/spinner";
 import { useUploadPortfolioPostMedia } from "@/hooks/portfolio/use-portfolio";
+import { useSingleLineText } from "@/hooks/ui/use-single-line-text";
 import { cn } from "@/lib/utils";
 
 function MultiSelectPopover({
@@ -78,6 +79,9 @@ function MultiSelectPopover({
 }) {
 	const { t } = useTranslation();
 	const [open, setOpen] = useState(false);
+	const { textRef, fits } = useSingleLineText<HTMLDivElement>(
+		selected.length ? "row" : "text",
+	);
 
 	const toggleOption = (value: string) => {
 		const newSelected = selected.includes(value)
@@ -94,9 +98,12 @@ function MultiSelectPopover({
 					role="combobox"
 					aria-label={title}
 					aria-expanded={open}
-					className="border-input data-placeholder:text-muted-foreground [&_svg:not([class*='text-'])]:text-muted-foreground focus-visible:border-ring focus-visible:ring-ring/50 dark:bg-input/30 dark:hover:bg-input/50 flex min-h-12 w-full items-center justify-between gap-2 rounded-full border bg-transparent px-3 py-2 text-sm text-primary transition-[color] outline-none hover:bg-transparent focus-visible:ring-[3px] disabled:cursor-not-allowed disabled:opacity-50"
+					className={cn(
+						"border-input data-placeholder:text-muted-foreground [&_svg:not([class*='text-'])]:text-muted-foreground focus-visible:border-ring focus-visible:ring-ring/50 dark:bg-input/30 dark:hover:bg-input/50 flex min-h-12 w-full items-center justify-between gap-2 border bg-transparent px-3 py-2 text-sm text-primary transition-[color] outline-none hover:bg-transparent focus-visible:ring-[3px] disabled:cursor-not-allowed disabled:opacity-50",
+						fits ? "rounded-full" : "items-start rounded-2xl",
+					)}
 				>
-					<div className="flex min-w-0 flex-wrap items-center gap-1.5">
+					<div ref={textRef} className="flex min-w-0 flex-wrap items-center gap-1.5">
 						{selected.length > 0 ? (
 							selected.map((val) => {
 								const label =
@@ -120,7 +127,9 @@ function MultiSelectPopover({
 							<span className="text-muted-foreground">{placeholder}</span>
 						)}
 					</div>
-					<IconChevronBottom className="size-4 shrink-0 opacity-50" />
+					<span className={cn(!fits && "icon-row-4 flex", !fits && selected.length > 0 && "border-y border-transparent py-0.5")}>
+						<IconChevronBottom className="size-4 shrink-0 opacity-50" />
+					</span>
 				</button>
 			</PopoverTrigger>
 			<PopoverContent
