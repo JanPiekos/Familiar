@@ -1,0 +1,252 @@
+import { Link } from "@tanstack/react-router";
+import { useEffect, useId, useRef, useSyncExternalStore } from "react";
+import { useTranslation } from "react-i18next";
+import ReactMarkdown from "react-markdown";
+import {
+	Popover,
+	PopoverAnchor,
+	PopoverContent,
+} from "@/components/ui/popover";
+import { useUserByUsername } from "@/hooks/user/use-user";
+import { getUserAccentStylesFromHex } from "@/lib/colors";
+import { useAuth } from "@/providers/auth";
+import UserAvatar from "../avatar";
+import { ageOnDate, remarkProfileBio } from "./remark-profile-bio";
+import { ProfileFollowStats, ProfileMessageButton, ProfileQueueButton } from "../profile-actions";
+import { ProfileFollowButton } from "../follow-button";
+
+function PreviewBody({ username, href }: { username: string; href: string }) {
+	const { t, i18n } = useTranslation();
+	const { user, isPending } = useUserByUsername(username);
+	const { user: viewer } = useAuth();
+	const { coverBgStyle } = getUserAccentStylesFromHex(user?.accentColor);
+	if (!user)
+		return (
+			<div className="p-4 text-sm">
+				<Link to={href} className="font-semibold no-underline">
+					@{username}
+				</Link>
+				<p role="status" className="mt-1 text-muted-foreground">
+					{t(
+						isPending ? "ui.loading" : "components.profile.mention.unavailable",
+					)}
+				</p>
+			</div>
+		);
+	return (
+		<>
+			<div className="relative mx-1 mt-1">
+				<div
+					className="aspect-[4/1] overflow-hidden rounded-[calc(var(--popover-content-radius)-0.25rem)] bg-muted"
+					style={coverBgStyle}
+				>
+					{user.coverPath && (
+						<img
+							src={user.coverPath}
+							alt=""
+							className="size-full object-cover"
+						/>
+					)}
+				</div>
+				<Link to={href} aria-label={user.displayName || user.username} className="absolute start-3 top-full flex -translate-y-1/2 rounded-full focus-visible:ring-2 focus-visible:ring-ring">
+					<UserAvatar
+						user={user}
+						size="xl"
+						className="rounded-full ring-4 ring-popover"
+					/>
+				</Link>
+			</div>
+			<div className="px-4 pb-4">
+				<div className="flex min-h-11 items-center justify-end gap-1.5 ps-18 pt-2">
+					{viewer?.userId !== user.userId && (
+						<>
+							<ProfileMessageButton userId={user.userId} size="icon" iconOnly />
+							<ProfileFollowButton size="default" />
+						</>
+					)}
+					<ProfileQueueButton user={user} size="icon" />
+				</div>
+				<Link
+					to={href}
+					className="mt-2 block w-fit max-w-full rounded-sm underline-offset-2 hover:underline focus-visible:underline"
+				>
+					<strong className="block truncate">
+						{user.displayName || user.username}
+					</strong>
+				</Link>
+				<span className="block text-xs text-muted-foreground">@{user.username}</span>
+				{user.bio && (
+					<div className="mt-2 line-clamp-3 text-sm leading-5 text-foreground [overflow-wrap:anywhere]">
+						<ReactMarkdown
+							remarkPlugins={[
+								[
+									remarkProfileBio,
+									{ locale: i18n.language, age: ageOnDate(user.dateOfBirth) },
+								],
+							]}
+							allowedElements={["p", "strong", "em", "del", "br", "code"]}
+							unwrapDisallowed
+						>
+							{user.bio}
+						</ReactMarkdown>
+					</div>
+				)}
+				<ProfileFollowStats user={user} compact />
+			</div>
+		</>
+	);
+}
+
+// The sidebar and About me can both render mentions for the same username.
+// Track the active trigger instance so only its card owns the popover.
+let activeMention: string | null = null;
+const listeners = new Set<() => void>();
+function subscribe(listener: () => void) {
+	listeners.add(listener);
+	return () => {
+		listeners.delete(listener);
+	};
+}
+const getActiveMention = () => activeMention;
+const getServerMention = () => null;
+function setActiveMention(id: string | null) {
+	if (activeMention === id) return;
+	activeMention = id;
+	for (const notify of listeners) notify();
+}
+
+export function ProfileMention({
+	username,
+	href,
+}: {
+	username: string;
+	href: string;
+}) {
+	const id = useId();
+	const active = useSyncExternalStore(
+		subscribe,
+		getActiveMention,
+		getServerMention,
+	);
+	const open = active === id;
+	const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+	const trigger = useRef<HTMLAnchorElement>(null);
+	const panel = useRef<HTMLDivElement>(null);
+	const touch = useRef(false);
+	const restoreFocus = useRef(false);
+	const keyboardEntry = useRef(false);
+	useEffect(
+		() => () => {
+			clearTimeout(timer.current);
+			if (activeMention === id) setActiveMention(null);
+		},
+		[id],
+	);
+	function change(next: boolean) {
+		clearTimeout(timer.current);
+		if (next) setActiveMention(id);
+		else if (activeMention === id) setActiveMention(null);
+	}
+	function schedule(next: boolean) {
+		clearTimeout(timer.current);
+		timer.current = setTimeout(
+			() => {
+				const focused = document.activeElement;
+				if (
+					next ||
+					!focused?.matches(":focus-visible") ||
+					(focused !== trigger.current && !panel.current?.contains(focused))
+				) {
+					change(next);
+				}
+			},
+			next ? 180 : 160,
+		);
+	}
+	return (
+		<Popover open={open} onOpenChange={change}>
+			<PopoverAnchor asChild>
+				<Link
+					ref={trigger}
+					to={href}
+					className="link text-[1em]"
+					aria-haspopup="dialog"
+					aria-expanded={open}
+					onPointerEnter={(event) => {
+						if (event.pointerType === "mouse") schedule(true);
+					}}
+					onPointerLeave={() => schedule(false)}
+					onPointerDown={(event) => {
+						touch.current = event.pointerType === "touch";
+					}}
+					onFocus={(event) => {
+						if (
+							!touch.current &&
+							!restoreFocus.current &&
+							event.currentTarget.matches(":focus-visible")
+						)
+							change(true);
+					}}
+					onBlur={() => schedule(false)}
+					onClick={(event) => {
+						if (touch.current && !event.ctrlKey && !event.metaKey && !open) {
+							event.preventDefault();
+							change(true);
+						}
+						touch.current = false;
+					}}
+					onKeyDown={(event) => {
+						if (event.key === "Escape") change(false);
+						if (
+							event.key === "ArrowDown" ||
+							(open && event.key === "Tab" && !event.shiftKey)
+						) {
+							event.preventDefault();
+							if (panel.current) panel.current.querySelector("a")?.focus();
+							else {
+								keyboardEntry.current = true;
+								change(true);
+							}
+						}
+					}}
+				>
+					@{username}
+				</Link>
+			</PopoverAnchor>
+			{(open || active === null) && (
+				<PopoverContent
+					ref={panel}
+					side="top"
+					align="start"
+					sideOffset={7}
+					collisionPadding={12}
+					aria-label={`@${username}`}
+					className="w-80 max-w-[calc(100vw-1.5rem)] overflow-hidden p-0 shadow-lg"
+					onPointerEnter={() => clearTimeout(timer.current)}
+					onPointerLeave={() => schedule(false)}
+					onInteractOutside={(event) => {
+						if (trigger.current?.contains(event.target as Node))
+							event.preventDefault();
+					}}
+					onOpenAutoFocus={(event) => {
+						event.preventDefault();
+						if (keyboardEntry.current)
+							panel.current?.querySelector("a")?.focus();
+						keyboardEntry.current = false;
+					}}
+					onEscapeKeyDown={() => {
+						restoreFocus.current = true;
+					}}
+					onCloseAutoFocus={(event) => {
+						event.preventDefault();
+						if (restoreFocus.current && activeMention === null)
+							trigger.current?.focus({ preventScroll: true });
+						restoreFocus.current = false;
+					}}
+				>
+					<PreviewBody username={username} href={href} />
+				</PopoverContent>
+			)}
+		</Popover>
+	);
+}

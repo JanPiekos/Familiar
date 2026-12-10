@@ -953,7 +953,7 @@ const pl = {
 			placeholder: "nazwa_uzytkownika",
 		},
 		bio: {
-			format_hint: "Markdown obsługuje **pogrubienie**, *kursywę* i [linki](https://…).",
+			format_hint: "Markdown obsługuje **pogrubienie**, *kursywę* i [linki](https://…). Oznacz osoby za pomocą @nazwa_uzytkownika.",
 			label: "Biografia",
 			placeholder: "Napisz kilka słów o sobie...",
 		},
@@ -1287,7 +1287,9 @@ const pl = {
 				title: "Ta zawartość jest prywatna",
 				description: "Nie masz uprawnień do wyświetlania tej zawartości.",
 			},
+			mention: { unavailable: "Podgląd profilu jest niedostępny." },
 			actions: {
+				follow_unavailable: "Obserwowanie jest obecnie niedostępne.",
 				follow: "Obserwuj",
 				unfollow: "Przestań obserwować",
 				edit_profile: "Edytuj profil",
