@@ -16,8 +16,10 @@ import { useUserByUsername } from "@/hooks/user/use-user";
 import type { TUserProfile } from "@/types/user";
 import { DefaultProfileTabContent } from "../user.$username";
 import { useTranslation } from "react-i18next";
+import { readPortfolioSearch } from "@/lib/portfolio-search";
 
 export const Route = createFileRoute("/{-$locale}/_main/user/$username/$tab")({
+	validateSearch: readPortfolioSearch,
 	component: RouteComponent,
 });
 

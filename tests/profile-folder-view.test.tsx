@@ -20,6 +20,7 @@ import { createInstance } from "i18next";
 import { I18nextProvider } from "react-i18next";
 import type { CatalogResponse } from "@/api/portfolio/catalogs/catalog-types";
 import type { PortfolioPostResponse } from "@/api/portfolio/posts/post-types";
+import { readPortfolioSearch } from "@/lib/portfolio-search";
 import en from "@/i18n/en";
 import pl from "@/i18n/pl";
 
@@ -148,6 +149,7 @@ async function app(locale = "en") {
 	const profile = createRoute({
 		getParentRoute: () => root,
 		path: "/{-$locale}/user/$username/$tab",
+		validateSearch: readPortfolioSearch,
 		component: Outlet,
 	});
 	const index = createRoute({
@@ -371,7 +373,7 @@ describe("folder contents", () => {
 			artwork("a", "Fox portrait"),
 			artwork("b", "Other folder", ["folder-2"]),
 		];
-		await app();
+		const router = await app();
 		expect(screen.getByText("1 post")).toBeDefined();
 		expect(screen.getByRole("button", { name: "Fox portrait" })).toBeDefined();
 		expect(screen.queryByRole("button", { name: "Other folder" })).toBeNull();
@@ -379,6 +381,7 @@ describe("folder contents", () => {
 			name: "Search this folder...",
 		}) as HTMLInputElement;
 		fireEvent.change(search, { target: { value: "unmatched" } });
+		await waitFor(() => expect(router.state.location.search).toMatchObject({ q: "unmatched" }));
 		expect(
 			screen.getByRole("heading", { name: "No matching posts" }),
 		).toBeDefined();
@@ -388,7 +391,8 @@ describe("folder contents", () => {
 		fireEvent.click(
 			screen.getByRole("button", { name: "Clear search and filters" }),
 		);
-		expect(search.value).toBe("");
+		await waitFor(() => expect(search.value).toBe(""));
+		expect(router.state.location.search).not.toHaveProperty("q");
 		expect(screen.getByRole("button", { name: "Fox portrait" })).toBeDefined();
 	});
 
@@ -402,7 +406,7 @@ describe("folder contents", () => {
 			target: { value: "unmatched" },
 		});
 		expect(
-			screen.getByRole("heading", { name: "No matching posts" }),
+			await screen.findByRole("heading", { name: "No matching posts" }),
 		).toBeDefined();
 		await act(async () => {
 			await router.navigate({

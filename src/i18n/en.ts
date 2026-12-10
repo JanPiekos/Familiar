@@ -1047,6 +1047,7 @@ const en = {
 				commissions_only: "Commissions only",
 				tags: "Tags",
 				folders: "Folders",
+				missing_folder: "Unavailable folder",
 				search_placeholder: "Search portfolio...",
 			},
 			folder: {
