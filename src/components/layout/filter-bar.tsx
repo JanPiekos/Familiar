@@ -549,6 +549,7 @@ export function FilterBar<TData>({
 
 			for (const group of groups) {
 				const nextFilter = nextById.get(group.id);
+				if (nextFilter === controlledFilters.find((filter) => filter.columnId === group.id)) continue;
 
 				if (!nextFilter) {
 					onFilterChange(group.id, getEmptyFilterValue(group.type));

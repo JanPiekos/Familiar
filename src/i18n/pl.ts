@@ -1057,6 +1057,7 @@ const pl = {
 				commissions_only: "Tylko zlecenia",
 				tags: "Tagi",
 				folders: "Foldery",
+				missing_folder: "Niedostępny folder",
 				search_placeholder: "Szukaj w portfolio...",
 			},
 			folder: {

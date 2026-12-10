@@ -62,6 +62,7 @@ import {
 } from "@/hooks/portfolio/use-portfolio";
 import { useIsMobile, useIsTablet } from "@/hooks/ui/use-mobile";
 import { defaultFolderAppearance, saveFolderAppearance } from "@/lib/folder-icons";
+import { readPortfolioSearch, type PortfolioSearch } from "@/lib/portfolio-search";
 import { getLocaleParam } from "@/lib/i18n";
 import { FolderCard, type FolderCoverPreview } from "./folder-card";
 import { PortfolioFolderStrip } from "./folder-strip";
@@ -91,10 +92,6 @@ interface ProfilePortfolioProps {
 
 type ManagedFiltersState = Record<string, ManagedFilterValue>;
 
-const INITIAL_FILTER_STATE: ManagedFiltersState = {
-	tags: { value: [] },
-	folders: { value: [] },
-};
 
 function getStringFilterValues(value: FilterValue | undefined): string[] {
 	if (typeof value === "string") {
@@ -241,18 +238,33 @@ export function ProfilePortfolio({
 	onCreatePost,
 	isCreatingPost = false,
 }: ProfilePortfolioProps) {
-	const locale = RouteLocale();
+	const { t, i18n } = useTranslation();
+	const locale = getLocaleParam(i18n.resolvedLanguage ?? i18n.language);
 	const isCompact = useIsTablet();
 	const isMobile = useIsMobile();
 	const location = useLocation();
 	const navigate = useNavigate();
-	const { t } = useTranslation();
 	const hasMorePosts = Boolean(pagination?.hasNextPage);
 	const loadMore = pagination?.hasNextPage ? <PortfolioPagination pagination={pagination} /> : null;
 
-	const [filters, setFilters] =
-		useState<ManagedFiltersState>(INITIAL_FILTER_STATE);
-	const [searchQuery, setSearchQuery] = useState("");
+	const search = useMemo(() => readPortfolioSearch(location.search), [location.search]);
+	const searchQuery = search.q ?? "";
+	const filters = useMemo<ManagedFiltersState>(() => ({
+		tags: { value: search.tags ?? [], operator: search.tagMode },
+		folders: { value: folderId ? [] : search.folders ?? [], operator: search.folderMode },
+	}), [search, folderId]);
+	const collator = useMemo(() => new Intl.Collator(locale ?? "en", { sensitivity: "base", numeric: true }), [locale]);
+	function updateSearch(patch: PortfolioSearch) {
+		void navigate({
+			to: ".",
+			replace: true,
+			resetScroll: false,
+			search: (previous) => ({ ...previous, ...patch }),
+		});
+	}
+	function setSearchQuery(value: string) {
+		updateSearch({ q: value || undefined });
+	}
 	const [createCatalogOpen, setCreateCatalogOpen] = useState(false);
 	const [createPostOpen, setCreatePostOpen] = useState(false);
 	const [renameCatalogOpen, setRenameCatalogOpen] = useState(false);
@@ -399,7 +411,7 @@ export function ProfilePortfolio({
 
 		const occurrenceByName = new Map<string, number>();
 
-		return folders.map((folder, index) => {
+		const options = folders.map((folder, index) => {
 			const name = folderNames[index] || folder.name;
 			const key = name.toLocaleLowerCase();
 			const occurrence = (occurrenceByName.get(key) ?? 0) + 1;
@@ -412,12 +424,16 @@ export function ProfilePortfolio({
 				label: total > 1 ? `${name} (${occurrence})` : name,
 			};
 		});
-	}, [folders]);
+		for (const id of search.folders ?? []) {
+			if (!options.some((option) => option.id === id)) {
+				options.push({ id, label: t("components.portfolio.filters.missing_folder") });
+			}
+		}
+		return options.sort((a, b) => collator.compare(a.label, b.label));
+	}, [folders, search.folders, collator, t]);
 
-	// biome-ignore lint/correctness/useExhaustiveDependencies: Changing profiles or folders must reset their local filters and management dialogs.
+	// biome-ignore lint/correctness/useExhaustiveDependencies: Changing profiles or folders must reset their management dialogs.
 	useEffect(() => {
-		setFilters(INITIAL_FILTER_STATE);
-		setSearchQuery("");
 		setRenameCatalogOpen(false);
 		setDeleteCatalogOpen(false);
 		setManagedCatalog(undefined);
@@ -470,9 +486,9 @@ export function ProfilePortfolio({
 	const availableTags = useMemo(
 		() =>
 			Array.from(
-				new Set(filterSourcePosts.flatMap((post) => post.tags ?? [])),
-			).sort((a, b) => a.localeCompare(b)),
-		[filterSourcePosts],
+				new Set([...filterSourcePosts.flatMap((post) => post.tags ?? []), ...(search.tags ?? [])]),
+			).sort(collator.compare),
+		[filterSourcePosts, collator, search.tags],
 	);
 
 	const filterGroups = useMemo<FilterGroup<PortfolioPostResponse>[]>(() => {
@@ -503,8 +519,8 @@ export function ProfilePortfolio({
 			});
 		}
 
-		return groups;
-	}, [availableTags, folderFilterOptions, folderId, t]);
+		return groups.sort((a, b) => collator.compare(a.label, b.label));
+	}, [availableTags, folderFilterOptions, folderId, t, collator]);
 
 	const filteredPosts = useMemo(() => {
 		let result = [...filterSourcePosts];
@@ -556,18 +572,14 @@ export function ProfilePortfolio({
 		value: FilterValue,
 		operator?: ManagedFilterValue["operator"],
 	) => {
-		setFilters((previous) => ({
-			...previous,
-			[groupId]: {
-				value,
-				operator,
-			},
-		}));
+		if (groupId !== "tags" && groupId !== "folders") return;
+		const ids = getStringFilterValues(value);
+		const mode = groupId === "tags" ? "tagMode" : "folderMode";
+		updateSearch({ [groupId]: ids.length ? ids : undefined, [mode]: ids.length ? operator : undefined });
 	};
 
 	const handleClearAll = () => {
-		setFilters(INITIAL_FILTER_STATE);
-		setSearchQuery("");
+		updateSearch({ q: undefined, tags: undefined, folders: undefined, tagMode: undefined, folderMode: undefined });
 	};
 
 	const hasSearchOrFilters =
@@ -593,6 +605,7 @@ export function ProfilePortfolio({
 		if (!post.id) return;
 
 		const postNavigation = {
+			search: true as const,
 			state: { isModal: !isMobile },
 			resetScroll: isMobile,
 		};
@@ -973,8 +986,4 @@ export function ProfilePortfolio({
 			{managementDialog}
 		</>
 	);
-}
-
-function RouteLocale() {
-	return getLocaleParam(document.documentElement.lang);
 }
