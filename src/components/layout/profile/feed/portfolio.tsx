@@ -1,3 +1,4 @@
+import { IconEraser } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconEraser";
 import { EmptyPage } from "@/components/layout/empty-page";
 import { IconMagnifyingGlass } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconMagnifyingGlass";
 import { Surface } from "@heroui/react";
@@ -948,6 +949,7 @@ export function ProfilePortfolio({
 							className="min-h-80 px-6 py-12"
 						>
 							<Button type="button" variant="secondary" size="xl" onClick={handleClearAll}>
+								<IconEraser aria-hidden="true" />
 								{t("components.portfolio.folder.empty.clear")}
 							</Button>
 						</EmptyPage>
