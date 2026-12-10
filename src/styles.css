@@ -118,6 +118,46 @@ body, .toaster[data-sonner-toaster] {
   font-family: var(--font-sans);
 }
 
+/* Center each notification at its own width while Sonner positions the stack. */
+.toaster[data-sonner-toaster][data-x-position="center"] {
+  inset-inline: 0;
+  width: min(var(--width), calc(100% - var(--mobile-offset-left) - var(--mobile-offset-right)));
+  margin-inline: auto;
+  transform: none;
+}
+
+.toaster .familiar-toast[data-sonner-toast] {
+  width: max-content;
+  max-width: 100%;
+  --normal-text: var(--muted-foreground);
+  --normal-bg: transparent;
+  --normal-bg-hover: var(--surface-2);
+}
+
+.toaster .familiar-toast[data-x-position="center"] {
+  inset-inline: 0;
+  margin-inline: auto;
+}
+
+.familiar-toast [data-icon] {
+  background: color-mix(in oklab, var(--toast-tone, var(--primary)) 13%, var(--elevated));
+  color: color-mix(in oklab, var(--toast-tone, var(--primary)) 68%, var(--elevated-foreground));
+}
+
+.toaster .familiar-toast [data-content] [data-description] {
+  color: color-mix(in oklab, var(--elevated-foreground) 75%, var(--elevated));
+}
+
+.familiar-toast[data-dismissible="false"] [data-close-button] {
+  display: none;
+}
+
+/* Promise results also need to be visible when status animations are disabled. */
+.toaster .familiar-toast[data-promise="true"] [data-icon] > svg {
+  opacity: 1;
+  transform: none;
+}
+
 code {
   font-family: source-code-pro, var(--font-mono);
 }
