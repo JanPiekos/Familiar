@@ -187,31 +187,33 @@ describe("SEO coverage and localization", () => {
 		]);
 	});
 
-	it("uses the actual profile route and public bio", () => {
-		const result = getRouteSeo([
-			{
-				routeId: "/{-$locale}/_main/user/$username",
-				params: { username: "artist" },
-				loaderData: {
-					user: {
-						bio: "Independent illustrator",
-						avatarPath: "https://images.example/avatar.webp",
-					},
+	it.each([
+		"http://localhost:3000",
+		"https://beta.familiar.art",
+		"https://www.familiar.art",
+	])("serves the profile card from %s", (pageOrigin) => {
+		const head = AppRoot.options.head!({
+			loaderData: { pageOrigin },
+			matches: [
+				{
+					routeId: "/{-$locale}/_main/user/$username",
+					params: { username: "artist" },
+					loaderData: { user: { bio: "Independent illustrator" } },
 				},
-			},
-			{
-				routeId: "/{-$locale}/_main/user/$username/$tab",
-				pathname: "/user/artist/portfolio",
-				params,
-			},
-		]);
-		expect(result.links[0].href).toBe(
-			getLocalizedUrl("/user/artist/portfolio", "en"),
-		);
-		expect(value(result.meta, "description")).toBe("Independent illustrator");
-		expect(value(result.meta, "og:image")).toBe(
-			"https://images.example/avatar.webp",
-		);
+				{
+					routeId: "/{-$locale}/_main/user/$username/$tab",
+					pathname: "/user/artist/portfolio",
+					params: { username: "artist", tab: "portfolio" },
+				},
+			],
+		} as never) as ReturnType<typeof getRouteSeo>;
+		expect(head.links[0].href).toBe(getLocalizedUrl("/user/artist/portfolio", "en"));
+		expect(value(head.meta, "description")).toBe("Independent illustrator");
+		const card = new URL("/api/profile-card?username=artist", pageOrigin).href;
+		expect(value(head.meta, "og:image")).toBe(card);
+		expect(value(head.meta, "twitter:image")).toBe(card);
+		expect(value(head.meta, "og:image:width")).toBe("1200");
+		expect(value(head.meta, "og:image:height")).toBe("630");
 	});
 });
 

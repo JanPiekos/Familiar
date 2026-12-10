@@ -1,6 +1,6 @@
 import i18n, { resolveLocale } from "@/lib/i18n";
 import { getMissingProfileUsername, getPageError } from "@/lib/page-error";
-import { getSeoLinks, seo } from "@/lib/seo";
+import { getProfileShareImageUrl, getSeoLinks, seo } from "@/lib/seo";
 import type { Meta } from "@/types/seo";
 
 export const ROUTE_SEO = {
@@ -87,8 +87,6 @@ export type PageSeoData = Partial<Meta> & { canonicalPath?: string };
 type ProfileSeoUser = {
 	username?: string;
 	bio?: string | null;
-	coverPath?: string | null;
-	avatarPath?: string | null;
 };
 
 export function seoText(value?: string | null, limit = 160) {
@@ -104,7 +102,7 @@ export function seoText(value?: string | null, limit = 160) {
 }
 
 /** One head owner prevents parent/child routes from publishing conflicting canonicals. */
-export function getRouteSeo(matches: readonly SeoMatch[]) {
+export function getRouteSeo(matches: readonly SeoMatch[], pageOrigin?: string) {
 	const leaf = matches.at(-1);
 	const params = leaf?.params ?? {};
 	const locale = resolveLocale(params.locale);
@@ -178,8 +176,8 @@ export function getRouteSeo(matches: readonly SeoMatch[]) {
 		((isProfile || (isTab && key === "portfolio")) && seoText(user?.bio)) ||
 		t(`seo.${key}.description`, values);
 	const profileImage =
-		isProfile || (isTab && key === "portfolio")
-			? user?.coverPath || user?.avatarPath || undefined
+		user && username && (isProfile || isTab)
+			? getProfileShareImageUrl(user.username || username, pageOrigin)
 			: undefined;
 	const noIndex =
 		(recipe && "private" in recipe && recipe.private) ||
@@ -192,6 +190,7 @@ export function getRouteSeo(matches: readonly SeoMatch[]) {
 			pathname: path,
 			locale,
 			image: loaded?.image || profileImage,
+			isProfileCard: Boolean(profileImage && !loaded?.image),
 			imageAlt:
 				loaded?.imageAlt ||
 				(profileImage ? t("seo.profile.title", { username }) : undefined),

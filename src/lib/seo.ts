@@ -16,6 +16,12 @@ const localeTags: Record<string, string> = {
 	pl: "pl_PL",
 };
 
+export function getProfileShareImageUrl(username: string, origin = siteUrl) {
+	const url = new URL("/api/profile-card", origin);
+	url.searchParams.set("username", username);
+	return url.href;
+}
+
 export const getMetaDefaults = (locale?: string): Meta => {
 	const t = i18n.getFixedT(resolveLocale(locale ?? getCurrentLocale()));
 	return {
@@ -55,12 +61,13 @@ export function seo({
 	keywords,
 	image,
 	imageAlt,
+	isProfileCard,
 	url,
 	pathname,
 	locale,
 	type = "website",
 	noIndex,
-}: Meta) {
+}: Meta & { isProfileCard?: boolean }) {
 	const currentLang = resolveLocale(locale ?? getCurrentLocale());
 	const defaults = getMetaDefaults(currentLang);
 	const pageTitle = title.trim() || defaults.title;
@@ -99,7 +106,7 @@ export function seo({
 					{ name: "twitter:image:alt", content: imageAlt || defaults.imageAlt },
 					{ property: "og:image", content: mergedImage },
 					{ property: "og:image:alt", content: imageAlt || defaults.imageAlt },
-					...(!image
+					...(!image || isProfileCard
 						? [
 								{ property: "og:image:type", content: "image/png" },
 								{ property: "og:image:width", content: "1200" },
