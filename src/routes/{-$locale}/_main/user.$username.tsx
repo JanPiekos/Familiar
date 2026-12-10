@@ -157,7 +157,7 @@ export function DefaultPortfolioTabContent({ username }: { username: string }) {
 	}
 
 	if (content?.hasPortfolio === false) {
-		return <PortfolioUnavailable />;
+		return <PortfolioUnavailable isArtist />;
 	}
 
 	return (

@@ -1,3 +1,5 @@
+import { IconGrid } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconGrid";
+import { IconEraser } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconEraser";
 import { Link } from "@tanstack/react-router";
 import { IconArrowLeft } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconArrowLeft";
 import { IconFolderOpen } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconFolderOpen";
@@ -117,6 +119,7 @@ export function PortfolioFolderView({
 								variant="secondary"
 								onClick={onClearFilters}
 							>
+								<IconEraser aria-hidden="true" />
 								{t("components.portfolio.folder.empty.clear")}
 							</Button>
 						) : onAddPosts ? (
@@ -127,6 +130,7 @@ export function PortfolioFolderView({
 						) : isOwner ? (
 							<Button asChild size="xl" variant="outline">
 								<Link to="/{-$locale}/user/$username/$tab" params={params}>
+									<IconGrid aria-hidden="true" />
 									{t("components.portfolio.folder.empty.browse")}
 								</Link>
 							</Button>
