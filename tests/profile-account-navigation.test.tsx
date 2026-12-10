@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
+	act,
 	cleanup,
 	fireEvent,
 	render,
@@ -162,7 +163,10 @@ describe("mobile account dock", () => {
 			screen.queryByRole("button", { name: "Otwórz nawigację" }),
 		).toBeNull();
 		const chat = within(navigation).getByRole("button", { name: "Wiadomości" });
-		fireEvent.click(chat);
+		await act(async () => {
+			fireEvent.click(chat);
+			await vi.dynamicImportSettled();
+		});
 		const popup = await screen.findByRole("dialog");
 		const thread = await within(popup).findByRole("button", { name: /Artist,/ });
 		fireEvent.click(thread);
@@ -186,7 +190,10 @@ describe("mobile account dock", () => {
 		state.compact = false;
 		const { navigation } = await renderNavigation();
 		const chat = within(navigation).getByRole("button", { name: "Wiadomości" });
-		fireEvent.click(chat);
+		await act(async () => {
+			fireEvent.click(chat);
+			await vi.dynamicImportSettled();
+		});
 		const inbox = await screen.findByRole("dialog");
 		fireEvent.click(await within(inbox).findByRole("button", { name: /Artist,/ }));
 		const expand = await within(inbox).findByText("Otwórz pełny czat");
