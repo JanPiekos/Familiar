@@ -1,3 +1,4 @@
+import { IconTag } from "@central-icons-react/round-filled-radius-3-stroke-2/IconTag";
 import { Surface } from "@heroui/react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { IconCalendarDays } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconCalendarDays";
@@ -6,6 +7,7 @@ import { IconDotGrid2x3 } from "@central-icons-react/round-outlined-radius-3-str
 import { IconImages1 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconImages1";
 import { IconPencil } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconPencil";
 import { IconPlusLarge } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconPlusLarge";
+import { IconPlusLarge as IconPlusLargeFilled } from "@central-icons-react/round-filled-radius-3-stroke-2/IconPlusLarge";
 import { IconSettingsSliderThree } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconSettingsSliderThree";
 import { IconTrashCan } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconTrashCan";
 import { useMemo, useReducer, useState } from "react";
@@ -462,7 +464,7 @@ function DashboardServices() {
 								dispatch({ type: "setCreateModalOpen", open: true })
 							}
 						>
-							<IconPlusLarge />
+							<IconPlusLargeFilled />
 							{t("ui.service", "Service")}
 						</Button>
 					</div>
@@ -493,6 +495,7 @@ function DashboardServices() {
 							}
 							className="rounded-full"
 						>
+							<IconTag aria-hidden="true" />
 							{cat}
 						</Button>
 					))}
@@ -522,6 +525,7 @@ function DashboardServices() {
 													size={"lg"}
 													className="rounded-full"
 												>
+													<IconPencil aria-hidden="true" />
 													{t("ui.edit", "Edit")}
 												</Button>
 												<Button
@@ -531,7 +535,7 @@ function DashboardServices() {
 														dispatch({ type: "setCreateModalOpen", open: true })
 													}
 												>
-													<IconPlusLarge /> {t("ui.service", "Service")}
+													<IconPlusLargeFilled /> {t("ui.service", "Service")}
 												</Button>
 
 												<Button aria-label={t("ui.delete_category")} variant={"destructive_ghost"} size="icon-lg">

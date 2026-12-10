@@ -1,8 +1,10 @@
+import { IconCrossMedium } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconCrossMedium";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { IconAddImage } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconAddImage";
 import { IconChevronBottom } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconChevronBottom";
 import { IconCrossLarge } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconCrossLarge";
 import { IconPlusLarge } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconPlusLarge";
+import { IconPlusLarge as IconPlusLargeFilled } from "@central-icons-react/round-filled-radius-3-stroke-2/IconPlusLarge";
 import {
 	type FormEvent,
 	type ReactNode,
@@ -712,6 +714,7 @@ export function CreatePostModal({
 				disabled={isBusy}
 				onClick={() => handleOpenChange(false)}
 			>
+				<IconCrossMedium aria-hidden="true" />
 				{t("components.portfolio.post.create.actions.cancel", "Cancel")}
 			</Button>
 
@@ -726,7 +729,7 @@ export function CreatePostModal({
 					<Spinner data-icon="inline-start" />
 				) : (
 					<span aria-hidden="true" data-icon="inline-start">
-						<IconPlusLarge data-icon="inline-start" aria-hidden="true" />
+						<IconPlusLargeFilled data-icon="inline-start" aria-hidden="true" />
 					</span>
 				)}
 

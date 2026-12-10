@@ -1,3 +1,5 @@
+import { IconFloppyDisk1 } from "@central-icons-react/round-filled-radius-3-stroke-2/IconFloppyDisk1";
+import { IconCrossMedium } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconCrossMedium";
 import { IconFolderDelete } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconFolderDelete";
 import { IconTrashCan } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconTrashCan";
 import { useEffect, useId, useRef, useState } from "react";
@@ -222,6 +224,7 @@ export function PostManagementDialog({
 			footer={
 				<div className="flex justify-end gap-2 p-4 sm:px-6">
 					<Button size="2xl" variant="outline" disabled={busy} onClick={close}>
+						<IconCrossMedium aria-hidden="true" />
 						{t("ui.cancel")}
 					</Button>
 					<Button
@@ -235,6 +238,7 @@ export function PostManagementDialog({
 							(action === "edit" && !title.trim())
 						}
 					>
+						<IconFloppyDisk1 aria-hidden="true" />
 						{t(
 							busy
 								? "ui.saving"

@@ -1,3 +1,8 @@
+import { IconFileZip as FilledIconFileZip } from "@central-icons-react/round-filled-radius-3-stroke-2/IconFileZip";
+import { IconImages } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconImages";
+import { IconFileDownload } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconFileDownload";
+import { IconArrowLeft } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconArrowLeft";
+import { IconArrowRight } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconArrowRight";
 import { Surface } from "@heroui/react";
 import { Link } from "@tanstack/react-router";
 import { IconBubble2 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconBubble2";
@@ -7,7 +12,6 @@ import { IconCrossLarge } from "@central-icons-react/round-outlined-radius-3-str
 import { IconCrossMedium } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconCrossMedium";
 import { IconDollar } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconDollar";
 import { IconExclamationTriangle } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconExclamationTriangle";
-import { IconFileZip } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconFileZip";
 import { IconImport } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconImport";
 import { IconPlusLarge } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconPlusLarge";
 import { IconQuestionmarkCircle } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconQuestionmarkCircle";
@@ -473,6 +477,7 @@ function SecondaryActionCard({
 				disabled={!onClick}
 				onClick={onClick}
 			>
+				<IconArrowRight aria-hidden="true" />
 				{buttonLabel}
 			</Button>
 		</div>
@@ -710,7 +715,7 @@ function ArchiveRequestButton() {
 				// TODO: handle archive
 			}}
 		>
-			<IconFileZip className="size-4" />
+			<FilledIconFileZip className="size-4" />
 			{t("ui.hold_to_archive", "Hold to archive")}
 		</Button>
 	);
@@ -847,7 +852,8 @@ function MobileRequestHeader({
 						onClick={onBack}
 						className="text-sm text-muted-foreground hover:text-foreground"
 					>
-						{t("ui.back_88c197", "← Back")}
+						<IconArrowLeft aria-hidden="true" className="size-4" />
+						{t("ui.back", "Back")}
 					</button>
 					<StatusBadge status={model.request.status} className="w-fit" />
 				</div>
@@ -962,6 +968,7 @@ function DeliveryFiles({ request }: { request: RequestItem }) {
 				type="button"
 				className="mt-3 w-full rounded-2xl border border-border/70 bg-background py-3 text-sm font-medium text-muted-foreground shadow-sm transition-colors hover:bg-muted hover:text-primary"
 			>
+				<IconFileDownload aria-hidden="true" className="size-4" />
 				{t("ui.download_all_files", "Download all files")}
 			</button>
 		</div>
@@ -1095,6 +1102,7 @@ function VerifiedMediaCard({
 				type="button"
 				className="w-full rounded-2xl border border-border/70 bg-background py-3 text-sm font-medium text-muted-foreground shadow-sm transition-colors hover:bg-muted hover:text-primary"
 			>
+				<IconImages aria-hidden="true" className="size-4" />
 				{viewType === "artist"
 					? t("ui.manage_media", "Manage media")
 					: t("ui.report_issue", "Report issue")}

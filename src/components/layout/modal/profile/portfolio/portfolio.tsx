@@ -1,3 +1,4 @@
+import { IconCrossMedium } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconCrossMedium";
 import {
 	type FormEvent,
 	type ReactNode,
@@ -11,8 +12,8 @@ import type {
 	CreateCatalogRequest,
 	UpdateCatalogRequest,
 } from "@/api/portfolio/catalogs/catalog-types";
-import { IconFolder1 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconFolder1";
-import { IconFolderAddRight } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconFolderAddRight";
+import { IconFolder1 } from "@central-icons-react/round-filled-radius-3-stroke-2/IconFolder1";
+import { IconFolderAddRight } from "@central-icons-react/round-filled-radius-3-stroke-2/IconFolderAddRight";
 import { CreationDialogLayout } from "@/components/layout/creation-dialog-layout";
 import { CreationPageLayout } from "@/components/layout/creation-page-layout";
 import {
@@ -224,6 +225,7 @@ export function CreateCatalogModal({
 						disabled={isCreating}
 						onClick={() => onOpenChange(false)}
 					>
+						<IconCrossMedium aria-hidden="true" />
 						{t("ui.cancel", "Cancel")}
 					</Button>
 
@@ -454,6 +456,7 @@ export function RenameCatalogModal({
 						disabled={isRenaming}
 						onClick={() => onOpenChange(false)}
 					>
+						<IconCrossMedium aria-hidden="true" />
 						{t("ui.cancel", "Cancel")}
 					</Button>
 

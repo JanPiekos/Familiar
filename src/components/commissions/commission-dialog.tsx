@@ -1,3 +1,4 @@
+import { IconArrowRight } from "@central-icons-react/round-filled-radius-3-stroke-2/IconArrowRight";
 import { ScrollShadow } from "@heroui/react";
 import type { IconComponent } from "@/components/icons/icons-props";
 import { IconArrowRotateClockwise } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconArrowRotateClockwise";
@@ -566,6 +567,7 @@ function CommissionFooterActions({
 						disabled={!termsAccepted}
 						onClick={onRequestClick}
 					>
+						<IconArrowRight aria-hidden="true" />
 						<span className="truncate px-2">
 							{t("components.profile.commissions.modal.footer.accept_start")}
 						</span>

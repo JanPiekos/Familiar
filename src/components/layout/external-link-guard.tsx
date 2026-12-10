@@ -1,5 +1,6 @@
+import { IconArrowUpRight as FilledIconArrowUpRight } from "@central-icons-react/round-filled-radius-3-stroke-2/IconArrowUpRight";
+import { IconArrowLeft } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconArrowLeft";
 import { Surface } from "@heroui/react";
-import { IconArrowUpRight } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconArrowUpRight";
 import { IconShieldCheck } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconShieldCheck";
 import { IconSquareArrowTopRight } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconSquareArrowTopRight";
 import { useEffect, useRef, useState } from "react";
@@ -149,6 +150,7 @@ export function ExternalLinkGuard() {
 					<Surface className="shrink-0">
 						<AlertDialogFooter className="p-4">
 							<AlertDialogCancel size="xl" className="h-12 min-w-0">
+								<IconArrowLeft aria-hidden="true" />
 								{t("external_link_guard.stay")}
 							</AlertDialogCancel>
 							<AlertDialogAction
@@ -164,7 +166,7 @@ export function ExternalLinkGuard() {
 								}}
 							>
 								{t("external_link_guard.continue")}
-								<IconArrowUpRight aria-hidden="true" />
+								<FilledIconArrowUpRight aria-hidden="true" />
 							</AlertDialogAction>
 						</AlertDialogFooter>
 					</Surface>

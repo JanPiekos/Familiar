@@ -1,4 +1,5 @@
-import { IconArrowRight } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconArrowRight";
+import { IconUserAdd } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconUserAdd";
+import { IconArrowRight } from "@central-icons-react/round-filled-radius-3-stroke-2/IconArrowRight";
 import { IconKey1 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconKey1";
 import { IconTestTube } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconTestTube";
 import { Surface } from "@heroui/react";
@@ -68,6 +69,7 @@ export function HomePage() {
 									className="h-12 px-6"
 								>
 									<Link to={localizePath("/auth/register", i18n.language)}>
+										<IconUserAdd aria-hidden="true" />
 										{t("pages.home.invitation")}
 									</Link>
 								</Button>

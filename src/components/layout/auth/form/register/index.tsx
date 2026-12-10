@@ -1,3 +1,6 @@
+import { IconUserAdd } from "@central-icons-react/round-filled-radius-3-stroke-2/IconUserAdd";
+import { IconArrowLeft } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconArrowLeft";
+import { IconArrowRight } from "@central-icons-react/round-filled-radius-3-stroke-2/IconArrowRight";
 import {
 	type FormEvent,
 	type KeyboardEvent,
@@ -522,6 +525,7 @@ function RegisterForm({
 					className="mt-auto w-full"
 					size="2xl"
 				>
+					<IconArrowRight aria-hidden="true" />
 					{registeredEmailVerified
 						? t("auth.register.verify.continue", "Continue")
 						: t("auth.register.verify.close_for_now", "Close for now")}
@@ -613,6 +617,7 @@ function RegisterForm({
 								className="w-1/3"
 								size="2xl"
 							>
+								<IconArrowLeft aria-hidden="true" />
 								{t("auth.back", "Back")}
 							</Button>
 						)}
@@ -626,6 +631,7 @@ function RegisterForm({
 								className="w-full flex-1"
 								size="2xl"
 							>
+								<IconUserAdd aria-hidden="true" />
 								{t("auth.register.submit", "Submit")}
 							</Button>
 						) : (
@@ -637,6 +643,7 @@ function RegisterForm({
 								className="w-full flex-1"
 								size="2xl"
 							>
+								<IconArrowRight aria-hidden="true" />
 								{t("auth.continue", "Continue")}
 							</Button>
 						)}

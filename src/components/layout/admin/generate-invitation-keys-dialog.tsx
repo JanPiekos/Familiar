@@ -1,7 +1,11 @@
+import { IconKey1 as KeyFilled } from "@central-icons-react/round-filled-radius-3-stroke-2/IconKey1";
+import { IconKey1 as KeyOutline } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconKey1";
+import { IconCrossMedium } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconCrossMedium";
+import { IconCheckmark1 } from "@central-icons-react/round-filled-radius-3-stroke-2/IconCheckmark1";
 import { Surface } from "@heroui/react";
 import { IconClipboard } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconClipboard";
 import { IconKey1 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconKey1";
-import { IconPlusLarge } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconPlusLarge";
+import { IconPlusLarge } from "@central-icons-react/round-filled-radius-3-stroke-2/IconPlusLarge";
 import { useEffect, useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
@@ -94,6 +98,7 @@ export function GenerateInvitationKeysDialog({
 								{t("admin_keys.copy_all")}
 							</Button>
 							<Button type="button" size="2xl" onClick={onClose}>
+								<IconCheckmark1 aria-hidden="true" />
 								{t("admin_keys.done")}
 							</Button>
 						</>
@@ -106,6 +111,7 @@ export function GenerateInvitationKeysDialog({
 								disabled={busy}
 								onClick={onClose}
 							>
+								<IconCrossMedium aria-hidden="true" />
 								{t("ui.cancel")}
 							</Button>
 							<Button
@@ -201,6 +207,7 @@ export function GenerateInvitationKeysDialog({
 									className="flex-1"
 									onClick={() => setCount(value)}
 								>
+									{count === value ? <KeyFilled aria-hidden="true" /> : <KeyOutline aria-hidden="true" />}
 									{value}
 								</Button>
 							))}

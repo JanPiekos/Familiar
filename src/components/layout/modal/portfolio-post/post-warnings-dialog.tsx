@@ -1,3 +1,6 @@
+import { IconFloppyDisk1 as FilledIconFloppyDisk1 } from "@central-icons-react/round-filled-radius-3-stroke-2/IconFloppyDisk1";
+import { IconRotate360Left } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconRotate360Left";
+import { IconCrossMedium } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconCrossMedium";
 import { useQuery } from "@tanstack/react-query";
 import { useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -83,6 +86,7 @@ export function PostWarningsDialog({
 						disabled={update.isPending}
 						onClick={() => onOpenChange(false)}
 					>
+						<IconCrossMedium aria-hidden="true" />
 						{t("ui.cancel")}
 					</Button>
 					<Button
@@ -95,7 +99,7 @@ export function PostWarningsDialog({
 						}
 						onClick={() => void save()}
 					>
-						{update.isPending ? <Spinner aria-hidden="true" /> : null}
+						{update.isPending ? <Spinner aria-hidden="true" /> : <FilledIconFloppyDisk1 aria-hidden="true" />}
 						{t("ui.save_changes")}
 					</Button>
 				</div>
@@ -110,6 +114,7 @@ export function PostWarningsDialog({
 					<div role="alert" className="space-y-3 text-sm">
 						<p>{t("components.portfolio.post.warnings.load_error")}</p>
 						<Button variant="secondary" onClick={() => void catalog.refetch()}>
+							<IconRotate360Left aria-hidden="true" />
 							{t("components.portfolio.post.warnings.retry")}
 						</Button>
 					</div>

@@ -1,3 +1,5 @@
+import { IconCreditCard1 } from "@central-icons-react/round-filled-radius-3-stroke-2/IconCreditCard1";
+import { IconHeart as FilledIconHeart } from "@central-icons-react/round-filled-radius-3-stroke-2/IconHeart";
 import { Typography } from "@heroui/react";
 import { IconCheckCircle2 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconCheckCircle2";
 import { IconColorPalette } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconColorPalette";
@@ -193,6 +195,7 @@ export function SupportPage() {
 
                     <Button size="xl" asChild>
                         <a href="#plans">
+                            <FilledIconHeart aria-hidden="true" />
                             {t(
                                 "support.hero.cta",
                                 "Explore support options",
@@ -381,6 +384,7 @@ export function SupportPage() {
                                                 className="w-full"
                                                 onClick={handleMockCheckout}
                                             >
+                                                <IconCreditCard1 aria-hidden="true" />
                                                 {plan.action}
                                             </Button>
                                         </div>

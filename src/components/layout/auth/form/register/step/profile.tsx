@@ -1,3 +1,4 @@
+import { IconTrashCan as FilledIconTrashCan } from "@central-icons-react/round-filled-radius-3-stroke-2/IconTrashCan";
 import { useEffect, useId, useState } from "react";
 import { useFormContext } from "react-hook-form";
 import { useTranslation } from "react-i18next";
@@ -8,7 +9,6 @@ import {
 import { PROFILE_COVER_CLASS_NAME } from "@/lib/image-crop";
 import { IconAt } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconAt";
 import { IconPencil } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconPencil";
-import { IconTrashCan } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconTrashCan";
 import { IconUser } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconUser";
 import { Button, buttonVariants } from "@/components/ui/button";
 import {
@@ -157,7 +157,7 @@ export function RegisterStepProfile() {
 									})
 								}
 							>
-								<IconTrashCan />
+								<FilledIconTrashCan />
 							</Button>
 						) : null}
 					</div>
@@ -224,7 +224,7 @@ export function RegisterStepProfile() {
 										})
 									}
 								>
-									<IconTrashCan />
+									<FilledIconTrashCan />
 								</Button>
 							) : null}
 						</div>

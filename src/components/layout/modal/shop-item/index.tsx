@@ -1,3 +1,7 @@
+import { IconShoppingBagAdd2 } from "@central-icons-react/round-filled-radius-3-stroke-2/IconShoppingBagAdd2";
+import { IconCreditCard1 } from "@central-icons-react/round-filled-radius-3-stroke-2/IconCreditCard1";
+import { IconEyeOpen } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconEyeOpen";
+import { IconUserAdd } from "@central-icons-react/round-filled-radius-3-stroke-2/IconUserAdd";
 import { ScrollShadow, Typography } from "@heroui/react";
 import { IconBubble2 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconBubble2";
 import { IconCrossLarge } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconCrossLarge";
@@ -138,7 +142,7 @@ export function ShopItemModal({
 										avatarSize="sm"
 										buttonClassName="py-0 h-fit w-fit"
 									/>
-									<Button disabled>{t("ui.follow", "Follow")}</Button>
+									<Button disabled><IconUserAdd aria-hidden="true" /> {t("ui.follow", "Follow")}</Button>
 								</div>
 
 								{item.discountPct && (
@@ -337,6 +341,7 @@ export function ShopItemModal({
 
 								{item.description && (
 									<Button disabled variant="ghost" className="w-full">
+										<IconEyeOpen aria-hidden="true" />
 										{t("ui.read_more", "Read more")}
 									</Button>
 								)}
@@ -353,6 +358,7 @@ export function ShopItemModal({
 										size="xl"
 										className="min-w-0 flex-1 bg-accent text-accent-foreground hover:bg-accent/90"
 									>
+										<IconCreditCard1 aria-hidden="true" />
 										{t("ui.buy_now", "Buy now")}
 									</Button>
 									<Button
@@ -371,6 +377,7 @@ export function ShopItemModal({
 									variant="default"
 									className="w-full bg-foreground text-background hover:bg-foreground/90"
 								>
+									<IconShoppingBagAdd2 aria-hidden="true" />
 									{t("ui.add_to_basket", "Add to basket")}
 								</Button>
 							</div>

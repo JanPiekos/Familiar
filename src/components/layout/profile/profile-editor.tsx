@@ -1,3 +1,4 @@
+import { IconTrashCan as FilledIconTrashCan } from "@central-icons-react/round-filled-radius-3-stroke-2/IconTrashCan";
 import { Typography } from "@heroui/react";
 import { type RefObject, useId, useMemo } from "react";
 import { useFormContext } from "react-hook-form";
@@ -9,7 +10,6 @@ import {
 import { PROFILE_COVER_CLASS_NAME } from "@/lib/image-crop";
 import { IconAt } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconAt";
 import { IconPencil } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconPencil";
-import { IconTrashCan } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconTrashCan";
 import { IconUser } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconUser";
 import { Button, buttonVariants } from "@/components/ui/button";
 import {
@@ -145,7 +145,7 @@ export function ProfileEditor({
 									})
 								}
 							>
-								<IconTrashCan />
+								<FilledIconTrashCan />
 							</Button>
 						) : null}
 					</div>

@@ -1,3 +1,4 @@
+import { IconTrashCan as FilledIconTrashCan } from "@central-icons-react/round-filled-radius-3-stroke-2/IconTrashCan";
 import { createFileRoute } from "@tanstack/react-router";
 import { Surface } from "@heroui/react";
 import { IconCalendarDays } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconCalendarDays";
@@ -5,8 +6,7 @@ import { IconClock3OClock } from "@central-icons-react/round-outlined-radius-3-s
 import { IconLoadingCircle } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconLoadingCircle";
 import { IconMagnifyingGlass } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconMagnifyingGlass";
 import { IconPencil } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconPencil";
-import { IconPlusLarge } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconPlusLarge";
-import { IconTrashCan } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconTrashCan";
+import { IconPlusLarge } from "@central-icons-react/round-filled-radius-3-stroke-2/IconPlusLarge";
 import { useCallback, useMemo, useReducer } from "react";
 import { toast } from "sonner";
 
@@ -788,8 +788,7 @@ function TemplateCardHeader({ template }: { template: FormTemplateItem }) {
 					</h3>
 					<p className="mt-1 flex items-center gap-1.5 text-xs text-muted-foreground">
 						<IconClock3OClock className="size-3.5" />
-						{t("ui.updated", "Updated")}{" "}
-						{formatRelativeDate(template.updatedAt)}
+						<span>{t("ui.updated", "Updated")} {formatRelativeDate(template.updatedAt)}</span>
 					</p>
 				</div>
 			</div>
@@ -869,7 +868,7 @@ function TemplateCardActions({
 				onClick={onDelete}
 				disabled={deleteDisabled}
 			>
-				<IconTrashCan />
+				<FilledIconTrashCan />
 				{t("ui.delete", "Delete")}
 			</Button>
 		</div>
