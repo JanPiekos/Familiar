@@ -49,7 +49,8 @@ type PortfolioPostWithComments = PortfolioPostResponse & {
 	commentsCount?: number;
 };
 
-const postCornerControl = "absolute top-2 z-40 size-10 lg:size-9";
+const postCornerControl = "absolute top-2 z-40 size-10 lg:size-9 @md/tile:top-4 @md/tile:size-11";
+const postCornerIcon = "size-4.5 lg:size-4 @md/tile:size-4.5";
 
 export const PortfolioFeedItem = memo(function PortfolioFeedItem({
 	p,
@@ -99,7 +100,7 @@ export const PortfolioFeedItem = memo(function PortfolioFeedItem({
 
 	return (
 		<article
-			className="portfolio-feed-item group relative isolate cursor-pointer overflow-hidden rounded-none"
+			className="portfolio-feed-item @container/tile group relative isolate cursor-pointer overflow-hidden rounded-none"
 			style={{
 				...style,
 				minWidth: 0,
@@ -137,7 +138,7 @@ export const PortfolioFeedItem = memo(function PortfolioFeedItem({
 					) : (
 						<div className="flex size-full flex-col items-center justify-center gap-2 bg-muted/30 p-4 text-center">
 							<div className="flex size-10 items-center justify-center rounded-full bg-muted text-muted-foreground">
-								<IconCirclePlaceholderOff aria-hidden="true" className="size-5" />
+								<IconCirclePlaceholderOff aria-hidden="true" className="size-5 @md/tile:size-6" />
 							</div>
 							<p className="line-clamp-2 max-w-36 text-xs font-medium leading-snug text-muted-foreground">
 								{post.title ||
@@ -152,10 +153,10 @@ export const PortfolioFeedItem = memo(function PortfolioFeedItem({
 				<span
 					className={cn(
 						postCornerControl,
-						"pointer-events-none left-2 grid place-items-center rounded-full bg-black/50 text-white backdrop-blur-sm",
+						"pointer-events-none start-2 @md/tile:start-4 grid place-items-center rounded-full bg-black/50 text-white backdrop-blur-sm",
 					)}
 				>
-					<IconImages aria-hidden="true" className="size-5" />
+					<IconImages aria-hidden="true" className={postCornerIcon} />
 				</span>
 			) : null}
 
@@ -164,18 +165,18 @@ export const PortfolioFeedItem = memo(function PortfolioFeedItem({
 					aria-hidden="true"
 					className={cn(
 						"pointer-events-none absolute -inset-px z-20",
-						"flex items-center justify-center gap-5",
+						"flex items-center justify-center gap-5 @md/tile:gap-7",
 						"bg-black/35 text-white backdrop-blur-lg",
 						"transition-opacity duration-200",
 						isMenuOpen ? "opacity-100" : "opacity-0 group-hover:opacity-100",
 					)}
 				>
-					<div className="flex items-center gap-1.5 text-sm font-semibold">
-						<IconHeart className="size-5" />
+					<div className="flex items-center gap-1.5 text-sm font-semibold @md/tile:text-base">
+						<IconHeart className="size-5 @md/tile:size-6" />
 						<span>{formatCount(likeCount)}</span>
 					</div>
-					<div className="flex items-center gap-1.5 text-sm font-semibold">
-						<IconBubble2 className="size-5" />
+					<div className="flex items-center gap-1.5 text-sm font-semibold @md/tile:text-base">
+						<IconBubble2 className="size-5 @md/tile:size-6" />
 						<span>{formatCount(commentCount)}</span>
 					</div>
 				</div>
@@ -203,7 +204,7 @@ export const PortfolioFeedItem = memo(function PortfolioFeedItem({
 			<div
 				className={cn(
 					postCornerControl,
-					"portfolio-post-options right-2 flex transition-opacity duration-150",
+					"portfolio-post-options end-2 @md/tile:end-4 flex transition-opacity duration-150",
 				)}
 				data-open={isMenuOpen}
 			>
@@ -224,7 +225,7 @@ export const PortfolioFeedItem = memo(function PortfolioFeedItem({
 							)}
 							onClick={(event) => event.stopPropagation()}
 						>
-							<IconDotGrid1x3Horizontal />
+							<IconDotGrid1x3Horizontal aria-hidden="true" className={postCornerIcon} />
 						</Button>
 					</DropdownMenuTrigger>
 					<DropdownMenuContent
