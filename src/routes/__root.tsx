@@ -8,6 +8,8 @@ import {
 	Scripts,
 } from "@tanstack/react-router";
 import { TanStackRouterDevtoolsPanel } from "@tanstack/react-router-devtools";
+import { createIsomorphicFn } from "@tanstack/react-start";
+import { getRequestUrl } from "@tanstack/react-start/server";
 import { Analytics } from "@vercel/analytics/react";
 import type { ReactNode } from "react";
 import {
@@ -30,6 +32,10 @@ import { MotionProvider } from "@/providers/motion";
 import { ThemeProvider } from "@/providers/theme";
 import appCss from "../styles.css?url";
 
+const getPageOrigin = createIsomorphicFn()
+	.server(() => getRequestUrl().origin)
+	.client(() => window.location.origin);
+
 /**
  * TODO: for multiple language SEO, we need to make Domain/{language}/routes, where default is Domain/routes (EN)
  * https://tanstack.com/router/latest/docs/guide/internationalization-i18n
@@ -49,8 +55,9 @@ export const Route = createRootRouteWithContext<{
 		);
 		if (locale && !isSupportedLocale(locale)) throw notFound();
 	},
-	head: ({ matches }) => {
-		const page = getRouteSeo(matches);
+	loader: () => ({ pageOrigin: getPageOrigin() }),
+	head: ({ matches, loaderData }) => {
+		const page = getRouteSeo(matches, loaderData?.pageOrigin);
 		return {
 			meta: [
 				{
