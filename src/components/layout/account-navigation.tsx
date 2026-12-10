@@ -1,6 +1,6 @@
 import { Link, useLocation } from "@tanstack/react-router";
 import { IconBubble2 as FilledIconBubble2 } from "@central-icons-react/round-filled-radius-3-stroke-2/IconBubble2";
-import { IconBubble2 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconBubble2";
+import { QuickChat } from "./chat/quick-chat";
 import { IconLayoutDashboard } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconLayoutDashboard";
 import { IconPeopleCircle } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconPeopleCircle";
 import { useState } from "react";
@@ -57,26 +57,13 @@ export function AccountNavigation({ className }: { className?: string }) {
 				aria-busy={isPending}
 				className="pointer-events-auto flex min-w-0 max-w-full items-center gap-1.5 rounded-full border border-border/60 bg-background/95 p-1 shadow-lg backdrop-blur-xl lg:gap-1 lg:border-transparent lg:bg-background lg:p-1 lg:shadow-none"
 			>
-				{!isPending && user && (
-					<Button
-						variant={isChat ? "default" : "secondary"}
-						size="icon-xl"
-						className="size-10"
-						asChild
-					>
-						<Link
-							to={localizePath("/chat", i18n.language)}
-							aria-label={t("header.navigation.messages", "Messages")}
-							aria-current={isChat ? "page" : undefined}
-						>
-							{isChat ? (
-								<FilledIconBubble2 aria-hidden="true" />
-							) : (
-								<IconBubble2 aria-hidden="true" />
-							)}
+				{!isPending && user && (isChat ? (
+					<Button variant="default" size="icon-xl" asChild>
+						<Link to={localizePath("/chat", i18n.language)} aria-label={t("header.navigation.messages")} aria-current="page">
+							<FilledIconBubble2 aria-hidden="true" />
 						</Link>
 					</Button>
-				)}
+				) : <QuickChat key={`${user.userId}:${pathname}`} viewerId={user.userId} />)}
 				{isPending ? (
 					<div aria-hidden="true" className="flex items-center gap-2">
 						<Skeleton className="h-10 w-24 rounded-full" />

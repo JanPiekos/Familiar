@@ -118,6 +118,11 @@ body, .toaster[data-sonner-toaster] {
   font-family: var(--font-sans);
 }
 
+.chat-surface {
+  --chat-inset: 0.75rem;
+  --chat-radius: 1.75rem;
+}
+
 code {
   font-family: source-code-pro, var(--font-mono);
 }

@@ -1,4 +1,9 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+	useInfiniteQuery,
+	useMutation,
+	useQuery,
+	useQueryClient,
+} from "@tanstack/react-query";
 
 import {
 	getChatConversations,
@@ -11,7 +16,6 @@ import {
 } from "@/api/chat/chat";
 import type {
 	TChatConversation,
-	TChatConversationPage,
 	TChatMessage,
 	TChatMessagePage,
 	TSendChatMessageVariables,
@@ -29,27 +33,24 @@ export const chatQueryKeys = {
 	messages: (conversationId: string, params: TPaginationQuery) =>
 		["chat", "messages", conversationId, params] as const,
 	messagesSince: (conversationId: string, after: Date) =>
-		[
-			"chat",
-			"messages",
-			conversationId,
-			"since",
-			after.toISOString(),
-		] as const,
+		["chat", "messages", conversationId, "since", after.toISOString()] as const,
 };
 
-export function useGetChatConversations(params: TPaginationQuery) {
-	const query = useQuery<TChatConversationPage, Error>({
-		queryKey: chatQueryKeys.conversations(params),
-		queryFn: () => getChatConversations(params),
+export function useGetChatConversations(
+	params: TPaginationQuery,
+	viewerId: string | undefined,
+) {
+	return useInfiniteQuery({
+		queryKey: [...chatQueryKeys.conversations(params), viewerId],
+		initialPageParam: 0,
+		queryFn: ({ pageParam }) =>
+			getChatConversations({ ...params, page: pageParam }),
+		getNextPageParam: (last, _pages, page) =>
+			!last.last && last.content.length && page + 1 < last.totalPages
+				? page + 1
+				: undefined,
+		enabled: Boolean(viewerId),
 	});
-
-	return {
-		conversationsData: query.data,
-		isConversationsPending: query.isPending,
-		conversationsError: query.error,
-		...query,
-	};
 }
 
 export function useGetChatMessages(
@@ -101,7 +102,10 @@ export function useGetChatMessagesSince(
 	};
 }
 
-export function usePostChatMessage(conversationId: string) {
+export function usePostChatMessage(
+	conversationId: string | null,
+	recipientId?: string,
+) {
 	const queryClient = useQueryClient();
 
 	return useMutation<TChatMessage, Error, TSendChatMessageVariables>({
@@ -109,18 +113,22 @@ export function usePostChatMessage(conversationId: string) {
 			const uploadedJobIds = await uploadMediaAndGetJobIds(files);
 			const nextJobIds = [...jobIds, ...uploadedJobIds];
 
-			return postChatMessage(conversationId, {
+			const id =
+				conversationId ??
+				(recipientId && (await postConversationDirect(recipientId)).id);
+			if (!id) throw new Error("Missing message recipient");
+			return postChatMessage(id, {
 				body: body.trim(),
 				...(nextJobIds.length ? { jobIds: nextJobIds } : null),
 			});
 		},
-		onSuccess: async () => {
+		onSuccess: async (message) => {
 			await Promise.all([
 				queryClient.invalidateQueries({
 					queryKey: chatQueryKeys.conversationsRoot(),
 				}),
 				queryClient.invalidateQueries({
-					queryKey: chatQueryKeys.messagesRoot(conversationId),
+					queryKey: chatQueryKeys.messagesRoot(message.conversationId),
 				}),
 			]);
 		},
@@ -132,19 +140,6 @@ export function usePostConversationRead() {
 
 	return useMutation<void, Error, string>({
 		mutationFn: (conversationId) => postConversationRead(conversationId),
-		onSuccess: async () => {
-			await queryClient.invalidateQueries({
-				queryKey: chatQueryKeys.conversationsRoot(),
-			});
-		},
-	});
-}
-
-export function usePostConversationDirect() {
-	const queryClient = useQueryClient();
-
-	return useMutation<TChatConversation, Error, string>({
-		mutationFn: (otherUserId) => postConversationDirect(otherUserId),
 		onSuccess: async () => {
 			await queryClient.invalidateQueries({
 				queryKey: chatQueryKeys.conversationsRoot(),
