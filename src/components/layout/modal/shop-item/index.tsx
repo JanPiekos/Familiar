@@ -155,7 +155,7 @@ export function ShopItemModal({
 								<Typography.Heading level={2}>{item.title}</Typography.Heading>
 
 								<div className="flex items-center gap-4 text-sm font-medium text-muted-foreground">
-									<div className="flex items-center gap-1">
+									<div className="icon-row-4 flex gap-1">
 										<IconStar className="size-4 text-yellow-500" />
 										<Typography.Paragraph size={"sm"}>
 											{item.rating.toFixed(1)}
@@ -164,7 +164,7 @@ export function ShopItemModal({
 											{t("ui.1_review", "• 1 review")}
 										</Typography.Paragraph>
 									</div>
-									<div className="flex items-center gap-1.5">
+									<div className="icon-row-4 flex gap-1.5">
 										<IconTag className="size-4" />
 										<Typography.Paragraph
 											size={"sm"}
@@ -208,7 +208,7 @@ export function ShopItemModal({
 											{item.originalPrice?.toFixed(2)} ({item.discountPct}
 											{t("ui.off_1a3fb5", "% off)")}
 										</Badge>
-										<div className="flex items-center gap-1.5 text-muted-foreground ml-2">
+										<div className="icon-row-4 ml-2 flex gap-1.5 text-muted-foreground">
 											<IconBubble2 className="size-4" />
 											<span>
 												{item.author.username} {t("ui.suggests", "suggests")}{" "}
@@ -296,12 +296,12 @@ export function ShopItemModal({
 							{/* TODO: add categories? */}
 							<Elevated
 								shadowLevel={0}
-								className="flex items-start gap-4 p-4 rounded-2xl"
+								className="icon-row-9 flex gap-4 p-4 rounded-2xl"
 							>
-								<div className="p-2 rounded-full bg-blue-100 text-blue-600 dark:bg-blue-900/30 dark:text-blue-400">
+								<div className="row-icon p-2 rounded-full bg-blue-100 text-blue-600 dark:bg-blue-900/30 dark:text-blue-400">
 									<IconImport className="size-5" />
 								</div>
-								<div className="flex flex-col gap-1 flex-1">
+								<div className="row-copy flex flex-col gap-1 flex-1">
 									<h4 className="font-semibold">
 										{t("ui.digital_download", "Digital download")}
 									</h4>

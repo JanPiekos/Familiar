@@ -153,7 +153,7 @@ export function ProfileLanguageSummary({
 	return (
 		<section
 			aria-label={title}
-			className="flex min-w-0 max-w-full items-center gap-2"
+			className="icon-row-4 flex min-w-0 max-w-full gap-2 text-xs"
 		>
 			<ProfileInfoTooltip
 				title={title}
@@ -161,7 +161,7 @@ export function ProfileLanguageSummary({
 					i18n.resolvedLanguage || i18n.language,
 				).format(spokenLanguages.map(({ name }) => name))}
 			>
-				<span role="img" aria-label={title}>
+				<span role="img" aria-label={title} className="row-icon">
 					<IconTranslate aria-hidden="true" />
 				</span>
 			</ProfileInfoTooltip>

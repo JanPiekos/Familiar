@@ -263,8 +263,8 @@ export function FilterableColumn<TData, TType extends ColumnDataType, TVal>({
 			className="group"
 			onMouseEnter={prefetch}
 		>
-			<div className="flex w-full items-center justify-between">
-				<div className="inline-flex items-center gap-2">
+			<div className="icon-row-4 flex w-full items-center justify-between">
+				<div className="icon-row-4 inline-flex gap-2">
 					<column.icon className="size-4" />
 					<span>{column.displayName}</span>
 				</div>
@@ -330,9 +330,9 @@ function QuickSearchFiltersComponent<TData>({
 									}}
 									className="group"
 								>
-									<div className="flex items-center gap-1.5 group">
+									<div className="icon-row-4 group flex items-center gap-1.5">
 										<FilterOptionCheck checked={checked} />
-										<div className="flex items-center w-4 justify-center">
+										<div className="row-icon flex w-4 items-center justify-center">
 											{v.icon &&
 												(isValidElement(v.icon) ? (
 													v.icon
@@ -340,7 +340,7 @@ function QuickSearchFiltersComponent<TData>({
 													<v.icon className="size-4 text-primary" />
 												))}
 										</div>
-										<div className="flex items-center gap-0.5">
+										<div className="icon-row-3.5 flex items-center gap-0.5">
 											<span className="text-muted-foreground">
 												{column.displayName}
 											</span>

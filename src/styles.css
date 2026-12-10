@@ -22,6 +22,26 @@
 
 @custom-variant dark (&:where(.dark, .oled, .dark *, .oled *));
 
+/* Center an adjacent glyph on the first line. The scale matches its Tailwind size. */
+@utility icon-row-* {
+  --row-icon-size: calc(--value(number) * var(--spacing));
+
+  &:has(> :is(svg, .row-icon, [role="checkbox"], [role="radio"])) {
+    align-items: flex-start;
+
+    /* A large icon needs room above the first line, inside the row. */
+    & > .row-copy > :first-child {
+      margin-block-start: max(0px, calc((var(--row-icon-size) - 1lh) / 2));
+    }
+  }
+
+  & > :is(svg, .row-icon, [role="checkbox"], [role="radio"]) {
+    align-self: flex-start;
+    flex-shrink: 0;
+    margin-block-start: max(0px, calc((1lh - var(--row-icon-size)) / 2));
+  }
+}
+
 @media (prefers-reduced-motion: no-preference) {
   :root:not([data-a11y-reduce-motion="true"]) .folder-icon-choice:active {
     scale: 0.97;

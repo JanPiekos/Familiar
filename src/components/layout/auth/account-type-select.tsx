@@ -86,11 +86,11 @@ export function AccountTypeSelector({
 								aria-hidden
 							/>
 
-							<div className={"flex items-start gap-2"}>
+							<div className="icon-row-5 flex gap-2 text-sm">
 								{/* custom radio mark */}
 								<span
 									className={cn(
-										"mt-0.5 flex relative size-5 items-center justify-center rounded-full border transition-all duraton-75",
+										"row-icon relative flex size-5 items-center justify-center rounded-full border transition-all duraton-75",
 										selected
 											? "border-blue-600! bg-blue-600 dark:border-blue-400 dark:bg-blue-400"
 											: "border-border group-hover:border-blue-700! group-hover:dark:border-blue-300!",

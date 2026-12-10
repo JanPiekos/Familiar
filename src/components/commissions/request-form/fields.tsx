@@ -202,12 +202,16 @@ export function CommissionRequestFields({
 
 						<div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
 							<div className="flex h-12 items-center justify-center gap-2 rounded-full border border-dashed text-muted-foreground text-sm hover:bg-muted/50 cursor-pointer">
-								<IconChainLink1 className="size-4" />{" "}
-								{t("ui.link_a_file", "Link a file")}
+								<span className="icon-row-4 inline-flex gap-2">
+									<IconChainLink1 className="size-4" />
+									{t("ui.link_a_file", "Link a file")}
+								</span>
 							</div>
 							<div className="flex h-12 items-center justify-center gap-2 rounded-full border border-dashed text-muted-foreground text-sm hover:bg-muted/50 cursor-pointer">
-								<IconArrowOutOfBox className="size-4" />{" "}
-								{t("ui.upload_file", "Upload file")}
+								<span className="icon-row-4 inline-flex gap-2">
+									<IconArrowOutOfBox className="size-4" />
+									{t("ui.upload_file", "Upload file")}
+								</span>
 							</div>
 						</div>
 					</Field>

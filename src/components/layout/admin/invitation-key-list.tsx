@@ -52,13 +52,13 @@ export function InvitationKeyList({ keys }: { keys: InvitationKey[] }) {
 							<code className="block break-all text-sm font-semibold tracking-wide text-foreground">
 								{key.code}
 							</code>
-							<span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
+							<span className="icon-row-1.5 inline-flex gap-1.5 text-xs text-muted-foreground">
 								<span
 									aria-hidden="true"
 									className={
 										key.isUsed
-											? "size-1.5 rounded-full bg-muted-foreground/60"
-											: "size-1.5 rounded-full bg-emerald-600 dark:bg-emerald-400"
+											? "row-icon size-1.5 rounded-full bg-muted-foreground/60"
+											: "row-icon size-1.5 rounded-full bg-emerald-600 dark:bg-emerald-400"
 									}
 								/>
 								{t(key.isUsed ? "admin_keys.used" : "admin_keys.available")}

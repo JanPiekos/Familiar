@@ -124,7 +124,7 @@ export function GenerateInvitationKeysDialog({
 		>
 			{generated ? (
 				<div className="space-y-4 p-5 sm:p-6">
-					<p className="flex items-center gap-2 text-sm font-medium">
+					<p className="icon-row-4 flex gap-2 text-sm font-medium">
 						<IconKey1 className="size-4" aria-hidden="true" />
 						{t("admin_keys.generated_count", { count: generated.length })}
 					</p>

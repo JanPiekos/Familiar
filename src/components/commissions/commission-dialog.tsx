@@ -537,14 +537,13 @@ function CommissionFooterActions({
 	return (
 		<div className="sticky bottom-0 z-20 bg-background">
 			<div className="space-y-4 p-6 pb-8 md:pb-6">
-				<div className="flex items-start gap-2">
+				<div className="icon-row-4 flex gap-2 text-sm leading-snug">
 					<Checkbox
 						id="terms"
 						checked={termsAccepted}
 						onCheckedChange={(checked) =>
 							onTermsAcceptedChange(checked === true)
 						}
-						className="mt-0.5"
 					/>
 					<div className="grid flex-1 gap-1.5">
 						<label htmlFor="terms" className="text-sm font-medium leading-snug">

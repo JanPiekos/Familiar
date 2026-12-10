@@ -786,7 +786,7 @@ function TemplateCardHeader({ template }: { template: FormTemplateItem }) {
 					<h3 className="truncate text-base font-semibold text-foreground">
 						{template.name}
 					</h3>
-					<p className="mt-1 flex items-center gap-1.5 text-xs text-muted-foreground">
+					<p className="icon-row-3.5 mt-1 flex gap-1.5 text-xs text-muted-foreground">
 						<IconClock3OClock className="size-3.5" />
 						{t("ui.updated", "Updated")}{" "}
 						{formatRelativeDate(template.updatedAt)}

@@ -37,7 +37,7 @@ export function QuickMath({
 				className,
 			)}
 		>
-			<div className="mb-6 flex items-center gap-2 text-muted-foreground">
+			<div className="icon-row-5 mb-6 flex gap-2 text-muted-foreground">
 				<IconReceiptBill className="size-5" />
 				<h3 className="font-semibold">{t("ui.quick_math", "Quick math")}</h3>
 				<span className="ml-auto text-xs opacity-70">

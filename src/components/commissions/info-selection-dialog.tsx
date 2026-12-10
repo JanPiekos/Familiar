@@ -51,7 +51,8 @@ export function InfoSelectionModal({
 							<div
 								key={option.id}
 								className={cn(
-									"relative flex items-center gap-4 rounded-2xl border p-4 transition-all",
+									"relative flex items-start gap-4 rounded-2xl border p-4 text-base transition-all",
+									Icon ? "icon-row-10" : "icon-row-5",
 									isSelected
 										? "border-primary/20 bg-primary/5"
 										: "bg-card hover:bg-secondary/50",
@@ -60,7 +61,7 @@ export function InfoSelectionModal({
 								{Icon && (
 									<div
 										className={cn(
-											"flex h-10 w-10 shrink-0 items-center justify-center rounded-full",
+											"row-icon flex h-10 w-10 shrink-0 items-center justify-center rounded-full",
 											isSelected
 												? "bg-primary/10 text-primary"
 												: "bg-secondary text-muted-foreground",
@@ -70,7 +71,7 @@ export function InfoSelectionModal({
 									</div>
 								)}
 
-								<div className="flex-1 space-y-0.5">
+								<div className="row-copy min-w-0 flex-1 space-y-0.5">
 									<h4 className="font-semibold text-base">{option.label}</h4>
 									<p className="text-muted-foreground text-sm">
 										{option.description}
@@ -78,8 +79,10 @@ export function InfoSelectionModal({
 								</div>
 
 								{isSelected && (
-									<div className="flex size-5 shrink-0 items-center justify-center rounded-full bg-primary/20 text-primary">
-										<IconCheckmark1 className="size-3" />
+									<div className={cn("row-icon grid shrink-0 place-items-center", Icon ? "h-10" : "size-5")}>
+										<span className="grid size-5 place-items-center rounded-full bg-primary/20 text-primary">
+											<IconCheckmark1 className="size-3" />
+										</span>
 									</div>
 								)}
 							</div>
