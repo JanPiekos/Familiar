@@ -566,12 +566,13 @@ function CatalogModalLayout({
 			description={description}
 			isBusy={isBusy}
 			footer={detailsFooterContent}
-			bodyClassName="sm:grid sm:grid-cols-[16rem_minmax(0,1fr)]"
+			className="sm:max-w-2xl sm:max-h-[min(34rem,calc(100dvh-2rem))]"
+			bodyClassName="sm:grid sm:grid-cols-[12.5rem_minmax(0,1fr)] sm:grid-rows-[minmax(0,1fr)] sm:overflow-hidden"
 		>
-			<div className="border-b bg-surface-1 px-6 py-5 sm:flex sm:items-center sm:border-r sm:border-b-0 sm:p-6">
+			<div className="border-b bg-surface-1 px-6 py-5 sm:overflow-hidden sm:border-r sm:border-b-0 sm:p-4">
 				{mediaContent}
 			</div>
-			{detailsContent}
+			<div className="min-w-0 sm:min-h-0 sm:overflow-y-auto sm:overscroll-contain">{detailsContent}</div>
 		</CreationDialogLayout>
 	);
 }
