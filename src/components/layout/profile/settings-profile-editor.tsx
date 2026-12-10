@@ -1,5 +1,7 @@
 import { useForm } from "@tanstack/react-form";
 import {
+	lazy,
+	Suspense,
 	type ChangeEvent,
 	type RefObject,
 	useEffect,
@@ -9,10 +11,7 @@ import {
 } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
-import {
-	ProfileImageSizeHint,
-	useProfileImageCrop,
-} from "./profile-image-crop-dialog";
+import { useProfileImageCrop } from "./profile-image-crop-dialog";
 import { PROFILE_COVER_CLASS_NAME } from "@/lib/image-crop";
 import { cn } from "@/lib/utils";
 import {
@@ -22,6 +21,11 @@ import {
 import { ProfileBadgePicker } from "./badge-editor";
 import { BadgeNameMarks } from "./badge-showcase";
 import { profileSettingsSchema } from "@/schemas/user/profile";
+import { IconCrossMedium } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconCrossMedium";
+import { IconEyeOpen } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconEyeOpen";
+import { Button } from "@/components/ui/button";
+import { Dialog, DialogClose, DialogContent, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { getUserAccentStylesFromHex } from "@/lib/colors";
 import { IconAt } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconAt";
 import { IconUser } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconUser";
 import type { ProfileEditorValues } from "@/components/layout/profile/profile-editor";
@@ -39,7 +43,10 @@ import {
 	InputGroupInput,
 	InputGroupTextArea,
 } from "@/components/ui/input-group";
+import type { ProfileBadgeId } from "@/lib/profile-badges";
 import type { TUserProfile } from "@/types/user";
+
+const DraftBio = lazy(() => import("./bio").then(({ ProfileBio }) => ({ default: ProfileBio })));
 
 const EMPTY_PROFILE_VALUES: ProfileEditorValues = {
 	avatar_url: "",
@@ -63,6 +70,78 @@ interface SettingsProfileEditorProps {
 		| ProfileEditorValues
 		| null
 		| Promise<void | ProfileEditorValues | null>;
+}
+
+function DraftProfilePreview({
+	user,
+	badges,
+}: {
+	user: TUserProfile;
+	badges: ProfileBadgeId[];
+}) {
+	const { t } = useTranslation();
+	const name = user.displayName || user.username;
+	const { coverBgStyle } = getUserAccentStylesFromHex(user.accentColor);
+	return (
+		<Dialog>
+			<DialogTrigger asChild>
+				<Button type="button" variant="outline" size="responsive-xl" className="min-h-12">
+					<IconEyeOpen aria-hidden="true" />
+					{t("settings.profile.preview")}
+				</Button>
+			</DialogTrigger>
+			<DialogContent
+				showCloseButton={false}
+				aria-describedby={undefined}
+				className="block max-h-[calc(100dvh-2rem)] overflow-y-auto overscroll-contain rounded-(--preview-radius) p-0 [--preview-radius:1.75rem] sm:max-w-sm"
+			>
+				<DialogTitle className="sr-only">{t("settings.profile.preview")}</DialogTitle>
+				<div className="relative mx-1 mt-1">
+					<div
+						className={cn(
+							"overflow-hidden rounded-[calc(var(--preview-radius)-0.25rem-1px)] bg-surface-2",
+							PROFILE_COVER_CLASS_NAME,
+						)}
+						style={coverBgStyle}
+					>
+						{user.coverPath && (
+							<img src={user.coverPath} alt="" className="size-full object-cover" />
+						)}
+					</div>
+					<DialogClose asChild>
+						<Button
+							type="button"
+							variant="ghost"
+							size="icon-xl"
+							aria-label={t("ui.close")}
+							className="absolute end-2 top-2 bg-card text-card-foreground shadow-sm hover:bg-surface-2"
+						>
+							<IconCrossMedium aria-hidden="true" />
+						</Button>
+					</DialogClose>
+				</div>
+				<div className="relative flex min-w-0 flex-col items-start px-5 pb-5">
+					<div className="-mt-8 flex">
+						<UserAvatar user={user} size="xl" className="ring-4 ring-card" />
+					</div>
+					<div className="mt-3 flex w-full flex-wrap items-center gap-x-1.5 gap-y-1">
+						<h3 className="min-w-0 text-xl leading-tight font-semibold tracking-tight [overflow-wrap:anywhere]">
+							{name}
+						</h3>
+						<BadgeNameMarks ids={badges} compact />
+					</div>
+					<p className="mt-1 max-w-full text-sm text-muted-foreground [overflow-wrap:anywhere]">
+						@{user.username}
+					</p>
+					{user.bio?.trim() && (
+						<Suspense fallback={<p className="mt-3 text-sm [overflow-wrap:anywhere]">{user.bio}</p>}>
+							<DraftBio user={user} className="mt-3 w-full text-sm leading-relaxed text-foreground [overflow-wrap:anywhere]" />
+						</Suspense>
+					)}
+				</div>
+			</DialogContent>
+		</Dialog>
+	);
 }
 
 export function SettingsProfileEditor({
@@ -198,12 +277,15 @@ export function SettingsProfileEditor({
 						<form.Subscribe selector={(state) => state.values}>
 							{(values) => {
 								const previewUser = {
+									...badgeUser,
 									userId: badgeUser?.userId,
 									isPremium: badgeUser?.isPremium ?? false,
-									avatarPath: values.avatar_url || undefined,
+									avatarPath: values.avatar_url || null,
+									coverPath: values.cover_url || null,
+									bio: values.bio ?? null,
 									displayName: values.display_name || "",
 									username: values.username || "",
-									accentColor: values.accent_color || undefined,
+									accentColor: values.accent_color || null,
 								} as TUserProfile;
 
 								return (
@@ -253,31 +335,31 @@ export function SettingsProfileEditor({
 														/>
 													</div>
 												</div>
-												<div className="pointer-events-auto mt-3">
-													<div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-2xl leading-tight font-semibold tracking-tight [overflow-wrap:anywhere]">
-														{values.display_name ||
-															t(
-																"settings.profile.display_name",
-																"Display name",
+												<div className="pointer-events-auto mt-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
+													<div className="min-w-0 max-w-full">
+														<div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-2xl leading-tight font-semibold tracking-tight [overflow-wrap:anywhere]">
+															{values.display_name ||
+																t(
+																	"settings.profile.display_name",
+																	"Display name",
+																)}
+															{badgeUser && (
+																<BadgeNameMarks
+																	ids={values.featured_badges ?? []}
+																/>
 															)}
-														{badgeUser && (
-															<BadgeNameMarks
-																ids={values.featured_badges ?? []}
-															/>
-														)}
+														</div>
+														<p className="mt-1 text-sm leading-5 text-muted-foreground [overflow-wrap:anywhere]">
+															@
+															{values.username ||
+																t("settings.profile.username", "username")}
+														</p>
 													</div>
-													<p className="mt-1 text-sm leading-5 text-muted-foreground [overflow-wrap:anywhere]">
-														@
-														{values.username ||
-															t("settings.profile.username", "username")}
-													</p>
+													{badgeUser && <DraftProfilePreview user={previewUser} badges={values.featured_badges ?? []} />}
 												</div>
 											</div>
 										</div>
 
-										<p className="flex flex-wrap gap-x-3 text-xs leading-5 text-muted-foreground">
-											<ProfileImageSizeHint />
-										</p>
 										<FieldGroup>
 											<form.Field
 												name="display_name"

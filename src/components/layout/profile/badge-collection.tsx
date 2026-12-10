@@ -1,3 +1,4 @@
+import { IconEraser } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconEraser";
 import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { IconCrossMedium } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconCrossMedium";
@@ -29,6 +30,18 @@ import {
 	BadgeTooltip,
 	PROFILE_BADGE_CATALOG,
 } from "./badge-showcase";
+
+import { IconGrid } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconGrid";
+import { IconCrown } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconCrown";
+import { IconPeopleCircle } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconPeopleCircle";
+import { IconMedal } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconMedal";
+
+const categoryIcons = {
+	all: IconGrid,
+	membership: IconCrown,
+	community: IconPeopleCircle,
+	achievements: IconMedal,
+};
 
 type CategoryFilter = "all" | ProfileBadgeCategory;
 
@@ -100,25 +113,29 @@ export function BadgeCollectionFilters({
 			<div
 				role="group"
 				aria-label={t("profile_badges.browse.categories")}
-				className="grid grid-cols-2 gap-1.5 sm:flex sm:flex-wrap"
+				className="flex flex-wrap gap-1.5"
 			>
-				{(["all", ...PROFILE_BADGE_CATEGORIES] as const).map((category) => (
+				{(["all", ...PROFILE_BADGE_CATEGORIES] as const).map((category) => {
+					const Icon = categoryIcons[category];
+					return (
 					<Button
 						key={category}
 						type="button"
-						variant={filter.category === category ? "default" : "ghost"}
+						variant={filter.category === category ? "secondary" : "outline"}
 						disabled={disabled}
 						aria-pressed={filter.category === category}
 						onClick={() => filter.setCategory(category)}
 						className={cn(
-							"min-w-16 px-3 text-sm font-medium pointer-coarse:min-h-11",
+							"gap-1.5 px-3 text-sm font-medium aria-pressed:ring-1 aria-pressed:ring-foreground/30 pointer-coarse:min-h-11",
 							filter.category !== category &&
 								"text-muted-foreground hover:text-foreground",
 						)}
 					>
+						<Icon aria-hidden="true" />
 						{t(`profile_badges.browse.category.${category}`)}
 					</Button>
-				))}
+					);
+				})}
 			</div>
 		</div>
 	);
@@ -148,6 +165,7 @@ export function BadgeCollectionEmpty({
 					onClick={onReset}
 					className="min-w-16 px-3 pointer-coarse:min-h-11"
 				>
+					<IconEraser aria-hidden="true" />
 					{t("profile_badges.browse.reset")}
 				</Button>
 			)}
@@ -268,6 +286,7 @@ export function ProfileBadgeCollectionPreview({
 						})}
 						className="gap-1.5 text-muted-foreground pointer-coarse:min-h-11"
 					>
+						<IconGrid aria-hidden="true" />
 						{t("profile_badges.browse.view_all")}
 						<span className="tabular-nums">{ids.length}</span>
 					</Button>

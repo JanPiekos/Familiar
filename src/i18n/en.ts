@@ -242,8 +242,10 @@ const en = {
 	},
 	settings: {
 		payment_links: {
+			confirm_remove: "Remove {{name}}?",
+			remove_hint: "You can add this payment method again.",
 			methods_title: "Payment methods",
-			public_description: "Save a method to show its name and website on your profile. Visitors can view the list, but checkout is disabled during the demo.",
+			public_description: "Save changes to show these methods on your profile. Payments are turned off during the demo.",
 			incomplete: "Give each payment method a name and a valid HTTPS address, or remove the row.",
 			save_failed: "Your payment methods couldn’t be saved. Try again.",
 			loading: "Loading payment methods…",
@@ -251,7 +253,8 @@ const en = {
 			retry: "Try again",
 			demo: "Demo",
 			title: "Payment links",
-			description: "Try PayPal or your own checkout. This preview resets when you leave Profile settings. Only you can see it.",
+			none: "No payment links yet",
+			description: "Only you can see this preview. It resets when you leave Profile settings.",
 			add: "Add link",
 			label: "Link label",
 			label_hint: "e.g. Pay for a commission",
@@ -263,6 +266,7 @@ const en = {
 			empty: "Add a label and payment URL to preview a link.",
 		},
 		profile: {
+			preview: "Preview profile",
 			edit_avatar: "Edit profile picture",
 			edit_cover: "Edit cover image",
 			change_avatar: "Change profile picture",

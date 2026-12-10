@@ -244,8 +244,10 @@ const pl = {
 	},
 	settings: {
 		payment_links: {
+			confirm_remove: "Usunąć {{name}}?",
+			remove_hint: "Możesz ponownie dodać tę metodę płatności.",
 			methods_title: "Metody płatności",
-			public_description: "Zapisz metodę, aby pokazać jej nazwę i stronę na swoim profilu. W wersji demonstracyjnej odwiedzający mogą zobaczyć listę, ale płatności są wyłączone.",
+			public_description: "Zapisz zmiany, aby pokazać te metody na swoim profilu. Płatności są wyłączone w wersji demonstracyjnej.",
 			incomplete: "Podaj nazwę i poprawny adres HTTPS każdej metody płatności lub usuń dany wiersz.",
 			save_failed: "Nie udało się zapisać metod płatności. Spróbuj ponownie.",
 			loading: "Wczytywanie metod płatności…",
@@ -253,7 +255,8 @@ const pl = {
 			retry: "Spróbuj ponownie",
 			demo: "Demo",
 			title: "Linki do płatności",
-			description: "Wypróbuj PayPal lub własną bramkę płatniczą. Tylko Ty widzisz ten podgląd. Zmiany znikną po wyjściu z ustawień profilu.",
+			none: "Brak linków do płatności",
+			description: "Tylko Ty widzisz ten podgląd. Zmiany znikną po wyjściu z ustawień profilu.",
 			add: "Dodaj link",
 			label: "Nazwa linku",
 			label_hint: "np. Zapłać za zlecenie",
@@ -265,6 +268,7 @@ const pl = {
 			empty: "Wpisz nazwę i adres strony płatności, aby zobaczyć link.",
 		},
 		profile: {
+			preview: "Podgląd profilu",
 			edit_avatar: "Edytuj zdjęcie profilowe",
 			edit_cover: "Edytuj zdjęcie w tle",
 			change_avatar: "Zmień zdjęcie profilowe",

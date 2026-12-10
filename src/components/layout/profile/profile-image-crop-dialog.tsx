@@ -10,6 +10,7 @@ import { IconTablet } from "@central-icons-react/round-outlined-radius-3-stroke-
 import { useEffect, useId, useRef, useState } from "react";
 import Cropper from "react-easy-crop";
 import "react-easy-crop/react-easy-crop.css";
+import { getReadableTextColor } from "@/lib/colors";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import {
@@ -308,8 +309,8 @@ export function ProfileImageCropDialog({
 													}}
 												>
 													<span
-														className="absolute -top-3 left-1/2 -translate-x-1/2 rounded-full px-2.5 py-0.5 text-[11px] font-semibold text-slate-950 shadow-xs"
-														style={{ backgroundColor: guide.color }}
+														className="absolute -top-3 left-1/2 -translate-x-1/2 rounded-full px-2.5 py-0.5 text-[11px] font-semibold shadow-xs"
+														style={{ backgroundColor: guide.color, color: getReadableTextColor(guide.color) }}
 													>
 														{t(`image_crop.${guide.id}`)}
 													</span>

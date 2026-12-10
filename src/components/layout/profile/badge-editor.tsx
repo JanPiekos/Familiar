@@ -1,3 +1,4 @@
+import { IconCrossMedium } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconCrossMedium";
 import { type ReactNode, useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
@@ -9,7 +10,9 @@ import {
 	useSensors,
 } from "@dnd-kit/core";
 import {
+	horizontalListSortingStrategy,
 	SortableContext,
+	type SortingStrategy,
 	sortableKeyboardCoordinates,
 	useSortable,
 	rectSortingStrategy,
@@ -47,6 +50,13 @@ import {
 	useBadgeCollectionFilter,
 } from "./badge-collection";
 
+const sortBadgeRows: SortingStrategy = (args) => {
+	const first = args.rects[0];
+	return first && args.rects.every((rect) => rect.top === first.top)
+		? horizontalListSortingStrategy(args)
+		: rectSortingStrategy(args);
+};
+
 function SortableBadgeRow({
 	id,
 	highlighted,
@@ -64,6 +74,7 @@ function SortableBadgeRow({
 		attributes,
 		listeners,
 		setNodeRef,
+		setActivatorNodeRef,
 		transform,
 		transition,
 		isDragging,
@@ -72,13 +83,13 @@ function SortableBadgeRow({
 		<li
 			ref={setNodeRef}
 			style={{
-				transform: CSS.Transform.toString(transform),
+				transform: CSS.Translate.toString(transform),
 				transition,
 				position: "relative",
 				zIndex: isDragging ? 1 : undefined,
 			}}
 			className={cn(
-				"flex min-h-10 w-full max-w-full items-center gap-1 rounded-full border bg-card px-1 py-px @sm:w-auto",
+				"flex min-h-10 min-w-0 max-w-full items-center gap-1 rounded-full border bg-card px-1 py-px",
 				highlighted && "border-primary/50! bg-muted/40",
 				isDragging && "shadow-md",
 			)}
@@ -87,9 +98,15 @@ function SortableBadgeRow({
 				type="button"
 				{...attributes}
 				{...listeners}
+				ref={setActivatorNodeRef}
+				data-badge-dragging={isDragging || undefined}
+				onPointerDownCapture={(event) => {
+					if (event.isPrimary && event.button === 0)
+						event.currentTarget.setPointerCapture(event.pointerId);
+				}}
 				disabled={disabled}
 				aria-label={t("profile_badges.drag", { name: label })}
-				className="flex size-8 shrink-0 touch-none cursor-grab items-center justify-center rounded-full text-muted-foreground/60 outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring active:cursor-grabbing pointer-coarse:size-11"
+				className="flex size-8 shrink-0 touch-none cursor-grab! items-center justify-center rounded-full text-muted-foreground/60 outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring active:cursor-grabbing! disabled:cursor-not-allowed! [&_svg]:pointer-events-none pointer-coarse:size-11"
 			>
 				<IconDotGrid2x3 mode="raw" className="size-5" />
 			</button>
@@ -208,13 +225,13 @@ export function ProfileBadgePicker({
 				data-slot="pinned-profile-badges"
 				role="group"
 				aria-label={t("profile_badges.browse.pinned")}
-				className="sticky top-0 z-10 -mx-1 space-y-2 bg-[var(--settings-panel-bg,var(--background))] px-1 pt-1 pb-3"
+				className="space-y-2"
 			>
 				<p className="text-xs font-medium text-muted-foreground">
 					{t("profile_badges.browse.featured")}
 				</p>
 				{selected.length ? (
-					<div>
+					<div className="@container">
 						<DndContext
 							id={dndId}
 							sensors={sensors}
@@ -232,9 +249,9 @@ export function ProfileBadgePicker({
 								},
 							}}
 						>
-							<SortableContext items={selected} strategy={rectSortingStrategy}>
+							<SortableContext items={selected} strategy={sortBadgeRows}>
 								<ol
-									className="@container m-0! flex list-none! flex-wrap items-center gap-2 p-0!"
+									className="m-0! grid list-none! gap-2 p-0! @lg:grid-cols-2 @2xl:flex @2xl:items-center"
 									aria-label={t("profile_badges.order")}
 								>
 									{selected.map((id, index) => (
@@ -333,8 +350,9 @@ export function ProfileBadgePicker({
 						<button
 							type="button"
 							onClick={resetReplacement}
-							className="shrink-0 text-xs underline underline-offset-2"
+							className="icon-row-4 inline-flex shrink-0 gap-1 text-xs underline underline-offset-2"
 						>
+							<IconCrossMedium aria-hidden="true" className="size-4" />
 							{t("common.cancel", "Cancel")}
 						</button>
 					)}
@@ -359,13 +377,13 @@ export function ProfileBadgePicker({
 										})}
 										onClick={() => choose(id)}
 										className={cn(
-											"flex min-h-13 min-w-0 items-center gap-2 rounded-full border border-border bg-card px-3 py-1.5 text-left outline-none transition-colors hover:bg-muted/60 focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50",
+											"icon-row-7 flex min-h-13 min-w-0 gap-2 text-sm leading-5 rounded-full border border-border bg-card px-3 py-1.5 text-left outline-none transition-colors hover:bg-muted/60 focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50",
 											candidate === id &&
 												"border-primary/50 bg-primary/6 ring-1 ring-primary/40",
 										)}
 									>
 										<BadgeEmblem id={id} className="size-7" />
-										<span className="min-w-0 [overflow-wrap:anywhere]">
+										<span className="row-copy min-w-0 [overflow-wrap:anywhere]">
 											<span className="block text-sm font-semibold leading-5 text-foreground">
 												{label(id)}
 											</span>

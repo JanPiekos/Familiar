@@ -48,6 +48,47 @@
 	}
 }
 
+@media (min-width: 64rem) {
+	.settings-page {
+		--settings-rail-width: 15rem;
+		--settings-column-gap: clamp(2rem, 4vw, 4rem);
+		--settings-page-gutter: clamp(1.5rem, 3vw, 2.5rem);
+		--settings-workspace-width: calc(var(--settings-rail-width) + var(--settings-column-gap) + var(--container-3xl));
+	}
+
+	.settings-page > header,
+	.settings-page > main {
+		padding-inline: var(--settings-page-gutter);
+	}
+
+	.settings-page > header > div,
+	.settings-page .settings-panel {
+		max-inline-size: var(--settings-workspace-width);
+		margin-inline: auto;
+	}
+
+	.settings-page .settings-panel {
+		column-gap: var(--settings-column-gap);
+	}
+}
+
+@layer base {
+	/* Keep the drag cursor when a badge crosses another control or the edge of the dialog. */
+	:root:has([data-badge-dragging]),
+	:root:has([data-badge-dragging]) * {
+		cursor: grabbing !important;
+	}
+}
+
+.settings-navigation {
+	--settings-nav-padding: 0.375rem;
+	--settings-nav-radius: 1.75rem;
+	--settings-nav-item-radius: calc(var(--settings-nav-radius) - var(--settings-nav-padding) - 1px);
+	padding: var(--settings-nav-padding);
+	border: 1px solid var(--border);
+	border-radius: var(--settings-nav-radius);
+}
+
 /* One control size, including grouped fields and popover/select triggers. */
 .settings-panel [data-slot="input-group"]:has(> input),
 .settings-panel [data-slot="select-trigger"],
@@ -98,4 +139,18 @@
 .settings-panel [data-slot="input-group-addon"] > button {
 	min-width: 2.5rem;
 	height: 2.5rem;
+}
+
+.settings-dialog {
+	caret-color: transparent;
+}
+
+.settings-panel :is(input, textarea):enabled {
+	caret-color: auto;
+}
+
+.settings-panel [data-slot="input-group"]:has(:disabled),
+.settings-panel [data-slot="input-group"]:has(:disabled) :is(input, textarea, [data-slot="input-group-addon"]) {
+	caret-color: transparent;
+	cursor: not-allowed;
 }
