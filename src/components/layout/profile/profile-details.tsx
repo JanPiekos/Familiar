@@ -116,7 +116,7 @@ export const ProfileDetailsContent = memo(function ProfileDetailsContent({
 						<section aria-label={t("components.profile.details.bio")}>
 							<ProfileBio
 								user={user}
-								className="text-sm leading-relaxed text-balance text-foreground [overflow-wrap:anywhere] prose-headings:text-foreground prose-strong:text-foreground"
+								className="text-sm leading-relaxed text-pretty text-foreground [overflow-wrap:anywhere] prose-headings:text-foreground prose-strong:text-foreground"
 							/>
 						</section>
 					)}
