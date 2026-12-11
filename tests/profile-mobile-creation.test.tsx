@@ -439,9 +439,12 @@ describe("mobile creation pages", () => {
 		fireEvent.change(input, {
 			target: { files: [new File(["two"], "two.png", { type: "image/png" })] },
 		});
-		expect(screen.getAllByRole("img", { name: /Preview/ })).toHaveLength(2);
+		expect(screen.getByRole("img", { name: "Preview one.png" }).getAttribute("src")).toBe("blob:preview-1");
+		expect(screen.getByRole("button", { name: /Preview 2.*two.png/ })).toBeDefined();
 		expect(URL.revokeObjectURL).not.toHaveBeenCalled();
-		fireEvent.click(screen.getAllByRole("button", { name: "Remove image" })[0]);
+		fireEvent.click(screen.getByRole("button", { name: "Remove image" }));
+		expect(screen.getByRole("img", { name: "Preview two.png" }).getAttribute("src")).toBe("blob:preview-2");
+		expect(screen.queryByRole("button", { pressed: true, name: /Preview/ })).toBeNull();
 		expect(URL.revokeObjectURL).toHaveBeenCalledWith("blob:preview-1");
 		fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
 		await screen.findByRole("heading", { name: "Portfolio" });
@@ -503,17 +506,16 @@ describe("mobile creation pages", () => {
 				),
 			},
 		});
-		expect(
-			within(dialog).getAllByRole("img", { name: /Preview/ }),
-		).toHaveLength(7);
-		expect(within(dialog).getByText("7 selected")).toBeDefined();
-		expect(within(dialog).getByText("artwork-7.png")).toBeDefined();
-		fireEvent.click(
-			within(dialog).getAllByRole("button", { name: "Remove image" })[0],
-		);
-		expect(
-			within(dialog).getAllByRole("img", { name: /Preview/ }),
-		).toHaveLength(6);
+		const composer = within(dialog);
+		expect(composer.getAllByRole("button", { name: /Preview/ })).toHaveLength(7);
+		expect(composer.getByText("7 selected")).toBeDefined();
+		fireEvent.click(composer.getByRole("button", { name: /Preview 7.*artwork-7/ }));
+		expect(composer.getByRole("button", { name: /Preview 7/, pressed: true })).toBeDefined();
+		expect(composer.getByRole("img", { name: "Preview artwork-7.png" }).getAttribute("src")).toBe("blob:preview-7");
+		fireEvent.click(composer.getByRole("button", { name: "Remove image" }));
+		expect(URL.revokeObjectURL).toHaveBeenCalledWith("blob:preview-7");
+		expect(composer.getAllByRole("button", { name: /Preview/ })).toHaveLength(6);
+		expect(composer.getByRole("img", { name: "Preview artwork-6.png" })).toBeDefined();
 		fireEvent.click(within(dialog).getByRole("button", { name: "Close" }));
 		await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
 		expect(router.state.location.pathname).toBe("/user/artist/portfolio");

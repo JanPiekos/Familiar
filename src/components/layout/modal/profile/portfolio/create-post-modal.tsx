@@ -1,3 +1,5 @@
+import { IconTrashCan } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconTrashCan";
+import { HorizontalScrollShadow } from "@/components/ui/drag-scroll";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { IconAddImage } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconAddImage";
 import { IconChevronBottom } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconChevronBottom";
@@ -194,6 +196,8 @@ export function CreatePostModal({
 	const submitLock = useRef(false);
 	const previewUrls = useRef(new Set<string>());
 	const fileInput = useRef<HTMLInputElement>(null);
+	const addImagesButton = useRef<HTMLButtonElement>(null);
+	const captionId = useId();
 	const isPage = layout === "page";
 	const submitErrorId = useId();
 
@@ -206,8 +210,9 @@ export function CreatePostModal({
 	>([]);
 	const [selectedCatalogs, setSelectedCatalogs] = useState<string[]>([]);
 
-	const [imageFiles, setImageFiles] = useState<File[]>([]);
-	const [imagePreviewUrls, setImagePreviewUrls] = useState<string[]>([]);
+	const [images, setImages] = useState<{ file: File; url: string }[]>([]);
+	const [activeIndex, setActiveIndex] = useState(0);
+	const activeImage = images[activeIndex];
 
 	const [submitted, setSubmitted] = useState(false);
 	const [isSubmitting, setIsSubmitting] = useState(false);
@@ -243,8 +248,8 @@ export function CreatePostModal({
 			setSelectedTags([]);
 			setSelectedContentWarnings([]);
 			setSelectedCatalogs([]);
-			setImageFiles([]);
-			setImagePreviewUrls([]);
+			setImages([]);
+			setActiveIndex(0);
 			setSubmitted(false);
 			setSubmitError(null);
 		}
@@ -261,32 +266,23 @@ export function CreatePostModal({
 	const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
 		if (isBusy) return;
 		if (e.target.files && e.target.files.length > 0) {
-			const newFiles = Array.from(e.target.files);
-			const newUrls = newFiles.map((file) => {
+			const added = Array.from(e.target.files, (file) => {
 				const url = URL.createObjectURL(file);
 				previewUrls.current.add(url);
-				return url;
+				return { file, url };
 			});
-			setImageFiles((prev) => [...prev, ...newFiles]);
-			setImagePreviewUrls((prev) => [...prev, ...newUrls]);
+			setImages((previous) => [...previous, ...added]);
 			e.target.value = "";
 		}
 	};
 
-	const removeImage = (indexToRemove: number) => {
-		if (isBusy) return;
-		setImageFiles((prev) => {
-			const updated = [...prev];
-			updated.splice(indexToRemove, 1);
-			return updated;
-		});
-		setImagePreviewUrls((prev) => {
-			const updated = [...prev];
-			URL.revokeObjectURL(updated[indexToRemove]);
-			previewUrls.current.delete(updated[indexToRemove]);
-			updated.splice(indexToRemove, 1);
-			return updated;
-		});
+	const removeActiveImage = () => {
+		if (isBusy || !activeImage) return;
+		URL.revokeObjectURL(activeImage.url);
+		previewUrls.current.delete(activeImage.url);
+		setImages((previous) => previous.filter((image) => image.url !== activeImage.url));
+		setActiveIndex(Math.max(0, Math.min(activeIndex, images.length - 2)));
+		if (images.length === 1) addImagesButton.current?.focus();
 	};
 
 	const uploadMediaMutation = useUploadPortfolioPostMedia();
@@ -316,10 +312,10 @@ export function CreatePostModal({
 
 			const postId = createdPost?.id;
 
-			if (postId && imageFiles.length > 0) {
+			if (postId && images.length > 0) {
 				// Upload all selected images
 				await Promise.all(
-					imageFiles.map((file) =>
+					images.map(({ file }) =>
 						uploadMediaMutation.mutateAsync({ postId, file }),
 					),
 				);
@@ -357,8 +353,8 @@ export function CreatePostModal({
 	const mediaContent = (
 		<section
 			className={cn(
-				"flex min-h-0 flex-col gap-4",
-				isPage ? "p-4" : "p-5 sm:p-6 md:h-full",
+				"flex min-h-0 flex-col gap-3",
+				isPage ? "mx-4 rounded-(--media-panel-radius) bg-muted/50 p-3 [--media-panel-radius:1.5rem]" : "p-3 md:h-full",
 			)}
 		>
 			<div className="flex shrink-0 items-center justify-between gap-3">
@@ -366,19 +362,20 @@ export function CreatePostModal({
 					<h2 className="text-sm font-semibold">
 						{t("components.portfolio.post.create.media.title", "Images")}
 					</h2>
-					{imageFiles.length > 0 && (
+					{images.length > 1 && (
 						<p
 							className="mt-1 text-xs text-muted-foreground"
 							aria-live="polite"
 						>
 							{t("components.portfolio.post.create.media.selected", {
-								count: imageFiles.length,
+								count: images.length,
 							})}
 						</p>
 					)}
 				</div>
 				<Button
 					type="button"
+					ref={addImagesButton}
 					variant="secondary"
 					size="xl"
 					disabled={isBusy}
@@ -405,15 +402,15 @@ export function CreatePostModal({
 			<div className={cn("min-h-0", !isPage && "flex-1")}>
 				<EditorScrollArea
 					page={isPage}
-					className={cn("flex flex-col", !isPage && "size-full")}
+					className={cn("flex flex-col", !isPage && "size-full md:[container-type:size] md:[scrollbar-width:none]")}
 				>
-					{imagePreviewUrls.length === 0 ? (
+					{!activeImage ? (
 						<button
 							type="button"
 							disabled={isBusy}
 							onClick={() => fileInput.current?.click()}
 							className={cn(
-								"flex min-h-64 w-full flex-col items-center justify-center gap-3 rounded-3xl border border-dashed border-muted-foreground/30 bg-background px-6 py-10 text-center transition-colors hover:bg-secondary/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-50",
+								"flex min-h-40 w-full flex-col items-center justify-center gap-3 rounded-[calc(var(--media-panel-radius)-0.75rem)] border border-dashed border-muted-foreground/30 bg-background px-6 py-10 text-center transition-colors hover:bg-secondary/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-50",
 								!isPage && "flex-1",
 							)}
 						>
@@ -434,60 +431,63 @@ export function CreatePostModal({
 							</span>
 						</button>
 					) : (
-						<div
-							className={cn(
-								"grid w-full shrink-0 gap-3",
-								imagePreviewUrls.length === 1
-									? "grid-cols-1"
-									: "grid-cols-2 xl:grid-cols-3",
-							)}
-						>
-							{imagePreviewUrls.map((url, idx) => (
-								<div
-									key={url}
-									className="min-w-0 rounded-2xl border bg-background p-2"
+						<figure className={cn("@container/gallery flex min-w-0 shrink-0 flex-col gap-2", !isPage && "md:min-h-full")}>
+							<div
+								className={cn(
+									"flex w-full shrink-0 items-center justify-center rounded-[calc(var(--media-panel-radius)-0.75rem)]",
+									!isPage && "md:grow",
+								)}
+							>
+								<img
+									src={activeImage.url}
+									alt={t("ui.preview_value0", { value0: activeImage.file.name })}
+									className={cn(
+										"block h-auto max-h-[48svh] w-auto max-w-full rounded-[inherit] object-contain",
+										// Use the single-image viewport height, less its caption and gap.
+										!isPage && "md:max-h-[calc(100cqh-3rem-var(--gallery-growth,0rem))]",
+									)}
+								/>
+							</div>
+							{images.length > 1 && (
+								<HorizontalScrollShadow
+									hideScrollBar
+									size={28}
+									role="group"
+									aria-label={t("components.portfolio.post.create.media.title")}
+									className="grid min-w-0 shrink-0 auto-cols-[calc((100%+0.5rem)/var(--visible-thumbnails)-0.5rem)] grid-flow-col gap-2 overflow-x-auto overscroll-x-contain p-1 [--visible-thumbnails:3.5] @xs/gallery:[--visible-thumbnails:4.5] @md/gallery:[--visible-thumbnails:5.5] @xl/gallery:[--visible-thumbnails:7.5]"
 								>
-									<div className="relative aspect-square overflow-hidden rounded-lg bg-muted">
-										<img
-											src={url}
-											alt={t("ui.preview_value0", {
-												defaultValue: "Preview {{value0}}",
-												value0: idx + 1,
-											})}
-											className="size-full object-contain"
-										/>
-										<span
-											aria-hidden="true"
-											className="absolute top-2 left-2 flex size-6 items-center justify-center rounded-full bg-black/60 text-xs font-medium text-white"
-										>
-											{idx + 1}
-										</span>
-									</div>
-									<div className="mt-1 flex min-w-0 items-center gap-1">
-										<p
-											className="min-w-0 flex-1 truncate pl-1 text-xs text-muted-foreground"
-											title={imageFiles[idx]?.name}
-										>
-											{imageFiles[idx]?.name}
-										</p>
-										<Button
+									{images.map(({ file, url }, index) => (
+										<button
+											key={url}
 											type="button"
-											variant="ghost"
-											size="icon-xl"
-											disabled={isBusy}
-											onClick={() => removeImage(idx)}
-											aria-label={t(
-												"components.portfolio.post.create.media.remove",
-												"Remove image",
-											)}
-											className="shrink-0 text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
+											aria-label={t("ui.preview_value0", { value0: `${index + 1} · ${file.name}` })}
+											aria-pressed={activeIndex === index}
+											onClick={() => setActiveIndex(index)}
+											className="aspect-square w-full min-w-0 cursor-pointer rounded-2xl border-2 border-transparent p-0.5 transition-colors hover:border-muted-foreground/50 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring aria-pressed:border-foreground"
 										>
-											<IconCrossLarge aria-hidden="true" className="size-4" />
-										</Button>
-									</div>
-								</div>
-							))}
-						</div>
+											<img src={url} alt="" draggable={false} className="block size-full rounded-xl bg-muted object-cover" />
+										</button>
+									))}
+								</HorizontalScrollShadow>
+							)}
+							<figcaption className="flex min-w-0 shrink-0 items-center gap-2">
+								<span id={captionId} className="min-w-0 flex-1 truncate text-sm text-muted-foreground" title={activeImage.file.name}>
+									{activeImage.file.name}
+								</span>
+								<Button
+									type="button"
+									variant="ghost"
+									size="icon-xl"
+									aria-label={t("components.portfolio.post.create.media.remove")}
+									aria-describedby={captionId}
+									disabled={isBusy}
+									onClick={removeActiveImage}
+									className="text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
+								>
+									<IconTrashCan aria-hidden="true" />
+								</Button>
+							</figcaption>
+						</figure>
 					)}
 				</EditorScrollArea>
 			</div>
@@ -765,11 +765,14 @@ export function CreatePostModal({
 			title={editorTitle}
 			description={editorDescription}
 			isBusy={isBusy}
-			className="h-[min(52rem,calc(100dvh-2rem))] max-w-6xl sm:max-w-6xl"
-			bodyClassName="grid flex-1 md:grid-cols-[minmax(0,1.15fr)_minmax(22rem,0.85fr)] md:overflow-hidden"
+			className={cn(
+				"h-[min(47rem,calc(100dvh-2rem))] max-w-5xl transition-[opacity,transform] sm:max-w-5xl",
+				images.length > 1 && "md:[--gallery-growth:clamp(0rem,100dvh-49rem,6rem)] md:h-[min(53rem,calc(100dvh-2rem))]",
+			)}
+			bodyClassName="grid flex-1 md:grid-cols-[minmax(0,1fr)_minmax(22rem,1fr)] md:overflow-hidden"
 			footer={footerContent}
 		>
-			<div className="min-h-0 border-b bg-surface-1 md:border-r md:border-b-0">
+			<div className="m-3 mb-0 min-h-0 rounded-(--media-panel-radius) bg-muted/50 [--media-panel-radius:1.5rem] md:me-0 md:mb-3">
 				{mediaContent}
 			</div>
 			<div className="min-h-0">{detailsContent}</div>
