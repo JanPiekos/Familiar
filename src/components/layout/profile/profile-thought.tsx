@@ -4,10 +4,11 @@ import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { useThoughtPaperColor } from "@/lib/thought-appearance";
 import type { UserIdentity } from "@/types/user";
 import UserAvatar from "./avatar";
 import "./profile-thought.css";
+
+type PaperColor = "butter" | "rose" | "mint" | "sky" | "lavender";
 
 function FoldedPaper({ excerpt }: { excerpt: string }) {
 	return (
@@ -29,10 +30,20 @@ function FoldedPaper({ excerpt }: { excerpt: string }) {
 	);
 }
 
-export function ProfileThought({ user, text }: { user: UserIdentity; text: string }) {
+export function ProfileThought({
+	user,
+	text,
+	variant = "bubble",
+	paperColor = "butter",
+}: {
+	user: UserIdentity;
+	text: string;
+	variant?: "bubble" | "note";
+	paperColor?: PaperColor;
+}) {
 	const { t } = useTranslation();
 	const [compact, setCompact] = useState(false);
-	const paperColor = useThoughtPaperColor();
+	const isNote = variant === "note";
 	const excerpt = text.split("\n", 1)[0];
 
 	useEffect(() => {
@@ -52,16 +63,22 @@ export function ProfileThought({ user, text }: { user: UserIdentity; text: strin
 
 	return (
 		<Dialog>
-			<div className="profile-thought-anchor">
+			<div className="profile-thought-anchor" data-variant={variant}>
 				<DialogTrigger asChild>
 					<button
 						type="button"
-						className="profile-thought-note"
+						className={`profile-thought-trigger profile-thought-${variant}`}
 						data-compact={compact}
-						data-paper-color={paperColor}
+						data-paper-color={isNote ? paperColor : undefined}
 						aria-label={t("components.profile.thought.read", { username: user.username })}
 					>
-						<FoldedPaper excerpt={excerpt} />
+						{isNote ? (
+							<FoldedPaper excerpt={excerpt} />
+						) : (
+							<span aria-hidden="true" className="profile-thought-excerpt">
+								{excerpt}
+							</span>
+						)}
 						<IconDotGrid1x3Horizontal aria-hidden="true" className="profile-thought-dots size-[18px]" />
 					</button>
 				</DialogTrigger>

@@ -1252,9 +1252,6 @@ const en = {
 			thought: {
 				read: "Read the thought from @{{username}}",
 				title: "A thought from {{name}}",
-				paper_color: "Thought note color",
-				device_hint: "This preview is saved in this browser.",
-				colors: { butter: "Butter yellow", rose: "Rose pink", mint: "Mint green", sky: "Sky blue", lavender: "Lavender" },
 			},
 			tabs: {
 				commissions: "Commissions",
