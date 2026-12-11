@@ -180,8 +180,13 @@ describe("profile language flags", () => {
 		expect(within(list).getAllByRole("listitem")).toHaveLength(5);
 		expect(within(list).getByRole("img", { name: "FR, French, Basic" })).toBeDefined();
 		expect(within(list).queryByRole("img", { name: /Italian/ })).toBeNull();
-		expect(screen.getAllByRole("term").map((term) => term.textContent))
-			.toEqual(["Polish", "English", "Czech", "German", "French"]);
+		const terms = screen.getAllByRole("term");
+		expect(terms).toHaveLength(5);
+		["Polish", "English", "Czech", "German", "French"].forEach((name, index) => {
+			expect(within(terms[index]).getByText(name)).toBeDefined();
+		});
+		expect(terms[0].querySelector("img")?.getAttribute("src")).toBe("/assets/twemoji/pl.svg");
+		expect(terms[4].querySelector('[aria-hidden="true"]')?.textContent).toBe("🇫🇷");
 	});
 });
 

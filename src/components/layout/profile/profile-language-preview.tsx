@@ -191,28 +191,42 @@ export function ProfileLanguagePreview({
 	const spokenLanguages = useProfileLanguages(languages);
 
 	return (
-		<div className="space-y-5">
-			<section aria-label={t("settings.language.time_zone.label")}>
-				<h4 className="mb-2 text-xs font-medium text-muted-foreground">
+		<div className="grid gap-4 rounded-2xl bg-primary/5 p-4 min-[30rem]:grid-cols-[minmax(max-content,2fr)_3fr] min-[30rem]:gap-5">
+			<section
+				aria-label={t("settings.language.time_zone.label")}
+				className="grid gap-2 min-[23rem]:flex min-[23rem]:flex-wrap min-[23rem]:items-center min-[23rem]:justify-between min-[30rem]:block"
+			>
+				<h4 className="flex items-start gap-2 [&>:first-child]:mt-[calc((1lh-1rem)/2)] text-sm font-semibold">
+					<IconClock3OClock
+						aria-hidden="true"
+						className="size-4 text-foreground/70"
+					/>
 					{t("settings.language.time_zone.label")}
 				</h4>
-				<div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 text-sm">
-					<span>{timeZone}</span>
+				<div className="grid gap-1 text-sm min-[23rem]:max-[30rem]:text-end min-[30rem]:mt-3 min-[30rem]:text-base">
 					<WarsawTime locale={i18n.resolvedLanguage || i18n.language} />
+					<span className="text-xs text-foreground/70">{timeZone}</span>
 				</div>
 			</section>
-			<section aria-label={t("components.profile.details.languages")}>
-				<h4 className="mb-2 text-xs font-medium text-muted-foreground">
+			<section
+				aria-label={t("components.profile.details.languages")}
+				className="border-t border-primary/10 pt-4 min-[30rem]:border-s min-[30rem]:border-t-0 min-[30rem]:ps-5 min-[30rem]:pt-0"
+			>
+				<h4 className="flex items-start gap-2 [&>:first-child]:mt-[calc((1lh-1rem)/2)] text-sm font-semibold">
+					<IconTranslate
+						aria-hidden="true"
+						className="size-4 text-foreground/70"
+					/>
 					{t("components.profile.details.languages")}
 				</h4>
-				<dl className="divide-y divide-border rounded-2xl bg-secondary px-4">
-					{spokenLanguages.map(({ code, name, level }) => (
-						<div
-							key={code}
-							className="flex items-baseline justify-between gap-3 py-2.5 text-sm"
-						>
-							<dt className="font-medium">{name}</dt>
-							<dd className="text-muted-foreground">{level}</dd>
+				<dl className="mt-3 space-y-2 text-sm">
+					{spokenLanguages.map(({ code, flag, name, level }) => (
+						<div key={code} className="flex items-start justify-between gap-2">
+							<dt className="flex items-start gap-2 [&>:first-child]:mt-[calc((1lh-1rem)/2)]">
+								<LanguageFlag flag={flag} />
+								{name}
+							</dt>
+							<dd className="text-end text-foreground/70">{level}</dd>
 						</div>
 					))}
 				</dl>

@@ -1,3 +1,4 @@
+import { IconChevronRight } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconChevronRight";
 import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { IconCrossMedium } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconCrossMedium";
@@ -234,9 +235,29 @@ export function ProfileBadgeCollectionPreview({
 	if (!ids.length) return null;
 	return (
 		<Dialog open={open} onOpenChange={onOpenChange}>
-			<div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+			<section aria-label={t("profile_badges.title")}>
+				<div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
+					<h4 className="text-sm font-semibold">{t("profile_badges.title")}</h4>
+					<DialogTrigger asChild>
+						<Button
+							type="button"
+							variant="ghost"
+							size="sm"
+							aria-label={t("profile_badges.browse.view_all_label", {
+								count: ids.length,
+							})}
+							className="-me-2 gap-1 text-foreground/70 hover:text-foreground pointer-coarse:min-h-11"
+						>
+							<span className="max-[23rem]:hidden">
+								{t("profile_badges.browse.view_all")}
+							</span>
+							<span className="tabular-nums">{ids.length}</span>
+							<IconChevronRight aria-hidden="true" />
+						</Button>
+					</DialogTrigger>
+				</div>
 				<ul
-					className="m-0! flex max-w-full list-none! flex-wrap items-center gap-1 p-0!"
+					className="mt-1 flex list-none flex-wrap items-center min-[23rem]:gap-1"
 					aria-label={t("profile_badges.collection", "All badges")}
 				>
 					{ids.slice(0, PROFILE_BADGE_PREVIEW_LIMIT).map((id) => (
@@ -250,29 +271,15 @@ export function ProfileBadgeCollectionPreview({
 										PROFILE_BADGE_CATALOG[id].label,
 									)}
 									data-badge-id={id}
-									className="inline-flex size-9 items-center justify-center rounded-full outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:size-11"
+									className="inline-flex size-9 items-center justify-center rounded-full outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:size-10 min-[23rem]:pointer-coarse:size-11"
 								>
-									<BadgeEmblem id={id} className="size-7" />
+									<BadgeEmblem id={id} className="size-8" />
 								</span>
 							</BadgeTooltip>
 						</li>
 					))}
 				</ul>
-				<DialogTrigger asChild>
-					<Button
-						type="button"
-						variant="ghost"
-						size="sm"
-						aria-label={t("profile_badges.browse.view_all_label", {
-							count: ids.length,
-						})}
-						className="gap-1.5 text-muted-foreground pointer-coarse:min-h-11"
-					>
-						{t("profile_badges.browse.view_all")}
-						<span className="tabular-nums">{ids.length}</span>
-					</Button>
-				</DialogTrigger>
-			</div>
+			</section>
 			<BadgeCollectionContent ids={ids} displayName={displayName} />
 		</Dialog>
 	);
