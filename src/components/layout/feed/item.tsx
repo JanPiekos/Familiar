@@ -1,6 +1,6 @@
 import { IconBubble2 } from "@central-icons-react/round-filled-radius-3-stroke-2/IconBubble2";
 import { IconCirclePlaceholderOff } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconCirclePlaceholderOff";
-import { IconDotGrid1x3Horizontal } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconDotGrid1x3Horizontal";
+import { IconDotGrid1x3Horizontal } from "@central-icons-react/round-filled-radius-3-stroke-2/IconDotGrid1x3Horizontal";
 import { IconFlag1 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconFlag1";
 import { IconFolderDelete } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconFolderDelete";
 import { IconHeart } from "@central-icons-react/round-filled-radius-3-stroke-2/IconHeart";
@@ -224,7 +224,7 @@ export const PortfolioFeedItem = memo(function PortfolioFeedItem({
 							)}
 							onClick={(event) => event.stopPropagation()}
 						>
-							<IconDotGrid1x3Horizontal />
+							<IconDotGrid1x3Horizontal aria-hidden="true" mode="raw" className="size-4.5" />
 						</Button>
 					</DropdownMenuTrigger>
 					<DropdownMenuContent

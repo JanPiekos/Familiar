@@ -5,8 +5,7 @@ import {
 } from "@/components/layout/profile/portfolio-creation";
 import { getCreationPageOptions } from "@/lib/portfolio-creation";
 import { Link, useLocation, useNavigate } from "@tanstack/react-router";
-import { IconDotGrid1x3HorizontalTight } from "@central-icons-react/round-filled-radius-3-stroke-2/IconDotGrid1x3HorizontalTight";
-import { IconDotGrid1x3Horizontal } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconDotGrid1x3Horizontal";
+import { IconDotGrid1x3Horizontal } from "@central-icons-react/round-filled-radius-3-stroke-2/IconDotGrid1x3Horizontal";
 import { IconFolder1 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconFolder1";
 import { IconPencil } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconPencil";
 import { IconTag } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconTag";
@@ -645,15 +644,7 @@ export function ProfilePortfolio({
 						onPointerDown={(event) => event.stopPropagation()}
 						onClick={(event) => event.stopPropagation()}
 					>
-						{onCard ? (
-							<IconDotGrid1x3HorizontalTight
-								mode="raw"
-								className="size-5"
-								aria-hidden="true"
-							/>
-						) : (
-							<IconDotGrid1x3Horizontal aria-hidden="true" className="size-5" />
-						)}
+						<IconDotGrid1x3Horizontal aria-hidden="true" mode="raw" className="size-4.5" />
 					</Button>
 				</DropdownMenuTrigger>
 				<DropdownMenuContent
