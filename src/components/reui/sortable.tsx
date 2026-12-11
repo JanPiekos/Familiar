@@ -10,6 +10,7 @@ import {
 	useCallback,
 	use,
 	useMemo,
+	useRef,
 	useState,
 } from "react";
 import { mergeProps } from "@base-ui/react/merge-props";
@@ -17,15 +18,19 @@ import { useRender } from "@base-ui/react/use-render";
 import {
 	defaultDropAnimationSideEffects,
 	DndContext,
+	type DndContextProps,
 	type DragEndEvent,
+	type DragMoveEvent,
 	DragOverlay,
 	type DragStartEvent,
 	type DropAnimation,
 	KeyboardSensor,
+
 	MeasuringStrategy,
 	type Modifiers,
 	MouseSensor,
 	TouchSensor,
+	type TouchSensorOptions,
 	type UniqueIdentifier,
 	useSensor,
 	useSensors,
@@ -34,6 +39,7 @@ import {
 import {
 	arrayMove,
 	defaultAnimateLayoutChanges,
+	horizontalListSortingStrategy,
 	rectSortingStrategy,
 	SortableContext,
 	sortableKeyboardCoordinates,
@@ -48,6 +54,7 @@ import { cn } from "@/lib/utils";
 
 const SortableItemContext = createContext<{
 	listeners: DraggableSyntheticListeners | undefined;
+	activator?: Pick<ReturnType<typeof useSortable>, "attributes" | "setActivatorNodeRef">;
 	isDragging?: boolean;
 	disabled?: boolean;
 }>({
@@ -94,6 +101,11 @@ export interface SortableRootProps<T>
 		overIndex: number;
 	}) => void;
 	strategy?: "horizontal" | "vertical" | "grid";
+	tiltOnDrag?: boolean;
+	renderOverlay?: (item: T) => ReactNode;
+
+	touchActivationConstraint?: TouchSensorOptions["activationConstraint"];
+	autoScroll?: DndContextProps["autoScroll"];
 	onDragStart?: (event: DragStartEvent) => void;
 	onDragEnd?: (event: DragEndEvent) => void;
 	modifiers?: Modifiers;
@@ -107,6 +119,11 @@ function Sortable<T>({
 	render,
 	onMove,
 	strategy = "vertical",
+	tiltOnDrag = false,
+	renderOverlay,
+
+	touchActivationConstraint,
+	autoScroll,
 	onDragStart,
 	onDragEnd,
 	modifiers,
@@ -114,6 +131,8 @@ function Sortable<T>({
 	...props
 }: SortableRootProps<T>) {
 	const [activeId, setActiveId] = useState<UniqueIdentifier | null>(null);
+	const lastDragX = useRef(0);
+	const [dragTilt, setDragTilt] = useState(0);
 
 	const sensors = useSensors(
 		useSensor(MouseSensor, {
@@ -122,23 +141,32 @@ function Sortable<T>({
 			},
 		}),
 		useSensor(TouchSensor, {
-			activationConstraint: {
+			activationConstraint: touchActivationConstraint ?? {
 				delay: 250,
 				tolerance: 5,
 			},
 		}),
 		useSensor(KeyboardSensor, {
 			coordinateGetter: sortableKeyboardCoordinates,
+
 		}),
 	);
 
 	const handleDragStart = useCallback(
 		(event: DragStartEvent) => {
+			lastDragX.current = 0;
+			setDragTilt(0);
 			setActiveId(event.active.id);
 			onDragStart?.(event);
 		},
 		[onDragStart],
 	);
+
+	const handleDragMove = (event: DragMoveEvent) => {
+		const movement = event.delta.x - lastDragX.current;
+		lastDragX.current = event.delta.x;
+		setDragTilt(Math.max(-7, Math.min(7, movement * 0.6)));
+	};
 
 	const handleDragEnd = useCallback(
 		(event: DragEndEvent) => {
@@ -156,7 +184,7 @@ function Sortable<T>({
 				(item: T) => getItemValue(item) === over.id,
 			);
 
-			if (activeIndex !== overIndex) {
+			if (activeIndex >= 0 && overIndex >= 0 && activeIndex !== overIndex) {
 				if (onMove) {
 					onMove({ event, activeIndex, overIndex });
 				} else {
@@ -175,7 +203,7 @@ function Sortable<T>({
 	const strategyHandler = useMemo(() => {
 		switch (strategy) {
 			case "horizontal":
-				return rectSortingStrategy;
+				return horizontalListSortingStrategy;
 			case "grid":
 				return rectSortingStrategy;
 			case "vertical":
@@ -199,7 +227,11 @@ function Sortable<T>({
 	};
 
 	const overlayContent = useMemo(() => {
-		if (!activeId) return null;
+		if (activeId === null) return null;
+		if (renderOverlay) {
+			const item = value.find((entry) => getItemValue(entry) === activeId);
+			return item === undefined ? null : renderOverlay(item);
+		}
 
 		let result: ReactNode = null;
 
@@ -213,12 +245,13 @@ function Sortable<T>({
 		});
 
 		return result;
-	}, [activeId, children]);
+	}, [activeId, children, getItemValue, renderOverlay, value]);
 
 	return (
 		<SortableInternalContext.Provider value={contextValue}>
 			<DndContext
 				sensors={sensors}
+				autoScroll={autoScroll}
 				modifiers={modifiers}
 				measuring={{
 					droppable: {
@@ -226,6 +259,7 @@ function Sortable<T>({
 					},
 				}}
 				onDragStart={handleDragStart}
+				onDragMove={tiltOnDrag ? handleDragMove : undefined}
 				onDragEnd={handleDragEnd}
 				onDragCancel={handleDragCancel}
 			>
@@ -242,10 +276,20 @@ function Sortable<T>({
 						<DragOverlay
 							dropAnimation={dropAnimationConfig}
 							modifiers={modifiers}
-							className={cn("z-50", activeId && "cursor-grabbing")}
+							className="pointer-events-none z-[60]"
 						>
 							<IsOverlayContext.Provider value={true}>
-								{overlayContent}
+								{tiltOnDrag && overlayContent ? (
+									<div
+										aria-hidden="true"
+										inert
+										data-sortable-lift
+										style={{ "--sortable-tilt": `${dragTilt}deg` } as CSSProperties}
+										className="rotate-(--sortable-tilt) drop-shadow-lg transition-[rotate] duration-150 ease-out motion-reduce:rotate-none motion-reduce:transition-none"
+									>
+										{overlayContent}
+									</div>
+								) : overlayContent}
 							</IsOverlayContext.Provider>
 						</DragOverlay>,
 						document.body,
@@ -258,6 +302,7 @@ function Sortable<T>({
 export interface SortableItemProps extends useRender.ComponentProps<"div"> {
 	value: string;
 	disabled?: boolean;
+	focusHandle?: boolean;
 }
 
 function SortableItem({
@@ -265,12 +310,14 @@ function SortableItem({
 	className,
 	render,
 	disabled,
+	focusHandle = false,
 	...props
 }: SortableItemProps) {
 	const isOverlay = use(IsOverlayContext);
 
 	const {
 		setNodeRef,
+		setActivatorNodeRef,
 		transform,
 		transition,
 		attributes,
@@ -292,10 +339,7 @@ function SortableItem({
 				"data-slot": "sortable-item",
 				"data-value": value,
 				"data-dragging": true,
-				className: cn(
-					className,
-					"opacity-1-shadow-2xl rotate-1 transition-all duration-150",
-				),
+				className,
 				children: props.children,
 			}
 		: {
@@ -305,7 +349,7 @@ function SortableItem({
 				"data-disabled": disabled,
 				ref: setNodeRef,
 				style,
-				...attributes,
+				...(focusHandle ? {} : attributes),
 				className: cn(
 					isSortableDragging && "opacity-50 z-50",
 					disabled && "opacity-50",
@@ -324,6 +368,7 @@ function SortableItem({
 		<SortableItemContext.Provider
 			value={{
 				listeners: isOverlay ? undefined : listeners,
+				activator: focusHandle && !isOverlay ? { attributes, setActivatorNodeRef } : undefined,
 				isDragging: isOverlay ? true : isSortableDragging,
 				disabled: isOverlay ? false : disabled,
 			}}
@@ -344,12 +389,14 @@ function SortableItemHandle({
 	cursor = true,
 	...props
 }: SortableItemHandleProps) {
-	const { listeners, isDragging, disabled } = use(SortableItemContext);
+	const { listeners, activator, isDragging, disabled } = use(SortableItemContext);
 
 	const defaultProps = {
 		"data-slot": "sortable-item-handle",
 		"data-dragging": isDragging,
 		"data-disabled": disabled,
+		...activator?.attributes,
+		ref: activator?.setActivatorNodeRef,
 		...listeners,
 		className: cn(
 			cursor && (isDragging ? "cursor-grabbing!" : "cursor-grab!"),
