@@ -1259,6 +1259,13 @@ const pl = {
 			},
 		},
 		profile: {
+			thought: {
+				read: "Przeczytaj myśl od @{{username}}",
+				title: "Myśl od {{name}}",
+				paper_color: "Kolor karteczki z myślą",
+				device_hint: "Ten podgląd jest zapisywany w tej przeglądarce.",
+				colors: { butter: "Maślany żółty", rose: "Różowy", mint: "Miętowy", sky: "Błękitny", lavender: "Lawendowy" },
+			},
 			tabs: {
 				commissions: "Zlecenia",
 				portfolio: "Portfolio",
