@@ -1259,6 +1259,10 @@ const pl = {
 			},
 		},
 		profile: {
+			thought: {
+				read: "Przeczytaj myśl od @{{username}}",
+				title: "Myśl od {{name}}",
+			},
 			tabs: {
 				commissions: "Zlecenia",
 				portfolio: "Portfolio",

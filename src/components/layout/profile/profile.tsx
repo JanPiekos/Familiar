@@ -1,4 +1,4 @@
-import { KI_PROFILE_ID } from "@/lib/profile-preview";
+import { KI_PROFILE_ID, KI_THOUGHT_PREVIEW } from "@/lib/profile-preview";
 import { Typography } from "@heroui/react";
 import { useNavigate, useParams } from "@tanstack/react-router";
 import { IconChevronRight } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconChevronRight";
@@ -33,6 +33,7 @@ import { useAuth } from "@/providers/auth";
 import type { TUserProfile } from "@/types/user";
 import { TRoles } from "@/types/user/roles";
 import UserAvatar from "./avatar";
+import { ProfileThought } from "./profile-thought";
 import { ProfileBadge } from "./badge";
 import { ProfileBio } from "./bio";
 import { ProfileCover, ProfileCoverSkeleton } from "./cover";
@@ -509,17 +510,20 @@ export function UserProfileSidebar({
 						<UserAvatar user={user} isHuge hasOutline />
 					</ImageZoom>
 
-					<dl className="flex min-w-0 flex-wrap justify-end gap-x-3 gap-y-1 pb-1 text-center lg:max-xl:flex-col lg:max-xl:items-end">
-						{[
-							t("components.profile.actions.following"),
-							t("components.profile.actions.followers"),
-						].map((label) => (
-							<div key={label} className="flex flex-col-reverse lg:max-xl:flex-row-reverse lg:max-xl:items-baseline lg:max-xl:gap-1.5">
-								<dt className="text-xs leading-4 text-muted-foreground">{label}</dt>
-								<dd className="text-sm leading-5 font-semibold tabular-nums">0</dd>
-							</div>
-						))}
-					</dl>
+					<div className="relative flex min-w-0 flex-1 flex-col items-end justify-end self-stretch">
+						{!isSuspended && user.userId === KI_PROFILE_ID && <ProfileThought user={user} text={KI_THOUGHT_PREVIEW} />}
+						<dl className="flex min-w-0 flex-wrap justify-end gap-x-3 gap-y-1 pb-1 text-center lg:max-xl:flex-col lg:max-xl:items-end">
+							{[
+								t("components.profile.actions.following"),
+								t("components.profile.actions.followers"),
+							].map((label) => (
+								<div key={label} className="flex flex-col-reverse lg:max-xl:flex-row-reverse lg:max-xl:items-baseline lg:max-xl:gap-1.5">
+									<dt className="text-xs leading-4 text-muted-foreground">{label}</dt>
+									<dd className="text-sm leading-5 font-semibold tabular-nums">0</dd>
+								</div>
+							))}
+						</dl>
+					</div>
 				</div>
 
 				<div className="pointer-events-auto flex flex-col gap-4">

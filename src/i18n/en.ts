@@ -1249,6 +1249,10 @@ const en = {
 			},
 		},
 		profile: {
+			thought: {
+				read: "Read the thought from @{{username}}",
+				title: "A thought from {{name}}",
+			},
 			tabs: {
 				commissions: "Commissions",
 				portfolio: "Portfolio",
