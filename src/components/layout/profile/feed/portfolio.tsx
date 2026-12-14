@@ -1,6 +1,7 @@
-import { IconCrossMedium } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconCrossMedium";
-import { IconTrashCan as FilledIconTrashCan } from "@central-icons-react/round-filled-radius-3-stroke-2/IconTrashCan";
+import { folderImage, postPreview } from "@/api/media/preview";
 import { IconEraser } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconEraser";
+import { IconTrashCan as FilledIconTrashCan } from "@central-icons-react/round-filled-radius-3-stroke-2/IconTrashCan";
+import { IconCrossMedium } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconCrossMedium";
 import { EmptyPage } from "@/components/layout/empty-page";
 import { IconMagnifyingGlass } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconMagnifyingGlass";
 import { Surface } from "@heroui/react";
@@ -65,14 +66,25 @@ import {
 	useUpdateCatalog,
 } from "@/hooks/portfolio/use-portfolio";
 import { useIsMobile, useIsTablet } from "@/hooks/ui/use-mobile";
-import { defaultFolderAppearance, saveFolderAppearance } from "@/lib/folder-icons";
-import { readPortfolioSearch, type PortfolioSearch } from "@/lib/portfolio-search";
+import {
+	defaultFolderAppearance,
+	saveFolderAppearance,
+} from "@/lib/folder-icons";
+import {
+	getStringFilterValues,
+	matchesMultiOptionFilter,
+	readPortfolioSearch,
+	type PortfolioSearch,
+} from "@/lib/portfolio-search";
 import { getLocaleParam } from "@/lib/i18n";
 import { FolderCard, type FolderCoverPreview } from "./folder-card";
 import { PortfolioFolderStrip } from "./folder-strip";
 import { PortfolioFolderView } from "./folder-view";
 import { ProfileFeed } from "./profile-feed";
-import { PortfolioPagination, type PortfolioPaginationState } from "./portfolio-pagination";
+import {
+	PortfolioPagination,
+	type PortfolioPaginationState,
+} from "./portfolio-pagination";
 
 interface ProfilePortfolioProps {
 	pagination?: PortfolioPaginationState;
@@ -96,84 +108,12 @@ interface ProfilePortfolioProps {
 
 type ManagedFiltersState = Record<string, ManagedFilterValue>;
 
-
-function getStringFilterValues(value: FilterValue | undefined): string[] {
-	if (typeof value === "string") {
-		return value ? [value] : [];
-	}
-
-	if (!Array.isArray(value)) {
-		return [];
-	}
-
-	return value.filter((item): item is string => typeof item === "string");
-}
-
-function normalizeMultiOptionOperator(
-	operator: ManagedFilterValue["operator"] | undefined,
-): string {
-	return String(operator ?? "")
-		.trim()
-		.replace(/([a-z\d])([A-Z])/g, "$1 $2")
-		.replace(/[_-]+/g, " ")
-		.replace(/\s+/g, " ")
-		.toLowerCase();
-}
-
-/**
- * Applies the operators emitted by the Bazza multi-option filter. It accepts
- * both its internal camelCase keys and the translated labels rendered by the
- * filter bar so changing locale or adapter shape does not invert the result.
- */
-function matchesMultiOptionFilter(
-	itemValues: readonly string[],
-	selectedValues: readonly string[],
-	operator: ManagedFilterValue["operator"] | undefined,
-): boolean {
-	if (selectedValues.length === 0) return true;
-
-	const values = new Set(itemValues);
-	const includesAny = selectedValues.some((value) => values.has(value));
-	const includesAll = selectedValues.every((value) => values.has(value));
-
-	switch (normalizeMultiOptionOperator(operator)) {
-		case "exclude":
-		case "excludes":
-		case "exclude all of":
-		case "excludes all of":
-		case "exclude if any of":
-		case "excludes if any of":
-		case "does not contain":
-		case "is not":
-		case "is none of":
-			return !includesAny;
-
-		case "exclude if all":
-		case "excludes if all":
-			return !includesAll;
-
-		case "include all of":
-		case "includes all of":
-		case "contains":
-		case "is all of":
-			return includesAll;
-
-		case "include":
-		case "includes":
-		case "include any of":
-		case "includes any of":
-		case "is":
-		case "is any of":
-		default:
-			return includesAny;
-	}
-}
-
 function getFolderPreview(
 	folder: CatalogResponse,
 	posts: PortfolioPostResponse[],
 	hasMorePosts: boolean,
 ): FolderCoverPreview {
+	const folderSrc = folderImage(folder.fullSize, folder.thumbnail);
 	const folderCoverPaths = new Set(
 		[folder.fullSize?.path, folder.thumbnail?.path].filter(
 			(path): path is string => Boolean(path),
@@ -198,9 +138,7 @@ function getFolderPreview(
 	const previewPost =
 		postMatchingFolderCover ??
 		posts.find((post) =>
-			(post.images ?? []).some(
-				(image) => image.fullSize?.path || image.thumbnail?.path,
-			),
+			(post.images ?? []).some((image) => postPreview(image)),
 		);
 
 	const previewImage = [...(previewPost?.images ?? [])]
@@ -209,18 +147,19 @@ function getFolderPreview(
 				(a.position ?? Number.MAX_SAFE_INTEGER) -
 				(b.position ?? Number.MAX_SAFE_INTEGER),
 		)
-		.find((image) => image.fullSize?.path || image.thumbnail?.path);
+		.find((image) => postPreview(image));
 
 	return {
-		coverPending: hasMorePosts && folderCoverPaths.size > 0 && !postMatchingFolderCover,
+		coverPending:
+			hasMorePosts && Boolean(folderSrc) && !postMatchingFolderCover,
 		coverSrc:
-			folder.fullSize?.path ??
-			folder.thumbnail?.path ??
-			previewImage?.fullSize?.path ??
-			previewImage?.thumbnail?.path,
+			folderSrc ??
+			(previewImage?.mediaType === "IMAGE"
+				? previewImage.fullSize?.path
+				: undefined) ??
+			postPreview(previewImage, 1024),
 		contentWarnings:
-			(folder.fullSize?.path || folder.thumbnail?.path) &&
-			!postMatchingFolderCover
+			folderSrc && !postMatchingFolderCover
 				? Array.from(
 						new Set(posts.flatMap((post) => post.contentWarnings ?? [])),
 					)
@@ -249,21 +188,39 @@ export function ProfilePortfolio({
 	const location = useLocation();
 	const navigate = useNavigate();
 	const hasMorePosts = Boolean(pagination?.hasNextPage);
-	const loadMore = pagination?.hasNextPage ? <PortfolioPagination pagination={pagination} /> : null;
+	const loadMore = pagination?.hasNextPage ? (
+		<PortfolioPagination pagination={pagination} />
+	) : null;
 
-	const search = useMemo(() => readPortfolioSearch(location.search), [location.search]);
+	const search = useMemo(
+		() => readPortfolioSearch(location.search),
+		[location.search],
+	);
 	const searchQuery = search.q ?? "";
-	const filters = useMemo<ManagedFiltersState>(() => ({
-		tags: { value: search.tags ?? [], operator: search.tagMode },
-		folders: { value: folderId ? [] : search.folders ?? [], operator: search.folderMode },
-	}), [search, folderId]);
-	const collator = useMemo(() => new Intl.Collator(locale ?? "en", { sensitivity: "base", numeric: true }), [locale]);
+	const filters = useMemo<ManagedFiltersState>(
+		() => ({
+			tags: { value: search.tags ?? [], operator: search.tagMode },
+			folders: {
+				value: folderId ? [] : (search.folders ?? []),
+				operator: search.folderMode,
+			},
+		}),
+		[search, folderId],
+	);
+	const collator = useMemo(
+		() =>
+			new Intl.Collator(locale ?? "en", { sensitivity: "base", numeric: true }),
+		[locale],
+	);
 	function updateSearch(patch: PortfolioSearch) {
 		void navigate({
 			to: ".",
 			replace: true,
 			resetScroll: false,
-			search: (previous) => ({ ...previous, ...patch }),
+			search: (previous) => ({
+				...previous,
+				...patch,
+			}),
 		});
 	}
 	function setSearchQuery(value: string) {
@@ -430,7 +387,10 @@ export function ProfilePortfolio({
 		});
 		for (const id of search.folders ?? []) {
 			if (!options.some((option) => option.id === id)) {
-				options.push({ id, label: t("components.portfolio.filters.missing_folder") });
+				options.push({
+					id,
+					label: t("components.portfolio.filters.missing_folder"),
+				});
 			}
 		}
 		return options.sort((a, b) => collator.compare(a.label, b.label));
@@ -490,7 +450,10 @@ export function ProfilePortfolio({
 	const availableTags = useMemo(
 		() =>
 			Array.from(
-				new Set([...filterSourcePosts.flatMap((post) => post.tags ?? []), ...(search.tags ?? [])]),
+				new Set([
+					...filterSourcePosts.flatMap((post) => post.tags ?? []),
+					...(search.tags ?? []),
+				]),
 			).sort(collator.compare),
 		[filterSourcePosts, collator, search.tags],
 	);
@@ -579,11 +542,20 @@ export function ProfilePortfolio({
 		if (groupId !== "tags" && groupId !== "folders") return;
 		const ids = getStringFilterValues(value);
 		const mode = groupId === "tags" ? "tagMode" : "folderMode";
-		updateSearch({ [groupId]: ids.length ? ids : undefined, [mode]: ids.length ? operator : undefined });
+		updateSearch({
+			[groupId]: ids.length ? ids : undefined,
+			[mode]: ids.length ? operator : undefined,
+		});
 	};
 
 	const handleClearAll = () => {
-		updateSearch({ q: undefined, tags: undefined, folders: undefined, tagMode: undefined, folderMode: undefined });
+		updateSearch({
+			q: undefined,
+			tags: undefined,
+			folders: undefined,
+			tagMode: undefined,
+			folderMode: undefined,
+		});
 	};
 
 	const hasSearchOrFilters =
@@ -662,7 +634,11 @@ export function ProfilePortfolio({
 						onPointerDown={(event) => event.stopPropagation()}
 						onClick={(event) => event.stopPropagation()}
 					>
-						<IconDotGrid1x3Horizontal aria-hidden="true" mode="raw" className="size-4.5" />
+						<IconDotGrid1x3Horizontal
+							aria-hidden="true"
+							mode="raw"
+							className="size-4.5"
+						/>
 					</Button>
 				</DropdownMenuTrigger>
 				<DropdownMenuContent
@@ -807,6 +783,7 @@ export function ProfilePortfolio({
 					open={addPostsOpen}
 					onOpenChange={setAddPostsOpen}
 					folderId={currentFolder.id}
+					folderName={currentFolder.name}
 					posts={posts}
 					onAddPost={(postId) =>
 						addPostMutation.mutateAsync({ postId, catalogId: currentFolder.id })
@@ -863,7 +840,9 @@ export function ProfilePortfolio({
 								canManageCatalogs ? handleRemovePostFromCatalog : undefined
 							}
 						/>
-					) : loadMore ?? undefined}
+					) : (
+						(loadMore ?? undefined)
+					)}
 				</PortfolioFolderView>
 				{managementDialog}
 			</>
@@ -911,7 +890,11 @@ export function ProfilePortfolio({
 						<PortfolioFolderStrip>
 							{filteredFolders.map((folder) => {
 								const catalogPosts = postsByCatalogId.get(folder.id) ?? [];
-								const preview = getFolderPreview(folder, catalogPosts, hasMorePosts);
+								const preview = getFolderPreview(
+									folder,
+									catalogPosts,
+									hasMorePosts,
+								);
 
 								return (
 									// biome-ignore lint/a11y/useSemanticElements: This groups folder navigation and management controls, not form fields.
@@ -937,7 +920,9 @@ export function ProfilePortfolio({
 												fallbackCoverSrc={preview.coverSrc}
 												coverPending={preview.coverPending}
 												contentWarnings={preview.contentWarnings}
-												itemCount={hasMorePosts ? undefined : catalogPosts.length}
+												itemCount={
+													hasMorePosts ? undefined : catalogPosts.length
+												}
 											/>
 										</Link>
 										{canManageCatalogs && folderMenu(folder, true)}
@@ -953,10 +938,17 @@ export function ProfilePortfolio({
 						<EmptyPage
 							icon={IconMagnifyingGlass}
 							title={t("components.portfolio.folder.empty.search_title")}
-							description={t("components.portfolio.folder.empty.search_description")}
+							description={t(
+								"components.portfolio.folder.empty.search_description",
+							)}
 							className="min-h-80 px-6 py-12"
 						>
-							<Button type="button" variant="secondary" size="xl" onClick={handleClearAll}>
+							<Button
+								type="button"
+								variant="secondary"
+								size="xl"
+								onClick={handleClearAll}
+							>
 								<IconEraser aria-hidden="true" />
 								{t("components.portfolio.folder.empty.clear")}
 							</Button>

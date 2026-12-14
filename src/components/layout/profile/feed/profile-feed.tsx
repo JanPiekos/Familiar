@@ -1,3 +1,4 @@
+import { IconImages } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconImages";
 import {
 	type ReactNode,
 	useCallback,
@@ -7,14 +8,13 @@ import {
 	useState,
 } from "react";
 import { useTranslation } from "react-i18next";
-
+import { postPreview } from "@/api/media/preview";
 import type {
 	PortfolioPostImageResponse,
 	PortfolioPostResponse,
 } from "@/api/portfolio/posts/post-types";
-import type { PostManagementAction } from "@/components/layout/modal/portfolio-post/post-management-dialog";
-import { IconImages } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconImages";
 import { EmptyPage } from "@/components/layout/empty-page";
+import type { PostManagementAction } from "@/components/layout/modal/portfolio-post/post-management-dialog";
 import { usePortfolioImageBuckets } from "@/hooks/portfolio/use-portfolio-image-buckets";
 import { useBento } from "@/hooks/ui/use-bento";
 import { useIsMobile, useIsTablet } from "@/hooks/ui/use-mobile";
@@ -22,13 +22,12 @@ import { packAppend, type Tile, toPixels } from "@/lib/bento";
 import { cn } from "@/lib/utils";
 
 import { PortfolioFeedItem } from "../../feed/item";
-import { PortfolioGridSkeleton } from "./portfolio-skeleton";
-import { useCardInput } from "./use-card-input";
-
 import {
 	PortfolioPagination,
 	type PortfolioPaginationState,
 } from "./portfolio-pagination";
+import { PortfolioGridSkeleton } from "./portfolio-skeleton";
+import { useCardInput } from "./use-card-input";
 
 interface ProfileFeedProps {
 	pagination?: PortfolioPaginationState;
@@ -37,6 +36,8 @@ interface ProfileFeedProps {
 	posts: PortfolioPostResponse[];
 	className?: string;
 	onPostClick?: (post: PortfolioPostResponse) => void;
+	renderPostMenu?: (postId: string) => ReactNode;
+	renderPostCredit?: (postId: string) => ReactNode;
 	variant?: "feed" | "portfolio";
 	isOwner?: boolean;
 	onManagePost?: (
@@ -59,7 +60,7 @@ function hasPostId(post: PortfolioPostResponse): post is PortfolioPostWithId {
 }
 
 function getImagePath(image?: PortfolioPostImageResponse): string | undefined {
-	return image?.fullSize?.path ?? image?.thumbnail?.path;
+	return postPreview(image);
 }
 
 function getRenderableImages(post: PortfolioPostResponse) {
@@ -97,6 +98,8 @@ export function ProfileFeed({
 	posts,
 	className,
 	onPostClick,
+	renderPostMenu,
+	renderPostCredit,
 	variant = "feed",
 	isOwner = false,
 	onManagePost,
@@ -111,7 +114,7 @@ export function ProfileFeed({
 	const [width, setWidth] = useState(0);
 	const [animateGate, setAnimateGate] = useState(false);
 
-	const postById = useMemo(() => createPostById(posts), [posts, t]);
+	const postById = useMemo(() => createPostById(posts), [posts]);
 	const { buckets, isMeasuring } = usePortfolioImageBuckets(posts);
 
 	const tiles = useMemo<Tile[]>(() => {
@@ -145,7 +148,7 @@ export function ProfileFeed({
 		}
 
 		return nextTiles;
-	}, [posts, buckets, t]);
+	}, [posts, buckets]);
 
 	const showSkeleton = isMeasuring && tiles.length === 0;
 
@@ -160,12 +163,12 @@ export function ProfileFeed({
 						}
 					: tile,
 			),
-		[tiles, t],
+		[tiles],
 	);
 
 	const mobilePlaced = useMemo(
 		() => packAppend([], mobileTiles, MOBILE_COLUMN_COUNT, "balanced"),
-		[mobileTiles, t],
+		[mobileTiles],
 	);
 
 	const tabletTiles = useMemo<Tile[]>(
@@ -179,12 +182,12 @@ export function ProfileFeed({
 						}
 					: tile,
 			),
-		[tiles, t],
+		[tiles],
 	);
 
 	const tabletPlaced = useMemo(
 		() => packAppend([], tabletTiles, TABLET_COLUMN_COUNT, "fit"),
-		[tabletTiles, t],
+		[tabletTiles],
 	);
 
 	const useTabletCompactLayout = isTablet && !isMobile;
@@ -270,7 +273,7 @@ export function ProfileFeed({
 				onPostClick?.(post);
 			}
 		},
-		[onPostClick, postById, t],
+		[onPostClick, postById],
 	);
 
 	const { nodes, containerHeight } = useMemo(() => {
@@ -280,7 +283,7 @@ export function ProfileFeed({
 
 		const cell = Math.max(0, (width - (cols - 1) * GAP) / cols);
 		return toPixels(placed, cell, GAP, cols);
-	}, [cols, placed, width, t]);
+	}, [cols, placed, width]);
 
 	const { compactNodes, compactContainerHeight } = useMemo(() => {
 		if (width <= 0) {
@@ -297,7 +300,7 @@ export function ProfileFeed({
 			compactNodes: layout.nodes,
 			compactContainerHeight: layout.containerHeight,
 		};
-	}, [compactColumnCount, compactPlaced, width, t]);
+	}, [compactColumnCount, compactPlaced, width]);
 
 	const { tabletNodes, tabletContainerHeight } = useMemo(() => {
 		if (width <= 0) {
@@ -314,7 +317,7 @@ export function ProfileFeed({
 			tabletNodes: layout.nodes,
 			tabletContainerHeight: layout.containerHeight,
 		};
-	}, [tabletPlaced, width, t]);
+	}, [tabletPlaced, width]);
 
 	const emptyState = (
 		<EmptyPage
@@ -351,6 +354,24 @@ export function ProfileFeed({
 		);
 	}
 
+	function renderTile(node: (typeof nodes)[number]) {
+		const post = postById.get(node.tile.id);
+		if (!post) return null;
+		return (
+			<PortfolioFeedItem
+				key={node.tile.id}
+				p={node.tile}
+				post={post}
+				handlePostClick={handlePostClick}
+				style={node.style}
+				isOwner={isOwner}
+				menuItems={renderPostMenu?.(node.tile.id)}
+				credit={renderPostCredit?.(node.tile.id)}
+				onManagePost={onManagePost}
+				onRemoveFromCatalog={onRemoveFromCatalog}
+			/>
+		);
+	}
 	const grid = (
 		<div
 			ref={containerRef}
@@ -370,26 +391,7 @@ export function ProfileFeed({
 							)}
 							style={{ height: compactContainerHeight }}
 						>
-							{compactNodes.map((node) => {
-								const post = postById.get(node.tile.id);
-
-								if (!post) {
-									return null;
-								}
-
-								return (
-									<PortfolioFeedItem
-										key={node.tile.id}
-										p={node.tile}
-										post={post}
-										handlePostClick={handlePostClick}
-										style={node.style}
-										isOwner={isOwner}
-										onManagePost={onManagePost}
-										onRemoveFromCatalog={onRemoveFromCatalog}
-									/>
-								);
-							})}
+							{compactNodes.map(renderTile)}
 						</div>
 					)}
 				</div>
@@ -405,26 +407,7 @@ export function ProfileFeed({
 							)}
 							style={{ height: tabletContainerHeight }}
 						>
-							{tabletNodes.map((node) => {
-								const post = postById.get(node.tile.id);
-
-								if (!post) {
-									return null;
-								}
-
-								return (
-									<PortfolioFeedItem
-										key={node.tile.id}
-										p={node.tile}
-										post={post}
-										handlePostClick={handlePostClick}
-										style={node.style}
-										isOwner={isOwner}
-										onManagePost={onManagePost}
-										onRemoveFromCatalog={onRemoveFromCatalog}
-									/>
-								);
-							})}
+							{tabletNodes.map(renderTile)}
 						</div>
 					)}
 				</div>
@@ -442,26 +425,7 @@ export function ProfileFeed({
 						style={{ height: containerHeight }}
 						data-animate-gate={animateGate}
 					>
-						{nodes.map((node) => {
-							const post = postById.get(node.tile.id);
-
-							if (!post) {
-								return null;
-							}
-
-							return (
-								<PortfolioFeedItem
-									key={node.tile.id}
-									p={node.tile}
-									post={post}
-									handlePostClick={handlePostClick}
-									style={node.style}
-									isOwner={isOwner}
-									onManagePost={onManagePost}
-									onRemoveFromCatalog={onRemoveFromCatalog}
-								/>
-							);
-						})}
+						{nodes.map(renderTile)}
 					</div>
 				)}
 			</div>

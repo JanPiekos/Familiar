@@ -77,7 +77,8 @@ export function PostManagementDialog({
 	const removeFromFolder = useRemovePortfolioPostFromCatalog();
 	const isConfirmation = action === "delete" || action === "remove";
 	const confirmationPrefix = `components.portfolio.post.${action === "remove" ? "remove_from_folder" : "delete"}`;
-	const ConfirmationIcon = action === "remove" ? IconFolderDelete : IconTrashCan;
+	const ConfirmationIcon =
+		action === "remove" ? IconFolderDelete : IconTrashCan;
 	const changed =
 		action === "edit"
 			? title.trim() !== (post.title ?? "").trim() ||
@@ -288,6 +289,7 @@ export function PostManagementDialog({
 								<InputGroup className="rounded-2xl">
 									<InputGroupTextArea
 										id={`${id}-description`}
+										maxLength={4000}
 										value={description}
 										className="min-h-28"
 										onChange={(event) => setDescription(event.target.value)}
