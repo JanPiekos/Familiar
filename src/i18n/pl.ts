@@ -1609,6 +1609,26 @@ const pl = {
 			Breaking: "Zmiany niezgodne wstecznie",
 		},
 		releases: {
+			v0_10_0: {
+				Added: [
+					"Zapisane posty znajdziesz na swoim profilu w sekcji **Zakładki**. Tylko Ty ją widzisz. Możesz tam wyszukiwać posty i filtrować je według twórcy, tagu lub rodzaju multimediów.",
+					"Możesz obserwować twórców bezpośrednio z ich profili i dzielić się krótką myślą obok swojego awatara.",
+					"Kliknij dzwonek, by otworzyć **Powiadomienia**. Możesz też rozwinąć listę na całą stronę. Podobne polubienia i powiadomienia o nowych obserwujących są pogrupowane. Filtry pozwalają wyświetlić tylko odpowiedzi lub nowych obserwujących.",
+					"W **Ustawieniach** wybierzesz, które powiadomienia chcesz otrzymywać e-mailem, SMS-em lub przez Telegram. Zmiany zapisują się automatycznie i nie wpływają na powiadomienia w aplikacji.",
+					"Możesz rozmawiać na czacie bez opuszczania strony, akceptować lub odrzucać prośby o wiadomość i decydować, kto może pisać do Ciebie bezpośrednio.",
+					"Jeden znacznik oznacza, że wiadomość została wysłana, a dwa, że została wyświetlona. Drugi znacznik pojawi się, gdy obie osoby włączą **Potwierdzenia odczytu**.",
+				],
+				Improved: [
+					"Dodaj do profilu strefę czasową i maksymalnie pięć języków. Przeciągaj języki i linki, aby ustawić ich kolejność, a przed zapisaniem sprawdź podgląd profilu.",
+					"Nazwę użytkownika możesz zmieniać co trzy godziny. Linki ze starą nazwą przestają działać, ale przez 14 dni nazwa pozostaje zarezerwowana dla Ciebie.",
+					"Polubienia widać od razu. Komentarze i odpowiedzi znajdziesz pod opisem i tagami posta. Pole komentarza pozostaje widoczne podczas przewijania.",
+					"Gdy obraz jest za mały lub za duży, zobaczysz, o ile pikseli trzeba zmienić jego wymiary. Możesz od razu wybrać inny plik.",
+				],
+				Fixed: [
+					"Otwarcie sekcji **Powiadomienia** zeruje jej licznik. Osobny licznik na czacie nadal pokazuje nieprzeczytane wiadomości.",
+					"Jeśli część plików nie prześle się poprawnie, możesz ponowić wysyłanie tylko tych plików, bez ponownego przesyłania pozostałych i tworzenia drugiego posta.",
+				],
+			},
 			v0_9_0: {
 				Added: [
 					"Twórcy mogą użyć przycisku **+** na pływającym pasku, aby utworzyć post lub folder. Po zakończeniu wracasz na poprzednią stronę.",

@@ -1598,6 +1598,26 @@ const en = {
 			Breaking: "Breaking changes",
 		},
 		releases: {
+			v0_10_0: {
+				Added: [
+					"Save posts to **Bookmarks** on your profile. Only you can see this tab, where you can search and filter saved posts by creator, tag, or media type.",
+					"Follow creators from their profiles and share a short thought beside your avatar.",
+					"Open **Notifications** from the bell or expand the inbox to a full page. Similar likes and follows are grouped together, and you can filter the list to see just replies or new followers.",
+					"Choose which alerts you receive by email, SMS, or Telegram in **Settings**. Changes save automatically and leave your in-app inbox unchanged.",
+					"Chat without leaving the page. You can accept or decline message requests and choose who can message you directly.",
+					"One check means your message was sent. Two checks mean it was seen. Both people need to turn on **Read receipts** to see the second check.",
+				],
+				Improved: [
+					"Add your time zone and up to five languages to your profile. Drag languages and links into the order you want, then preview your changes before saving.",
+					"You can change your username every three hours. Links to the old name stop working, but the name stays reserved for you for 14 days.",
+					"Likes appear right away. Comments and replies sit below the post description and tags, with the comment box in reach as you scroll.",
+					"When an image is too small or too large, you can see how many pixels to adjust and replace it right there.",
+				],
+				Fixed: [
+					"Opening **Notifications** clears the notification count. Unread chats keep their own count until you read the messages.",
+					"If an upload fails partway through a post, you can retry the failed files without uploading the others again or creating a second post.",
+				],
+			},
 			v0_9_0: {
 				Added: [
 					"Artists can open **+** in the floating dock to create a post or folder. When you finish, you return to where you started.",
