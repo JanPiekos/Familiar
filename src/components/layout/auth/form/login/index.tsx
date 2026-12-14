@@ -57,7 +57,7 @@ function LoginForm({ onSuccess, onForgot }: LoginFormProps) {
 		: t("auth.password.show", "Show password");
 
 	return (
-		<Form {...form}>
+		<Form {...form.formContext}>
 			<form
 				onSubmit={handleSubmit(onSubmit)}
 				className="flex min-h-75 w-full flex-1 flex-col gap-6"

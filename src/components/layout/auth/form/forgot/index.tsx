@@ -93,7 +93,7 @@ function ForgotForm({ onModeChange }: ForgotFormProps) {
 		);
 
 	return (
-		<Form {...form}>
+		<Form {...form.formContext}>
 			<form
 				onSubmit={handleSubmit(submitPasswordResetRequest)}
 				className="flex min-h-[300px] h-full w-full flex-col"

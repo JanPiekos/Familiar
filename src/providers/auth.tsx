@@ -10,13 +10,10 @@ import {
 	useRef,
 } from "react";
 import { toast } from "sonner";
-import type {
-	AuthResponse,
-	AuthRole,
-	RegistrationSocials,
-} from "@/api/auth/auth-types";
+import type { AuthResponse, AuthRole } from "@/api/auth/auth-types";
 import { useRegisterAccount } from "@/hooks/auth/use-register";
 import { useSessionProfile } from "@/hooks/user/use-user";
+import { apiProblem, mediaError } from "@/lib/profile-error";
 import { ApiFetchError } from "@/lib/fetch";
 import i18n from "@/lib/i18n";
 import { getStoredSupabaseUser, supabase } from "@/lib/supabase";
@@ -110,18 +107,6 @@ function optionalTrimmedValue(value: string) {
 	return trimmedValue.length > 0 ? trimmedValue : undefined;
 }
 
-function getRegistrationSocials(
-	socials: RegisterData["socials"],
-): RegistrationSocials | undefined {
-	const entries = Object.entries(socials)
-		.map(([platform, value]) => [platform, value.trim()] as const)
-		.filter(([, value]) => value.length > 0);
-
-	return entries.length > 0
-		? (Object.fromEntries(entries) as RegistrationSocials)
-		: undefined;
-}
-
 function getApiErrorMessage(error: ApiFetchError) {
 	if (!error.body) {
 		return undefined;
@@ -155,7 +140,7 @@ function getRegistrationErrorField(
 	if (normalizedMessage.includes("email")) return "email";
 	if (normalizedMessage.includes("password")) return "password";
 	if (normalizedMessage.includes("bio")) return "bio";
-	if (normalizedMessage.includes("social")) return "socials";
+	if (normalizedMessage.includes("link")) return "links";
 	if (normalizedMessage.includes("cover")) return "cover";
 	if (normalizedMessage.includes("avatar")) return "avatar";
 
@@ -164,6 +149,18 @@ function getRegistrationErrorField(
 
 function getRegistrationError(error: unknown): RegistrationError {
 	if (error instanceof ApiFetchError) {
+		const media = mediaError(error, i18n.t.bind(i18n));
+		if (media) {
+			const context = String(apiProblem(error).context).toLowerCase();
+			return new RegistrationError(media, {
+				status: error.status,
+				field: context.includes("cover")
+					? "cover"
+					: context.includes("avatar")
+						? "avatar"
+						: undefined,
+			});
+		}
 		const apiMessage = getApiErrorMessage(error);
 		const field = getRegistrationErrorField(apiMessage);
 
@@ -232,7 +229,7 @@ function toOptimisticUser(restoredUser: User): TUserResponse {
 		isPremium: false,
 		createdAt: restoredUser.created_at ?? new Date().toISOString(),
 		roles: [],
-		socials: [],
+		links: [],
 	};
 }
 
@@ -377,7 +374,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 					const username = optionalTrimmedValue(data.username);
 					const displayName = optionalTrimmedValue(data.display_name);
 					const bio = optionalTrimmedValue(data.bio);
-					const socials = getRegistrationSocials(data.socials);
+					const links = data.links;
 
 					const response = await registerAccount({
 						request: {
@@ -388,7 +385,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 							...(username ? { username } : null),
 							...(displayName ? { displayName } : null),
 							...(bio ? { bio } : null),
-							...(socials ? { socials } : null),
+							...(links?.length ? { links } : null),
 						},
 						avatar: data.avatar,
 						cover: data.cover,

@@ -53,7 +53,7 @@ const REGISTER_STAGE_BY_STEP: Record<FormStep, RegisterStage> = {
 const STEP_FIELDS = {
 	0: ["account_type", "email", "password", "confirm_password", "invite_key"],
 	1: ["display_name", "username", "bio", "avatar", "cover"],
-	2: ["socials"],
+	2: ["links"],
 } as const satisfies Record<FormStep, ReadonlyArray<keyof RegisterData>>;
 
 function stepHasErrors(errors: FieldErrors<RegisterData>, step: FormStep) {
@@ -85,17 +85,11 @@ function getFirstFocusableError(
 	for (const field of STEP_FIELDS[step]) {
 		if (!errors[field]) continue;
 
-		if (field !== "socials" && field !== "avatar" && field !== "cover") {
+		if (field !== "links" && field !== "avatar" && field !== "cover") {
 			return field as FieldPath<RegisterData>;
 		}
 
-		if (field === "socials" && typeof errors.socials === "object") {
-			const socialPlatform = Object.keys(errors.socials)[0];
-
-			if (socialPlatform) {
-				return `socials.${socialPlatform}` as FieldPath<RegisterData>;
-			}
-		}
+		if (field === "links") return undefined;
 	}
 
 	return undefined;
@@ -137,7 +131,7 @@ function RegisterForm({
 			display_name: "",
 			username: "",
 			bio: "",
-			socials: {},
+			links: [],
 			avatar: null,
 			cover: null,
 		},
@@ -203,7 +197,7 @@ function RegisterForm({
 					);
 
 				case 2:
-					return trigger(["socials"], {
+					return trigger(["links"], {
 						shouldFocus: true,
 					});
 
@@ -321,7 +315,7 @@ function RegisterForm({
 					setFurthestFormStep(LAST_FORM_STEP);
 
 					if (
-						errorField !== "socials" &&
+						errorField !== "links" &&
 						errorField !== "avatar" &&
 						errorField !== "cover"
 					) {
@@ -535,7 +529,7 @@ function RegisterForm({
 	}
 
 	return (
-		<Form {...form}>
+		<Form {...form.formContext}>
 			<form
 				onSubmit={blockNativeSubmit}
 				onKeyDown={handleKeyDown}

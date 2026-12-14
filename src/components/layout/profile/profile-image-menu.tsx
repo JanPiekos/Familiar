@@ -2,7 +2,7 @@ import type { ChangeEvent } from "react";
 import { useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { IconPencil } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconPencil";
-import { IconTrashCan } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconTrashCan";
+import { IconMinusMedium } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconMinusMedium";
 import { cn } from "@/lib/utils";
 import { ProfileImageSizeHint } from "./profile-image-crop-dialog";
 import {
@@ -109,10 +109,9 @@ export function ProfileImageMenu({
 					{hasImage && (
 						<DropdownMenuItem
 							disabled={disabled}
-							variant="destructive"
 							onSelect={onRemove}
 						>
-							<IconTrashCan />
+							<IconMinusMedium />
 							{removeLabel}
 						</DropdownMenuItem>
 					)}

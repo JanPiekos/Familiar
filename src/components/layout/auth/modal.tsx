@@ -1,4 +1,4 @@
-import { Link } from "@tanstack/react-router";
+import { AuthLegalFooter } from "./footer";
 import React from "react";
 import { useTranslation } from "react-i18next";
 import { SolidLogo } from "@/components/icons/assets/logo/logo";
@@ -10,7 +10,7 @@ import {
 	REGISTER_ARTWORK_BY_STAGE,
 } from "@/components/layout/auth/artwork";
 import { AnimateChangeInHeight } from "@/components/ui/animate-change-in-height";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import {
 	Dialog,
 	DialogClose,
@@ -241,7 +241,7 @@ function AuthContent({
 					setRegisterStage={setRegisterStage}
 				/>
 
-				<AuthFooter />
+				<AuthLegalFooter openInNewTab />
 			</section>
 		</div>
 	);
@@ -270,8 +270,8 @@ function TabContent({
 			>
 				<TabsList
 					className={cn(
-						"grid h-auto w-full grid-cols-2 rounded-lg bg-muted p-1",
-						"[&>button]:rounded-md [&>button]:py-2 [&>button]:text-muted-foreground [&>button]:text-sm [&>button]:transition-all [&>button]:data-[state=active]:bg-primary [&>button]:data-[state=active]:text-primary-foreground [&>button]:data-[state=active]:shadow-sm",
+						"grid h-auto w-full grid-cols-2 rounded-full bg-muted p-1",
+						"[&>button]:min-h-11 [&>button]:rounded-full [&>button]:py-2 [&>button]:text-muted-foreground [&>button]:text-sm [&>button]:transition-colors [&>button]:data-[state=active]:bg-primary [&>button]:data-[state=active]:text-primary-foreground [&>button]:data-[state=active]:shadow-sm",
 					)}
 				>
 					<TabsTrigger value="login">{t("ui.sign_in", "Sign In")}</TabsTrigger>
@@ -300,30 +300,5 @@ function TabContent({
 	);
 }
 
-function AuthFooter() {
-	const { t } = useTranslation();
-
-	return (
-		<p className="mt-3 text-sm text-muted-foreground">
-			{t("auth.terms_agree.label")}{" "}
-			<Link
-				to="/"
-				target="_blank"
-				className={buttonVariants({ variant: "link" })}
-			>
-				{t("auth.terms_agree.terms")}
-			</Link>{" "}
-			{t("auth.terms_agree.and")}{" "}
-			<Link
-				to="/"
-				target="_blank"
-				className={buttonVariants({ variant: "link" })}
-			>
-				{t("auth.terms_agree.privacy")}
-			</Link>
-			.
-		</p>
-	);
-}
 
 export default AuthModal;
