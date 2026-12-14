@@ -472,11 +472,7 @@ const pl = {
 		navigation: {
 			profile: {
 				title: "Profil",
-				description: "Publiczne informacje o profilu",
-			},
-			account: {
-				title: "Konto",
-				description: "E-mail, hasło i dostęp do konta",
+				description: "Dane profilu i ustawienia logowania",
 			},
 			appearance: {
 				title: "Wygląd",
@@ -484,11 +480,11 @@ const pl = {
 			},
 			notifications: {
 				title: "Powiadomienia",
-				description: "Wybierz, kiedy mamy Cię powiadamiać",
+				description: "Wybierz, jak chcesz otrzymywać powiadomienia",
 			},
 			privacy: {
 				title: "Prywatność i widoczność",
-				description: "Zarządzaj widocznością profilu",
+				description: "Wybierz, kto może do Ciebie pisać",
 			},
 			language: {
 				title: "Język i region",
@@ -526,6 +522,8 @@ const pl = {
 				label: "Adres e-mail",
 				placeholder: "Adres e-mail",
 				change: "Zmień",
+				reveal: "Pokaż",
+				hide: "Ukryj",
 			},
 			password: {
 				title: "Hasło",
@@ -568,32 +566,28 @@ const pl = {
 			},
 		},
 		notifications: {
-			messages: {
-				title: "Wiadomości",
-				description: "Powiadamiaj mnie o nowych wiadomościach.",
-			},
-			comments: {
-				title: "Komentarze",
-				description: "Powiadamiaj mnie o komentarzach pod moimi postami.",
-			},
-			likes: {
-				title: "Polubienia",
-				description: "Powiadamiaj mnie, gdy ktoś polubi moją pracę.",
-			},
-			new_followers: {
-				title: "Nowi obserwujący",
-				description:
-					"Powiadamiaj mnie, gdy ktoś zacznie obserwować mój profil.",
-			},
-			email: {
-				title: "Powiadomienia e-mail",
-				description: "Wysyłaj ważne powiadomienia na mój adres e-mail.",
-			},
 			preferences: {
 				title: "Ustawienia powiadomień",
-				description:
-					"Wybierz aktywności, o których chcesz otrzymywać powiadomienia.",
+				description: "Wybierz powiadomienia dla każdego kanału.",
 			},
+			status: {
+				automatic: "Zmiany zapisują się automatycznie",
+				saving: "Zapisywanie zmian…",
+				saved: "Zapisano automatycznie",
+				failed: "Nie udało się zapisać wszystkich zmian",
+				device: "Zapisano na tym urządzeniu",
+				session: "Zastosowano tylko na czas tej sesji",
+			},
+			delivery: "Kanały powiadomień",
+			channel: { EMAIL: "E-mail", SMS: "SMS", TELEGRAM: "Telegram" },
+			group: { COMMISSION: "Zlecenia", PAYMENT: "Płatności", MESSAGING: "Wiadomości" },
+			enableAll: "Włącz wszystkie",
+			disableAll: "Wyłącz wszystkie",
+			inboxTitle: "W aplikacji",
+			inboxHint: "Ustawienia wysyłki nie wpływają na powiadomienia w aplikacji. Te opcje zmieniają widok tylko na tym urządzeniu.",
+			loadError: "Nie udało się wczytać ustawień powiadomień.",
+			saveError: "Nie udało się zapisać zmiany. Przywrócono poprzednie ustawienie.",
+			signIn: "Zaloguj się, aby zarządzać powiadomieniami.",
 		},
 		privacy: {
 			public_profile: {
