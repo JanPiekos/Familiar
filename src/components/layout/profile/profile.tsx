@@ -118,9 +118,9 @@ export function UserInfoSkeleton({
 					</div>
 				)}
 				{linkCount > 0 && (
-					<div className="flex flex-wrap gap-1.5">
+					<div className="flex min-w-0 gap-1.5 overflow-hidden">
 						{createStaticList("profile-link", linkCount).map(({ id }) => (
-							<Skeleton key={id} className="h-8 w-24 rounded-full" />
+							<Skeleton key={id} className="h-8 w-24 shrink-0 rounded-full" />
 						))}
 					</div>
 				)}

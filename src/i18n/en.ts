@@ -35,6 +35,8 @@ const en = {
 		remove: "Remove",
 		save: "Save",
 		follow: "Follow",
+		followBack: "Follow back",
+		mutuals: "Mutuals",
 		following: "Following",
 		unfollow: "Unfollow",
 		unfollowTitle: "Unfollow @{{name}}?",

@@ -37,6 +37,8 @@ const pl = {
 		remove: "Usuń",
 		save: "Zapisz",
 		follow: "Obserwuj",
+		followBack: "Odwzajemnij",
+		mutuals: "Wzajemni",
 		following: "Obserwujesz",
 		unfollow: "Odobserwuj",
 		unfollowTitle: "Przestać obserwować @{{name}}?",

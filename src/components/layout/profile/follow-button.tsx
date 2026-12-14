@@ -1,5 +1,7 @@
+import { IconPeopleAdded } from "@central-icons-react/round-filled-radius-3-stroke-2/IconPeopleAdded";
 import { IconUserAdd } from "@central-icons-react/round-filled-radius-3-stroke-2/IconUserAdd";
 import { IconUserAdded } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconUserAdded";
+import { IconUserDuo } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconUserDuo";
 import { IconUserRemove } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconUserRemove";
 import { type ComponentProps, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -28,9 +30,20 @@ export function ProfileFollowButton({
 	const update = useRelationshipActions(userId, username, onDialogChange);
 	const [hovered, setHovered] = useState(false);
 	const [focused, setFocused] = useState(false);
-	const showUnfollow = hovered || focused;
+	const showAction = hovered || focused;
 	if (data?.blocking) return null;
-	const following = data?.following;
+	const following = !!user && data?.following;
+	const followsYou = !!user && data?.followsYou;
+	const status = followsYou
+		? t(following ? "community.mutuals" : "community.follows")
+		: t("community.following");
+	const action = t(following ? "community.unfollow" : "community.followBack");
+	const StatusIcon = !following
+		? IconPeopleAdded
+		: followsYou
+			? IconUserDuo
+			: IconUserAdded;
+	const ActionIcon = following ? IconUserRemove : IconUserAdd;
 	return (
 		<>
 			<Button
@@ -49,35 +62,29 @@ export function ProfileFollowButton({
 				aria-haspopup={following ? "dialog" : undefined}
 				type="button"
 				variant={
-					!following ? "default" : showUnfollow ? "destructive" : "outline"
+					!following ? "default" : showAction ? "destructive" : "outline"
 				}
 				className={cn(
 					className,
 					following &&
 						"bg-clip-border transition-[background-color,color,box-shadow] active:translate-y-0!",
 				)}
-				aria-label={following ? t("community.unfollow") : undefined}
+				aria-label={following || followsYou ? action : undefined}
+				aria-description={following || followsYou ? status : undefined}
 				disabled={!!user && (isPending || update.isPending || !data)}
 				{...props}
-				title={data?.followsYou ? t("community.follows") : undefined}
 				onClick={() => {
 					if (!user) return toast.info(t("community.signIn"));
 					if (following) update.request("unfollow");
 					else update.follow();
 				}}
 			>
-				{following ? (
+				{following || followsYou ? (
 					<MorphingButtonContent
 						fixedIcon
-						active={showUnfollow}
-						from={{
-							label: t("community.following"),
-							icon: <IconUserAdded mode="raw" />,
-						}}
-						to={{
-							label: t("community.unfollow"),
-							icon: <IconUserRemove mode="raw" />,
-						}}
+						active={showAction}
+						from={{ label: status, icon: <StatusIcon mode="raw" /> }}
+						to={{ label: action, icon: <ActionIcon mode="raw" /> }}
 					/>
 				) : (
 					<>
