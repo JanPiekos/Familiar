@@ -37,7 +37,7 @@ describe("settings profile persistence", () => {
   </I18nextProvider>);
   const handle = screen.getByRole("textbox", { name: /^username$/i });
   expect(handle).toHaveProperty("value", "ki");
-  expect(handle).toHaveProperty("disabled", true);
+  expect(handle).toHaveProperty("disabled", false);
   fireEvent.change(screen.getByRole("textbox", { name: "Bio" }), { target: { value: "New bio" } });
   fireEvent.click(screen.getByRole("button", { name: "Save changes" }));
   await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
@@ -125,6 +125,36 @@ describe("settings profile persistence", () => {
  expect(client.getQueryData(["users","username","hasira"])).toBeUndefined();
  for(const key of [["users","username","new_artist"],["users","session","user-1"],["users","id","user-1"]])
  expect(client.getQueryData(key)).toMatchObject({username:"new_artist",bio:"Old bio"});
+ client.clear();
+ });
+ it("keeps a confirmed profile edit after a rename conflict, retries only the PUT and explains cooldowns",async()=>{
+ const i18n=createInstance();
+ await i18n.init({lng:"en",resources:{en:{translation:en}}});
+ const client=new QueryClient();
+ function Editor(){
+  const save=useUpdateProfile();
+  return <SettingsProfileEditor initialValues={initialValues} onSubmit={async(values,baseline)=>{await save.mutateAsync({values,initialValues:baseline})}}/>;
+ }
+ render(<I18nextProvider i18n={i18n}><QueryClientProvider client={client}><Editor/><button form="profile-settings-form" type="submit">Save</button></QueryClientProvider></I18nextProvider>);
+ const handle=screen.getByRole("textbox",{name:/^username$/i});
+ const save=screen.getByText("Save");
+ fireEvent.change(screen.getByLabelText("Bio"),{target:{value:"New bio"}});
+ fireEvent.change(handle,{target:{value:"x"}});
+ fireEvent.click(save);
+ await screen.findByText(en.community.nameRules);
+ expect(fetchMock).not.toHaveBeenCalled();
+ fireEvent.change(handle,{target:{value:"new_artist"}});
+ fetchMock.mockResolvedValueOnce(json(savedUser)).mockResolvedValueOnce(json({},409));
+ fireEvent.click(save);
+ await screen.findByText(/Your profile changes were saved.*taken or reserved/);
+ expect(client.getQueryData(["users","session","user-1"])).toMatchObject({username:"hasira",bio:"New bio"});
+ expect(handle).toHaveProperty("value","new_artist");
+ fireEvent.change(handle,{target:{value:"artist_2"}});
+ fetchMock.mockResolvedValueOnce(json({nextAllowedAt:"2030-01-02T00:00:00Z"},429));
+ fireEvent.click(save);
+ await screen.findByText(/You can change your username after/);
+ expect(fetchMock.mock.calls.map(([,req])=>req.method)).toEqual(["PATCH","PUT","PUT"]);
+ expect(JSON.parse(fetchMock.mock.calls[2][1].body)).toEqual({username:"artist_2"});
  client.clear();
  });
  it("keeps profile-only changes in one PATCH",async()=>{

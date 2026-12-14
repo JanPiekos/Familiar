@@ -7,11 +7,6 @@ import { IconGlobe as FilledGlobe } from "@central-icons-react/round-filled-radi
 import { IconKey1 as FilledKey } from "@central-icons-react/round-filled-radius-3-stroke-2/IconKey1";
 import { IconUser as FilledUser } from "@central-icons-react/round-filled-radius-3-stroke-2/IconUser";
 import { AccessibilitySettings } from "./accessibility-settings";
-import { PaymentLinksPreview } from "./payment-links-preview";
-import { DemoProfileSettings } from "./demo-profile-settings";
-import { savePaymentLinksKey } from "@/api/profile-payment-methods";
-import { PAYMENT_DEMO_PROFILE_ID } from "@/lib/payment-methods";
-import { useIsMutating } from "@tanstack/react-query";
 import { PasswordUpdateForm } from "@/components/layout/auth/form/password";
 
 import { useForm } from "@tanstack/react-form";
@@ -43,7 +38,7 @@ import { useTranslation } from "react-i18next";
 import { equalProfileBadges, type ProfileBadgeId } from "@/lib/profile-badges";
 import { useIsTablet } from "@/hooks/ui/use-mobile";
 import { useProfileBadges } from "@/hooks/user/use-profile-badges";
-import { useUpdateProfile } from "@/hooks/user/use-update-profile";
+import { replaceProfileUsername, useUpdateProfile } from "@/hooks/user/use-update-profile";
 import type { ProfileEditorValues } from "@/components/layout/profile/profile-editor";
 import { SettingsProfileEditor } from "@/components/layout/profile/settings-profile-editor";
 import { useLanguageSelection } from "@/components/layout/select/language";
@@ -104,7 +99,6 @@ import { cn } from "@/lib/utils";
 import { useAuth } from "@/providers/auth";
 import { useTheme } from "@/providers/theme";
 import type { TUserResponse } from "@/types/user";
-import { TRoles } from "@/types/user/roles";
 import "./settings-modal.css";
 
 type SettingsSection =
@@ -239,6 +233,15 @@ function getProfileEditorValues(
 
 	return {
 		featured_badges: badges,
+		isPremium: Boolean(user.isPremium),
+		pronouns: user.pronouns ?? "",
+		timeZone: user.timeZone ?? "",
+		spokenLanguages: user.spokenLanguages ?? [],
+		links: user.links ?? [],
+		paymentLinks:
+			user.paymentLinks?.flatMap(({ label, url }) =>
+				url ? [{ label, url }] : [],
+			) ?? [],
 		avatar_url: user.avatarPath ?? "",
 		cover_url: user.coverPath ?? "",
 		display_name: user.displayName,
@@ -376,8 +379,8 @@ export function UserSettingsPanel({
 		[user, badgePreferences.selected],
 	);
 	const accountEmail = authEmail ?? "";
-	const updateProfile = useUpdateProfile();
-	const savingProfile = useIsMutating({ mutationKey: savePaymentLinksKey }) > 0 || updateProfile.isPending;
+	const updateProfile = useUpdateProfile(user);
+	const savingProfile = updateProfile.isPending;
 	const saveProfile = async (
 		values: ProfileEditorValues,
 		initialValues: ProfileEditorValues,
@@ -386,7 +389,10 @@ export function UserSettingsPanel({
 			values,
 			initialValues,
 		});
-		const badgesChanged = !equalProfileBadges(values.featured_badges, initialValues.featured_badges);
+		const badgesChanged = !equalProfileBadges(
+			values.featured_badges,
+			initialValues.featured_badges,
+		);
 		if (badgesChanged) {
 			try {
 				badgePreferences.save(values.featured_badges ?? []);
@@ -394,7 +400,13 @@ export function UserSettingsPanel({
 				throw new Error(t("profile_badges.save_failed"));
 			}
 		}
-		if (saved) return "userId" in saved ? getProfileEditorValues(saved, values.featured_badges) : { ...values, username: saved.username };
+		if (saved) {
+			if (saved.username !== initialValues.username)
+				replaceProfileUsername(initialValues.username, saved.username);
+			return "userId" in saved
+				? getProfileEditorValues(saved, values.featured_badges)
+				: { ...values, username: saved.username };
+		}
 		return badgesChanged ? values : null;
 	};
 
@@ -689,21 +701,13 @@ export function ProfileSettings({
 	initialValues,
 	onSubmit,
 }: ProfileSettingsProps) {
-	if (badgeUser?.userId === PAYMENT_DEMO_PROFILE_ID) {
-		return <DemoProfileSettings badgeUser={badgeUser} initialValues={initialValues} onSubmit={onSubmit} />;
-	}
 	return (
-		<>
-			<SettingsProfileEditor
-				badgeUser={badgeUser}
-				initialValues={initialValues}
-				bioClassName="min-h-32"
-				onSubmit={onSubmit}
-			/>
-			{badgeUser?.roles?.includes(TRoles.Artist) && (
-				<PaymentLinksPreview key={badgeUser.userId} />
-			)}
-		</>
+		<SettingsProfileEditor
+			badgeUser={badgeUser}
+			initialValues={initialValues}
+			bioClassName="min-h-32"
+			onSubmit={onSubmit}
+		/>
 	);
 }
 
