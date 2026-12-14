@@ -12,7 +12,12 @@ export type PaymentMethod = { label: string; host: string };
 export function paymentHost(value: string) {
 	try {
 		const url = new URL(value.trim());
-		if (url.protocol === "https:" && !url.username && !url.password)
+		if (
+			/^https:\/\//i.test(value.trim()) &&
+			url.protocol === "https:" &&
+			!url.username &&
+			!url.password
+		)
 			return url.host;
 	} catch {
 		// Incomplete addresses are expected while typing.

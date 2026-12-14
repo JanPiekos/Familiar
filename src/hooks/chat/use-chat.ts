@@ -80,7 +80,7 @@ export function useGetChatMessagesSince(
 	conversationId: string | null | undefined,
 	after: Date | null | undefined,
 ) {
-	const query = useQuery<TChatMessagePage, Error>({
+	const query = useQuery<TChatMessage[], Error>({
 		queryKey: chatQueryKeys.messagesSince(
 			conversationId ?? "",
 			after ?? new Date(0),

@@ -120,12 +120,12 @@ export const ProfileDetailsContent = memo(function ProfileDetailsContent({
 							/>
 						</section>
 					)}
-					{user.socials.length > 0 && (
+					{(user.socials ?? []).length > 0 && (
 						<section
 							aria-label={t("components.profile.details.links")}
 							className="empty:hidden"
 						>
-							<ProfileSocials socials={user.socials} />
+							<ProfileSocials socials={user.socials ?? []} />
 						</section>
 					)}
 					{user.userId === KI_PROFILE_ID && <ProfileLanguagePreview />}

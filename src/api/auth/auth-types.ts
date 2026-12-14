@@ -17,7 +17,9 @@ export type RegistrationSocials = Partial<
 	Record<RegistrationSocialPlatform, string>
 >;
 
+import type { ProfileLink } from "@/types/user";
 export interface RegisterRequest {
+	links?: ProfileLink[];
 	email: string;
 	password: string;
 	roleKey: AuthRole;
