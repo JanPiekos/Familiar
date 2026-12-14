@@ -1,0 +1,152 @@
+import {
+	type InfiniteData,
+	type QueryClient,
+	useMutation,
+	useMutationState,
+	useQueryClient,
+} from "@tanstack/react-query";
+import { useTranslation } from "react-i18next";
+import { toast } from "sonner";
+import { setBookmark, setLike } from "@/api/portfolio/posts/engagement";
+import type {
+	PagePortfolioPostResponse,
+	PortfolioPostResponse,
+} from "@/api/portfolio/posts/post-types";
+import type { ProfileContent } from "@/hooks/user/use-profile-content";
+import { rememberBookmarkCreator } from "./bookmark-creators";
+
+type LikeState = Awaited<ReturnType<typeof setLike>>;
+
+function applyLike(
+	client: QueryClient,
+	viewerId: string,
+	postId: string,
+	result: LikeState,
+) {
+	const patch = (post: PortfolioPostResponse) =>
+		post.id === postId
+			? {
+					...post,
+					likedByCurrentUser: result.liked,
+					likeCount: result.likeCount,
+				}
+			: post;
+
+	// The detail and bookmark queries are private to the viewer. Shared grids
+	// only display the count and must not inherit another viewer's liked flag.
+	client.setQueriesData<PortfolioPostResponse>(
+		{
+			queryKey: ["portfolio", "artist"],
+			predicate: ({ queryKey: key }) =>
+				key[3] === "post" && key[4] === postId && key[6] === viewerId,
+		},
+		(post) => post && patch(post),
+	);
+	client.setQueryData<InfiniteData<PagePortfolioPostResponse>>(
+		["bookmarks", viewerId],
+		(data) =>
+			data && {
+				...data,
+				pages: data.pages.map((page) => ({
+					...page,
+					content: page.content?.map(patch),
+				})),
+			},
+	);
+	const updateCount = (post: PortfolioPostResponse) =>
+		post.id === postId ? { ...post, likeCount: result.likeCount } : post;
+	client.setQueriesData<InfiniteData<ProfileContent>>(
+		{
+			queryKey: ["profile-content"],
+			predicate: ({ queryKey }) => queryKey[3] === "portfolio",
+		},
+		(data) =>
+			data && {
+				...data,
+				pages: data.pages.map((page) => ({
+					...page,
+					portfolioPosts: page.portfolioPosts.map(updateCount),
+				})),
+			},
+	);
+	client.setQueriesData<PagePortfolioPostResponse>(
+		{
+			queryKey: ["portfolio"],
+			predicate: ({ queryKey: key }) =>
+				(key[1] === "me" && key[2] === "posts") ||
+				(key[1] === "artist" &&
+					(key[3] === "posts" || (key[3] === "catalog" && key[5] === "posts"))),
+		},
+		(data) => data && { ...data, content: data.content?.map(updateCount) },
+	);
+}
+
+export function usePostLike(
+	viewerId: string,
+	postId: string,
+	post?: PortfolioPostResponse,
+) {
+	const { t } = useTranslation();
+	const client = useQueryClient();
+	const mutationKey = ["post-like", viewerId, postId];
+	const like = useMutation({
+		mutationKey,
+		mutationFn: (liked: boolean) => setLike(postId, liked),
+		onSuccess: (result) => applyLike(client, viewerId, postId, result),
+		onError: () => toast.error(t("community.failed")),
+	});
+
+	// Derive the optimistic state without overwriting confirmed data. A failed
+	// request simply drops the overlay, even if the viewer was closed and reopened.
+	const [pending] = useMutationState({
+		filters: { mutationKey, exact: true, status: "pending" },
+		select: (mutation) => mutation.state.variables as boolean,
+	});
+	const liked = !!post?.likedByCurrentUser;
+	const count = post?.likeCount ?? 0;
+	return {
+		liked: pending ?? liked,
+		likeCount:
+			pending === undefined || pending === liked
+				? count
+				: Math.max(0, count + (pending ? 1 : -1)),
+		isPending: pending !== undefined,
+		toggle: () => {
+			if (
+				viewerId &&
+				postId &&
+				pending === undefined &&
+				!client.isMutating({ mutationKey })
+			)
+				like.mutate(!liked);
+		},
+	};
+}
+
+type BookmarkChange = {
+	postId: string;
+	bookmarked: boolean;
+	creatorId?: string;
+};
+
+export function usePostBookmark(viewerId: string) {
+	const { t } = useTranslation();
+	const client = useQueryClient();
+	return useMutation({
+		mutationFn: ({ postId, bookmarked }: BookmarkChange) =>
+			setBookmark(postId, bookmarked),
+		onSuccess: async (result, { postId, creatorId }) => {
+			rememberBookmarkCreator(
+				viewerId,
+				postId,
+				result.bookmarked ? creatorId : undefined,
+			);
+			await Promise.all(
+				[["portfolio"], ["profile-content"], ["bookmarks", viewerId]].map(
+					(queryKey) => client.invalidateQueries({ queryKey }),
+				),
+			);
+		},
+		onError: () => toast.error(t("community.failed")),
+	});
+}

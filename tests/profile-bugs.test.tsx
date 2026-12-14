@@ -12,6 +12,9 @@ const state = vi.hoisted(() => ({
 
 vi.mock("react-i18next", async (importOriginal) => ({ ...await importOriginal<typeof import("react-i18next")>(), useTranslation: () => ({ t: (_key: string, fallback: string) => fallback, i18n: { language: "en" } }) }));
 vi.mock("@/providers/auth", () => ({ useAuth: () => ({ user: { userId: state.viewer, username: state.viewer === "author" ? "real-author" : "viewer" } }) }));
+vi.mock("@/api/portfolio/posts/engagement", () => ({
+	listComments: async () => ({ content: [], last: true }),
+}));
 vi.mock("@/hooks/portfolio/use-portfolio", () => ({
 	usePortfolioPost: (id: string) => { state.postQuery(id); return { data: state.post, isPending: false, isError: false }; },
 	useArtistPortfolioPost: (username: string, id: string) => { state.postQuery(username, id); return { data: username === "real-author" ? state.post : undefined, isPending: false, isError: username !== "real-author" }; },
@@ -42,8 +45,22 @@ function renderPost(username?: string) {
 	return render(<QueryClientProvider client={new QueryClient()}><PortfolioPostPage postId="post-1" username={username} /></QueryClientProvider>);
 }
 
-beforeEach(() => { vi.clearAllMocks(); state.viewer = "viewer"; });
-afterEach(cleanup);
+beforeEach(() => {
+	vi.clearAllMocks();
+	state.viewer = "viewer";
+	vi.stubGlobal(
+		"ResizeObserver",
+		class {
+			observe() {}
+			unobserve() {}
+			disconnect() {}
+		},
+	);
+});
+afterEach(() => {
+	cleanup();
+	vi.unstubAllGlobals();
+});
 
 describe("post attribution", () => {
 	it("does not attribute a post to a username that failed portfolio verification", () => {
@@ -61,8 +78,7 @@ describe("post attribution", () => {
 		}
 		for (const name of ["Like", "Comment", "Share", "Bookmark"]) {
 			const button = screen.getByRole("button", { name }) as HTMLButtonElement;
-			expect(button.disabled).toBe(true);
-			fireEvent.click(button);
+			expect(button.disabled).toBe(name==="Share");
 		}
 		expect(screen.getByText("0 likes")).toBeTruthy();
 		expect(screen.getAllByText("Real author")).toHaveLength(1);

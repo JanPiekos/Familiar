@@ -1,8 +1,6 @@
-import { Typography } from "@heroui/react";
-import { useQueryClient } from "@tanstack/react-query";
-import { IconArrowLeft } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconArrowLeft";
 import { IconBookmark as FilledIconBookmark } from "@central-icons-react/round-filled-radius-3-stroke-2/IconBookmark";
 import { IconHeart as FilledIconHeart } from "@central-icons-react/round-filled-radius-3-stroke-2/IconHeart";
+import { IconArrowLeft } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconArrowLeft";
 import { IconBookmark } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconBookmark";
 import { IconBubble2 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconBubble2";
 import { IconChevronLeft } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconChevronLeft";
@@ -15,9 +13,14 @@ import { IconSend } from "@central-icons-react/round-outlined-radius-3-stroke-2/
 import { IconShieldCrossed } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconShieldCrossed";
 import { IconSquareBehindSquare1 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconSquareBehindSquare1";
 import { IconTrashCan } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconTrashCan";
+import { ScrollShadow, Typography } from "@heroui/react";
+import { useQueryClient } from "@tanstack/react-query";
+import { Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
+import { postPreview } from "@/api/media/preview";
+import type { PortfolioPostResponse } from "@/api/portfolio/posts/post-types";
 import { EmptyPage } from "@/components/layout/empty-page";
 import { AlertDialog } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
@@ -30,23 +33,35 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { ImageZoom } from "@/components/ui/image-zoom";
 import { Spinner } from "@/components/ui/spinner";
+import { rememberBookmarkCreator } from "@/hooks/portfolio/bookmark-creators";
 import {
 	useArtistPortfolioPost,
 	useDeletePortfolioPost,
 } from "@/hooks/portfolio/use-portfolio";
+import {
+	usePostBookmark,
+	usePostLike,
+} from "@/hooks/portfolio/use-post-engagement";
+import { useImageSource } from "@/hooks/use-image-source";
+import { useProfileBadges } from "@/hooks/user/use-profile-badges";
 import { useUserByUsername } from "@/hooks/user/use-user";
+import { localizePath } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/providers/auth";
+import type { TUserProfile } from "@/types/user";
 import { ContentWarningOverlay } from "../../content-warning-overlay";
+import { BadgeNameMarks } from "../../profile/badge-showcase";
+import { UserIdentityContent } from "../../profile/user";
+import { usePostComments } from "./post-comments";
 import { PostConfirmationContent } from "./post-confirmation-content";
 import { PostManagementDialog } from "./post-management-dialog";
-import { BadgeNameMarks } from "../../profile/badge-showcase";
-import { useProfileBadges } from "@/hooks/user/use-profile-badges";
-import { UserIdentityContent } from "../../profile/user";
 import { PostViewerLayout } from "./post-viewer-layout";
 import { PostWarningsDialog } from "./post-warnings-dialog";
 
+type BookmarkPost = PortfolioPostResponse & { creator?: TUserProfile | null };
+
 interface PortfolioPostModalProps {
+	bookmark?: BookmarkPost;
 	postId: string;
 	username?: string;
 	open: boolean;
@@ -61,10 +76,12 @@ interface PortfolioPostPageProps {
 }
 
 function usePortfolioPostController({
+	bookmark,
 	postId,
 	username,
 	onDeleted,
 }: {
+	bookmark?: BookmarkPost;
 	postId: string;
 	username?: string;
 	onDeleted?: () => void;
@@ -72,24 +89,31 @@ function usePortfolioPostController({
 	const { t, i18n } = useTranslation();
 	const { user: currentUser, isPending: isAuthPending } = useAuth();
 	const queryClient = useQueryClient();
-	const requestedUsername = username || currentUser?.username || "";
+	// A bookmark belongs to the viewer, but the artwork can belong to anyone.
+	const requestedUsername = bookmark
+		? ""
+		: username || currentUser?.username || "";
 
 	const {
-		data: post,
+		data: fetchedPost,
 		isPending: isPostPending,
 		isError: isPostError,
 	} = useArtistPortfolioPost(requestedUsername, postId, {
 		viewer: currentUser,
-		enabled: !isAuthPending,
+		enabled: !isAuthPending && !bookmark,
 	});
-	const { user: profileUser, isPending: isUserPending } = useUserByUsername(
+	const post = bookmark ?? fetchedPost;
+	const { user: artist, isPending: isUserPending } = useUserByUsername(
 		post ? requestedUsername : "",
 	);
 
-	const isError = !isAuthPending && (isPostError || !requestedUsername);
+	const profileUser = bookmark ? bookmark.creator : artist;
+	const isError =
+		!bookmark && !isAuthPending && (isPostError || !requestedUsername);
 	const isPending =
 		!isError &&
-		(isAuthPending || isPostPending || Boolean(post && isUserPending));
+		(isAuthPending ||
+			(!bookmark && (isPostPending || Boolean(post && isUserPending))));
 
 	const deletePostMutation = useDeletePortfolioPost();
 
@@ -112,29 +136,40 @@ function usePortfolioPostController({
 	);
 	const [warningsDialogOpen, setWarningsDialogOpen] = useState(false);
 	const [activeMediaIndex, setActiveMediaIndex] = useState(0);
-	const [liked, setLiked] = useState(false);
-	const [bookmarked, setBookmarked] = useState(false);
+	const commentsRef = useRef<HTMLElement>(null);
+	const comments = usePostComments(postId);
+	const like = usePostLike(currentUser?.userId ?? "", postId, post);
+	const toggleBookmark = usePostBookmark(currentUser?.userId ?? "");
+	const bookmarked = !!bookmark || !!post?.bookmarkedByCurrentUser;
+	const signedIn = !!currentUser;
+	const verifiedCreatorId =
+		!bookmark && fetchedPost?.bookmarkedByCurrentUser
+			? artist?.userId
+			: undefined;
+	useEffect(() => {
+		if (currentUser?.userId && verifiedCreatorId) {
+			rememberBookmarkCreator(currentUser.userId, postId, verifiedCreatorId);
+		}
+	}, [postId, currentUser?.userId, verifiedCreatorId]);
 
+	// biome-ignore lint/correctness/useExhaustiveDependencies: Moving to a different post must reset the media index and close its dialogs.
 	useEffect(() => {
 		setActiveMediaIndex(0);
 		setWarningsDialogOpen(false);
 		setEditDialogOpen(false);
 	}, [postId]);
 
-	useEffect(() => {
-		setLiked(Boolean(post?.likedByCurrentUser));
-		setBookmarked(Boolean(post?.bookmarkedByCurrentUser));
-	}, [post?.likedByCurrentUser, post?.bookmarkedByCurrentUser]);
-
 	const images = useMemo(
 		() =>
 			[...(post?.images ?? [])]
-				.filter(
-					(image) =>
-						Boolean(image.fullSize?.path) || Boolean(image.thumbnail?.path),
+				.filter((image) =>
+					Boolean(
+						postPreview(image) ||
+							(image.mediaType === "VIDEO" && image.fullSize?.path),
+					),
 				)
 				.sort((a, b) => (a.position ?? 0) - (b.position ?? 0)),
-		[post?.images, t],
+		[post?.images],
 	);
 
 	useEffect(() => {
@@ -146,17 +181,35 @@ function usePortfolioPostController({
 	const currentMedia = images[activeMediaIndex] ?? images[0];
 
 	const currentMediaPath =
-		currentMedia?.fullSize?.path || currentMedia?.thumbnail?.path;
+		currentMedia?.mediaType === "VIDEO"
+			? currentMedia.fullSize?.path
+			: currentMedia?.fullSize?.path || postPreview(currentMedia, 2048);
 
 	const displayTitle =
 		post?.title || t("components.portfolio.post.untitled", "Untitled");
 
-	const originallyLiked = Boolean(post?.likedByCurrentUser);
-
-	const displayedLikeCount = Math.max(
-		0,
-		(post?.likeCount ?? 0) + (liked === originallyLiked ? 0 : liked ? 1 : -1),
-	);
+	const postPath =
+		profileUser?.username && post?.id && post.visibility !== "PRIVATE"
+			? localizePath(
+					`/user/${encodeURIComponent(profileUser.username)}/portfolio/${encodeURIComponent(post.id)}`,
+					i18n.language,
+				)
+			: undefined;
+	async function sharePost(share = false) {
+		if (!postPath) return;
+		const url = new URL(postPath, window.location.origin).href;
+		try {
+			if (share && navigator.share) {
+				await navigator.share({ title: displayTitle, url });
+				return;
+			}
+			await navigator.clipboard.writeText(url);
+			toast.success(t("components.portfolio.post.manage.copy_link_success"));
+		} catch (error) {
+			if (error instanceof Error && error.name === "AbortError") return;
+			toast.error(t("community.failed"));
+		}
+	}
 
 	const createdAt =
 		post?.createdAt && !Number.isNaN(Date.parse(post.createdAt))
@@ -168,7 +221,8 @@ function usePortfolioPostController({
 			: null;
 
 	const canManagePost = Boolean(
-		post &&
+		!bookmark &&
+			post &&
 			!isError &&
 			currentUser?.userId &&
 			profileUser?.userId &&
@@ -254,15 +308,19 @@ function usePortfolioPostController({
 		setWarningsDialogOpen,
 		activeMediaIndex,
 		setActiveMediaIndex,
-		liked,
-		setLiked,
+		like,
+		signedIn,
+		commentsRef,
+		comments,
+		postPath,
+		sharePost,
+		postId,
 		bookmarked,
-		setBookmarked,
+		bookmark: toggleBookmark,
 		images,
 		currentMedia,
 		currentMediaPath,
 		displayTitle,
-		displayedLikeCount,
 		createdAt,
 		canManagePost,
 		goToPreviousMedia,
@@ -274,20 +332,50 @@ function usePortfolioPostController({
 
 type Controller = ReturnType<typeof usePortfolioPostController>;
 
-function PostHeader({ controller }: { controller: Controller }) {
-	const { profileUser } = controller;
+function PostHeader({
+	controller,
+	linkToCreator = false,
+}: {
+	controller: Controller;
+	linkToCreator?: boolean;
+}) {
+	const { profileUser, t, i18n } = controller;
 	const { selected } = useProfileBadges(profileUser);
+	if (linkToCreator && profileUser === null) {
+		return <Spinner />;
+	}
+	if (!profileUser?.username) {
+		return (
+			<span className="text-sm text-muted-foreground">
+				{t("community.creatorUnavailable")}
+			</span>
+		);
+	}
 
-	return (
-		<div className="flex min-w-0 items-center gap-3">
-			{profileUser && (
-				<UserIdentityContent
-					avatarSize="default"
-					user={profileUser}
-					nameAdornment={<BadgeNameMarks ids={selected} compact />}
-				/>
+	const identity = (
+		<UserIdentityContent
+			avatarSize="md"
+			user={profileUser}
+			nameAdornment={<BadgeNameMarks ids={selected} compact />}
+		/>
+	);
+	const className = "flex w-fit min-w-0 max-w-full items-center gap-3";
+	return linkToCreator ? (
+		<Link
+			to={localizePath(
+				`/user/${encodeURIComponent(profileUser.username)}`,
+				i18n.language,
 			)}
-		</div>
+			preload={false}
+			className={cn(
+				className,
+				"group/author rounded-xl focus-visible:ring-2",
+			)}
+		>
+			{identity}
+		</Link>
+	) : (
+		<div className={className}>{identity}</div>
 	);
 }
 
@@ -298,8 +386,8 @@ function PostMoreMenuItems({ controller }: { controller: Controller }) {
 		setDeleteDialogOpen,
 		setEditDialogOpen,
 		setWarningsDialogOpen,
-		post,
-		profileUser,
+		postPath,
+		sharePost,
 	} = controller;
 
 	if (canManagePost) {
@@ -331,22 +419,7 @@ function PostMoreMenuItems({ controller }: { controller: Controller }) {
 
 	return (
 		<>
-			<DropdownMenuItem
-				onSelect={() => {
-					navigator.clipboard.writeText(
-						`${window.location.origin}/user/${encodeURIComponent(profileUser?.username ?? "")}/portfolio/${post?.id}`,
-					);
-					toast.success(
-						t(
-							"components.portfolio.post.manage.copy_link_success",
-							"Link copied to clipboard",
-						),
-					);
-					// 		"Report feature coming soon!",
-					// 	),
-					// );
-				}}
-			>
+			<DropdownMenuItem disabled={!postPath} onSelect={() => void sharePost()}>
 				<IconSquareBehindSquare1 className="size-4" />
 				{t("components.portfolio.post.manage.copy_link", "Copy link")}
 			</DropdownMenuItem>
@@ -389,9 +462,13 @@ function PostMedia({
 		goToPreviousMedia,
 		goToNextMedia,
 	} = controller;
-
+	const source = useImageSource(
+		currentMediaPath,
+		currentMedia?.mediaType === "IMAGE" && currentMedia.fullSize?.id
+			? postPreview(currentMedia, 2048)
+			: undefined,
+	);
 	if (!post) return null;
-
 	return (
 		<ContentWarningOverlay
 			key={post.id}
@@ -412,6 +489,7 @@ function PostMedia({
 				{currentMedia && currentMediaPath ? (
 					currentMedia.mediaType === "VIDEO" ? (
 						<video
+							muted
 							key={currentMedia.id}
 							src={currentMediaPath}
 							controls
@@ -421,12 +499,17 @@ function PostMedia({
 					) : (
 						<ImageZoom
 							key={currentMedia.id}
-							src={currentMediaPath}
+							src={source.src}
+							originalId={
+								controller.signedIn && !currentMedia.fullSize?.path
+									? currentMedia.fullSize?.id
+									: undefined
+							}
 							alt={`${displayTitle} — ${activeMediaIndex + 1}`}
 							className="size-full"
 						>
 							<img
-								src={currentMediaPath}
+								{...source}
 								alt={`${displayTitle} — ${activeMediaIndex + 1}`}
 								decoding="async"
 								className="size-full object-contain"
@@ -541,7 +624,29 @@ function PostDetails({ controller }: { controller: Controller }) {
 					))}
 				</div>
 			)}
+			<section
+				ref={controller.commentsRef}
+				aria-label={controller.t("community.comments")}
+				tabIndex={-1}
+				className="scroll-mt-4 border-t pt-4 outline-none"
+			>
+				<h3 className="text-sm font-semibold">
+					{controller.t("community.comments")}
+				</h3>
+				{controller.comments.list}
+			</section>
 		</article>
+	);
+}
+
+function PostFooter({ controller }: { controller: Controller }) {
+	return (
+		<>
+			{controller.signedIn && (
+				<div className="px-4 pt-3">{controller.comments.composer}</div>
+			)}
+			<PostActions controller={controller} />
+		</>
 	);
 }
 
@@ -549,93 +654,135 @@ function PostActions({ controller }: { controller: Controller }) {
 	const {
 		t,
 		i18n,
-		liked,
-		setLiked,
+		like,
+		signedIn,
+		commentsRef,
 		bookmarked,
-		setBookmarked,
-		displayedLikeCount,
+		bookmark,
+		post,
+		postPath,
+		postId,
+		profileUser,
+		sharePost,
 	} = controller;
-	const HeartIcon = liked ? FilledIconHeart : IconHeart;
+	const needsLogin = () => toast.info(t("community.signIn"));
+	// Keep the grid anchors and 44px hit area while fitting the highlight to the content.
+	const countButton =
+		"h-11 w-fit min-w-11 max-w-full justify-self-start gap-1 border-y-4 px-2 text-[13px] transition-colors active:translate-y-0!";
+	const HeartIcon = like.liked ? FilledIconHeart : IconHeart;
 	const BookmarkIcon = bookmarked ? FilledIconBookmark : IconBookmark;
+	function renderCount(value: number) {
+		const label = value.toLocaleString(
+			i18n.language,
+			value >= 10000
+				? {
+						notation: "compact",
+						maximumFractionDigits: value >= 100000 ? 0 : 1,
+					}
+				: undefined,
+		);
+		return (
+			<span
+				className={cn("truncate", label.length > 6 && "text-xs tracking-tight")}
+			>
+				{label}
+			</span>
+		);
+	}
+	const likes = t(
+		"components.portfolio.post.likes",
+		`${like.likeCount.toLocaleString(i18n.language)} ${like.likeCount === 1 ? "like" : "likes"}`,
+		{
+			count: like.likeCount,
+			formattedCount: like.likeCount.toLocaleString(i18n.language),
+		},
+	);
+	function focusComments() {
+		const section = commentsRef.current;
+		if (!section) return;
+		section.scrollIntoView?.({ block: "start" });
+		if (signedIn) controller.comments.focus();
+		else section.focus({ preventScroll: true });
+	}
 
 	return (
-		<div className="bg-background">
-			<div className="flex items-center px-2 pt-2">
-				<div className="flex items-center">
-					<Button
-						disabled
-						type="button"
-						variant="ghost"
-						size="icon"
-						aria-label={
-							liked
-								? t("components.portfolio.post.unlike", "Unlike")
-								: t("components.portfolio.post.like", "Like")
-						}
-						className={cn(
-							"rounded-full",
-							liked && "text-red-500 hover:text-red-500",
-						)}
-						onClick={() => setLiked((current) => !current)}
-					>
-						<HeartIcon aria-hidden="true" />
-					</Button>
-
-					<Button
-						disabled
-						type="button"
-						variant="ghost"
-						size="icon"
-						aria-label={t("components.portfolio.post.comment", "Comment")}
-						className="rounded-full"
-					>
-						<IconBubble2 aria-hidden="true" />
-					</Button>
-
-					<Button
-						disabled
-						type="button"
-						variant="ghost"
-						size="icon"
-						aria-label={t("components.portfolio.post.share", "Share")}
-						className="rounded-full"
-					>
-						<IconSend aria-hidden="true" />
-					</Button>
-				</div>
-
+		<div className="grid grid-cols-[minmax(0,5.75rem)_minmax(0,5.75rem)_2.75rem_minmax(2.75rem,1fr)] items-center bg-background px-3 py-2 tabular-nums max-[380px]:px-1.5">
+			<Button
+				aria-pressed={like.liked}
+				aria-disabled={like.isPending}
+				type="button"
+				variant="ghost"
+				size="xl"
+				aria-label={
+					like.liked
+						? t("components.portfolio.post.unlike", "Unlike")
+						: t("components.portfolio.post.like", "Like")
+				}
+				title={likes}
+				className={cn(
+					countButton,
+					"hover:bg-rose-500/10 hover:text-rose-500",
+					like.liked && "text-rose-500 focus-visible:text-rose-500",
+				)}
+				onClick={() => (signedIn ? like.toggle() : needsLogin())}
+			>
+				<HeartIcon aria-hidden="true" className="size-5.5" />
+				{renderCount(like.likeCount)}
+				<span className="sr-only" aria-live="polite">
+					{likes}
+				</span>
+			</Button>
+			<Button
+				type="button"
+				variant="ghost"
+				size="xl"
+				onClick={focusComments}
+				aria-label={t("components.portfolio.post.comment", "Comment")}
+				className={countButton}
+			>
+				<IconBubble2 aria-hidden="true" className="size-5.5" />
+				{renderCount(post?.commentCount ?? 0)}
+			</Button>
+			{postPath && (
 				<Button
-					disabled
 					type="button"
 					variant="ghost"
-					size="icon"
-					aria-label={
-						bookmarked
-							? t(
-									"components.portfolio.post.remove_bookmark",
-									"Remove bookmark",
-								)
-							: t("components.portfolio.post.bookmark", "Bookmark")
+					size="icon-xl"
+					aria-label={t("components.portfolio.post.share", "Share")}
+					className="size-11 transition-colors active:translate-y-0!"
+					disabled={
+						typeof navigator === "undefined" ||
+						(!navigator.share && !navigator.clipboard?.writeText)
 					}
-					className="ml-auto rounded-full"
-					onClick={() => setBookmarked((current) => !current)}
+					onClick={() => void sharePost(true)}
 				>
-					<BookmarkIcon aria-hidden="true" />
+					<IconSend aria-hidden="true" className="size-5.5" />
 				</Button>
-			</div>
-
-			<div className="px-4 pb-3">
-				<Typography.Paragraph size="base">
-					{t(
-						"components.portfolio.post.likes",
-						`${displayedLikeCount.toLocaleString(i18n.language)} ${displayedLikeCount === 1 ? "like" : "likes"}`,
-						{
-							count: displayedLikeCount,
-							formattedCount: displayedLikeCount.toLocaleString(i18n.language),
-						},
-					)}
-				</Typography.Paragraph>
-			</div>
+			)}
+			<Button
+				aria-pressed={bookmarked}
+				disabled={bookmark.isPending}
+				type="button"
+				variant="ghost"
+				size="icon-xl"
+				aria-label={
+					bookmarked
+						? t("components.portfolio.post.remove_bookmark", "Remove bookmark")
+						: t("components.portfolio.post.bookmark", "Bookmark")
+				}
+				className="col-start-4 size-11 justify-self-end transition-colors active:translate-y-0!"
+				onClick={() =>
+					signedIn
+						? bookmark.mutate({
+								postId,
+								bookmarked: !bookmarked,
+								creatorId: profileUser?.userId,
+							})
+						: needsLogin()
+				}
+			>
+				<BookmarkIcon aria-hidden="true" className="size-5.5" />
+			</Button>
 		</div>
 	);
 }
@@ -696,12 +843,14 @@ function DeletePostDialog({ controller }: { controller: Controller }) {
 }
 
 export function PortfolioPostModal({
+	bookmark,
 	postId,
 	username,
 	open,
 	onOpenChange,
 }: PortfolioPostModalProps) {
 	const controller = usePortfolioPostController({
+		bookmark,
 		postId,
 		username,
 		onDeleted: () => onOpenChange(false),
@@ -770,11 +919,15 @@ export function PortfolioPostModal({
 				open={open}
 				onOpenChange={onOpenChange}
 				title={displayTitle}
-				detailsHeaderContent={<PostHeader controller={controller} />}
-				moreMenuContent={<PostMoreMenuItems controller={controller} />}
+				detailsHeaderContent={
+					<PostHeader controller={controller} linkToCreator={!!bookmark} />
+				}
+				moreMenuContent={
+					bookmark ? undefined : <PostMoreMenuItems controller={controller} />
+				}
 				mediaContent={<PostMedia controller={controller} preview />}
 				detailsContent={<PostDetails controller={controller} />}
-				detailsFooterContent={<PostActions controller={controller} />}
+				detailsFooterContent={<PostFooter controller={controller} />}
 			/>
 
 			<DeletePostDialog controller={controller} />
@@ -827,7 +980,7 @@ export function PortfolioPostPage({
 	return (
 		<>
 			<main className="mx-auto w-full max-w-[1440px] md:px-4 lg:px-6">
-				<div className="grid min-h-[calc(100dvh-5rem)] w-full overflow-hidden bg-background md:my-4 md:rounded-2xl md:border lg:grid-cols-[minmax(0,1fr)_420px]">
+				<div className="grid min-h-[calc(100dvh-5rem)] w-full overflow-clip bg-background md:my-4 md:rounded-2xl md:border lg:grid-cols-[minmax(0,1fr)_420px]">
 					<section className="relative min-h-[55dvh] bg-black lg:min-h-[calc(100dvh-7rem)]">
 						{onBack && (
 							<Button
@@ -848,7 +1001,7 @@ export function PortfolioPostPage({
 						<PostMedia controller={controller} />
 					</section>
 
-					<aside className="flex min-h-0 flex-col border-t bg-background lg:max-h-[calc(100dvh-7rem)] lg:border-l lg:border-t-0">
+					<aside className="flex min-h-0 max-h-[calc(100dvh-5rem)] min-w-0 flex-col border-t bg-background lg:max-h-[calc(100dvh-7rem)] lg:border-l lg:border-t-0">
 						<header className="flex items-center gap-3 border-b p-4">
 							<PostHeader controller={controller} />
 
@@ -871,13 +1024,12 @@ export function PortfolioPostPage({
 							</DropdownMenu>
 						</header>
 
-						<div className="min-h-0 flex-1 overflow-y-auto">
+						<ScrollShadow size={24} className="min-h-0 flex-1">
 							<PostDetails controller={controller} />
-						</div>
-
-						<div className="border-t">
-							<PostActions controller={controller} />
-						</div>
+						</ScrollShadow>
+						<footer className="sticky bottom-0 z-10 shrink-0 border-t bg-background lg:static">
+							<PostFooter controller={controller} />
+						</footer>
 					</aside>
 				</div>
 
