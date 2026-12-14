@@ -70,6 +70,56 @@
   padding-bottom: var(--mobile-dock-space);
 }
 
+@media (min-width: 64rem) {
+	.settings-page,
+	.dashboard-page {
+		--workspace-rail-width: 15rem;
+		--workspace-column-gap: clamp(2rem, 4vw, 4rem);
+		--workspace-page-gutter: clamp(1.5rem, 3vw, 2.5rem);
+		--workspace-width: calc(var(--workspace-rail-width) + var(--workspace-column-gap) + var(--container-3xl));
+	}
+
+	.settings-page > header,
+	.settings-page > main,
+	.dashboard-page > header {
+		padding-inline: var(--workspace-page-gutter);
+	}
+
+	.settings-page > header > div,
+	.dashboard-page > header > div,
+	.settings-page .settings-panel {
+		max-inline-size: var(--workspace-width);
+		margin-inline: auto;
+	}
+
+	.dashboard-page .dashboard-grid {
+		width: calc(100% - 2 * var(--workspace-page-gutter));
+		max-inline-size: var(--workspace-width);
+		margin-inline: auto;
+		padding-inline: 0;
+		grid-template-columns: var(--workspace-rail-width) minmax(0, 1fr);
+	}
+
+	.dashboard-page .dashboard-grid,
+	.settings-page .settings-panel {
+		column-gap: var(--workspace-column-gap);
+	}
+}
+
+.workspace-navigation {
+	--workspace-nav-padding: 0.375rem;
+	--workspace-nav-radius: 1.75rem;
+	--workspace-nav-item-radius: calc(var(--workspace-nav-radius) - var(--workspace-nav-padding) - 1px);
+	padding: var(--workspace-nav-padding);
+	border: 1px solid var(--border);
+	border-radius: var(--workspace-nav-radius);
+}
+
+.chat-surface {
+  --chat-inset: 0.75rem;
+  --chat-radius: 1.75rem;
+}
+
 @font-face {
   font-family: 'OpenRunde';
   src: url('/assets/fonts/OpenRunde-Regular.woff') format('woff');
@@ -146,11 +196,6 @@ body {
 
 body, .toaster[data-sonner-toaster] {
   font-family: var(--font-sans);
-}
-
-.chat-surface {
-  --chat-inset: 0.75rem;
-  --chat-radius: 1.75rem;
 }
 
 /* Center each notification at its own width while Sonner positions the stack. */
@@ -705,6 +750,21 @@ code {
 }
 
 /* Auth controls share a comfortable size across pages and dialogs. */
+/* Shared action sizing for dialogs and their full-page equivalents. */
+:where(
+	[data-slot="dialog-footer"],
+	[data-slot="alert-dialog-footer"],
+	[data-slot="drawer-footer"],
+	[data-slot="sheet-footer"]
+) :is(button, a)[data-size]:not([data-size^="icon"]),
+[data-modal-action] {
+	@apply min-h-12 gap-1.5 px-4 text-sm;
+
+	& svg:not([class*="size-"]) {
+		@apply size-4.5;
+	}
+}
+
 .auth-form [data-slot="input-group"]:has(> input),
 .auth-form [data-slot="form-control"]:has(> input[data-slot="input-group-control"]),
 .auth-form [data-slot="select-trigger"],

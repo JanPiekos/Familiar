@@ -1,22 +1,22 @@
-import { createFileRoute, Outlet, useLocation } from "@tanstack/react-router";
 import { IconReceiptBill } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconReceiptBill";
-import { ErrorPage } from "@/components/layout/error-page";
+import { createFileRoute, Outlet, useLocation } from "@tanstack/react-router";
+import { useTranslation } from "react-i18next";
 import { EmptyPage } from "@/components/layout/empty-page";
+import { ErrorPage } from "@/components/layout/error-page";
+import { ProfileBookmarks } from "@/components/layout/profile/feed/bookmarks";
 import { ProfileCharacters } from "@/components/layout/profile/feed/characters";
 import { ProfilePortfolio } from "@/components/layout/profile/feed/portfolio";
 import {
 	hasArtistPortfolio,
 	PortfolioUnavailable,
 } from "@/components/layout/profile/feed/portfolio-unavailable";
-import { ProfileFeed } from "@/components/layout/profile/feed/profile-feed";
 import { TabContentSkeleton } from "@/components/layout/profile/profile";
 import { useIsMobile } from "@/hooks/ui/use-mobile";
 import { useProfileContent } from "@/hooks/user/use-profile-content";
 import { useUserByUsername } from "@/hooks/user/use-user";
+import { readPortfolioSearch } from "@/lib/portfolio-search";
 import type { TUserProfile } from "@/types/user";
 import { DefaultProfileTabContent } from "../user.$username";
-import { useTranslation } from "react-i18next";
-import { readPortfolioSearch } from "@/lib/portfolio-search";
 
 export const Route = createFileRoute("/{-$locale}/_main/user/$username/$tab")({
 	validateSearch: readPortfolioSearch,
@@ -28,6 +28,18 @@ function RouteComponent() {
 	const location = useLocation();
 	const { user } = useUserByUsername(username);
 	const isMobile = useIsMobile();
+
+	if (tab === "bookmarks" || tab === "saved") {
+		return user ? (
+			<ProfileBookmarks
+				key={user.userId}
+				profileId={user.userId}
+				username={username}
+			/>
+		) : (
+			<TabContentSkeleton tab="bookmarks" />
+		);
+	}
 
 	const isFolderRoute = location.pathname.includes("/folder/");
 
@@ -135,10 +147,6 @@ export function UserFeedContent({
 					/>
 				</div>
 			);
-
-		case "liked":
-		case "saved":
-			return <ProfileFeed posts={content?.feedPosts ?? []} variant="feed" />;
 
 		default:
 			return (

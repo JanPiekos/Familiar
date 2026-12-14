@@ -351,7 +351,7 @@ export function ShopItemModal({
 
 					<div className="sticky bottom-0 z-20 bg-background border-t">
 						<div className="space-y-4 p-6 pb-8 md:pb-6">
-							<div className="flex flex-col gap-3">
+							<div data-slot="dialog-footer" className="flex flex-col gap-3">
 								<div className="flex min-w-0 gap-3">
 									<Button
 										disabled
@@ -364,7 +364,7 @@ export function ShopItemModal({
 									<Button
 										aria-label={t("ui.open_chat")}
 										disabled
-										size="icon-xl"
+										size="icon-2xl"
 										variant="secondary"
 										className="shrink-0"
 									>

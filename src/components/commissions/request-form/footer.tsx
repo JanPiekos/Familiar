@@ -62,7 +62,7 @@ export function CommissionRequestFooter({
 					</div>
 				</div>
 			</div>
-			<div className="flex w-full gap-3">
+			<div data-slot="dialog-footer" className="flex w-full gap-3">
 				{!currentUser ? (
 					<>
 						<Button variant="ghost" size="xl" onClick={onBack} type="button">

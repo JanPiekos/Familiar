@@ -1,9 +1,10 @@
-import { IconArrowUpRight } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconArrowUpRight";
-import { IconChainLink1 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconChainLink1";
 import { IconInstagram } from "@central-icons-react/round-filled-radius-3-stroke-2/IconInstagram";
 import { IconTwitter } from "@central-icons-react/round-filled-radius-3-stroke-2/IconTwitter";
+import { IconArrowUpRight } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconArrowUpRight";
+import { IconChainLink1 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconChainLink1";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { getPaymentProviderIcon } from "@/components/icons/payment-provider-icon";
 import { buttonVariants } from "@/components/ui/button";
 import {
 	Tooltip,
@@ -11,8 +12,7 @@ import {
 	TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
-import { getPaymentProviderIcon } from "@/components/icons/payment-provider-icon";
-import type { UserSocial, UserSocials } from "@/types/user";
+import type { ProfileLink, UserSocial, UserSocials } from "@/types/user";
 
 type SocialPlatformDetails = {
 	label: string;
@@ -148,14 +148,32 @@ function getSocialUrl(
 	}
 }
 
-export function ProfileSocials({ socials }: { socials: UserSocials }) {
+export function ProfileSocials({
+	socials = [],
+	links: custom,
+	showFavicons = true,
+}: {
+	showFavicons?: boolean;
+	socials?: UserSocials;
+	links?: ProfileLink[];
+}) {
 	const { t } = useTranslation();
-	const links = socials.flatMap((social) => {
+	const entries = custom?.length
+		? custom
+				.filter((link) => /^https?:\/\//i.test(link.url))
+				.map((link) => ({
+					platform: "WEBSITE",
+					value: link.url,
+					label: link.label,
+				}))
+		: socials;
+	const links = entries.flatMap((social: UserSocial & { label?: string }) => {
 		const details = getPlatformDetails(social.platform);
 		const url = getSocialUrl(social, details);
 		return url ? [{ social, details, url }] : [];
 	});
 	if (links.length === 0) return null;
+	const occurrences = new Map<string, number>();
 
 	return (
 		<div className="flex min-w-0 flex-wrap items-center gap-1.5">
@@ -163,6 +181,7 @@ export function ProfileSocials({ socials }: { socials: UserSocials }) {
 				const donationPlatform = getDonationPlatform(url);
 				const ProviderIcon = getPaymentProviderIcon(url.hostname);
 				const label =
+					social.label ??
 					donationPlatform ??
 					(details.label === "Website"
 						? t("ui.website", "Website")
@@ -171,11 +190,10 @@ export function ProfileSocials({ socials }: { socials: UserSocials }) {
 					url.pathname === "/" && !url.search && !url.hash
 						? ""
 						: `${url.pathname}${url.search}${url.hash}`;
+				const occurrence = occurrences.get(url.href) ?? 0;
+				occurrences.set(url.href, occurrence + 1);
 				return (
-					<Tooltip
-						key={`${social.platform}-${social.value}`}
-						delayDuration={150}
-					>
+					<Tooltip key={`${url.href}#${occurrence}`} delayDuration={150}>
 						<TooltipTrigger asChild>
 							<a
 								href={url.href}
@@ -191,6 +209,11 @@ export function ProfileSocials({ socials }: { socials: UserSocials }) {
 							>
 								{ProviderIcon ? (
 									<ProviderIcon
+										aria-hidden="true"
+										className="size-4 shrink-0"
+									/>
+								) : !showFavicons ? (
+									<IconChainLink1
 										aria-hidden="true"
 										className="size-4 shrink-0"
 									/>

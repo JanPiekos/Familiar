@@ -2,6 +2,8 @@ import { ApiFetchError, apiFetch } from "@/lib/fetch";
 import type { TPaginationQuery } from "@/types/pagination";
 
 import type {
+	ChatSettings,
+	ReadReceipt,
 	TChatConversation,
 	TChatConversationPage,
 	TChatMessage,
@@ -9,9 +11,13 @@ import type {
 	TSendChatMessageRequest,
 } from "./chat-types";
 
-export async function getChatConversations(params: TPaginationQuery) {
+export async function getChatConversations(
+	params: TPaginationQuery,
+	signal?: AbortSignal,
+) {
 	return apiFetch<TChatConversationPage>("chat/conversations", {
 		params,
+		signal,
 	});
 }
 
@@ -47,7 +53,7 @@ export async function getChatMessagesSince(
 	conversationId: string,
 	after: Date,
 ) {
-	return apiFetch<TChatMessagePage>(
+	return apiFetch<TChatMessage[]>(
 		`chat/conversations/${conversationId}/messages/since`,
 		{
 			params: {
@@ -57,19 +63,41 @@ export async function getChatMessagesSince(
 	);
 }
 
-export async function postConversationRead(conversationId: string) {
+export function postConversationRead(
+	conversationId: string,
+	lastMessageId?: string,
+) {
 	return apiFetch<void>(`chat/conversations/${conversationId}/read`, {
 		method: "POST",
+		body: lastMessageId ? JSON.stringify({ lastMessageId }) : undefined,
 	});
 }
+export const getChatSettings = () => apiFetch<ChatSettings>("chat/settings");
+export const updateChatSettings = (patch: Partial<ChatSettings>) =>
+	apiFetch<ChatSettings>("chat/settings", {
+		method: "PUT",
+		body: JSON.stringify(patch),
+	});
+export const getReceipt = (id: string) =>
+	apiFetch<ReadReceipt>(
+		`chat/conversations/${encodeURIComponent(id)}/read-receipt`,
+	);
+export const getRequests = (params: TPaginationQuery) =>
+	apiFetch<TChatConversationPage>("chat/conversations/requests", { params });
+export const respondToRequest = (id: string, action: "accept" | "decline") =>
+	apiFetch<TChatConversation | void>(
+		`chat/conversations/${encodeURIComponent(id)}/request/${action}`,
+		{ method: "POST" },
+	);
 
 export async function findChatConversation(
 	matches: (conversation: TChatConversation) => boolean,
 	startPage = 0,
 	size = 100,
+	list = getChatConversations,
 ) {
 	for (let page = startPage; ; page += 1) {
-		const conversations = await getChatConversations({ page, size });
+		const conversations = await list({ page, size });
 		const match = conversations.content.find(matches);
 		if (match) return match;
 		if (

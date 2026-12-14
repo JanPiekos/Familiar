@@ -231,7 +231,7 @@ export function UniversalModalLayout({
 						</div>
 
 						{detailsFooterContent && (
-							<footer className="shrink-0 border-t bg-background">
+							<footer data-slot="dialog-footer" className="shrink-0 border-t bg-background">
 								{detailsFooterContent}
 							</footer>
 						)}
@@ -362,7 +362,7 @@ export function UniversalModalLayout({
 					</div>
 
 					{detailsFooterContent && (
-						<footer className="shrink-0 border-t bg-background">
+						<footer data-slot="dialog-footer" className="shrink-0 border-t bg-background">
 							{detailsFooterContent}
 						</footer>
 					)}

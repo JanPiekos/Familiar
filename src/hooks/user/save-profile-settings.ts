@@ -1,7 +1,15 @@
 import { uploadProfileImage } from "@/api/media/profile-media";
-import { updateMyProfile, type UpdateProfileRequest } from "@/api/users";
+import {
+	changeUsername,
+	type UpdateProfileRequest,
+	updateMyProfile,
+} from "@/api/users";
 import type { ProfileEditorValues } from "@/components/layout/profile/profile-editor";
-import { profileSettingsSchema } from "@/schemas/user/profile";
+import { checkImageSize, UsernameSaveError } from "@/lib/profile-error";
+import {
+	profileSettingsSchema,
+	validProfileUsername,
+} from "@/schemas/user/profile";
 
 export async function saveProfileSettings({
 	values,
@@ -10,16 +18,15 @@ export async function saveProfileSettings({
 	values: ProfileEditorValues;
 	initialValues: ProfileEditorValues;
 }) {
-	const parsed = profileSettingsSchema.parse(values);
-	// Reject unsupported edits before uploading or PATCHing to avoid partial saves.
-	if (
-		parsed.username !== initialValues.username.trim() ||
-		parsed.display_name !== initialValues.display_name.trim() ||
-		(parsed.accent_color ?? "") !== (initialValues.accent_color ?? "")
-	) {
-		throw new Error(
-			"Username, display name, and accent color changes are not supported by the profile API yet. Restore those fields to save your other changes.",
-		);
+	const parsed = profileSettingsSchema.parse({
+		...values,
+		isPremium: initialValues.isPremium,
+	});
+	if (!validProfileUsername(parsed.username, initialValues.username)) {
+		throw new Error("Username must be 3-32 letters, digits or underscores.");
+	}
+	if ((parsed.accent_color ?? "") !== (initialValues.accent_color ?? "")) {
+		throw new Error("Accent changes are not supported by this form.");
 	}
 	for (const field of ["avatar_url", "cover_url"] as const) {
 		if (initialValues[field] && !parsed[field]) {
@@ -28,7 +35,32 @@ export async function saveProfileSettings({
 			);
 		}
 	}
+	// Check both drafts before queuing either upload.
+	for (const field of ["avatar_url", "cover_url"] as const) {
+		const src = parsed[field];
+		if (src && src !== initialValues[field])
+			await checkImageSize(src, field === "cover_url");
+	}
 	const input: UpdateProfileRequest = {};
+	if (parsed.display_name !== initialValues.display_name.trim())
+		input.displayName = parsed.display_name;
+	for (const key of ["timeZone", "pronouns"] as const) {
+		if (parsed[key] !== undefined && parsed[key] !== (initialValues[key] ?? ""))
+			input[key] = parsed[key];
+	}
+	if (
+		parsed.spokenLanguages &&
+		JSON.stringify(parsed.spokenLanguages) !==
+			JSON.stringify(initialValues.spokenLanguages ?? [])
+	)
+		input.spokenLanguages = parsed.spokenLanguages;
+	for (const key of ["links", "paymentLinks"] as const) {
+		if (
+			parsed[key] &&
+			JSON.stringify(parsed[key]) !== JSON.stringify(initialValues[key] ?? [])
+		)
+			input[key] = parsed[key];
+	}
 	if ((parsed.bio ?? "") !== (initialValues.bio ?? ""))
 		input.bio = parsed.bio ?? "";
 	for (const [field, key] of [
@@ -39,10 +71,24 @@ export async function saveProfileSettings({
 			input[key] = await uploadProfileImage(parsed[field]);
 		}
 	}
-	if (Object.keys(input).length === 0) return null;
-	const response = await updateMyProfile(input);
-	if (input.bio !== undefined && (response.bio ?? "") !== input.bio) {
-		throw new Error("The server returned a different bio than the one submitted. Your edits have been kept; the save could not be confirmed.");
+	// Validate and save the profile before spending a username change on a three-hour cooldown.
+	const response = Object.keys(input).length
+		? await updateMyProfile(input)
+		: null;
+	if (
+		response &&
+		input.bio !== undefined &&
+		(response.bio ?? "") !== input.bio
+	) {
+		throw new Error(
+			"The server returned a different bio than the one submitted. Your edits have been kept; the save could not be confirmed.",
+		);
 	}
-	return response;
+	if (parsed.username === initialValues.username.trim()) return response;
+	try {
+		const { username } = await changeUsername(parsed.username);
+		return response ? { ...response, username } : { username };
+	} catch (error) {
+		throw new UsernameSaveError(error, response);
+	}
 }

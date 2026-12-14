@@ -1,3 +1,4 @@
+import { ScrollShadow } from "@heroui/react";
 import { Dialog as DialogPrimitive } from "radix-ui";
 import {
 	type CSSProperties,
@@ -168,42 +169,50 @@ export function PostViewerLayout({
 							<IconCrossMedium aria-hidden="true" />
 						</Button>
 					</header>
-					<div className="flex min-h-0 flex-col overflow-y-auto overscroll-contain lg:h-[var(--post-height)] lg:flex-row lg:overflow-hidden">
-						<section
-							ref={(element) => {
-								if (!element || measured.current) return;
-								// Portal children mount after the parent's layout effects.
-								const image = element.querySelector("img");
-								if (image) measure(image.naturalWidth, image.naturalHeight);
-								const video = element.querySelector("video");
-								if (video?.readyState)
-									measure(video.videoWidth, video.videoHeight);
-							}}
-							onLoadCapture={(event) => {
-								if (event.target instanceof HTMLImageElement)
-									measure(
-										event.target.naturalWidth,
-										event.target.naturalHeight,
-									);
-							}}
-							onLoadedMetadataCapture={(event) => {
-								if (event.target instanceof HTMLVideoElement)
-									measure(event.target.videoWidth, event.target.videoHeight);
-							}}
-							className="relative h-[var(--post-compact-height)] min-h-48 min-w-0 shrink-0 bg-muted/30 lg:h-full lg:min-h-0 lg:flex-1"
+					<div className="grid min-h-0 grid-rows-[minmax(0,1fr)_auto] lg:h-[var(--post-height)] lg:grid-cols-[minmax(0,1fr)_var(--post-details)]">
+						<ScrollShadow
+							size={24}
+							className="min-h-0 min-w-0 overscroll-contain lg:contents"
 						>
-							<div className="size-full overflow-hidden">{mediaContent}</div>
-						</section>
-						<aside className="flex min-h-0 min-w-0 shrink-0 flex-col border-t bg-background lg:w-[var(--post-details)] lg:border-t-0 lg:border-l">
-							<div className="min-h-0 lg:flex-1 lg:overflow-y-auto lg:overscroll-contain">
-								{detailsContent}
-							</div>
-							{detailsFooterContent && (
-								<footer className="shrink-0 border-t">
-									{detailsFooterContent}
-								</footer>
-							)}
-						</aside>
+							<section
+								ref={(element) => {
+									if (!element || measured.current) return;
+									// Portal children mount after the parent's layout effects.
+									const image = element.querySelector("img");
+									if (image) measure(image.naturalWidth, image.naturalHeight);
+									const video = element.querySelector("video");
+									if (video?.readyState)
+										measure(video.videoWidth, video.videoHeight);
+								}}
+								onLoadCapture={(event) => {
+									if (event.target instanceof HTMLImageElement)
+										measure(
+											event.target.naturalWidth,
+											event.target.naturalHeight,
+										);
+								}}
+								onLoadedMetadataCapture={(event) => {
+									if (event.target instanceof HTMLVideoElement)
+										measure(event.target.videoWidth, event.target.videoHeight);
+								}}
+								className="relative h-[var(--post-compact-height)] min-h-48 min-w-0 shrink-0 bg-muted/30 lg:row-span-2 lg:h-full lg:min-h-0"
+							>
+								<div className="size-full overflow-hidden">{mediaContent}</div>
+							</section>
+							<aside className="min-h-0 min-w-0 border-t bg-background lg:border-t-0 lg:border-s">
+								<ScrollShadow
+									size={24}
+									className="min-h-0 overscroll-contain max-lg:contents lg:h-full"
+								>
+									{detailsContent}
+								</ScrollShadow>
+							</aside>
+						</ScrollShadow>
+						{detailsFooterContent && (
+							<footer className="min-w-0 border-t bg-background lg:col-start-2 lg:border-s">
+								{detailsFooterContent}
+							</footer>
+						)}
 					</div>
 				</DialogPrimitive.Content>
 			</DialogPortal>

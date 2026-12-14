@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import UserAvatar from "@/components/layout/profile/avatar";
 import { cn } from "@/lib/utils";
+import { ConversationControls } from "./conversation-controls";
 import { ChatHeader } from "./chat-header";
 import { ChatMessagesSkeleton } from "./chat-skeletons";
 import { MessageComposer } from "./message-composer";
@@ -12,6 +13,7 @@ import { MessageList } from "./message-list";
 import type { ChatPanelProps } from "./types";
 
 export function ChatPanel({
+	conversation,
 	headerAction,
 	participant,
 	recipientId,
@@ -90,11 +92,17 @@ export function ChatPanel({
 			)}
 			{participant &&
 				(conversationId || (recipientId && !isPending && !error)) && (
-					<MessageComposer
-						conversationId={conversationId}
-						recipientId={recipientId}
-						onSent={onSent}
-					/>
+					<ConversationControls
+						conversation={conversation}
+						participantId={participant.userId}
+						onBack={onBack}
+					>
+						<MessageComposer
+							conversationId={conversationId}
+							recipientId={recipientId}
+							onSent={onSent}
+						/>
+					</ConversationControls>
 				)}
 		</section>
 	);

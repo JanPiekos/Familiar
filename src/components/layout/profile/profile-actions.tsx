@@ -11,6 +11,7 @@ import {
 	TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
+import { useRelationship } from "@/hooks/user/use-relationship";
 import { useAuth } from "@/providers/auth";
 import type { TUserProfile } from "@/types/user";
 import { TRoles } from "@/types/user/roles";
@@ -32,6 +33,8 @@ export function ProfileMessageButton({
 	const { user } = useAuth();
 	const navigate = useNavigate();
 	const { locale } = useParams({ strict: false });
+	const { data } = useRelationship(userId);
+	if (data?.blocking) return null;
 	const label = t("components.profile.actions.message");
 	return (
 		<Button
@@ -100,6 +103,7 @@ export function ProfileFollowStats({
 	compact?: boolean;
 }) {
 	const { t, i18n } = useTranslation();
+	const { data } = useRelationship(user.userId);
 	return (
 		<dl
 			className={cn(
@@ -111,8 +115,8 @@ export function ProfileFollowStats({
 		>
 			{(
 				[
-					["following", user.followingCount],
-					["followers", user.followersCount],
+					["following", data?.followingCount ?? user.followingCount],
+					["followers", data?.followerCount ?? user.followersCount],
 				] as const
 			).map(([key, count]) => (
 				<div

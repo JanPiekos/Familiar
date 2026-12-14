@@ -149,13 +149,13 @@ export function ExternalLinkGuard() {
 					</div>
 					<Surface className="shrink-0">
 						<AlertDialogFooter className="p-4">
-							<AlertDialogCancel size="xl" className="h-12 min-w-0">
+							<AlertDialogCancel size="xl" className="min-w-0">
 								<IconArrowLeft aria-hidden="true" />
 								{t("external_link_guard.stay")}
 							</AlertDialogCancel>
 							<AlertDialogAction
 								size="xl"
-								className="h-12 min-w-0"
+								className="min-w-0"
 								onClick={() => {
 									if (destination)
 										window.open(

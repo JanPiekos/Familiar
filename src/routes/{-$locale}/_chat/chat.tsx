@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, Outlet, useParams } from "@tanstack/react-router";
-import { useEffect, useMemo, useState } from "react";
-import { findChatConversation } from "@/api/chat/chat";
+import { useMemo, useState } from "react";
+import { findChatConversation, getRequests } from "@/api/chat/chat";
 import { ChatPanel } from "@/components/layout/chat/chat-panel";
 import { ChatSidebar } from "@/components/layout/chat/chat-sidebar";
 import { defaultPage } from "@/components/layout/chat/constants";
@@ -9,7 +9,6 @@ import {
 	chatQueryKeys,
 	useGetChatConversations,
 	useGetChatMessages,
-	usePostConversationRead,
 } from "@/hooks/chat/use-chat";
 import { useUserById } from "@/hooks/user/use-user";
 import { useAuth } from "@/providers/auth";
@@ -33,9 +32,16 @@ function ChatRoute() {
 	const selected = Boolean(conversationId || recipientId);
 	const [searchQuery, setSearchQuery] = useState("");
 	const inbox = useGetChatConversations(defaultPage, user?.userId);
+	const requests = useGetChatConversations(defaultPage, user?.userId, true);
 	const conversations = useMemo(
-		() => inbox.data?.pages.flatMap((page) => page.content) ?? [],
-		[inbox.data],
+		() => [
+			...new Map(
+				[...(inbox.data?.pages ?? []), ...(requests.data?.pages ?? [])]
+					.flatMap((page) => page.content)
+					.map((row) => [row.id, row]),
+			).values(),
+		],
+		[inbox.data, requests.data],
 	);
 	const matches = (chat: (typeof conversations)[number]) =>
 		conversationId
@@ -52,9 +58,32 @@ function ChatRoute() {
 			conversationId,
 			recipientId,
 		],
-		queryFn: () =>
-			findChatConversation(matches, inbox.data?.pages.length, defaultPage.size),
-		enabled: selected && !listed && Boolean(inbox.hasNextPage),
+		queryFn: async () => {
+			const [regular, request] = await Promise.all([
+				inbox.hasNextPage
+					? findChatConversation(
+							matches,
+							inbox.data?.pages.length,
+							defaultPage.size,
+						)
+					: null,
+				requests.hasNextPage
+					? findChatConversation(
+							matches,
+							requests.data?.pages.length,
+							defaultPage.size,
+							getRequests,
+						)
+					: null,
+			]);
+			return regular ?? request;
+		},
+		enabled:
+			selected &&
+			!listed &&
+			!inbox.isLoading &&
+			!requests.isLoading &&
+			Boolean(inbox.hasNextPage || requests.hasNextPage),
 	});
 	const conversation = listed ?? older.data;
 	const recipient = useUserById(
@@ -64,12 +93,8 @@ function ChatRoute() {
 	const participant =
 		conversation?.otherParticipant ?? recipient.user ?? undefined;
 	const id = conversation?.id ?? conversationId ?? null;
-	const messages = useGetChatMessages(id, defaultPage);
-	const { mutate: markRead } = usePostConversationRead();
+	const messages = useGetChatMessages(id, defaultPage, user?.userId);
 	const unread = conversation?.unreadCount ?? 0;
-	useEffect(() => {
-		if (id && unread > 0) markRead(id);
-	}, [id, unread, markRead]);
 
 	function openConversation(nextId: string, replace = false) {
 		void navigate({
@@ -87,13 +112,16 @@ function ChatRoute() {
 		!conversation &&
 		(authPending ||
 			inbox.isLoading ||
+			requests.isLoading ||
 			older.isFetching ||
 			Boolean(recipientId && recipient.isLoading));
 	const lookupError =
-		!conversation && (inbox.error ?? older.error ?? recipient.error);
+		!conversation &&
+		(inbox.error ?? requests.error ?? older.error ?? recipient.error);
 	return (
 		<div className="flex h-full min-h-0 min-w-0 flex-1 md:gap-3">
 			<ChatSidebar
+				requests={requests}
 				conversations={conversations}
 				activeConversationId={id}
 				isThreadOpen={selected}
@@ -109,6 +137,7 @@ function ChatRoute() {
 				onSelectConversation={openConversation}
 			/>
 			<ChatPanel
+				conversation={conversation}
 				key={recipientId ?? conversationId ?? "inbox"}
 				hasSelection={selected}
 				participant={participant}
@@ -121,6 +150,7 @@ function ChatRoute() {
 				onRetry={() => {
 					if (lookupError) {
 						if (inbox.error) void inbox.refetch();
+						if (requests.error) void requests.refetch();
 						if (older.error) void older.refetch();
 						if (recipient.error) void recipient.refetch();
 					} else if (id) void messages.refetch();

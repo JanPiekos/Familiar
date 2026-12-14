@@ -1,3 +1,4 @@
+import { ConfirmAction } from "@/components/layout/confirm-dialog";
 import { IconTag as OutlinedIconTag } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconTag";
 import { IconTag } from "@central-icons-react/round-filled-radius-3-stroke-2/IconTag";
 import { IconPencil } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconPencil";
@@ -409,6 +410,7 @@ function CommissionFormSidebar({
 					<Button
 						type="button"
 						variant={"destructive"}
+						disabled
 						size={"lg"}
 						className="w-full"
 					>
@@ -457,18 +459,22 @@ function MediaCard({
 
 			{/* Actions */}
 			<div className="absolute right-2 top-2 flex gap-1 opacity-0 transition-opacity group-hover:opacity-100">
-				<button
-					aria-label={t("ui.remove_attachment")}
-					type="button"
-					disabled={disabled}
-					onClick={(e) => {
-						e.preventDefault();
-						onRemove(item.id);
-					}}
-					className="flex size-7 items-center justify-center rounded-md bg-destructive/80 text-white backdrop-blur-md transition-colors hover:bg-destructive disabled:opacity-50"
+				<ConfirmAction
+					title={t("community.removeAttachmentTitle")}
+					description={t("community.removeAttachmentDetail")}
+					confirmText={t("community.remove")}
+					confirmIcon={<IconTrashCan aria-hidden="true" />}
+					onConfirm={() => onRemove(item.id)}
 				>
-					<IconTrashCan className="size-3.5" />
-				</button>
+					<button
+						aria-label={t("ui.remove_attachment")}
+						type="button"
+						disabled={disabled}
+						className="flex size-7 items-center justify-center rounded-md bg-destructive/80 text-white backdrop-blur-md transition-colors hover:bg-destructive disabled:opacity-50"
+					>
+						<IconTrashCan className="size-3.5" />
+					</button>
+				</ConfirmAction>
 			</div>
 
 			{/* Info */}
@@ -1328,17 +1334,10 @@ export function CommissionForm({
 																	type="button"
 																	onClick={() => toggleTag(tag.id)}
 																	disabled={isBusy}
-																	variant={
-																		selected
-																			? "destructive"
-																			: "destructive_ghost"
-																	}
-																	size={"sm"}
-																	// className={cn(
-																	// 	selected
-																	// 		? "border-destructive bg-destructive text-white"
-																	// 		: "border-destructive/30 bg-background text-destructive/70 hover:bg-destructive/5",
-																	// )}
+																	aria-pressed={selected}
+																	variant="warning_ghost"
+																	className="text-amber-800 hover:bg-warning/20 aria-pressed:bg-warning/30 aria-pressed:ring-1 aria-pressed:ring-warning dark:text-amber-300"
+																	size="sm"
 																>
 																	<OutlinedIconTag aria-hidden="true" />
 																	{t("ui.cw", "CW:")} {tag.name}
@@ -1597,7 +1596,7 @@ export function CommissionForm({
 							</div>
 						</div>
 
-						<footer className="flex shrink-0 items-center justify-between border-t border-border bg-background p-5">
+						<footer data-slot="dialog-footer" className="flex shrink-0 items-center justify-between border-t border-border bg-background p-5">
 							<Button
 								type="button"
 								variant={"ghost"}
