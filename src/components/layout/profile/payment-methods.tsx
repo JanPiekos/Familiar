@@ -1,4 +1,4 @@
-import { ScrollShadow } from "@heroui/react";
+import { HorizontalScrollShadow } from "@/components/ui/drag-scroll";
 import { IconWallet1 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconWallet1";
 import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
@@ -15,8 +15,7 @@ export function PaymentMethodList({
 	methods: readonly PaymentMethod[];
 }) {
 	return (
-		<ScrollShadow
-			orientation="horizontal"
+		<HorizontalScrollShadow
 			hideScrollBar
 			size={32}
 			className="mt-3 min-w-0 max-w-full overscroll-x-contain data-[left-scroll=false]:data-[right-scroll=false]:mask-none! lg:overflow-visible lg:mask-none!"
@@ -25,11 +24,11 @@ export function PaymentMethodList({
 				{methods.map(({ label, host }, index) => {
 					const Icon = getPaymentProviderIcon(host) ?? IconWallet1;
 					return (
-						<li key={index} className="flex w-max min-w-32 max-w-[85%] shrink-0 items-center gap-3 lg:w-auto lg:min-w-0 lg:max-w-none">
-							<span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-surface-3">
+						<li key={index} className="icon-row-9 flex w-max min-w-32 max-w-[85%] shrink-0 text-sm leading-5 gap-3 lg:w-auto lg:min-w-0 lg:max-w-none">
+							<span className="row-icon flex size-9 shrink-0 items-center justify-center rounded-full bg-surface-3">
 								<Icon aria-hidden="true" className="size-4" />
 							</span>
-							<div className="min-w-0 [overflow-wrap:anywhere]">
+							<div className="row-copy min-w-0 [overflow-wrap:anywhere]">
 								<p className="text-sm font-medium">{label}</p>
 								<p className="text-xs text-muted-foreground">{host}</p>
 							</div>
@@ -37,7 +36,7 @@ export function PaymentMethodList({
 					);
 				})}
 			</ul>
-		</ScrollShadow>
+		</HorizontalScrollShadow>
 	);
 }
 

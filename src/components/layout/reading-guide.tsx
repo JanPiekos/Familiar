@@ -91,9 +91,11 @@ function ActiveReadingGuide({
 				aria-label={t("accessibility.guide_exit")}
 				onClick={onExit}
 			>
-				<IconCrossMedium className="size-4" />
-				{t("accessibility.guide_exit")}
-				<span className="hidden text-xs text-white/70 sm:inline">Esc</span>
+				<span className="icon-row-4 inline-flex gap-2">
+					<IconCrossMedium className="size-4" />
+					{t("accessibility.guide_exit")}
+					<span className="hidden text-xs text-white/70 sm:inline">Esc</span>
+				</span>
 			</Button>
 		</div>
 	);

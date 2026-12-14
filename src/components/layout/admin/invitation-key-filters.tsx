@@ -1,3 +1,5 @@
+import { IconCheckmark1 } from "@central-icons-react/round-filled-radius-3-stroke-2/IconCheckmark1";
+import { IconEraser } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconEraser";
 import { IconCheckCircle2 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconCheckCircle2";
 import { IconCrossLarge } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconCrossLarge";
 import { IconUser } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconUser";
@@ -171,9 +173,11 @@ export function InvitationKeyFilters({
 											setOpen(false);
 										}}
 									>
+										<IconEraser aria-hidden="true" />
 										{t("admin_keys.clear")}
 									</Button>
 									<Button type="submit" size="xl" className="h-11 px-5 lg:h-10">
+										<IconCheckmark1 aria-hidden="true" />
 										{t("admin_keys.apply")}
 									</Button>
 								</div>

@@ -1,13 +1,15 @@
 import type { ChangeEvent } from "react";
-import { useRef, useState } from "react";
+import { useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { IconPencil } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconPencil";
 import { IconTrashCan } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconTrashCan";
 import { cn } from "@/lib/utils";
+import { ProfileImageSizeHint } from "./profile-image-crop-dialog";
 import {
 	DropdownMenu,
 	DropdownMenuContent,
 	DropdownMenuItem,
+	DropdownMenuLabel,
 	DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 
@@ -28,6 +30,7 @@ export function ProfileImageMenu({
 	const inputRef = useRef<HTMLInputElement>(null);
 	const triggerRef = useRef<HTMLButtonElement>(null);
 	const [open, setOpen] = useState(false);
+	const sizeHintId = useId();
 	const isAvatar = kind === "avatar";
 	const editLabel = isAvatar
 		? t("settings.profile.edit_avatar", "Edit profile picture")
@@ -92,8 +95,12 @@ export function ProfileImageMenu({
 						}
 					}}
 				>
+					<DropdownMenuLabel id={sizeHintId} className="text-xs font-normal text-muted-foreground">
+						<ProfileImageSizeHint kind={kind} />
+					</DropdownMenuLabel>
 					<DropdownMenuItem
 						disabled={disabled}
+						aria-describedby={sizeHintId}
 						onSelect={() => inputRef.current?.click()}
 					>
 						<IconPencil />

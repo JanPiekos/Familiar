@@ -1,7 +1,7 @@
 import { memo } from "react";
 import { Button } from "src/components/ui/button";
 import { cn } from "src/lib/utils";
-import { IconFilter2 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconFilter2";
+import { IconFilter2 } from "@central-icons-react/round-filled-radius-3-stroke-2/IconFilter2";
 import type { DataTableFilterActions } from "../core/types";
 import { type Locale, t } from "../lib/i18n";
 
@@ -21,11 +21,11 @@ function __FilterActions({
 		<Button
 			size="2xl"
 			aria-label={t("clear", locale)}
-			className={cn("lg:h-10", !hasFilters && "hidden")}
+			className={cn("max-md:size-11 max-md:p-0 lg:h-10", !hasFilters && "hidden")}
 			variant="destructive"
 			onClick={actions?.removeAllFilters}
 		>
-			<IconFilter2 />
+			<IconFilter2 aria-hidden="true" />
 			<span className="hidden md:block">{t("clear", locale)}</span>
 		</Button>
 	);

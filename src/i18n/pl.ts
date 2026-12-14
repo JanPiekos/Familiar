@@ -244,8 +244,10 @@ const pl = {
 	},
 	settings: {
 		payment_links: {
+			confirm_remove: "Usunąć {{name}}?",
+			remove_hint: "Możesz ponownie dodać tę metodę płatności.",
 			methods_title: "Metody płatności",
-			public_description: "Zapisz metodę, aby pokazać jej nazwę i stronę na swoim profilu. W wersji demonstracyjnej odwiedzający mogą zobaczyć listę, ale płatności są wyłączone.",
+			public_description: "Zapisz zmiany, aby pokazać te metody na swoim profilu. Płatności są wyłączone w wersji demonstracyjnej.",
 			incomplete: "Podaj nazwę i poprawny adres HTTPS każdej metody płatności lub usuń dany wiersz.",
 			save_failed: "Nie udało się zapisać metod płatności. Spróbuj ponownie.",
 			loading: "Wczytywanie metod płatności…",
@@ -253,7 +255,8 @@ const pl = {
 			retry: "Spróbuj ponownie",
 			demo: "Demo",
 			title: "Linki do płatności",
-			description: "Wypróbuj PayPal lub własną bramkę płatniczą. Tylko Ty widzisz ten podgląd. Zmiany znikną po wyjściu z ustawień profilu.",
+			none: "Brak linków do płatności",
+			description: "Tylko Ty widzisz ten podgląd. Zmiany znikną po wyjściu z ustawień profilu.",
 			add: "Dodaj link",
 			label: "Nazwa linku",
 			label_hint: "np. Zapłać za zlecenie",
@@ -265,6 +268,7 @@ const pl = {
 			empty: "Wpisz nazwę i adres strony płatności, aby zobaczyć link.",
 		},
 		profile: {
+			preview: "Podgląd profilu",
 			edit_avatar: "Edytuj zdjęcie profilowe",
 			edit_cover: "Edytuj zdjęcie w tle",
 			change_avatar: "Zmień zdjęcie profilowe",
@@ -953,7 +957,7 @@ const pl = {
 			placeholder: "nazwa_uzytkownika",
 		},
 		bio: {
-			format_hint: "Markdown obsługuje **pogrubienie**, *kursywę* i [linki](https://…).",
+			format_hint: "Markdown obsługuje **pogrubienie**, *kursywę* i [linki](https://…). Oznacz osoby za pomocą @nazwa_uzytkownika.",
 			label: "Biografia",
 			placeholder: "Napisz kilka słów o sobie...",
 		},
@@ -1057,6 +1061,7 @@ const pl = {
 				commissions_only: "Tylko zlecenia",
 				tags: "Tagi",
 				folders: "Foldery",
+				missing_folder: "Niedostępny folder",
 				search_placeholder: "Szukaj w portfolio...",
 			},
 			folder: {
@@ -1204,12 +1209,15 @@ const pl = {
 					error: "Nie udało się utworzyć posta.",
 					title: "Utwórz post",
 					media: {
-						title: "Obrazy",
-						upload: "Dodaj obrazy",
-						remove: "Usuń obraz",
-						choose: "Wybierz obrazy",
-						hint: "Wybierz jeden lub więcej obrazów, które chcesz dodać do posta.",
+						title: "Multimedia",
+						upload: "Dodaj multimedia",
+						remove: "Usuń wybrane multimedia",
+						remove_file: "Usuń {{name}}",
+						reorder_file: "Zmień kolejność pliku {{name}}",
+						choose: "Wybierz multimedia",
+						hint: "Dodaj zdjęcia, GIF-y lub filmy do posta.",
 						selected: "Wybrano: {{count}}",
+						kind: { photo: "Zdjęcie", gif: "GIF", video: "Film" },
 					},
 					fields: {
 						title: "Tytuł *",
@@ -1259,6 +1267,10 @@ const pl = {
 			},
 		},
 		profile: {
+			thought: {
+				read: "Przeczytaj myśl od @{{username}}",
+				title: "Myśl od {{name}}",
+			},
 			tabs: {
 				commissions: "Zlecenia",
 				portfolio: "Portfolio",
@@ -1267,6 +1279,10 @@ const pl = {
 				liked: "Polubione",
 			},
 			portfolio: {
+				member: {
+					title: "Profil społecznościowy",
+					description: "To konto służy do odkrywania prac i obserwowania artystów.",
+				},
 				unavailable: {
 					title: "Brak portfolio",
 					description: "To konto nie ma portfolio artysty.",
@@ -1287,7 +1303,9 @@ const pl = {
 				title: "Ta zawartość jest prywatna",
 				description: "Nie masz uprawnień do wyświetlania tej zawartości.",
 			},
+			mention: { unavailable: "Podgląd profilu jest niedostępny." },
 			actions: {
+				follow_unavailable: "Obserwowanie jest obecnie niedostępne.",
 				follow: "Obserwuj",
 				unfollow: "Przestań obserwować",
 				edit_profile: "Edytuj profil",
@@ -1588,6 +1606,9 @@ const pl = {
 			community: "Społeczność",
 		},
 		links: {
+			discord: "Discord",
+			telegram_group: "Społeczność na Telegramie",
+			telegram_news: "Aktualności na Telegramie",
 			home: "Strona główna",
 			blog: "Blog",
 			faq: "FAQ",
@@ -2216,6 +2237,7 @@ const pl = {
 		},
 	},
 	ui: {
+		resize_textarea: "Zmień wysokość pola tekstowego",
 		open_chat: "Otwórz czat",
 		remove_attachment: "Usuń załącznik",
 		views_label: "Wyświetlenia",
@@ -2254,6 +2276,13 @@ const pl = {
 		commission_request: "Zapytanie o zlecenie #",
 		commission_request_7fac7a: "Zapytanie o zlecenie",
 		request_lookup_failed: "Nie udało się wczytać zapytania",
+		open_full_chat: "Otwórz pełny czat",
+		chat_inbox: "Skrzynka odbiorcza",
+		chat_older: "Wczytaj starsze rozmowy",
+		chat_unavailable: "Rozmowa niedostępna",
+		chat_load_failed: "Nie udało się wczytać rozmowy",
+		chat_retry_hint: "Spróbuj ponownie wczytać skrzynkę.",
+		chat_first_message: "Wyślij wiadomość, aby rozpocząć rozmowę.",
 		your_messages: "Twoje wiadomości",
 		requests: "Zapytania",
 		could_not_load_conversations: "Nie udało się wczytać rozmów.",

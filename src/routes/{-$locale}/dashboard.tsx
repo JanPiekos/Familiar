@@ -1,3 +1,5 @@
+import { IconLayoutDashboard } from "@central-icons-react/round-filled-radius-3-stroke-2/IconLayoutDashboard";
+import { IconEnter } from "@central-icons-react/round-filled-radius-3-stroke-2/IconEnter";
 import { Surface } from "@heroui/react";
 import {
 	createFileRoute,
@@ -81,6 +83,7 @@ export function DashboardLayout() {
 					</p>
 					<Button asChild size="2xl">
 						<Link to={localizePath("/auth/login", i18n.language)}>
+							<IconEnter aria-hidden="true" />
 							{t("auth.login.cta")}
 						</Link>
 					</Button>
@@ -105,6 +108,7 @@ export function DashboardLayout() {
 								</p>
 								<Button asChild size="xl">
 									<Link to={localizePath("/dashboard", i18n.language)}>
+										<IconLayoutDashboard aria-hidden="true" />
 										{t("dashboard_workspace.overview")}
 									</Link>
 								</Button>

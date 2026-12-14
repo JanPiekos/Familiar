@@ -8,7 +8,7 @@ import {
 	useMemo,
 	useState,
 } from "react";
-import ReactMarkdown from "react-markdown";
+import ReactMarkdown, { type Options } from "react-markdown";
 import remarkBreaks from "remark-breaks";
 import remarkGfm from "remark-gfm";
 import {
@@ -23,6 +23,8 @@ interface MarkdownDisplayProps {
 	content: string | null | undefined;
 	className?: string;
 	isShort?: boolean;
+	plugins?: Options["remarkPlugins"];
+	components?: Options["components"];
 }
 
 const NewTabModifierContext = createContext(false);
@@ -97,7 +99,7 @@ function useCurrentOrigin() {
 	return origin;
 }
 
-function MarkdownLink({
+export function MarkdownLink({
 	href,
 	children,
 }: AnchorHTMLAttributes<HTMLAnchorElement>) {
@@ -154,26 +156,26 @@ function MarkdownLink({
 				)}
 			</TooltipTrigger>
 
-			<TooltipContent>{tooltipText}</TooltipContent>
+			<TooltipContent variant="popover">{tooltipText}</TooltipContent>
 		</Tooltip>
 	);
 }
+
+const defaultComponents = { a: MarkdownLink };
 
 export function MarkdownDisplay({
 	content,
 	className,
 	isShort = false,
+	plugins,
+	components = defaultComponents,
 }: MarkdownDisplayProps) {
 	const isNewTabModifierPressed = useNewTabModifier();
 	const currentOrigin = useCurrentOrigin();
 
-	const remarkPlugins = useMemo(() => [remarkGfm, remarkBreaks], []);
-
-	const components = useMemo(
-		() => ({
-			a: MarkdownLink,
-		}),
-		[],
+	const remarkPlugins = useMemo(
+		() => [remarkGfm, remarkBreaks, ...(plugins ?? [])],
+		[plugins],
 	);
 
 	if (!content) return null;

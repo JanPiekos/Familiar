@@ -1,4 +1,3 @@
-import { Calligraph } from "calligraph";
 import { useTranslation } from "react-i18next";
 import UserAvatar from "@/components/layout/profile/avatar";
 import { cn } from "@/lib/utils";
@@ -14,21 +13,21 @@ export function ChatSidebarItem({
 	const user = getConversationUser(conversation);
 	const unreadCount = conversation.unreadCount;
 	const lastMessage =
-		conversation.lastMessagePreview ??
-		t("ui.no_messages_yet", "No messages yet");
+		conversation.lastMessagePreview ||
+		(conversation.lastMessageAt
+			? t("ui.file_attachment")
+			: t("ui.no_messages_yet"));
 	const updatedAt = conversation.lastMessageAt ?? conversation.createdAt;
+	const detailColor = isActive
+		? "text-primary-foreground/80"
+		: unreadCount
+			? "text-foreground"
+			: "text-muted-foreground";
 
 	return (
 		<button
 			type="button"
-			tabIndex={0}
 			onClick={onSelect}
-			onKeyDown={(event) => {
-				if (event.key === "Enter" || event.key === " ") {
-					event.preventDefault();
-					onSelect();
-				}
-			}}
 			aria-current={isActive ? "true" : undefined}
 			aria-label={t("ui.value0_value1_unread_messages", {
 				defaultValue: "{{value0}}, {{value1}} unread messages",
@@ -37,48 +36,43 @@ export function ChatSidebarItem({
 			})}
 			title={user.displayName || user.username}
 			className={cn(
-				"group/user-btn relative flex w-full cursor-pointer items-center gap-3 rounded-xl p-3 text-left transition-colors outline-none focus-visible:ring-ring/50 focus-visible:ring-[3px]",
+				"group/user-btn relative flex w-full cursor-pointer items-center gap-3 rounded-full p-1.5 pe-4 text-left transition-colors outline-none focus-visible:ring-ring/50 focus-visible:ring-[3px]",
 				isActive
-					? "bg-accent text-accent-foreground"
-					: "text-foreground hover:bg-accent/12",
+					? "bg-primary text-primary-foreground"
+					: "text-foreground hover:bg-surface-2/70",
 			)}
 		>
 			<div className="pointer-events-none flex w-full justify-between gap-3">
 				<UserAvatar user={user} size="lg" />
 				<div className="min-w-0 flex-1 self-center">
-					<p className="truncate text-sm font-medium">
-						{user.displayName || user.username}
-					</p>
 					<p
 						className={cn(
-							"mt-0.5 truncate text-xs",
-							isActive ? "text-accent-foreground/80" : "text-muted-foreground",
+							"truncate text-sm font-medium",
+							unreadCount > 0 && "font-bold",
 						)}
 					>
+						{user.displayName || user.username}
+					</p>
+					<p className={cn("mt-0.5 truncate text-xs", detailColor)}>
 						{lastMessage}
 					</p>
 				</div>
 				<div className="flex shrink-0 flex-col items-end justify-between py-1.5">
-					<span
-						className={cn(
-							"text-xs",
-							isActive ? "text-accent-foreground/80" : "text-muted-foreground",
-						)}
-					>
+					<span className={cn("text-xs", detailColor)}>
 						{formatMessageTime(updatedAt)}
 					</span>
 
 					{unreadCount > 0 && (
-						<Calligraph
+						<span
 							className={cn(
-								"flex size-5 items-center justify-center rounded-full text-[10px] font-medium",
+								"grid min-w-5 place-items-center rounded-full px-1 text-[11px] leading-5 font-semibold tabular-nums",
 								isActive
-									? "bg-accent-foreground text-accent"
+									? "bg-primary-foreground text-primary"
 									: "bg-primary text-primary-foreground",
 							)}
 						>
 							{unreadCount}
-						</Calligraph>
+						</span>
 					)}
 				</div>
 			</div>

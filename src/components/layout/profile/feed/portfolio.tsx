@@ -1,3 +1,8 @@
+import { IconCrossMedium } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconCrossMedium";
+import { IconTrashCan as FilledIconTrashCan } from "@central-icons-react/round-filled-radius-3-stroke-2/IconTrashCan";
+import { IconEraser } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconEraser";
+import { EmptyPage } from "@/components/layout/empty-page";
+import { IconMagnifyingGlass } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconMagnifyingGlass";
 import { Surface } from "@heroui/react";
 import {
 	PortfolioEmptyActions,
@@ -5,8 +10,7 @@ import {
 } from "@/components/layout/profile/portfolio-creation";
 import { getCreationPageOptions } from "@/lib/portfolio-creation";
 import { Link, useLocation, useNavigate } from "@tanstack/react-router";
-import { IconDotGrid1x3HorizontalTight } from "@central-icons-react/round-filled-radius-3-stroke-2/IconDotGrid1x3HorizontalTight";
-import { IconDotGrid1x3Horizontal } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconDotGrid1x3Horizontal";
+import { IconDotGrid1x3Horizontal } from "@central-icons-react/round-filled-radius-3-stroke-2/IconDotGrid1x3Horizontal";
 import { IconFolder1 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconFolder1";
 import { IconPencil } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconPencil";
 import { IconTag } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconTag";
@@ -62,6 +66,7 @@ import {
 } from "@/hooks/portfolio/use-portfolio";
 import { useIsMobile, useIsTablet } from "@/hooks/ui/use-mobile";
 import { defaultFolderAppearance, saveFolderAppearance } from "@/lib/folder-icons";
+import { readPortfolioSearch, type PortfolioSearch } from "@/lib/portfolio-search";
 import { getLocaleParam } from "@/lib/i18n";
 import { FolderCard, type FolderCoverPreview } from "./folder-card";
 import { PortfolioFolderStrip } from "./folder-strip";
@@ -91,10 +96,6 @@ interface ProfilePortfolioProps {
 
 type ManagedFiltersState = Record<string, ManagedFilterValue>;
 
-const INITIAL_FILTER_STATE: ManagedFiltersState = {
-	tags: { value: [] },
-	folders: { value: [] },
-};
 
 function getStringFilterValues(value: FilterValue | undefined): string[] {
 	if (typeof value === "string") {
@@ -241,18 +242,33 @@ export function ProfilePortfolio({
 	onCreatePost,
 	isCreatingPost = false,
 }: ProfilePortfolioProps) {
-	const locale = RouteLocale();
+	const { t, i18n } = useTranslation();
+	const locale = getLocaleParam(i18n.resolvedLanguage ?? i18n.language);
 	const isCompact = useIsTablet();
 	const isMobile = useIsMobile();
 	const location = useLocation();
 	const navigate = useNavigate();
-	const { t } = useTranslation();
 	const hasMorePosts = Boolean(pagination?.hasNextPage);
 	const loadMore = pagination?.hasNextPage ? <PortfolioPagination pagination={pagination} /> : null;
 
-	const [filters, setFilters] =
-		useState<ManagedFiltersState>(INITIAL_FILTER_STATE);
-	const [searchQuery, setSearchQuery] = useState("");
+	const search = useMemo(() => readPortfolioSearch(location.search), [location.search]);
+	const searchQuery = search.q ?? "";
+	const filters = useMemo<ManagedFiltersState>(() => ({
+		tags: { value: search.tags ?? [], operator: search.tagMode },
+		folders: { value: folderId ? [] : search.folders ?? [], operator: search.folderMode },
+	}), [search, folderId]);
+	const collator = useMemo(() => new Intl.Collator(locale ?? "en", { sensitivity: "base", numeric: true }), [locale]);
+	function updateSearch(patch: PortfolioSearch) {
+		void navigate({
+			to: ".",
+			replace: true,
+			resetScroll: false,
+			search: (previous) => ({ ...previous, ...patch }),
+		});
+	}
+	function setSearchQuery(value: string) {
+		updateSearch({ q: value || undefined });
+	}
 	const [createCatalogOpen, setCreateCatalogOpen] = useState(false);
 	const [createPostOpen, setCreatePostOpen] = useState(false);
 	const [renameCatalogOpen, setRenameCatalogOpen] = useState(false);
@@ -399,7 +415,7 @@ export function ProfilePortfolio({
 
 		const occurrenceByName = new Map<string, number>();
 
-		return folders.map((folder, index) => {
+		const options = folders.map((folder, index) => {
 			const name = folderNames[index] || folder.name;
 			const key = name.toLocaleLowerCase();
 			const occurrence = (occurrenceByName.get(key) ?? 0) + 1;
@@ -412,12 +428,16 @@ export function ProfilePortfolio({
 				label: total > 1 ? `${name} (${occurrence})` : name,
 			};
 		});
-	}, [folders]);
+		for (const id of search.folders ?? []) {
+			if (!options.some((option) => option.id === id)) {
+				options.push({ id, label: t("components.portfolio.filters.missing_folder") });
+			}
+		}
+		return options.sort((a, b) => collator.compare(a.label, b.label));
+	}, [folders, search.folders, collator, t]);
 
-	// biome-ignore lint/correctness/useExhaustiveDependencies: Changing profiles or folders must reset their local filters and management dialogs.
+	// biome-ignore lint/correctness/useExhaustiveDependencies: Changing profiles or folders must reset their management dialogs.
 	useEffect(() => {
-		setFilters(INITIAL_FILTER_STATE);
-		setSearchQuery("");
 		setRenameCatalogOpen(false);
 		setDeleteCatalogOpen(false);
 		setManagedCatalog(undefined);
@@ -470,9 +490,9 @@ export function ProfilePortfolio({
 	const availableTags = useMemo(
 		() =>
 			Array.from(
-				new Set(filterSourcePosts.flatMap((post) => post.tags ?? [])),
-			).sort((a, b) => a.localeCompare(b)),
-		[filterSourcePosts],
+				new Set([...filterSourcePosts.flatMap((post) => post.tags ?? []), ...(search.tags ?? [])]),
+			).sort(collator.compare),
+		[filterSourcePosts, collator, search.tags],
 	);
 
 	const filterGroups = useMemo<FilterGroup<PortfolioPostResponse>[]>(() => {
@@ -503,8 +523,8 @@ export function ProfilePortfolio({
 			});
 		}
 
-		return groups;
-	}, [availableTags, folderFilterOptions, folderId, t]);
+		return groups.sort((a, b) => collator.compare(a.label, b.label));
+	}, [availableTags, folderFilterOptions, folderId, t, collator]);
 
 	const filteredPosts = useMemo(() => {
 		let result = [...filterSourcePosts];
@@ -556,18 +576,14 @@ export function ProfilePortfolio({
 		value: FilterValue,
 		operator?: ManagedFilterValue["operator"],
 	) => {
-		setFilters((previous) => ({
-			...previous,
-			[groupId]: {
-				value,
-				operator,
-			},
-		}));
+		if (groupId !== "tags" && groupId !== "folders") return;
+		const ids = getStringFilterValues(value);
+		const mode = groupId === "tags" ? "tagMode" : "folderMode";
+		updateSearch({ [groupId]: ids.length ? ids : undefined, [mode]: ids.length ? operator : undefined });
 	};
 
 	const handleClearAll = () => {
-		setFilters(INITIAL_FILTER_STATE);
-		setSearchQuery("");
+		updateSearch({ q: undefined, tags: undefined, folders: undefined, tagMode: undefined, folderMode: undefined });
 	};
 
 	const hasSearchOrFilters =
@@ -593,6 +609,7 @@ export function ProfilePortfolio({
 		if (!post.id) return;
 
 		const postNavigation = {
+			search: true as const,
 			state: { isModal: !isMobile },
 			resetScroll: isMobile,
 		};
@@ -632,7 +649,7 @@ export function ProfilePortfolio({
 						size={onCard ? "icon-sm" : "icon-xl"}
 						className={
 							onCard
-								? "absolute right-2.5 top-12 z-20 transition-opacity duration-150 ease-out lg:opacity-0 lg:group-hover/folder:opacity-100 lg:group-focus-within/folder:opacity-100 data-[state=open]:opacity-100 [@media(hover:none)]:opacity-100 pointer-coarse:after:absolute pointer-coarse:after:top-1/2 pointer-coarse:after:left-1/2 pointer-coarse:after:size-11 pointer-coarse:after:-translate-x-1/2 pointer-coarse:after:-translate-y-1/2 pointer-coarse:after:rounded-full"
+								? "absolute right-2.5 top-12 z-20 transition-opacity duration-150 ease-out portfolio-folder-options pointer-coarse:after:absolute pointer-coarse:after:top-1/2 pointer-coarse:after:left-1/2 pointer-coarse:after:size-11 pointer-coarse:after:-translate-x-1/2 pointer-coarse:after:-translate-y-1/2 pointer-coarse:after:rounded-full"
 								: undefined
 						}
 						aria-label={
@@ -645,15 +662,7 @@ export function ProfilePortfolio({
 						onPointerDown={(event) => event.stopPropagation()}
 						onClick={(event) => event.stopPropagation()}
 					>
-						{onCard ? (
-							<IconDotGrid1x3HorizontalTight
-								mode="raw"
-								className="size-5"
-								aria-hidden="true"
-							/>
-						) : (
-							<IconDotGrid1x3Horizontal aria-hidden="true" className="size-5" />
-						)}
+						<IconDotGrid1x3Horizontal aria-hidden="true" mode="raw" className="size-4.5" />
 					</Button>
 				</DropdownMenuTrigger>
 				<DropdownMenuContent
@@ -758,6 +767,7 @@ export function ProfilePortfolio({
 										deleteCatalogMutation.isPending || !deleteCatalogOpen
 									}
 								>
+									<IconCrossMedium aria-hidden="true" />
 									{t("components.portfolio.folder.delete.cancel", "Cancel")}
 								</AlertDialogCancel>
 
@@ -773,6 +783,7 @@ export function ProfilePortfolio({
 										void handleDeleteCatalog();
 									}}
 								>
+									<FilledIconTrashCan aria-hidden="true" />
 									{deleteCatalogMutation.isPending
 										? t(
 												"components.portfolio.folder.delete.deleting",
@@ -909,7 +920,7 @@ export function ProfilePortfolio({
 										role="group"
 										aria-label={folder.name}
 										tabIndex={-1}
-										className="group group/folder relative"
+										className="group portfolio-folder-item relative"
 									>
 										<Link
 											to="/{-$locale}/user/$username/$tab/folder/$folderSlug"
@@ -937,17 +948,33 @@ export function ProfilePortfolio({
 					</section>
 				)}
 
-				<ProfileFeed
-					pagination={pagination}
-					posts={filteredPosts}
-					emptyActions={emptyActions}
-					emptyDescription={emptyDescription}
-					onPostClick={handlePostClick}
-					variant="portfolio"
-					isOwner={canManageCatalogs}
-					onManagePost={managePost}
-					className="lg:mx-0 xl:mx-4"
-				/>
+				{hasSearchOrFilters && !hasMorePosts && filteredPosts.length === 0 ? (
+					showFolders && filteredFolders.length > 0 ? null : (
+						<EmptyPage
+							icon={IconMagnifyingGlass}
+							title={t("components.portfolio.folder.empty.search_title")}
+							description={t("components.portfolio.folder.empty.search_description")}
+							className="min-h-80 px-6 py-12"
+						>
+							<Button type="button" variant="secondary" size="xl" onClick={handleClearAll}>
+								<IconEraser aria-hidden="true" />
+								{t("components.portfolio.folder.empty.clear")}
+							</Button>
+						</EmptyPage>
+					)
+				) : (
+					<ProfileFeed
+						pagination={pagination}
+						posts={filteredPosts}
+						emptyActions={emptyActions}
+						emptyDescription={emptyDescription}
+						onPostClick={handlePostClick}
+						variant="portfolio"
+						isOwner={canManageCatalogs}
+						onManagePost={managePost}
+						className="lg:mx-0 xl:mx-4"
+					/>
+				)}
 			</div>
 
 			{managementDialogs}
@@ -973,8 +1000,4 @@ export function ProfilePortfolio({
 			{managementDialog}
 		</>
 	);
-}
-
-function RouteLocale() {
-	return getLocaleParam(document.documentElement.lang);
 }

@@ -73,7 +73,7 @@ function AuthModal({ defaultTab = "login" }: AuthModalProps) {
 			<>
 				<Drawer open={open} onOpenChange={setOpen}>
 					<DrawerTrigger asChild>
-						<Button>{triggerLabel}</Button>
+						<Button><IconUser aria-hidden="true" /> {triggerLabel}</Button>
 					</DrawerTrigger>
 					<DrawerContent className="max-h-[85vh]">
 						<DrawerHeader className="text-center">

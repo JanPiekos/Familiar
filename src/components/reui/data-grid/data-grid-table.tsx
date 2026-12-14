@@ -1124,7 +1124,7 @@ function DataGridTableLoader() {
 
 	return (
 		<div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2">
-			<div className="text-muted-foreground bg-card rounded-lg text-sm flex items-center gap-2 border px-4 py-2 leading-none font-medium">
+			<div className="text-muted-foreground bg-card rounded-lg text-sm icon-row-5 flex gap-2 border px-4 py-2 leading-5 font-medium">
 				<Spinner className="size-5 opacity-60" />
 				{props.loadingMessage || t("ui.loading_2553d2", "Loading...")}
 			</div>
@@ -1242,7 +1242,7 @@ function DataGridTableBodyRows<TData>({ table }: { table: Table<TData> }) {
 		return (
 			<tr>
 				<td colSpan={visibleColumns.length} className="p-8">
-					<div className="flex items-center justify-center">
+					<div className="icon-row-5 flex justify-center gap-2 text-sm leading-5">
 						<IconLoadingCircle className="size-5 animate-spin" />
 						{props.loadingMessage || t("ui.loading_2553d2", "Loading...")}
 					</div>

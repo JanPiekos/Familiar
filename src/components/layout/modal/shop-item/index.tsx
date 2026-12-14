@@ -1,4 +1,9 @@
-import { ScrollShadow, Typography } from "@heroui/react";
+import { IconShoppingBagAdd2 } from "@central-icons-react/round-filled-radius-3-stroke-2/IconShoppingBagAdd2";
+import { IconCreditCard1 } from "@central-icons-react/round-filled-radius-3-stroke-2/IconCreditCard1";
+import { IconEyeOpen } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconEyeOpen";
+import { IconUserAdd } from "@central-icons-react/round-filled-radius-3-stroke-2/IconUserAdd";
+import { HorizontalScrollShadow } from "@/components/ui/drag-scroll";
+import { Typography } from "@heroui/react";
 import { IconBubble2 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconBubble2";
 import { IconCrossLarge } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconCrossLarge";
 import { IconImport } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconImport";
@@ -89,8 +94,7 @@ export function ShopItemModal({
 			mediaContent={
 				<>
 					{/* Mobile & Tablet View (< lg) */}
-					<ScrollShadow
-						orientation="horizontal"
+					<HorizontalScrollShadow
 						className="flex w-full gap-4 p-4 lg:hidden"
 						hideScrollBar
 					>
@@ -106,7 +110,7 @@ export function ShopItemModal({
 								/>
 							</div>
 						))}
-					</ScrollShadow>
+					</HorizontalScrollShadow>
 
 					{/* Desktop View (>= lg) */}
 					<div className="hidden flex-col gap-4 p-4 lg:flex">
@@ -138,7 +142,7 @@ export function ShopItemModal({
 										avatarSize="sm"
 										buttonClassName="py-0 h-fit w-fit"
 									/>
-									<Button disabled>{t("ui.follow", "Follow")}</Button>
+									<Button disabled><IconUserAdd aria-hidden="true" /> {t("ui.follow", "Follow")}</Button>
 								</div>
 
 								{item.discountPct && (
@@ -155,7 +159,7 @@ export function ShopItemModal({
 								<Typography.Heading level={2}>{item.title}</Typography.Heading>
 
 								<div className="flex items-center gap-4 text-sm font-medium text-muted-foreground">
-									<div className="flex items-center gap-1">
+									<div className="icon-row-4 flex gap-1">
 										<IconStar className="size-4 text-yellow-500" />
 										<Typography.Paragraph size={"sm"}>
 											{item.rating.toFixed(1)}
@@ -164,7 +168,7 @@ export function ShopItemModal({
 											{t("ui.1_review", "• 1 review")}
 										</Typography.Paragraph>
 									</div>
-									<div className="flex items-center gap-1.5">
+									<div className="icon-row-4 flex gap-1.5">
 										<IconTag className="size-4" />
 										<Typography.Paragraph
 											size={"sm"}
@@ -208,7 +212,7 @@ export function ShopItemModal({
 											{item.originalPrice?.toFixed(2)} ({item.discountPct}
 											{t("ui.off_1a3fb5", "% off)")}
 										</Badge>
-										<div className="flex items-center gap-1.5 text-muted-foreground ml-2">
+										<div className="icon-row-4 ml-2 flex gap-1.5 text-muted-foreground">
 											<IconBubble2 className="size-4" />
 											<span>
 												{item.author.username} {t("ui.suggests", "suggests")}{" "}
@@ -296,12 +300,12 @@ export function ShopItemModal({
 							{/* TODO: add categories? */}
 							<Elevated
 								shadowLevel={0}
-								className="flex items-start gap-4 p-4 rounded-2xl"
+								className="icon-row-9 flex gap-4 p-4 rounded-2xl"
 							>
-								<div className="p-2 rounded-full bg-blue-100 text-blue-600 dark:bg-blue-900/30 dark:text-blue-400">
+								<div className="row-icon p-2 rounded-full bg-blue-100 text-blue-600 dark:bg-blue-900/30 dark:text-blue-400">
 									<IconImport className="size-5" />
 								</div>
-								<div className="flex flex-col gap-1 flex-1">
+								<div className="row-copy flex flex-col gap-1 flex-1">
 									<h4 className="font-semibold">
 										{t("ui.digital_download", "Digital download")}
 									</h4>
@@ -337,6 +341,7 @@ export function ShopItemModal({
 
 								{item.description && (
 									<Button disabled variant="ghost" className="w-full">
+										<IconEyeOpen aria-hidden="true" />
 										{t("ui.read_more", "Read more")}
 									</Button>
 								)}
@@ -353,6 +358,7 @@ export function ShopItemModal({
 										size="xl"
 										className="min-w-0 flex-1 bg-accent text-accent-foreground hover:bg-accent/90"
 									>
+										<IconCreditCard1 aria-hidden="true" />
 										{t("ui.buy_now", "Buy now")}
 									</Button>
 									<Button
@@ -371,6 +377,7 @@ export function ShopItemModal({
 									variant="default"
 									className="w-full bg-foreground text-background hover:bg-foreground/90"
 								>
+									<IconShoppingBagAdd2 aria-hidden="true" />
 									{t("ui.add_to_basket", "Add to basket")}
 								</Button>
 							</div>

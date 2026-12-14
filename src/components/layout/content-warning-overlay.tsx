@@ -1,4 +1,4 @@
-import { IconEyeOpen } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconEyeOpen";
+import { IconEyeOpen } from "@central-icons-react/round-filled-radius-3-stroke-2/IconEyeOpen";
 import { IconEyeSlash } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconEyeSlash";
 import { IconShieldCrossed } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconShieldCrossed";
 import type { ReactNode } from "react";

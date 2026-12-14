@@ -242,8 +242,10 @@ const en = {
 	},
 	settings: {
 		payment_links: {
+			confirm_remove: "Remove {{name}}?",
+			remove_hint: "You can add this payment method again.",
 			methods_title: "Payment methods",
-			public_description: "Save a method to show its name and website on your profile. Visitors can view the list, but checkout is disabled during the demo.",
+			public_description: "Save changes to show these methods on your profile. Payments are turned off during the demo.",
 			incomplete: "Give each payment method a name and a valid HTTPS address, or remove the row.",
 			save_failed: "Your payment methods couldn’t be saved. Try again.",
 			loading: "Loading payment methods…",
@@ -251,7 +253,8 @@ const en = {
 			retry: "Try again",
 			demo: "Demo",
 			title: "Payment links",
-			description: "Try PayPal or your own checkout. This preview resets when you leave Profile settings. Only you can see it.",
+			none: "No payment links yet",
+			description: "Only you can see this preview. It resets when you leave Profile settings.",
 			add: "Add link",
 			label: "Link label",
 			label_hint: "e.g. Pay for a commission",
@@ -263,6 +266,7 @@ const en = {
 			empty: "Add a label and payment URL to preview a link.",
 		},
 		profile: {
+			preview: "Preview profile",
 			edit_avatar: "Edit profile picture",
 			edit_cover: "Edit cover image",
 			change_avatar: "Change profile picture",
@@ -946,7 +950,7 @@ const en = {
 		},
 		bio: {
 			label: "Bio",
-			format_hint: "Use Markdown for **bold**, *italics*, and [links](https://…).",
+			format_hint: "Use Markdown for **bold**, *italics*, and [links](https://…). Mention people with @username.",
 			placeholder: "Tell us about yourself...",
 		},
 		socials: {
@@ -1047,6 +1051,7 @@ const en = {
 				commissions_only: "Commissions only",
 				tags: "Tags",
 				folders: "Folders",
+				missing_folder: "Unavailable folder",
 				search_placeholder: "Search portfolio...",
 			},
 			folder: {
@@ -1194,12 +1199,15 @@ const en = {
 					error: "Failed to create post.",
 					title: "Create post",
 					media: {
-						title: "Images",
-						upload: "Add images",
-						remove: "Remove image",
-						choose: "Choose images",
-						hint: "Select one or more images to include in your post.",
+						title: "Media",
+						upload: "Add media",
+						remove: "Remove selected media",
+						remove_file: "Remove {{name}}",
+						reorder_file: "Reorder {{name}}",
+						choose: "Choose media",
+						hint: "Add photos, GIFs, or videos to your post.",
 						selected: "{{count}} selected",
+						kind: { photo: "Photo", gif: "GIF", video: "Video" },
 					},
 					fields: {
 						title: "Title *",
@@ -1249,6 +1257,10 @@ const en = {
 			},
 		},
 		profile: {
+			thought: {
+				read: "Read the thought from @{{username}}",
+				title: "A thought from {{name}}",
+			},
 			tabs: {
 				commissions: "Commissions",
 				portfolio: "Portfolio",
@@ -1257,6 +1269,10 @@ const en = {
 				liked: "Liked",
 			},
 			portfolio: {
+				member: {
+					title: "Community member",
+					description: "This member is here to explore art and follow artists.",
+				},
 				unavailable: {
 					title: "No portfolio",
 					description: "This account doesn't have an artist portfolio.",
@@ -1277,7 +1293,9 @@ const en = {
 				title: "This content is private",
 				description: "You do not have permission to view this content.",
 			},
+			mention: { unavailable: "Profile preview unavailable." },
 			actions: {
+				follow_unavailable: "Following is unavailable.",
 				follow: "Follow",
 				unfollow: "Unfollow",
 				edit_profile: "Edit Profile",
@@ -1577,6 +1595,9 @@ const en = {
 			community: "Community",
 		},
 		links: {
+			discord: "Discord",
+			telegram_group: "Telegram community",
+			telegram_news: "Telegram news",
 			home: "Home",
 			blog: "Blog",
 			faq: "FAQ",
@@ -2201,6 +2222,7 @@ const en = {
 		},
 	},
 	ui: {
+		resize_textarea: "Resize text area",
 		open_chat: "Open chat",
 		remove_attachment: "Remove attachment",
 		views_label: "Views",
@@ -2238,6 +2260,13 @@ const en = {
 		commission_request: "Commission request #",
 		commission_request_7fac7a: "Commission request",
 		request_lookup_failed: "request lookup failed",
+		open_full_chat: "Open full chat",
+		chat_inbox: "Inbox",
+		chat_older: "Load older conversations",
+		chat_unavailable: "Conversation unavailable",
+		chat_load_failed: "Couldn’t load this conversation",
+		chat_retry_hint: "Try loading your inbox again.",
+		chat_first_message: "Send a message to start the conversation.",
 		your_messages: "Your Messages",
 		requests: "Requests",
 		could_not_load_conversations: "Could not load conversations.",

@@ -43,11 +43,14 @@ export type TUserResponse = {
 	displayName: string;
 	pronouns: string | null;
 	bio: string | null;
+	dateOfBirth?: string | null;
 	avatarPath: string | null;
 	coverPath: string | null;
 	accentColor: string | null;
 	isVerified: boolean;
 	isPremium: boolean;
+	followersCount?: number | null;
+	followingCount?: number | null;
 	roles: TRoles[];
 	socials: UserSocials;
 	createdAt: string;

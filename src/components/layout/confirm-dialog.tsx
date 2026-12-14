@@ -8,6 +8,7 @@ import {
 	AlertDialogFooter,
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
+import { IconCheckmark1 } from "@central-icons-react/round-filled-radius-3-stroke-2/IconCheckmark1";
 import { IconCrossMedium } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconCrossMedium";
 import { IconLoadingCircle } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconLoadingCircle";
 import type { ReactNode } from "react";
@@ -22,6 +23,7 @@ export interface ConfirmDialogProps {
 	onConfirm: () => void;
 	confirmText?: string;
 	cancelText?: string;
+	restoreFocus?: () => void;
 	isPending?: boolean;
 	variant?:
 		| "default"
@@ -38,6 +40,7 @@ export function ConfirmDialog({
 	title,
 	description,
 	onConfirm,
+	restoreFocus,
 	confirmText = appI18n.t("ui.confirm", "Confirm"),
 	cancelText = appI18n.t("ui.cancel", "Cancel"),
 	isPending = false,
@@ -48,6 +51,10 @@ export function ConfirmDialog({
 		<AlertDialog open={open} onOpenChange={onOpenChange}>
 			<AlertDialogContent
 				className="rounded-3xl p-3 data-[size=default]:sm:max-w-md"
+				onCloseAutoFocus={restoreFocus ? (event) => {
+					event.preventDefault();
+					restoreFocus();
+				} : undefined}
 				onOpenAutoFocus={(event) => {
 					if (isPending && event.target instanceof HTMLElement) {
 						event.preventDefault();
@@ -73,6 +80,7 @@ export function ConfirmDialog({
 				</AlertDialogHeader>
 				<AlertDialogFooter className="mt-4 gap-2">
 					<AlertDialogCancel size="xl" variant="outline" disabled={isPending}>
+						<IconCrossMedium aria-hidden="true" />
 						{cancelText}
 					</AlertDialogCancel>
 					<Button
@@ -81,14 +89,8 @@ export function ConfirmDialog({
 						onClick={onConfirm}
 						disabled={isPending}
 					>
-						{isPending ? (
-							<>
-								<IconLoadingCircle className="animate-spin" />
-								{confirmText}
-							</>
-						) : (
-							confirmText
-						)}
+						{isPending ? <IconLoadingCircle aria-hidden="true" className="animate-spin" /> : <IconCheckmark1 aria-hidden="true" />}
+						{confirmText}
 					</Button>
 				</AlertDialogFooter>
 			</AlertDialogContent>

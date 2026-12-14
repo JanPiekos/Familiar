@@ -1,7 +1,8 @@
-import { IconAddImage } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconAddImage";
-import { IconCrossMedium } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconCrossMedium";
+import { IconAddImage } from "@central-icons-react/round-filled-radius-3-stroke-2/IconAddImage";
+import { IconFolderAddRight as FilledIconFolderAddRight } from "@central-icons-react/round-filled-radius-3-stroke-2/IconFolderAddRight";
+import { IconCrossMedium } from "@central-icons-react/round-filled-radius-3-stroke-2/IconCrossMedium";
 import { IconFolderAddRight } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconFolderAddRight";
-import { IconPlusLarge } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconPlusLarge";
+import { IconPlusLarge } from "@central-icons-react/round-filled-radius-3-stroke-2/IconPlusLarge";
 import { useLocation, useNavigate, useParams } from "@tanstack/react-router";
 import { Dialog } from "radix-ui";
 import {
@@ -141,7 +142,7 @@ export function PortfolioCreationMenu() {
 		},
 		{
 			kind: "folder",
-			Icon: IconFolderAddRight,
+			Icon: FilledIconFolderAddRight,
 			label: t("ui.create_folder", "Create folder"),
 			action: actions?.onCreateFolder,
 		},
@@ -157,7 +158,7 @@ export function PortfolioCreationMenu() {
 		setOpen(false);
 	};
 	return (
-		<div className="pointer-events-auto flex shrink-0 items-center rounded-full border border-border/60 bg-background/95 p-1 shadow-lg backdrop-blur-xl lg:border-transparent lg:bg-background lg:shadow-none">
+		<div data-slot="button-group" className="pointer-events-auto flex shrink-0 items-center rounded-full border border-border/60 bg-background/95 p-1 shadow-lg backdrop-blur-xl lg:border-transparent lg:bg-background lg:shadow-none">
 			<Dialog.Root open={open} onOpenChange={setOpen}>
 				<Dialog.Trigger asChild>
 					<Button
@@ -167,7 +168,7 @@ export function PortfolioCreationMenu() {
 						className="size-10 shrink-0"
 						aria-label={createLabel}
 					>
-						<IconPlusLarge aria-hidden="true" className="size-5" />
+						<IconPlusLarge aria-hidden="true" />
 					</Button>
 				</Dialog.Trigger>
 				<Dialog.Portal>
@@ -206,7 +207,7 @@ export function PortfolioCreationMenu() {
 								className="absolute inset-0 size-full active:translate-y-0!"
 								aria-label={t("ui.close", "Close")}
 							>
-								<IconCrossMedium aria-hidden="true" className="size-5" />
+								<IconCrossMedium aria-hidden="true" />
 							</Button>
 						</Dialog.Close>
 						<div

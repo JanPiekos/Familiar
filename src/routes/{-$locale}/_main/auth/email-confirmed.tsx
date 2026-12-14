@@ -1,3 +1,4 @@
+import { IconArrowRight } from "@central-icons-react/round-filled-radius-3-stroke-2/IconArrowRight";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 
@@ -34,6 +35,7 @@ function EmailConfirmedPage() {
 			>
 				<Button asChild size="xl">
 					<Link to="/{-$locale}" params={{ locale }}>
+						<IconArrowRight aria-hidden="true" />
 						{t("auth.email_confirmed.continue", "Continue to Familiar")}
 					</Link>
 				</Button>

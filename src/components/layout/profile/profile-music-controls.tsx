@@ -1,9 +1,9 @@
-import { IconPause } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconPause";
-import { IconPlay } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconPlay";
-import { IconVolumeFull } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconVolumeFull";
-import { IconVolumeHalf } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconVolumeHalf";
-import { IconVolumeMinimum } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconVolumeMinimum";
-import { IconVolumeOff } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconVolumeOff";
+import { IconPause } from "@central-icons-react/round-filled-radius-3-stroke-2/IconPause";
+import { IconPlay } from "@central-icons-react/round-filled-radius-3-stroke-2/IconPlay";
+import { IconVolumeFull } from "@central-icons-react/round-filled-radius-3-stroke-2/IconVolumeFull";
+import { IconVolumeHalf } from "@central-icons-react/round-filled-radius-3-stroke-2/IconVolumeHalf";
+import { IconVolumeMinimum } from "@central-icons-react/round-filled-radius-3-stroke-2/IconVolumeMinimum";
+import { IconVolumeOff } from "@central-icons-react/round-filled-radius-3-stroke-2/IconVolumeOff";
 import { type PointerEvent as ReactPointerEvent, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
@@ -183,8 +183,8 @@ export function ProfileMusicControls({ playing, onToggle, volume, onVolume }: {
 				</g>
 				<g className="profile-volume-thumb">
 					<g transform={`translate(${thumb.x} ${thumb.y})`}>
-						<circle r="7" fill="var(--primary)" stroke="var(--background)" strokeWidth="1.5" />
-						<Speaker x="-4" y="-4" size={8} color="var(--primary-foreground)" />
+						<circle r="8" fill="var(--primary)" stroke="var(--background)" strokeWidth="1.5" />
+						<Speaker x="-5" y="-5" size={10} color="var(--primary-foreground)" />
 					</g>
 				</g>
 				<path className="profile-volume-hit" d={track} stroke="transparent" strokeWidth="24" />

@@ -1,3 +1,6 @@
+import { IconEraser } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconEraser";
+import { IconRotate360Left } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconRotate360Left";
+import { IconHomeCircle } from "@central-icons-react/round-filled-radius-3-stroke-2/IconHomeCircle";
 import { Surface } from "@heroui/react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
@@ -6,7 +9,7 @@ import { IconCheckCircle2 } from "@central-icons-react/round-outlined-radius-3-s
 import { IconChevronLeft } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconChevronLeft";
 import { IconChevronRight } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconChevronRight";
 import { IconKey1 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconKey1";
-import { IconPlusLarge } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconPlusLarge";
+import { IconPlusLarge } from "@central-icons-react/round-filled-radius-3-stroke-2/IconPlusLarge";
 import { IconShieldCheck } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconShieldCheck";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -91,6 +94,7 @@ export function AdminDashboard() {
 				</p>
 				<Button asChild size="2xl" className="mt-6">
 					<Link to={localizePath(user ? "/" : "/auth/login", i18n.language)}>
+						<IconHomeCircle aria-hidden="true" />
 						{t(user ? "error_pages.home" : "error_pages.sign_in")}
 					</Link>
 				</Button>
@@ -210,9 +214,9 @@ export function AdminInvitationKeys({ userId }: { userId: string }) {
 				{counters.map(({ label, value, icon: Icon }) => (
 					<Surface
 						key={label}
-						className="flex items-center justify-between gap-4 rounded-2xl border p-3 sm:rounded-3xl sm:p-5"
+						className="flex items-center justify-between gap-4 rounded-2xl border p-3 sm:icon-row-11 sm:rounded-3xl sm:p-5 sm:text-sm"
 					>
-						<div>
+						<div className="row-copy">
 							<p className="text-xs text-muted-foreground sm:text-sm">
 								{t(label)}
 							</p>
@@ -226,7 +230,7 @@ export function AdminInvitationKeys({ userId }: { userId: string }) {
 								</p>
 							)}
 						</div>
-						<div className="hidden size-11 items-center justify-center rounded-2xl bg-muted text-muted-foreground sm:flex">
+						<div className="row-icon hidden size-11 items-center justify-center rounded-2xl bg-muted text-muted-foreground sm:flex">
 							<Icon aria-hidden="true" className="size-5" />
 						</div>
 					</Surface>
@@ -297,6 +301,7 @@ export function AdminInvitationKeys({ userId }: { userId: string }) {
 								size="xl"
 								onClick={refresh}
 							>
+								<IconRotate360Left aria-hidden="true" />
 								{t("admin_keys.retry")}
 							</Button>
 						</div>
@@ -321,6 +326,7 @@ export function AdminInvitationKeys({ userId }: { userId: string }) {
 									size="xl"
 									onClick={() => setSearch("")}
 								>
+									<IconEraser aria-hidden="true" />
 									{t("admin_keys.clear_search")}
 								</Button>
 							)}

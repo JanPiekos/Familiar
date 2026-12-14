@@ -22,6 +22,26 @@
 
 @custom-variant dark (&:where(.dark, .oled, .dark *, .oled *));
 
+/* Center an adjacent glyph on the first line. The scale matches its Tailwind size. */
+@utility icon-row-* {
+  --row-icon-size: calc(--value(number) * var(--spacing));
+
+  &:has(> :is(svg, .row-icon, [role="checkbox"], [role="radio"])) {
+    align-items: flex-start;
+
+    /* A large icon needs room above the first line, inside the row. */
+    & > .row-copy > :first-child {
+      margin-block-start: max(0px, calc((var(--row-icon-size) - 1lh) / 2));
+    }
+  }
+
+  & > :is(svg, .row-icon, [role="checkbox"], [role="radio"]) {
+    align-self: flex-start;
+    flex-shrink: 0;
+    margin-block-start: max(0px, calc((1lh - var(--row-icon-size)) / 2));
+  }
+}
+
 @media (prefers-reduced-motion: no-preference) {
   :root:not([data-a11y-reduce-motion="true"]) .folder-icon-choice:active {
     scale: 0.97;
@@ -29,15 +49,25 @@
 }
 
 /* Reserve space for the mobile account dock, including the home indicator. */
+:root {
+  --mobile-dock-space: 0px;
+}
+@media (width < 64rem) {
+  :root:has(.mobile-dock-layout) {
+    --mobile-dock-space: calc(4rem + max(0.75rem, env(safe-area-inset-bottom, 0px)));
+  }
+}
+
 .mobile-dock-layout {
-  --mobile-dock-space: calc(4rem + max(0.75rem, env(safe-area-inset-bottom, 0px)));
   padding-bottom: var(--mobile-dock-space);
 }
 
-@media (min-width: 64rem) {
-  .mobile-dock-layout {
-    --mobile-dock-space: 0px;
-  }
+.mobile-dock-layout.has-site-footer {
+  padding-bottom: 0;
+}
+
+.has-site-footer [data-slot="site-footer"] {
+  padding-bottom: var(--mobile-dock-space);
 }
 
 @font-face {
@@ -116,6 +146,51 @@ body {
 
 body, .toaster[data-sonner-toaster] {
   font-family: var(--font-sans);
+}
+
+.chat-surface {
+  --chat-inset: 0.75rem;
+  --chat-radius: 1.75rem;
+}
+
+/* Center each notification at its own width while Sonner positions the stack. */
+.toaster[data-sonner-toaster][data-x-position="center"] {
+  inset-inline: 0;
+  width: min(var(--width), calc(100% - var(--mobile-offset-left) - var(--mobile-offset-right)));
+  margin-inline: auto;
+  transform: none;
+}
+
+.toaster .familiar-toast[data-sonner-toast] {
+  width: max-content;
+  max-width: 100%;
+  --normal-text: var(--muted-foreground);
+  --normal-bg: transparent;
+  --normal-bg-hover: var(--surface-2);
+}
+
+.toaster .familiar-toast[data-x-position="center"] {
+  inset-inline: 0;
+  margin-inline: auto;
+}
+
+.familiar-toast [data-icon] {
+  background: color-mix(in oklab, var(--toast-tone, var(--primary)) 13%, var(--elevated));
+  color: color-mix(in oklab, var(--toast-tone, var(--primary)) 68%, var(--elevated-foreground));
+}
+
+.toaster .familiar-toast [data-content] [data-description] {
+  color: color-mix(in oklab, var(--elevated-foreground) 75%, var(--elevated));
+}
+
+.familiar-toast[data-dismissible="false"] [data-close-button] {
+  display: none;
+}
+
+/* Promise results also need to be visible when status animations are disabled. */
+.toaster .familiar-toast[data-promise="true"] [data-icon] > svg {
+  opacity: 1;
+  transform: none;
 }
 
 code {
@@ -572,18 +647,29 @@ code {
 			transform 180ms cubic-bezier(0.23, 1, 0.32, 1);
 	}
 
+	.portfolio-folder-options,
 	.portfolio-post-options {
 		opacity: 1;
 	}
 
 	@media (min-width: 64rem) and (hover: hover) and (pointer: fine) {
+		.portfolio-folder-options,
 		.portfolio-post-options {
 			opacity: 0;
 			pointer-events: none;
 		}
 
-		.portfolio-feed-item:hover .portfolio-post-options,
-		.portfolio-feed-item:focus-within .portfolio-post-options,
+		:where(body:not(:has(.portfolio-folder-options[data-state="open"], .portfolio-post-options[data-open="true"]))) {
+			.portfolio-folder-item:hover:not([data-card-input="keyboard"] *) .portfolio-folder-options,
+			.portfolio-feed-item:hover:not([data-card-input="keyboard"] *) .portfolio-post-options,
+			.portfolio-folder-item:has(:focus-visible):not([data-card-input="pointer"] *) .portfolio-folder-options,
+			.portfolio-feed-item:has(:focus-visible):not([data-card-input="pointer"] *) .portfolio-post-options {
+				opacity: 1;
+				pointer-events: auto;
+			}
+		}
+
+		.portfolio-folder-options[data-state="open"],
 		.portfolio-post-options[data-open="true"] {
 			opacity: 1;
 			pointer-events: auto;
@@ -601,8 +687,8 @@ code {
 			transform: translateY(4px);
 		}
 
-		.portfolio-feed-item:hover .portfolio-title-overlay,
-		.portfolio-feed-item:focus-within .portfolio-title-overlay {
+		.portfolio-feed-item:hover:not([data-card-input="keyboard"] *) .portfolio-title-overlay,
+		.portfolio-feed-item:has(:focus-visible):not([data-card-input="pointer"] *) .portfolio-title-overlay {
 			opacity: 1;
 			filter: blur(0);
 			transform: translateY(0);
@@ -661,4 +747,21 @@ code {
   > [role="group"]:not([hidden], .hidden) > :nth-child(2 of :not([hidden], .hidden))
 )) {
   --dropdown-menu-radius: 9999px !important;
+}
+
+@media (hover: hover) and (pointer: fine) {
+	[data-drag-scroll][data-can-drag] {
+		cursor: grab;
+		user-select: none;
+		scroll-snap-type: none;
+	}
+
+	[data-drag-scroll][data-can-drag] :is(button:enabled, a[href], [role="option"]) {
+		cursor: inherit;
+	}
+
+	[data-drag-scroll][data-dragging="true"] {
+		cursor: grabbing;
+		scroll-behavior: auto;
+	}
 }

@@ -19,6 +19,7 @@ import {
 import { createInstance } from "i18next";
 import { I18nextProvider } from "react-i18next";
 import { ProfileBio } from "@/components/layout/profile/bio";
+import { ageOnDate } from "@/components/layout/profile/bio/remark-profile-bio";
 import { ProfileDetailsContent } from "@/components/layout/profile/profile-details";
 import {
 	ProfileLanguagePreview,
@@ -103,7 +104,47 @@ async function show(user = artist, locale = "en") {
 	fireEvent.click(trigger);
 	return { trigger, dialog: await screen.findByRole("dialog") };
 }
+describe("profile bio mentions and age", () => {
+	it("links short usernames while preserving emails, link labels, and inline code", async () => {
+		const { dialog } = await show({
+			...artist,
+			bio: "Meet @ki. Mail hi@example.com. `@code` [@label](https://example.com). Age {age}",
+			dateOfBirth: "2000-01-01",
+		});
+		const mention = within(dialog).getByRole("link", { name: "@ki" });
+		expect(mention.getAttribute("href")).toBe("/user/ki/portfolio");
+		expect(mention.getAttribute("aria-haspopup")).toBe("dialog");
+		expect(within(dialog).queryByRole("link", { name: "@code" })).toBeNull();
+		expect(within(dialog).getByRole("link", { name: "@label" }).getAttribute("href")).toBe("https://example.com");
+		expect(dialog.textContent).toContain("Age " + ageOnDate("2000-01-01"));
+	});
+
+	it("advances on the birthday and rejects invalid or future dates", () => {
+		const day = new Date("2026-07-14T12:00:00Z");
+		expect(ageOnDate("2000-07-15", day)).toBe(25);
+		expect(ageOnDate("2000-07-14", day)).toBe(26);
+		expect(ageOnDate("2000-02-31", day)).toBeNull();
+		expect(ageOnDate("2027-01-01", day)).toBeNull();
+		expect(ageOnDate(undefined, day)).toBeNull();
+	});
+});
+
 describe("profile language flags", () => {
+	it("keeps an informational tooltip open after a touch tap and closes it on the next tap", async () => {
+		const i18n = await profileI18n("en");
+		render(<I18nextProvider i18n={i18n}><ProfileLanguageSummary /></I18nextProvider>);
+		const flag = screen.getByRole("img", { name: /PL, / });
+		const tap = () => {
+			fireEvent.pointerDown(flag, { pointerType: "touch" });
+			fireEvent.pointerUp(flag, { pointerType: "touch" });
+			fireEvent.click(flag);
+		};
+		tap();
+		expect((await screen.findByRole("tooltip")).textContent).toContain("Polish");
+		tap();
+		expect(screen.queryByRole("tooltip")).toBeNull();
+	});
+
 	it("labels saved pronouns on focus without making them a button", async () => {
 		const i18n = await profileI18n("pl");
 		render(<I18nextProvider i18n={i18n}><ProfilePronounsSummary user={artist} /></I18nextProvider>);
@@ -180,8 +221,13 @@ describe("profile language flags", () => {
 		expect(within(list).getAllByRole("listitem")).toHaveLength(5);
 		expect(within(list).getByRole("img", { name: "FR, French, Basic" })).toBeDefined();
 		expect(within(list).queryByRole("img", { name: /Italian/ })).toBeNull();
-		expect(screen.getAllByRole("term").map((term) => term.textContent))
-			.toEqual(["Polish", "English", "Czech", "German", "French"]);
+		const terms = screen.getAllByRole("term");
+		expect(terms).toHaveLength(5);
+		["Polish", "English", "Czech", "German", "French"].forEach((name, index) => {
+			expect(within(terms[index]).getByText(name)).toBeDefined();
+		});
+		expect(terms[0].querySelector("img")?.getAttribute("src")).toBe("/assets/twemoji/pl.svg");
+		expect(terms[4].querySelector('[aria-hidden="true"]')?.textContent).toBe("🇫🇷");
 	});
 });
 

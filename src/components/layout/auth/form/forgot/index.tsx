@@ -1,3 +1,6 @@
+import { IconEmail1 as FilledIconEmail1 } from "@central-icons-react/round-filled-radius-3-stroke-2/IconEmail1";
+import { IconArrowLeft } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconArrowLeft";
+import { IconRotate360Left } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconRotate360Left";
 import { useTranslation } from "react-i18next";
 import { IconEmail1 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconEmail1";
 import { IconEmail2Check } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconEmail2Check";
@@ -75,6 +78,7 @@ function ForgotForm({ onModeChange }: ForgotFormProps) {
 					<p className="break-all font-medium">{sentTo}</p>
 				</div>
 				<Button type="button" variant="outline" onClick={() => setSentTo("")}>
+					<IconRotate360Left aria-hidden="true" />
 					{t("auth.forgot.try_another")}
 				</Button>
 				<Button
@@ -82,6 +86,7 @@ function ForgotForm({ onModeChange }: ForgotFormProps) {
 					variant="link"
 					onClick={() => onModeChange("login")}
 				>
+					<IconArrowLeft aria-hidden="true" />
 					{t("auth.forgot.back_to_login")}
 				</Button>
 			</div>
@@ -142,6 +147,7 @@ function ForgotForm({ onModeChange }: ForgotFormProps) {
 						className="w-full"
 						size="2xl"
 					>
+						<FilledIconEmail1 aria-hidden="true" />
 						{t(isSubmitting ? "auth.forgot.sending" : "auth.forgot.submit")}
 					</Button>
 
@@ -151,6 +157,7 @@ function ForgotForm({ onModeChange }: ForgotFormProps) {
 						onClick={() => onModeChange?.("login")}
 						className="w-full justify-center"
 					>
+						<IconArrowLeft aria-hidden="true" />
 						{t("auth.forgot.back_to_login")}
 					</Button>
 				</footer>

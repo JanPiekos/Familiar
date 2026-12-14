@@ -1,3 +1,5 @@
+import { IconKey1 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconKey1";
+import { IconEnter } from "@central-icons-react/round-filled-radius-3-stroke-2/IconEnter";
 import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { IconEmail1 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconEmail1";
@@ -165,6 +167,7 @@ function LoginForm({ onSuccess, onForgot }: LoginFormProps) {
 						className="w-full"
 						size="2xl"
 					>
+						<IconEnter aria-hidden="true" />
 						{t("auth.login.cta")}
 					</Button>
 
@@ -174,6 +177,7 @@ function LoginForm({ onSuccess, onForgot }: LoginFormProps) {
 						variant="link"
 						className="w-full justify-center"
 					>
+						<IconKey1 aria-hidden="true" />
 						{t("auth.forgot.cta")}
 					</Button>
 				</footer>

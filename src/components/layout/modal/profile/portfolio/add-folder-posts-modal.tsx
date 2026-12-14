@@ -1,3 +1,5 @@
+import { IconFolder1 as FilledIconFolder1 } from "@central-icons-react/round-filled-radius-3-stroke-2/IconFolder1";
+import { IconCrossMedium } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconCrossMedium";
 import { IconImages1 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconImages1";
 import { IconMagnifyingGlass } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconMagnifyingGlass";
 import { IconShieldCrossed } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconShieldCrossed";
@@ -85,6 +87,7 @@ export function AddFolderPostsModal({
 						disabled={isSaving}
 						onClick={() => onOpenChange(false)}
 					>
+						<IconCrossMedium aria-hidden="true" />
 						{t("ui.cancel")}
 					</Button>
 					<Button
@@ -92,7 +95,7 @@ export function AddFolderPostsModal({
 						disabled={isSaving || !selected.length}
 						onClick={() => void submit()}
 					>
-						{isSaving ? <Spinner aria-hidden="true" /> : null}
+						{isSaving ? <Spinner aria-hidden="true" /> : <FilledIconFolder1 aria-hidden="true" />}
 						{isSaving
 							? t("components.portfolio.folder.add.saving")
 							: t("components.portfolio.folder.add.confirm", {

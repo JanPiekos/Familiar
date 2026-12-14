@@ -129,7 +129,7 @@ function PreferenceMenu({ preference }: { preference: Preference }) {
 				<preference.icon />
 				<span className="shrink-0">{preference.label}</span>
 				<OptionLabel
-					className="ml-auto text-xs leading-4 text-muted-foreground"
+					className="ml-auto min-h-5 text-xs leading-4 text-muted-foreground"
 					option={preference.options.find(
 						(option) => option.value === preference.value,
 					)}
@@ -246,7 +246,7 @@ export function AccountPreferenceControls({
 						<preference.icon className="size-4 text-muted-foreground" />
 						<span className="shrink-0">{preference.label}</span>
 						<OptionLabel
-							className="ml-auto text-xs leading-4 text-muted-foreground"
+							className="ml-auto min-h-5 text-xs leading-4 text-muted-foreground"
 							option={preference.options.find(
 								(option) => option.value === preference.value,
 							)}

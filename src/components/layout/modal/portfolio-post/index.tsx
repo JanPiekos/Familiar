@@ -458,7 +458,7 @@ function PostMedia({
 								className="pointer-events-auto active:translate-y-0!"
 								onClick={goToPreviousMedia}
 							>
-								<IconChevronLeft className="size-5" />
+								<IconChevronLeft aria-hidden="true" />
 							</Button>
 
 							<Button
@@ -472,7 +472,7 @@ function PostMedia({
 								className="pointer-events-auto active:translate-y-0!"
 								onClick={goToNextMedia}
 							>
-								<IconChevronRight className="size-5" />
+								<IconChevronRight aria-hidden="true" />
 							</Button>
 						</div>
 
@@ -578,7 +578,7 @@ function PostActions({ controller }: { controller: Controller }) {
 						)}
 						onClick={() => setLiked((current) => !current)}
 					>
-						<HeartIcon className="size-6" />
+						<HeartIcon aria-hidden="true" />
 					</Button>
 
 					<Button
@@ -589,7 +589,7 @@ function PostActions({ controller }: { controller: Controller }) {
 						aria-label={t("components.portfolio.post.comment", "Comment")}
 						className="rounded-full"
 					>
-						<IconBubble2 className="size-6" />
+						<IconBubble2 aria-hidden="true" />
 					</Button>
 
 					<Button
@@ -600,7 +600,7 @@ function PostActions({ controller }: { controller: Controller }) {
 						aria-label={t("components.portfolio.post.share", "Share")}
 						className="rounded-full"
 					>
-						<IconSend className="size-6" />
+						<IconSend aria-hidden="true" />
 					</Button>
 				</div>
 
@@ -620,7 +620,7 @@ function PostActions({ controller }: { controller: Controller }) {
 					className="ml-auto rounded-full"
 					onClick={() => setBookmarked((current) => !current)}
 				>
-					<BookmarkIcon className="size-6" />
+					<BookmarkIcon aria-hidden="true" />
 				</Button>
 			</div>
 
@@ -841,7 +841,7 @@ export function PortfolioPostPage({
 								)}
 								onClick={onBack}
 							>
-								<IconArrowLeft className="size-5" />
+								<IconArrowLeft aria-hidden="true" />
 							</Button>
 						)}
 
@@ -861,7 +861,7 @@ export function PortfolioPostPage({
 										className="ml-auto rounded-full"
 										aria-label={t("ui.more", "More")}
 									>
-										<IconDotGrid1x3Horizontal className="size-5" />
+										<IconDotGrid1x3Horizontal aria-hidden="true" />
 									</Button>
 								</DropdownMenuTrigger>
 

@@ -12,7 +12,7 @@ export function DashboardHeader({
 	const { t } = useTranslation();
 	return (
 		<header className="flex flex-wrap items-center justify-between gap-3 border-b px-5 py-4 sm:px-6">
-			<p className="flex min-w-0 items-center gap-2 text-sm text-muted-foreground">
+			<p className="icon-row-3.5 flex min-w-0 gap-2 text-sm text-muted-foreground">
 				<span>{t("dashboard_workspace.title")}</span>
 				<IconChevronRight aria-hidden="true" className="size-3.5 shrink-0" />
 				<span className="font-medium text-foreground">{title}</span>

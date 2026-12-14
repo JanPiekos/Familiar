@@ -5,7 +5,7 @@ import { IconClock3OClock } from "@central-icons-react/round-outlined-radius-3-s
 import { IconCreditCard1 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconCreditCard1";
 import { IconCrossLarge } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconCrossLarge";
 import { IconFlag1 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconFlag1";
-import { IconPlusLarge } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconPlusLarge";
+import { IconPlusLarge } from "@central-icons-react/round-filled-radius-3-stroke-2/IconPlusLarge";
 import { IconSettingsSliderThree } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconSettingsSliderThree";
 import { useCallback, useMemo, useReducer } from "react";
 import type { DateFilterOperator } from "@/components/data-table-filter/core/types";

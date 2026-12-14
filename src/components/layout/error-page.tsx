@@ -1,9 +1,11 @@
 import { IconArrowLeft } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconArrowLeft";
-import { IconArrowRight } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconArrowRight";
+import { IconArrowRight } from "@central-icons-react/round-filled-radius-3-stroke-2/IconArrowRight";
 import { IconArrowRotateClockwise } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconArrowRotateClockwise";
+import { IconArrowRotateClockwise as IconArrowRotateClockwiseFilled } from "@central-icons-react/round-filled-radius-3-stroke-2/IconArrowRotateClockwise";
 import { IconCircleInfo } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconCircleInfo";
 import { IconClock3OClock } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconClock3OClock";
-import { IconHome } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconHome";
+import { IconHomeCircle } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconHomeCircle";
+import { IconHomeCircle as FilledIconHomeCircle } from "@central-icons-react/round-filled-radius-3-stroke-2/IconHomeCircle";
 import { IconLock } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconLock";
 import { IconOffline } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconOffline";
 import { IconPageSearch } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconPageSearch";
@@ -80,6 +82,8 @@ export function ErrorPage({
 	useEffect(() => {
 		heading.current?.focus({ preventScroll: true });
 	}, []);
+	const secondaryHome = issue.retryable || issue.kind === "unauthorized";
+	const HomeIcon = secondaryHome ? IconHomeCircle : FilledIconHomeCircle;
 	const home = localizePath("/", locale);
 	return (
 		<section
@@ -154,7 +158,7 @@ export function ErrorPage({
 							disabled={retrying}
 							onClick={retry}
 						>
-							<IconArrowRotateClockwise
+							<IconArrowRotateClockwiseFilled
 								aria-hidden="true"
 								className={cn(
 									retrying && "animate-spin motion-reduce:animate-none",
@@ -170,30 +174,23 @@ export function ErrorPage({
 					<Button
 						asChild
 						size="2xl"
-						variant={
-							issue.retryable || issue.kind === "unauthorized"
-								? "outline"
-								: "default"
-						}
+						variant={secondaryHome ? "outline" : "default"}
 					>
 						<a href={home}>
-							<IconHome aria-hidden="true" />
+							<HomeIcon aria-hidden="true" />
 							{t("error_pages.home")}
 						</a>
 					</Button>
 				</div>
 				<div
 					className={cn(
-						"mt-7 flex w-full gap-3 border bg-secondary/30 p-4 text-left",
-						hintFits ? "items-center rounded-full" : "items-start rounded-2xl",
+						"icon-row-4 mt-7 flex w-full gap-3 border bg-secondary/30 p-4 text-left text-sm leading-relaxed",
+						hintFits ? "rounded-full" : "rounded-2xl",
 					)}
 				>
 					<IconCircleInfo
 						aria-hidden="true"
-						className={cn(
-							"size-4 shrink-0 text-muted-foreground",
-							!hintFits && "mt-0.5",
-						)}
+						className="size-4 shrink-0 text-muted-foreground"
 					/>
 					<p
 						ref={hintRef}

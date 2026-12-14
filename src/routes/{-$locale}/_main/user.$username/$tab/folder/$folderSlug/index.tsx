@@ -63,7 +63,7 @@ export function FolderContent({
 	}
 
 	if (tab === "portfolio" && content?.hasPortfolio === false) {
-		return <PortfolioUnavailable />;
+		return <PortfolioUnavailable isArtist />;
 	}
 
 	if (tab !== "portfolio") {

@@ -1,3 +1,4 @@
+import { IconRotate360Left } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconRotate360Left";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -26,6 +27,7 @@ export function DemoProfileSettings({
 	const saved = useQuery(ownerPaymentLinks);
 	const [draft, setDraft] = useState<LinkDraft[] | null>(null);
 	const [attempted, setAttempted] = useState(false);
+	const [linksOpen, setLinksOpen] = useState(false);
 	const publish = useMutation({
 		mutationKey: savePaymentLinksKey,
 		mutationFn: savePaymentLinks,
@@ -52,8 +54,10 @@ export function DemoProfileSettings({
 		if (!draft) return onSubmit(values, baseline);
 		setAttempted(true);
 		const parsed = paymentLinksSchema.safeParse(draft);
-		if (!parsed.success)
+		if (!parsed.success) {
+			setLinksOpen(true);
 			throw new Error(t("settings.payment_links.incomplete"));
+		}
 		const changed = JSON.stringify(parsed.data) !== JSON.stringify(saved.data);
 		if (changed) {
 			try {
@@ -81,6 +85,8 @@ export function DemoProfileSettings({
 					<PaymentLinkFields
 						drafts={rows}
 						onChange={setDraft}
+						open={linksOpen}
+						onOpenChange={setLinksOpen}
 						publishing
 						attempted={attempted}
 					/>
@@ -96,6 +102,7 @@ export function DemoProfileSettings({
 						variant="outline"
 						onClick={() => void saved.refetch()}
 					>
+						<IconRotate360Left aria-hidden="true" />
 						{t("settings.payment_links.retry")}
 					</Button>
 				</div>

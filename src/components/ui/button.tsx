@@ -5,7 +5,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { cn } from "src/lib/utils";
 
 const buttonVariants = cva(
-	"group/button inline-flex cursor-pointer shrink-0 items-center justify-center rounded-full border border-transparent! bg-clip-padding text-sm font-normal whitespace-nowrap transition-all outline-none select-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 not-disabled:active:not-aria-[haspopup]:translate-y-px disabled:cursor-not-allowed disabled:opacity-50 disabled:[&_*]:pointer-events-none aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+	"group/button inline-flex cursor-pointer shrink-0 items-center justify-center rounded-full border border-transparent! bg-clip-padding text-sm font-normal whitespace-nowrap transition-all outline-none select-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 not-disabled:active:not-aria-[haspopup]:[&:not(:where([data-slot=button-group]_*))]:translate-y-px disabled:cursor-not-allowed disabled:opacity-50 disabled:[&_*]:pointer-events-none aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
 	{
 		variants: {
 			variant: {
@@ -41,8 +41,8 @@ const buttonVariants = cva(
 			size: {
 				default:
 					"h-8 gap-1.5 px-2.5 has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2",
-				xs: "h-6 gap-1 px-2 text-xs in-data-[slot=button-group]:rounded-full has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&_svg:not([class*='size-'])]:size-3",
-				sm: "h-7 gap-1 px-2.5 text-[0.8rem] in-data-[slot=button-group]:rounded-full has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&_svg:not([class*='size-'])]:size-3.5",
+				xs: "h-6 gap-1 px-2 text-xs in-data-[slot=button-group]:rounded-full has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5",
+				sm: "h-7 gap-1 px-2.5 text-[0.8rem] in-data-[slot=button-group]:rounded-full has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5",
 				lg: "h-9 gap-1.5 px-3 has-data-[icon=inline-end]:pr-3 has-data-[icon=inline-start]:pl-3",
 				xl: "h-10 gap-1.5 px-3.5 has-data-[icon=inline-end]:pr-4 has-data-[icon=inline-start]:pl-4",
 				"2xl":
@@ -50,14 +50,21 @@ const buttonVariants = cva(
 				"responsive-xl":
 					"h-11 gap-1.5 px-4.5 text-base has-data-[icon=inline-end]:pr-5 has-data-[icon=inline-start]:pl-5 xl:h-10 xl:px-3.5 xl:text-sm xl:has-data-[icon=inline-end]:pr-4 xl:has-data-[icon=inline-start]:pl-4",
 				icon: "size-8",
-				"icon-xs":
-					"size-6 in-data-[slot=button-group]:rounded-full [&_svg:not([class*='size-'])]:size-3",
+				"icon-xs": "size-6 in-data-[slot=button-group]:rounded-full",
 				"icon-sm": "size-7 in-data-[slot=button-group]:rounded-full",
 				"icon-lg": "size-9",
-				"icon-xl": "size-10 [&_svg:not([class*='size-'])]:size-5",
-				"icon-2xl": "size-12 [&_svg:not([class*='size-'])]:size-6",
+				"icon-xl": "size-10",
+				"icon-2xl": "size-12 [&_svg:not([class*='size-'])]:size-5",
 			},
 		},
+		compoundVariants: [
+			{ size: ["xs", "icon-xs"], class: "[&_svg:not([class*='size-'])]:size-3" },
+			{ size: ["sm", "icon-sm"], class: "[&_svg:not([class*='size-'])]:size-3.5" },
+			{
+				size: ["xl", "icon-xl", "2xl", "responsive-xl"],
+				class: "[&_svg:not([class*='size-'])]:size-4.5",
+			},
+		],
 		defaultVariants: {
 			variant: "default",
 			size: "default",

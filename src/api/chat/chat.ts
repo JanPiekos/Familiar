@@ -63,15 +63,14 @@ export async function postConversationRead(conversationId: string) {
 	});
 }
 
-async function findDirectConversation(otherUserId: string) {
-	for (let page = 0; ; page += 1) {
-		const conversations = await getChatConversations({ page, size: 100 });
-		const match = conversations.content.find(
-			(conversation) =>
-				conversation.id &&
-				conversation.commissionRequestId == null &&
-				conversation.otherParticipant.userId.toLowerCase() === otherUserId,
-		);
+export async function findChatConversation(
+	matches: (conversation: TChatConversation) => boolean,
+	startPage = 0,
+	size = 100,
+) {
+	for (let page = startPage; ; page += 1) {
+		const conversations = await getChatConversations({ page, size });
+		const match = conversations.content.find(matches);
 		if (match) return match;
 		if (
 			conversations.last ||
@@ -80,6 +79,15 @@ async function findDirectConversation(otherUserId: string) {
 		)
 			return null;
 	}
+}
+
+function findDirectConversation(recipientId: string) {
+	return findChatConversation(
+		(chat) =>
+			Boolean(chat.id) &&
+			chat.commissionRequestId == null &&
+			chat.otherParticipant.userId.toLowerCase() === recipientId,
+	);
 }
 
 export async function postConversationDirect(otherUserId: string) {

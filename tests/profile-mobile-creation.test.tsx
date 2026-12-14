@@ -15,6 +15,7 @@ import {
 	createRouter,
 	Outlet,
 	RouterProvider,
+	useParams,
 } from "@tanstack/react-router";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { createInstance } from "i18next";
@@ -60,14 +61,17 @@ vi.mock("@/api/commissions/categories", () => ({
 vi.mock("@/components/layout/filter-bar", () => ({
 	FilterBar: ({
 		endAction,
+		searchQuery,
 		onSearchChange,
 	}: {
 		endAction: React.ReactNode;
+		searchQuery: string;
 		onSearchChange?: (value: string) => void;
 	}) => (
 		<section aria-label="Portfolio filters">
 			<input
 				aria-label="Search portfolio"
+				value={searchQuery}
 				onChange={(event) => onSearchChange?.(event.target.value)}
 			/>
 			{endAction}
@@ -146,27 +150,28 @@ async function app(path = "/user/artist/portfolio", locale = "en") {
 	const profile = createRoute({
 		getParentRoute: () => root,
 		path: "/{-$locale}/user/$username/portfolio",
-		component: () => (
-			<PortfolioCreationProvider>
-				<Header />
-				<h1>Portfolio</h1>
-				<ProfilePortfolio
-					username={profile.useParams().username}
-					posts={[]}
-					folders={[]}
-					canManageCatalogs={
-						state.user?.username === profile.useParams().username &&
-						state.user?.roles?.includes(TRoles.Artist)
-					}
-					canCreatePosts={
-						state.user?.username === profile.useParams().username &&
-						state.user?.roles?.includes(TRoles.Artist)
-					}
-					onCreateCatalog={state.createFolder}
-					onCreatePost={state.createPost}
-				/>
-			</PortfolioCreationProvider>
-		),
+		component: function TestPortfolio() {
+			const { username } = useParams({ strict: false });
+			const viewer = state.user;
+			const canCreate = Boolean(
+				viewer && viewer.username === username && viewer.roles?.includes(TRoles.Artist),
+			);
+			return (
+				<PortfolioCreationProvider>
+					<Header />
+					<h1>Portfolio</h1>
+					<ProfilePortfolio
+						username={username}
+						posts={[]}
+						folders={[]}
+						canManageCatalogs={canCreate}
+						canCreatePosts={canCreate}
+						onCreateCatalog={state.createFolder}
+						onCreatePost={state.createPost}
+					/>
+				</PortfolioCreationProvider>
+			);
+		},
 	});
 	const creation = createRoute({
 		getParentRoute: () => root,
@@ -238,6 +243,17 @@ const openFolder = () => {
 };
 
 describe("mobile creation pages", () => {
+	it("shows a recoverable search result when an artist's portfolio has no matches", async () => {
+		await app();
+		const search = screen.getByRole("textbox", { name: "Search portfolio" });
+		fireEvent.change(search, { target: { value: "landscape" } });
+		expect(screen.getByText("No matching posts")).toBeDefined();
+		expect(screen.queryByText("No posts yet.")).toBeNull();
+		fireEvent.click(screen.getByRole("button", { name: "Clear search and filters" }));
+		expect((search as HTMLInputElement).value).toBe("");
+		expect(screen.getByText("No posts yet.")).toBeDefined();
+	});
+
 	it("keeps creation in its own container to the right of account navigation", async () => {
 		await app();
 		const dock = screen.getByRole("navigation", { name: "Account navigation" });
@@ -427,7 +443,7 @@ describe("mobile creation pages", () => {
 		await screen.findByRole("heading", { name: "Portfolio" });
 	});
 
-	it("keeps image previews valid when adding files and releases them on exit", async () => {
+	it("labels media previews and releases their object URLs on removal and exit", async () => {
 		await app();
 		openPost();
 		await screen.findByRole("heading", { name: "Create post", level: 1 });
@@ -437,12 +453,33 @@ describe("mobile creation pages", () => {
 			target: { files: [new File(["one"], "one.png", { type: "image/png" })] },
 		});
 		fireEvent.change(input, {
-			target: { files: [new File(["two"], "two.png", { type: "image/png" })] },
+			target: { files: [
+				new File(["two"], "two.gif", { type: "image/gif" }),
+				new File(["three"], "three.mp4", { type: "video/mp4" }),
+			] },
 		});
-		expect(screen.getAllByRole("img", { name: /Preview/ })).toHaveLength(2);
+		expect(screen.getByRole("img", { name: "Preview one.png" }).getAttribute("src")).toBe("blob:preview-1");
+		expect(screen.getByRole("img", { name: "Photo" })).toBeDefined();
+		const preview = screen.getByRole("button", { name: /Preview 2.*two.gif/ });
+		const grip = screen.getByRole("button", { name: "Reorder two.gif" });
+		expect(preview.closest("[data-slot=sortable-item-handle]")).toBeNull();
+		expect(grip.getAttribute("data-slot")).toBe("sortable-item-handle");
+		fireEvent.click(grip);
+		expect(screen.getByRole("img", { name: "Preview one.png" })).toBeDefined();
+		fireEvent.click(preview);
+		expect(screen.getByRole("img", { name: "GIF" })).toBeDefined();
+		expect(screen.getByRole("img", { name: "Preview two.gif" }).getAttribute("src")).toBe("blob:preview-2");
+		fireEvent.click(screen.getByRole("button", { name: /Preview 3.*three.mp4/ }));
+		expect(screen.getByRole("img", { name: "Video" })).toBeDefined();
+		expect(screen.getByLabelText("Preview three.mp4").tagName).toBe("VIDEO");
 		expect(URL.revokeObjectURL).not.toHaveBeenCalled();
-		fireEvent.click(screen.getAllByRole("button", { name: "Remove image" })[0]);
+		fireEvent.click(screen.getByRole("button", { name: "Remove one.png" }));
+		expect(screen.getByLabelText("Preview three.mp4").tagName).toBe("VIDEO");
+		fireEvent.click(screen.getByRole("button", { name: "Remove selected media" }));
+		expect(screen.getByRole("img", { name: "Preview two.gif" }).getAttribute("src")).toBe("blob:preview-2");
+		expect(screen.queryByRole("button", { pressed: true, name: /Preview/ })).toBeNull();
 		expect(URL.revokeObjectURL).toHaveBeenCalledWith("blob:preview-1");
+		expect(URL.revokeObjectURL).toHaveBeenCalledWith("blob:preview-3");
 		fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
 		await screen.findByRole("heading", { name: "Portfolio" });
 		expect(URL.revokeObjectURL).toHaveBeenCalledWith("blob:preview-2");
@@ -503,17 +540,16 @@ describe("mobile creation pages", () => {
 				),
 			},
 		});
-		expect(
-			within(dialog).getAllByRole("img", { name: /Preview/ }),
-		).toHaveLength(7);
-		expect(within(dialog).getByText("7 selected")).toBeDefined();
-		expect(within(dialog).getByText("artwork-7.png")).toBeDefined();
-		fireEvent.click(
-			within(dialog).getAllByRole("button", { name: "Remove image" })[0],
-		);
-		expect(
-			within(dialog).getAllByRole("img", { name: /Preview/ }),
-		).toHaveLength(6);
+		const composer = within(dialog);
+		expect(composer.getAllByRole("button", { name: /Preview/ })).toHaveLength(7);
+		expect(composer.getByText("7 selected")).toBeDefined();
+		fireEvent.click(composer.getByRole("button", { name: /Preview 7.*artwork-7/ }));
+		expect(composer.getByRole("button", { name: /Preview 7/, pressed: true })).toBeDefined();
+		expect(composer.getByRole("img", { name: "Preview artwork-7.png" }).getAttribute("src")).toBe("blob:preview-7");
+		fireEvent.click(composer.getByRole("button", { name: "Remove artwork-7.png" }));
+		expect(URL.revokeObjectURL).toHaveBeenCalledWith("blob:preview-7");
+		expect(composer.getAllByRole("button", { name: /Preview/ })).toHaveLength(6);
+		expect(composer.getByRole("img", { name: "Preview artwork-6.png" })).toBeDefined();
 		fireEvent.click(within(dialog).getByRole("button", { name: "Close" }));
 		await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
 		expect(router.state.location.pathname).toBe("/user/artist/portfolio");
