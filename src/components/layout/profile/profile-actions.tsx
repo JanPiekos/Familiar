@@ -4,6 +4,7 @@ import { useNavigate, useParams } from "@tanstack/react-router";
 import type { ComponentProps } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
+import { AnimatedCount } from "@/components/ui/animated-count";
 import { Button } from "@/components/ui/button";
 import {
 	Tooltip,
@@ -102,7 +103,7 @@ export function ProfileFollowStats({
 	user: TUserProfile;
 	compact?: boolean;
 }) {
-	const { t, i18n } = useTranslation();
+	const { t } = useTranslation();
 	const { data } = useRelationship(user.userId);
 	return (
 		<dl
@@ -131,8 +132,8 @@ export function ProfileFollowStats({
 					<dt className="text-xs leading-4 text-muted-foreground">
 						{t(`components.profile.actions.${key}`)}
 					</dt>
-					<dd className="text-sm leading-5 font-semibold tabular-nums">
-						{count?.toLocaleString(i18n.language) ?? "—"}
+					<dd className="flex min-h-5 items-center justify-center text-sm leading-5 font-semibold tabular-nums">
+						<AnimatedCount value={count ?? 0} showZero={count != null} />
 					</dd>
 				</div>
 			))}
