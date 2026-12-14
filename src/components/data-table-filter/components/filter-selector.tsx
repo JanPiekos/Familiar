@@ -12,6 +12,7 @@ import React, {
 	useState,
 } from "react";
 import { Button } from "src/components/ui/button";
+import { OptionCheck } from "src/components/ui/checkbox";
 import {
 	Command,
 	CommandEmpty,
@@ -37,7 +38,6 @@ import { isAnyOf } from "../lib/array";
 import { getColumn } from "../lib/helpers";
 import { type Locale, t } from "../lib/i18n";
 import {
-	FilterOptionCheck,
 	FilterValueController,
 	FloatingBackButton,
 } from "./filter-value";
@@ -331,7 +331,7 @@ function QuickSearchFiltersComponent<TData>({
 									className="group"
 								>
 									<div className="icon-row-4 group flex items-center gap-1.5">
-										<FilterOptionCheck checked={checked} />
+										<OptionCheck checked={checked} />
 										<div className="row-icon flex w-4 items-center justify-center">
 											{v.icon &&
 												(isValidElement(v.icon) ? (

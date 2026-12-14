@@ -1,3 +1,4 @@
+import { ConfirmAction } from "@/components/layout/confirm-dialog";
 import { IconCrossLarge as FilledIconCrossLarge } from "@central-icons-react/round-filled-radius-3-stroke-2/IconCrossLarge";
 import { IconImport } from "@central-icons-react/round-filled-radius-3-stroke-2/IconImport";
 import { IconSquareArrowTopRight } from "@central-icons-react/round-filled-radius-3-stroke-2/IconSquareArrowTopRight";
@@ -227,15 +228,22 @@ export function RequestSectionCard({
 											) : null}
 
 											{onRemoveMedia ? (
-												<Button
-													aria-label={t("ui.remove_attachment")}
-													size="icon-lg"
-													variant="destructive"
-													className="shadow-sm"
-													onClick={() => onRemoveMedia(media.id)}
+												<ConfirmAction
+													title={t("community.removeAttachmentTitle")}
+													description={t("community.removeAttachmentDetail")}
+													confirmText={t("community.remove")}
+													confirmIcon={<FilledIconCrossLarge aria-hidden="true" />}
+													onConfirm={() => onRemoveMedia(media.id)}
 												>
-													<FilledIconCrossLarge />
-												</Button>
+													<Button
+														aria-label={t("ui.remove_attachment")}
+														size="icon-lg"
+														variant="destructive"
+														className="shadow-sm"
+													>
+														<FilledIconCrossLarge />
+													</Button>
+												</ConfirmAction>
 											) : null}
 										</div>
 									</div>

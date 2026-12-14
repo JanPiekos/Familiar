@@ -558,7 +558,7 @@ function CommissionFooterActions({
 					</div>
 				</div>
 
-				<div className="flex min-w-0 gap-3">
+				<div data-slot="dialog-footer" className="flex min-w-0 gap-3">
 					<Button
 						type="button"
 						className="min-w-0 flex-1"
@@ -578,7 +578,7 @@ function CommissionFooterActions({
 								aria-label={t("ui.open_chat")}
 								type="button"
 								variant="secondary"
-								size="icon-xl"
+								size="icon-2xl"
 								className="shrink-0"
 								disabled
 							>
