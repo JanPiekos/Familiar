@@ -1,3 +1,5 @@
+import { useImageSource } from "@/hooks/use-image-source";
+import { mediaPreview } from "@/api/media/preview";
 import { useMemo } from "react";
 import { ImageZoom } from "@/components/ui/image-zoom";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -40,8 +42,18 @@ function useImagePreload(src?: string | null) {
 	throw promise;
 }
 
-function ProfileCover({ user }: { user: TUserResponse }) {
+function ProfileCover({
+	user,
+	signedIn,
+}: {
+	user: TUserResponse;
+	signedIn?: boolean;
+}) {
 	const { t } = useTranslation();
+	const image = useImageSource(
+		user.coverPath,
+		user.coverMediaId ? mediaPreview(user.coverMediaId, 2048) : undefined,
+	);
 	useImagePreload(user.coverPath);
 
 	const { coverBgStyle } = useMemo(
@@ -55,12 +67,14 @@ function ProfileCover({ user }: { user: TUserResponse }) {
 			{/* TODO: add webm (animated) support */}
 			{user.coverPath && (
 				<ImageZoom
-					src={user.coverPath}
+					src={image.src}
+					originalId={signedIn ? user.coverMediaId : undefined}
 					alt={alt}
 					className="block size-full rounded-[inherit]"
 				>
 					<img
-						src={user.coverPath}
+						{...image}
+						fetchPriority="high"
 						alt={alt}
 						className="h-full w-full object-cover"
 					/>

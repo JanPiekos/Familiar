@@ -37,6 +37,8 @@ const pl = {
 		remove: "Usuń",
 		save: "Zapisz",
 		follow: "Obserwuj",
+		followBack: "Odwzajemnij",
+		mutuals: "Wzajemni",
 		following: "Obserwujesz",
 		unfollow: "Odobserwuj",
 		unfollowTitle: "Przestać obserwować @{{name}}?",
@@ -1444,16 +1446,16 @@ const pl = {
 			},
 		},
 		profile: {
-			thought: {
-				read: "Przeczytaj myśl od @{{username}}",
-				title: "Myśl od {{name}}",
-			},
 			tabs: {
 				commissions: "Zlecenia",
 				portfolio: "Portfolio",
 				characters: "Postacie",
 				saved: "Zapisane",
 				liked: "Polubione",
+			},
+			thought: {
+				read: "Przeczytaj myśl od @{{username}}",
+				title: "Myśl od {{name}}",
 			},
 			portfolio: {
 				member: {

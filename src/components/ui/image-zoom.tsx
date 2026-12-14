@@ -1,3 +1,4 @@
+import { getOriginal } from "@/api/media/preview";
 import { Dialog as DialogPrimitive } from "radix-ui";
 import {
 	type CSSProperties,
@@ -27,7 +28,7 @@ function measureFrame(
 ) {
 	const image = button.querySelector("img");
 	const intrinsicImage = loadedImage?.naturalWidth ? loadedImage : image;
-	const bounds = (circle ? button : image ?? button).getBoundingClientRect();
+	const bounds = (circle ? button : (image ?? button)).getBoundingClientRect();
 	let { x, y, width, height } = bounds;
 	const ratio = circle
 		? 1
@@ -74,12 +75,14 @@ function measureFrame(
 /** Enlarges the displayed image from its actual on-screen frame and back. */
 export function ImageZoom({
 	src,
+	originalId,
 	alt,
 	children,
 	className,
 	circle = false,
 }: {
 	src?: string | null;
+	originalId?: string;
 	alt: string;
 	children: ReactNode;
 	className?: string;
@@ -90,6 +93,31 @@ export function ImageZoom({
 	const enlargedImage = useRef<HTMLImageElement>(null);
 	const [open, setOpen] = useState(false);
 	const [failed, setFailed] = useState(false);
+	const [original, setOriginal] = useState<{ id: string; url: string }>();
+	useEffect(() => {
+		if (!open || !originalId) return;
+		let cancelled = false;
+		void getOriginal(originalId)
+			.then((url) => {
+				if (!url || cancelled) return;
+				const image = new Image();
+				image.onload = () => {
+					if (!cancelled) {
+						setFailed(false);
+						setOriginal({ id: originalId, url });
+					}
+				};
+				image.src = url;
+			})
+			.catch(() => {
+				/* The current image is still available if the original is private. */
+			});
+		return () => {
+			cancelled = true;
+		};
+	}, [open, originalId]);
+	const full =
+		originalId && original?.id === originalId ? original.url : undefined;
 	const [frame, setFrame] = useState<CSSProperties>();
 	const frameRatio = useRef(0);
 	const updateFrame = useCallback(
@@ -192,7 +220,7 @@ export function ImageZoom({
 							) : (
 								<img
 									ref={enlargedImage}
-									src={src}
+									src={full || src}
 									alt={alt}
 									decoding="async"
 									draggable={false}
@@ -208,7 +236,9 @@ export function ImageZoom({
 										)
 											updateFrame(image);
 									}}
-									onError={() => setFailed(true)}
+									onError={() =>
+										full ? setOriginal(undefined) : setFailed(true)
+									}
 								/>
 							)}
 						</button>

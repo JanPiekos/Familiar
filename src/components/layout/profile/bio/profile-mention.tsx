@@ -1,5 +1,11 @@
 import { Link } from "@tanstack/react-router";
-import { useEffect, useId, useRef, useSyncExternalStore } from "react";
+import {
+	type ReactNode,
+	useEffect,
+	useId,
+	useRef,
+	useSyncExternalStore,
+} from "react";
 import { useTranslation } from "react-i18next";
 import ReactMarkdown from "react-markdown";
 import {
@@ -7,17 +13,32 @@ import {
 	PopoverAnchor,
 	PopoverContent,
 } from "@/components/ui/popover";
+import { useProfileBadges } from "@/hooks/user/use-profile-badges";
 import { useUserByUsername } from "@/hooks/user/use-user";
 import { getUserAccentStylesFromHex } from "@/lib/colors";
 import { useAuth } from "@/providers/auth";
 import UserAvatar from "../avatar";
-import { ageOnDate, remarkProfileBio } from "./remark-profile-bio";
-import { ProfileFollowStats, ProfileMessageButton, ProfileQueueButton } from "../profile-actions";
+import { BadgeNameMarks } from "../badge-showcase";
 import { ProfileFollowButton } from "../follow-button";
+import {
+	ProfileFollowStats,
+	ProfileMessageButton,
+	ProfileQueueButton,
+} from "../profile-actions";
+import { ageOnDate, remarkProfileBio } from "./remark-profile-bio";
 
-function PreviewBody({ username, href }: { username: string; href: string }) {
+function PreviewBody({
+	username,
+	href,
+	onDialogChange,
+}: {
+	username: string;
+	href: string;
+	onDialogChange: (open: boolean) => void;
+}) {
 	const { t, i18n } = useTranslation();
 	const { user, isPending } = useUserByUsername(username);
+	const { selected } = useProfileBadges(user);
 	const { user: viewer } = useAuth();
 	const { coverBgStyle } = getUserAccentStylesFromHex(user?.accentColor);
 	if (!user)
@@ -48,7 +69,11 @@ function PreviewBody({ username, href }: { username: string; href: string }) {
 						/>
 					)}
 				</div>
-				<Link to={href} aria-label={user.displayName || user.username} className="absolute start-3 top-full flex -translate-y-1/2 rounded-full focus-visible:ring-2 focus-visible:ring-ring">
+				<Link
+					to={href}
+					aria-label={user.displayName || user.username}
+					className="absolute start-3 top-full flex -translate-y-1/2 rounded-full focus-visible:ring-2 focus-visible:ring-ring"
+				>
 					<UserAvatar
 						user={user}
 						size="xl"
@@ -61,20 +86,30 @@ function PreviewBody({ username, href }: { username: string; href: string }) {
 					{viewer?.userId !== user.userId && (
 						<>
 							<ProfileMessageButton userId={user.userId} size="icon" iconOnly />
-							<ProfileFollowButton size="default" />
+							<ProfileFollowButton
+								userId={user.userId}
+								username={user.username}
+								onDialogChange={onDialogChange}
+								size="default"
+							/>
 						</>
 					)}
 					<ProfileQueueButton user={user} size="icon" />
 				</div>
-				<Link
-					to={href}
-					className="mt-2 block w-fit max-w-full rounded-sm underline-offset-2 hover:underline focus-visible:underline"
-				>
-					<strong className="block truncate">
-						{user.displayName || user.username}
-					</strong>
-				</Link>
-				<span className="block text-xs text-muted-foreground">@{user.username}</span>
+				<div className="mt-2 flex min-w-0 items-center gap-1.5">
+					<Link
+						to={href}
+						className="min-w-0 rounded-sm underline-offset-2 hover:underline focus-visible:underline"
+					>
+						<strong className="block truncate">
+							{user.displayName || user.username}
+						</strong>
+					</Link>
+					<BadgeNameMarks ids={selected} compact />
+				</div>
+				<span className="block text-xs text-muted-foreground">
+					@{user.username}
+				</span>
 				{user.bio && (
 					<div className="mt-2 line-clamp-3 text-sm leading-5 text-foreground [overflow-wrap:anywhere]">
 						<ReactMarkdown
@@ -118,9 +153,13 @@ function setActiveMention(id: string | null) {
 export function ProfileMention({
 	username,
 	href,
+	children,
+	className = "link text-[1em]",
 }: {
 	username: string;
 	href: string;
+	children?: ReactNode;
+	className?: string;
 }) {
 	const id = useId();
 	const active = useSyncExternalStore(
@@ -133,6 +172,7 @@ export function ProfileMention({
 	const trigger = useRef<HTMLAnchorElement>(null);
 	const panel = useRef<HTMLDivElement>(null);
 	const touch = useRef(false);
+	const confirming = useRef(false);
 	const restoreFocus = useRef(false);
 	const keyboardEntry = useRef(false);
 	useEffect(
@@ -144,6 +184,8 @@ export function ProfileMention({
 	);
 	function change(next: boolean) {
 		clearTimeout(timer.current);
+		// The confirmation lives in a portal outside the hover card.
+		if (confirming.current) return;
 		if (next) setActiveMention(id);
 		else if (activeMention === id) setActiveMention(null);
 	}
@@ -169,7 +211,7 @@ export function ProfileMention({
 				<Link
 					ref={trigger}
 					to={href}
-					className="link text-[1em]"
+					className={className}
 					aria-haspopup="dialog"
 					aria-expanded={open}
 					onPointerEnter={(event) => {
@@ -210,7 +252,7 @@ export function ProfileMention({
 						}
 					}}
 				>
-					@{username}
+					{children ?? `@${username}`}
 				</Link>
 			</PopoverAnchor>
 			{(open || active === null) && (
@@ -244,7 +286,14 @@ export function ProfileMention({
 						restoreFocus.current = false;
 					}}
 				>
-					<PreviewBody username={username} href={href} />
+					<PreviewBody
+						username={username}
+						href={href}
+						onDialogChange={(shown) => {
+							confirming.current = shown;
+							if (!shown && !panel.current?.matches(":hover")) schedule(false);
+						}}
+					/>
 				</PopoverContent>
 			)}
 		</Popover>
