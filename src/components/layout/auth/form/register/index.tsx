@@ -585,7 +585,9 @@ function RegisterForm({
 					</StepperNav>
 				</Stepper>
 
-				<div className="min-w-0 flex-1 px-1 py-1">
+				<div
+					className={cn("min-w-0 flex-1 p-1", step === 2 && "flex flex-col")}
+				>
 					{step === 0 && (
 						<RegisterStepAccount
 							control={control}
