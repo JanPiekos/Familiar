@@ -25,7 +25,6 @@ beforeEach(() => {
 afterEach(() => {
 	cleanup();
 	vi.restoreAllMocks();
-	vi.unstubAllEnvs();
 });
 
 async function mount(locale = "en", nested = false) {
@@ -127,13 +126,9 @@ it.each(["cancel", "Escape"])(
 
 it.each([
 	["https://secure.przelewy24.pl/trnRequest/test", "click", {}],
-	["https://checkout.example.test/pay/order?a=1", "click", { ctrlKey: true }],
-	["https://checkout.example.test/pay/order", "auxclick", { button: 1 }],
+	["https://SECURE.przelewy24.pl:443/pay/order?a=1", "click", { ctrlKey: true }],
+	["https://secure.przelewy24.pl/pay/order", "auxclick", { button: 1 }],
 ] as const)("preserves checkout navigation to %s on %s", async (href, type, options) => {
-	vi.stubEnv(
-		"VITE_EXTERNAL_LINK_ALLOWED_ORIGINS",
-		"invalid, https://CHECKOUT.example.test:443/",
-	);
 	await mount();
 	const link = screen.getByRole("link", { name: "External website" });
 	link.setAttribute("href", href);
@@ -158,13 +153,9 @@ it.each([
 	"https://secure.przelewy24.pl:8443/pay",
 	"https://user@secure.przelewy24.pl/pay",
 	"https://secure.przelewy24.pl@outside.example.test/pay",
-	"https://one.example.test/pay",
-	"https://path.example.test/pay",
+	"https://discord.gg/example",
+	"https://ko-fi.com/artist",
 ])("keeps the warning for an untrusted destination %s", async (href) => {
-	vi.stubEnv(
-		"VITE_EXTERNAL_LINK_ALLOWED_ORIGINS",
-		"https://*.example.test, https://path.example.test/pay",
-	);
 	await mount();
 	const link = screen.getByRole("link", { name: "External website" });
 	link.setAttribute("href", href);
