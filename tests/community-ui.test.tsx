@@ -83,6 +83,22 @@ function show(content: ReactNode) {
 		</I18nextProvider>,
 	);
 }
+// Ignore the animated strip, which contains every digit even when at rest.
+const readableCount = { ignore: '[aria-hidden="true"] *' };
+
+it("keeps unknown counts hidden and shows confirmed zeroes in compact profiles", async () => {
+	request.mockResolvedValueOnce(
+		Response.json({ userId: "artist", followerCount: 0, followingCount: 3 }),
+	);
+	show(<ProfileFollowStats user={{ ...artist, followingCount: 2 }} compact />);
+	const [following, followers] = screen.getAllByRole("definition");
+	expect(within(following).getByText("2", readableCount)).toBeTruthy();
+	expect(within(followers).queryByText("—")).toBeNull();
+	expect(within(followers).queryByText("0", readableCount)).toBeNull();
+	await within(followers).findByText("0", readableCount);
+	expect(within(following).getByText("3", readableCount)).toBeTruthy();
+});
+
 it("updates profile actions and counts together from the server follow state", async () => {
 	request
 		.mockResolvedValueOnce(
@@ -105,11 +121,11 @@ it("updates profile actions and counts together from the server follow state", a
 			<ProfileFollowButton userId="artist" username="artist" />
 		</>,
 	);
-	await screen.findByText("6");
+	await screen.findByText("6", readableCount);
 	fireEvent.click(screen.getByRole("button", { name: "Follow" }));
 	const following = await screen.findByRole("button", { name: "Unfollow" });
 	expect(within(following).getByText("Following")).toBeTruthy();
-	expect(screen.getByText("7")).toBeTruthy();
+	expect(screen.getByText("7", readableCount)).toBeTruthy();
 	expect(request.mock.calls[1][1].method).toBe("PUT");
 	fireEvent.click(following);
 	const prompt = screen.getByRole("alertdialog", { name: "Unfollow @artist?" });
@@ -120,7 +136,7 @@ it("updates profile actions and counts together from the server follow state", a
 	fireEvent.click(following);
 	fireEvent.click(within(screen.getByRole("alertdialog")).getByRole("button", { name: "Unfollow" }));
 	await screen.findByRole("button", { name: "Follow" });
-	expect(screen.getByText("6")).toBeTruthy();
+	expect(screen.getByText("6", readableCount)).toBeTruthy();
 	expect(request.mock.calls[2][1].method).toBe("DELETE");
 });
 it.each([

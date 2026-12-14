@@ -23,6 +23,7 @@ import { postPreview } from "@/api/media/preview";
 import type { PortfolioPostResponse } from "@/api/portfolio/posts/post-types";
 import { EmptyPage } from "@/components/layout/empty-page";
 import { AlertDialog } from "@/components/ui/alert-dialog";
+import { AnimatedCount } from "@/components/ui/animated-count";
 import { Button } from "@/components/ui/button";
 import {
 	DropdownMenu,
@@ -650,6 +651,12 @@ function PostFooter({ controller }: { controller: Controller }) {
 	);
 }
 
+const compactCount = { notation: "compact", maximumFractionDigits: 1 } as const;
+const wholeCompactCount = {
+	notation: "compact",
+	maximumFractionDigits: 0,
+} as const;
+
 function PostActions({ controller }: { controller: Controller }) {
 	const {
 		t,
@@ -666,26 +673,28 @@ function PostActions({ controller }: { controller: Controller }) {
 		sharePost,
 	} = controller;
 	const needsLogin = () => toast.info(t("community.signIn"));
-	// Keep the grid anchors and 44px hit area while fitting the highlight to the content.
+	// A 4px border leaves a 36px pill. Center the 22px icon in its first 36px.
 	const countButton =
-		"h-11 w-fit min-w-11 max-w-full justify-self-start gap-1 border-y-4 px-2 text-[13px] transition-colors active:translate-y-0!";
+		"h-11 w-fit min-w-11 max-w-full justify-self-start justify-start gap-1 border-4 px-0 ps-[7px] text-[13px] transition-colors active:translate-y-0!";
 	const HeartIcon = like.liked ? FilledIconHeart : IconHeart;
 	const BookmarkIcon = bookmarked ? FilledIconBookmark : IconBookmark;
 	function renderCount(value: number) {
-		const label = value.toLocaleString(
-			i18n.language,
-			value >= 10000
-				? {
-						notation: "compact",
-						maximumFractionDigits: value >= 100000 ? 0 : 1,
-					}
-				: undefined,
-		);
+		const format =
+			value >= 100000
+				? wholeCompactCount
+				: value >= 10000
+					? compactCount
+					: undefined;
+		const label = value.toLocaleString(i18n.language, format);
 		return (
 			<span
-				className={cn("truncate", label.length > 6 && "text-xs tracking-tight")}
+				className={cn(
+					"flex min-w-0 items-center",
+					value === 0 && "w-0",
+					value > 0 && (label.length > 5 ? "me-1 text-xs tracking-tight" : "me-3"),
+				)}
 			>
-				{label}
+				<AnimatedCount value={value} format={format} />
 			</span>
 		);
 	}
@@ -718,7 +727,7 @@ function PostActions({ controller }: { controller: Controller }) {
 						? t("components.portfolio.post.unlike", "Unlike")
 						: t("components.portfolio.post.like", "Like")
 				}
-				title={likes}
+				title={like.likeCount ? likes : undefined}
 				className={cn(
 					countButton,
 					"hover:bg-rose-500/10 hover:text-rose-500",
@@ -729,7 +738,7 @@ function PostActions({ controller }: { controller: Controller }) {
 				<HeartIcon aria-hidden="true" className="size-5.5" />
 				{renderCount(like.likeCount)}
 				<span className="sr-only" aria-live="polite">
-					{likes}
+					{like.likeCount ? likes : null}
 				</span>
 			</Button>
 			<Button

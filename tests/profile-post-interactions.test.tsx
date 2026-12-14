@@ -151,12 +151,12 @@ it("shows a like immediately, accepts the server count, and rolls back a failed 
 	const heart = await screen.findByRole("button", { name: "Like" });
 	fireEvent.click(heart);
 	await waitFor(() => expect(heart.getAttribute("aria-pressed")).toBe("true"));
-	expect(within(heart).getByText("8")).toBeTruthy();
+	expect(within(heart).getByText("8 likes")).toBeTruthy();
 	fireEvent.click(heart);
 	expect(like).toHaveBeenCalledTimes(1);
 	expect(like).toHaveBeenCalledWith("PUT");
 	finish({ liked: true, likeCount: 16 });
-	await within(heart).findByText("16");
+	await within(heart).findByText("16 likes");
 	expect(client.getQueryData(saved)).toMatchObject({
 		pages: [{ content: [{ likeCount: 16, likedByCurrentUser: true }] }],
 	});
@@ -167,11 +167,11 @@ it("shows a like immediately, accepts the server count, and rolls back a failed 
 		pages: [{ portfolioPosts: [{ likeCount: 16 }] }],
 	});
 	fireEvent.click(heart);
-	await within(heart).findByText("15");
+	await within(heart).findByText("15 likes");
 	expect(heart.getAttribute("aria-pressed")).toBe("false");
 	expect(like).toHaveBeenCalledWith("DELETE");
 	fail(new Error("network"));
-	await within(heart).findByText("16");
+	await within(heart).findByText("16 likes");
 	expect(heart.getAttribute("aria-pressed")).toBe("true");
 });
 
