@@ -394,7 +394,7 @@ export function UserSettingsPanel({
 				throw new Error(t("profile_badges.save_failed"));
 			}
 		}
-		if (saved) return getProfileEditorValues(saved, values.featured_badges);
+		if (saved) return "userId" in saved ? getProfileEditorValues(saved, values.featured_badges) : { ...values, username: saved.username };
 		return badgesChanged ? values : null;
 	};
 

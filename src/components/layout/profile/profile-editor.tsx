@@ -31,7 +31,14 @@ import UserAvatar from "./avatar";
 
 import type { ProfileBadgeId } from "@/lib/profile-badges";
 
+import type { ProfileLink, SpokenLanguage } from "@/types/user";
 export interface ProfileEditorValues {
+	isPremium?: boolean;
+	pronouns?: string;
+	timeZone?: string;
+	links?: ProfileLink[];
+	spokenLanguages?: SpokenLanguage[];
+	paymentLinks?: ProfileLink[];
 	featured_badges?: ProfileBadgeId[];
 	avatar_url?: string;
 	cover_url?: string;

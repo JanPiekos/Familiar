@@ -234,7 +234,7 @@ export function UserProfileSkeleton({ user }: { user?: TUserProfile } = {}) {
 						<UserInfoSkeleton
 							hasQueue={hasQueue}
 							hasBio={user ? Boolean(user.bio?.trim()) : true}
-							linkCount={user?.socials.length ?? 2}
+							linkCount={user?.socials?.length ?? 2}
 						/>
 					</div>
 					<div className="flex min-h-0 min-w-0 flex-1 flex-col pt-0">
@@ -520,7 +520,7 @@ export function UserProfileSidebar({
 					)}
 
 					{/* Public profile links */}
-					<ProfileSocials socials={user.socials} />
+					<ProfileSocials socials={user.socials ?? []} />
 					{!isSuspended && <ProfilePaymentMethods profileId={user.userId} />}
 				</div>
 			</aside>
