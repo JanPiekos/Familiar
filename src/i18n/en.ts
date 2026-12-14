@@ -784,6 +784,10 @@ const en = {
 			description:
 				"Manage your Familiar profile, appearance, language, and account preferences.",
 		},
+		notifications: {
+			title: "Notifications",
+			description: "See new followers, likes, replies, messages, and commission updates on Familiar.",
+		},
 		chat: {
 			title: "Messages",
 			description:

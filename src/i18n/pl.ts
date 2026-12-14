@@ -791,6 +791,10 @@ const pl = {
 			description:
 				"Zarządzaj profilem Familiar, wyglądem aplikacji, językiem i preferencjami konta.",
 		},
+		notifications: {
+			title: "Powiadomienia",
+			description: "Przeglądaj nowe obserwacje, polubienia, odpowiedzi, wiadomości i informacje o zleceniach w Familiar.",
+		},
 		chat: {
 			title: "Wiadomości",
 			description:
