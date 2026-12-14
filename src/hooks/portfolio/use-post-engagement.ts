@@ -1,6 +1,7 @@
 import {
 	type InfiniteData,
 	type QueryClient,
+	useIsMutating,
 	useMutation,
 	useMutationState,
 	useQueryClient,
@@ -122,17 +123,15 @@ export function usePostLike(
 	};
 }
 
-type BookmarkChange = {
-	postId: string;
-	bookmarked: boolean;
-};
-
-export function usePostBookmark(viewerId: string) {
+export function usePostBookmark(viewerId: string, postId: string) {
 	const { t } = useTranslation();
 	const client = useQueryClient();
-	return useMutation({
-		mutationFn: ({ postId, bookmarked }: BookmarkChange) =>
-			setBookmark(postId, bookmarked),
+	// A menu can close and reopen while its request is still in flight.
+	const mutationKey = ["post-bookmark", viewerId, postId];
+	const isPending = useIsMutating({ mutationKey }) > 0;
+	const bookmark = useMutation({
+		mutationKey,
+		mutationFn: (bookmarked: boolean) => setBookmark(postId, bookmarked),
 		onSuccess: async () => {
 			await Promise.all(
 				[["portfolio"], ["profile-content"], ["bookmarks", viewerId]].map(
@@ -142,4 +141,11 @@ export function usePostBookmark(viewerId: string) {
 		},
 		onError: () => toast.error(t("community.failed")),
 	});
+	return {
+		isPending,
+		setBookmarked: (value: boolean) => {
+			if (viewerId && postId && !client.isMutating({ mutationKey }))
+				bookmark.mutate(value);
+		},
+	};
 }

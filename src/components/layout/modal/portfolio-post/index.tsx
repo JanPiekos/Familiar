@@ -138,7 +138,7 @@ function usePortfolioPostController({
 	const commentsRef = useRef<HTMLElement>(null);
 	const comments = usePostComments(postId);
 	const like = usePostLike(currentUser?.userId ?? "", postId, post);
-	const toggleBookmark = usePostBookmark(currentUser?.userId ?? "");
+	const toggleBookmark = usePostBookmark(currentUser?.userId ?? "", postId);
 	const bookmarked = !!bookmark || !!post?.bookmarkedByCurrentUser;
 	const signedIn = !!currentUser;
 
@@ -304,7 +304,6 @@ function usePortfolioPostController({
 		comments,
 		postPath,
 		sharePost,
-		postId,
 		bookmarked,
 		bookmark: toggleBookmark,
 		images,
@@ -651,7 +650,6 @@ function PostActions({ controller }: { controller: Controller }) {
 		bookmark,
 		post,
 		postPath,
-		postId,
 		sharePost,
 	} = controller;
 	const needsLogin = () => toast.info(t("community.signIn"));
@@ -761,9 +759,7 @@ function PostActions({ controller }: { controller: Controller }) {
 				}
 				className="col-start-4 size-11 justify-self-end transition-colors active:translate-y-0!"
 				onClick={() =>
-					signedIn
-						? bookmark.mutate({ postId, bookmarked: !bookmarked })
-						: needsLogin()
+					signedIn ? bookmark.setBookmarked(!bookmarked) : needsLogin()
 				}
 			>
 				<BookmarkIcon aria-hidden="true" className="size-5.5" />

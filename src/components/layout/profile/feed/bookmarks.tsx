@@ -12,6 +12,7 @@ import { useTranslation } from "react-i18next";
 import { listBookmarks } from "@/api/portfolio/posts/engagement";
 import type { PortfolioPostResponse } from "@/api/portfolio/posts/post-types";
 import { EmptyPage } from "@/components/layout/empty-page";
+import { PostBookmarkMenuItem } from "@/components/layout/feed/item";
 import {
 	FilterBar,
 	type FilterGroup,
@@ -24,7 +25,6 @@ import {
 	DropdownMenuSeparator,
 } from "@/components/ui/dropdown-menu";
 import { useBookmarkCreators } from "@/hooks/portfolio/bookmark-creators";
-import { usePostBookmark } from "@/hooks/portfolio/use-post-engagement";
 import {
 	getStringFilterValues,
 	matchesMultiOptionFilter,
@@ -73,8 +73,6 @@ function BookmarkGrid({ viewerId }: { viewerId: string }) {
 	);
 	const [search, setSearch] = useState("");
 	const [selected, setSelected] = useState<string>();
-	const remove = usePostBookmark(viewerId);
-	const removeLabel = t("components.portfolio.post.remove_bookmark");
 	const query = useInfiniteQuery({
 		queryKey: ["bookmarks", viewerId],
 		queryFn: ({ pageParam }) => listBookmarks(pageParam),
@@ -239,13 +237,7 @@ function BookmarkGrid({ viewerId }: { viewerId: string }) {
 								{t("components.portfolio.post.view")}
 							</DropdownMenuItem>
 							<DropdownMenuSeparator />
-							<DropdownMenuItem
-								disabled={remove.isPending}
-								onSelect={() => remove.mutate({ postId, bookmarked: false })}
-							>
-								<IconBookmark />
-								{removeLabel}
-							</DropdownMenuItem>
+							<PostBookmarkMenuItem postId={postId} bookmarked />
 						</>
 					)}
 				/>

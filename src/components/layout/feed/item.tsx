@@ -1,6 +1,8 @@
+import { IconBookmark as FilledIconBookmark } from "@central-icons-react/round-filled-radius-3-stroke-2/IconBookmark";
 import { IconBubble2 } from "@central-icons-react/round-filled-radius-3-stroke-2/IconBubble2";
 import { IconDotGrid1x3Horizontal } from "@central-icons-react/round-filled-radius-3-stroke-2/IconDotGrid1x3Horizontal";
 import { IconHeart } from "@central-icons-react/round-filled-radius-3-stroke-2/IconHeart";
+import { IconBookmark } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconBookmark";
 import { IconCirclePlaceholderOff } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconCirclePlaceholderOff";
 import { IconFlag1 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconFlag1";
 import { IconFolderDelete } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconFolderDelete";
@@ -28,9 +30,39 @@ import {
 	DropdownMenuSeparator,
 	DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { usePostBookmark } from "@/hooks/portfolio/use-post-engagement";
 import { useImageSource } from "@/hooks/use-image-source";
 import type { Tile } from "@/lib/bento";
 import { cn } from "@/lib/utils";
+import { useAuth } from "@/providers/auth";
+
+export function PostBookmarkMenuItem({
+	postId,
+	bookmarked,
+}: {
+	postId: string;
+	bookmarked: boolean;
+}) {
+	const { t } = useTranslation();
+	const { user, isPending } = useAuth();
+	const bookmark = usePostBookmark(user?.userId ?? "", postId);
+	if (isPending || !user?.userId) return null;
+	const Icon = bookmarked ? FilledIconBookmark : IconBookmark;
+	return (
+		<DropdownMenuItem
+			disabled={bookmark.isPending}
+			onSelect={(event) => {
+				event.stopPropagation();
+				bookmark.setBookmarked(!bookmarked);
+			}}
+		>
+			<Icon aria-hidden="true" />
+			{bookmarked
+				? t("components.portfolio.post.remove_bookmark")
+				: t("components.portfolio.post.bookmark")}
+		</DropdownMenuItem>
+	);
+}
 
 interface PortfolioFeedItemProps {
 	p: Tile;
@@ -278,6 +310,12 @@ export const PortfolioFeedItem = memo(function PortfolioFeedItem({
 						align="end"
 						onClick={(event) => event.stopPropagation()}
 					>
+						{menuItems == null && (
+							<PostBookmarkMenuItem
+								postId={p.id}
+								bookmarked={!!post.bookmarkedByCurrentUser}
+							/>
+						)}
 						{menuItems ??
 							(isOwner ? (
 								<>
