@@ -31,6 +31,7 @@ export const ROUTE_SEO = {
 	"/{-$locale}/_main/settings/profile": { key: "settings", private: true },
 	"/{-$locale}/_chat": { key: "chat", private: true },
 	"/{-$locale}/_chat/chat": { key: "chat", private: true },
+	"/{-$locale}/_chat/notifications": { key: "notifications", private: true },
 	"/{-$locale}/_chat/chat/conversation/$conversationId": {
 		key: "chat",
 		private: true,
@@ -182,6 +183,8 @@ export function getRouteSeo(matches: readonly SeoMatch[], pageOrigin?: string) {
 	const noIndex =
 		(recipe && "private" in recipe && recipe.private) ||
 		params.tab === "liked" ||
+		params.tab === "bookmarks" ||
+		params.tab === "saved" ||
 		loaded?.noIndex;
 	return {
 		meta: seo({
