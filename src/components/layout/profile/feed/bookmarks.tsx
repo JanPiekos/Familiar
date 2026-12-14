@@ -94,7 +94,7 @@ function BookmarkGrid({ viewerId }: { viewerId: string }) {
 		],
 		[query.data],
 	);
-	const creatorFor = useBookmarkCreators(posts, viewerId);
+	const creatorFor = useBookmarkCreators(posts);
 	const groups: FilterGroup<PortfolioPostResponse>[] = [];
 	const creators = new Map<string, string>();
 	const tags = new Set<string>();
@@ -116,7 +116,7 @@ function BookmarkGrid({ viewerId }: { viewerId: string }) {
 			label: t("community.bookmarkCreator"),
 			type: "select",
 			icon: IconUser,
-			getItemValue: (post) => creatorFor(post.id ?? "")?.userId,
+			getItemValue: (post) => post.authorId,
 			options: [...creators]
 				.map(([id, label]) => ({ id, label }))
 				.sort((a, b) => collator.compare(a.label, b.label)),

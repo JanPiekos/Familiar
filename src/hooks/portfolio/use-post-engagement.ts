@@ -13,7 +13,6 @@ import type {
 	PortfolioPostResponse,
 } from "@/api/portfolio/posts/post-types";
 import type { ProfileContent } from "@/hooks/user/use-profile-content";
-import { rememberBookmarkCreator } from "./bookmark-creators";
 
 type LikeState = Awaited<ReturnType<typeof setLike>>;
 
@@ -126,7 +125,6 @@ export function usePostLike(
 type BookmarkChange = {
 	postId: string;
 	bookmarked: boolean;
-	creatorId?: string;
 };
 
 export function usePostBookmark(viewerId: string) {
@@ -135,12 +133,7 @@ export function usePostBookmark(viewerId: string) {
 	return useMutation({
 		mutationFn: ({ postId, bookmarked }: BookmarkChange) =>
 			setBookmark(postId, bookmarked),
-		onSuccess: async (result, { postId, creatorId }) => {
-			rememberBookmarkCreator(
-				viewerId,
-				postId,
-				result.bookmarked ? creatorId : undefined,
-			);
+		onSuccess: async () => {
 			await Promise.all(
 				[["portfolio"], ["profile-content"], ["bookmarks", viewerId]].map(
 					(queryKey) => client.invalidateQueries({ queryKey }),

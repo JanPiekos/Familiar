@@ -33,7 +33,6 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { ImageZoom } from "@/components/ui/image-zoom";
 import { Spinner } from "@/components/ui/spinner";
-import { rememberBookmarkCreator } from "@/hooks/portfolio/bookmark-creators";
 import {
 	useArtistPortfolioPost,
 	useDeletePortfolioPost,
@@ -142,15 +141,6 @@ function usePortfolioPostController({
 	const toggleBookmark = usePostBookmark(currentUser?.userId ?? "");
 	const bookmarked = !!bookmark || !!post?.bookmarkedByCurrentUser;
 	const signedIn = !!currentUser;
-	const verifiedCreatorId =
-		!bookmark && fetchedPost?.bookmarkedByCurrentUser
-			? artist?.userId
-			: undefined;
-	useEffect(() => {
-		if (currentUser?.userId && verifiedCreatorId) {
-			rememberBookmarkCreator(currentUser.userId, postId, verifiedCreatorId);
-		}
-	}, [postId, currentUser?.userId, verifiedCreatorId]);
 
 	// biome-ignore lint/correctness/useExhaustiveDependencies: Moving to a different post must reset the media index and close its dialogs.
 	useEffect(() => {
@@ -662,7 +652,6 @@ function PostActions({ controller }: { controller: Controller }) {
 		post,
 		postPath,
 		postId,
-		profileUser,
 		sharePost,
 	} = controller;
 	const needsLogin = () => toast.info(t("community.signIn"));
@@ -773,11 +762,7 @@ function PostActions({ controller }: { controller: Controller }) {
 				className="col-start-4 size-11 justify-self-end transition-colors active:translate-y-0!"
 				onClick={() =>
 					signedIn
-						? bookmark.mutate({
-								postId,
-								bookmarked: !bookmarked,
-								creatorId: profileUser?.userId,
-							})
+						? bookmark.mutate({ postId, bookmarked: !bookmarked })
 						: needsLogin()
 				}
 			>

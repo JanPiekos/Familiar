@@ -20,7 +20,6 @@ import { createInstance } from "i18next";
 import { I18nextProvider } from "react-i18next";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { PortfolioFeedItem } from "@/components/layout/feed/item";
-import { rememberBookmarkCreator } from "@/hooks/portfolio/bookmark-creators";
 import { ProfileBookmarks } from "@/components/layout/profile/feed/bookmarks";
 import { useAvailableFeeds } from "@/hooks/feed/use-available-feeds";
 import en from "@/i18n/en";
@@ -80,12 +79,13 @@ vi.mock("@/components/layout/profile/feed/profile-feed", () => ({
 		</>
 	),
 }));
-let creatorId: string | undefined;
 let authorFields: {
-	authorId?: string;
+	authorId?: string | null;
+	userId?: string;
 	artistId?: string;
 	author?: { userId: string };
 };
+let secondAuthorId: string | undefined;
 const request = vi.fn();
 const client = new QueryClient({
 	defaultOptions: { queries: { retry: false } },
@@ -94,8 +94,8 @@ const viewer = { userId: "viewer", username: "ki" };
 beforeEach(() => {
 	HTMLElement.prototype.scrollIntoView = vi.fn();
 	vi.stubGlobal("scrollTo", vi.fn());
-	creatorId = undefined;
-	authorFields = {};
+	authorFields = { authorId: "artist" };
+	secondAuthorId = "viewer";
 	sessionStorage.clear();
 	auth.user = viewer;
 	auth.isPending = false;
@@ -143,7 +143,6 @@ beforeEach(() => {
 				const number = Number(new URL(url).searchParams.get("page"));
 				const first = {
 					id: "art",
-					userId: creatorId,
 					...authorFields,
 					title: "Cloud study",
 					description: "A little rain",
@@ -161,7 +160,7 @@ beforeEach(() => {
 								{
 									...first,
 									id: "two",
-									userId: creatorId ? "viewer" : undefined,
+									authorId: secondAuthorId,
 									title: "Garden",
 									description: "Summer",
 									tags: ["Flowers"],
@@ -256,6 +255,8 @@ it("waits for the session before requesting private posts", async () => {
 	expect(request).not.toHaveBeenCalled();
 });
 it("shows the private tab for the owner, searches across pages and removes a bookmark from the viewer", async () => {
+	authorFields = {};
+	secondAuthorId = undefined;
 	await mount();
 	expect(screen.getByText("Portfolio")).toBeTruthy();
 	expect(screen.getByText("Bookmarks")).toBeTruthy();
@@ -307,19 +308,16 @@ it("removes a saved post through the grid menu without opening the viewer", asyn
 	);
 });
 
-it.each(["response", "authorId", "artistId", "author", "saved", "portfolio"])(
-	"links the verified creator in the grid and viewer using the %s",
-	async (source) => {
-		if (source === "response") creatorId = "artist";
-		if (source === "authorId" || source === "artistId")
-			authorFields = { [source]: "artist" };
-		if (source === "author") authorFields = { author: { userId: "artist" } };
-		if (source === "saved") rememberBookmarkCreator("viewer", "art", "artist");
-		if (source === "portfolio")
-			client.setQueryData(
-				["profile-content", "may", "artist", "portfolio", false],
-				{ pages: [{ portfolioPosts: [{ id: "art" }] }] },
-			);
+it.each([
+	{ authorId: "artist" },
+	{ authorId: "artist", userId: "viewer", artistId: "viewer" },
+	{ userId: "artist" },
+	{ artistId: "artist" },
+	{ author: { userId: "artist" } },
+])(
+	"links the creator in the grid and viewer in a fresh session with %j",
+	async (fields) => {
+		authorFields = fields;
 		await mount();
 		const credit = (await screen.findByText("May Fox")).closest(
 			'[data-slot="bookmark-credit"]',
@@ -341,28 +339,31 @@ it.each(["response", "authorId", "artistId", "author", "saved", "portfolio"])(
 		expect(dialog.queryByRole("button", { name: "More options" })).toBeNull();
 	},
 );
-it("keeps a recovered artist ID when the portfolio leaves the in-memory cache", async () => {
-	client.setQueryData(
-		["profile-content", "may", "artist", "portfolio", false],
-		{ pages: [{ portfolioPosts: [{ id: "art" }] }] },
-	);
-	const first = await mount();
-	await screen.findByText("May Fox");
-	first.unmount();
-	client.clear();
+it("shares one artist lookup across pages of bookmarks by the same author", async () => {
+	secondAuthorId = "artist";
 	await mount();
-	expect(await screen.findByText("May Fox")).toBeTruthy();
+	await screen.findByText("May Fox");
+	fireEvent.click(screen.getByRole("button", { name: "Load more" }));
+	await screen.findByText("Garden");
+	expect(screen.getAllByText("May Fox")).toHaveLength(2);
+	expect(
+		request.mock.calls.filter(([url]) => url.endsWith("/users/id/artist")),
+	).toHaveLength(1);
 });
-it("suppresses credit on my own work and prefers the API over stored hints", async () => {
-	creatorId = "viewer";
-	rememberBookmarkCreator("viewer", "art", "artist");
+it("shows my name in the viewer but omits the credit on my own tile", async () => {
+	authorFields = { authorId: "viewer" };
 	await mount();
 	fireEvent.click(await screen.findByText("Cloud study"));
 	expect(await screen.findByText("Kiro")).toBeTruthy();
 	expect(document.querySelector('[data-slot="bookmark-credit"]')).toBeNull();
 });
-it("does not use another account's saved attribution", async () => {
-	rememberBookmarkCreator("other", "art", "artist");
+it("never guesses an unavailable author from the viewer or past visits", async () => {
+	authorFields = { authorId: null, userId: "viewer" };
+	sessionStorage.setItem("familiar:bookmark-creator:viewer:art", "artist");
+	client.setQueryData(
+		["profile-content", "may", "artist", "portfolio", false],
+		{ pages: [{ portfolioPosts: [{ id: "art" }] }] },
+	);
 	await mount();
 	fireEvent.click(await screen.findByText("Cloud study"));
 	expect(await screen.findByText("Creator unavailable")).toBeTruthy();
@@ -379,7 +380,6 @@ it.each([
 ] as const)(
 	"filters bookmarks across loaded pages by %s",
 	async (group, option) => {
-		creatorId = "artist";
 		await mount();
 		await screen.findByText("May Fox");
 		fireEvent.click(screen.getByRole("button", { name: "Load more" }));
@@ -392,7 +392,6 @@ it.each([
 	},
 );
 it("can find saved posts by display name or handle", async () => {
-	creatorId = "artist";
 	await mount();
 	await screen.findByText("May Fox");
 	const search = screen.getByRole("textbox", { name: "Search bookmarks..." });

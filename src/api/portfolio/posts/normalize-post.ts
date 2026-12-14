@@ -8,8 +8,10 @@ import type {
 export function normalizePortfolioPost(
 	post: PortfolioPostApiResponse,
 ): PortfolioPostResponse {
-	const userId =
-		post.authorId || post.author?.userId || post.artistId || post.userId;
+	// Older responses used other fields for the creator. An explicit authorId
+	// always wins, even when the API says the author is unavailable.
+	const { authorId = post.author?.userId || post.artistId || post.userId } =
+		post;
 	const tags = post.tags ?? [];
 	const details = Array.from(
 		new Map(
@@ -24,7 +26,7 @@ export function normalizePortfolioPost(
 	);
 	return {
 		...post,
-		...(userId && { userId }),
+		authorId,
 		tags: Array.from(
 			new Set(
 				tags
