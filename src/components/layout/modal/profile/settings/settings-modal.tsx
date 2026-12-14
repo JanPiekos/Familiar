@@ -1,13 +1,19 @@
 "use client";
 
+import { IconBell2 as FilledBell } from "@central-icons-react/round-filled-radius-3-stroke-2/IconBell2";
 import { IconChainLink2 as FilledIconChainLink2 } from "@central-icons-react/round-filled-radius-3-stroke-2/IconChainLink2";
 import { IconFloppyDisk1 } from "@central-icons-react/round-filled-radius-3-stroke-2/IconFloppyDisk1";
 import { IconColorPalette as FilledColorPalette } from "@central-icons-react/round-filled-radius-3-stroke-2/IconColorPalette";
 import { IconGlobe as FilledGlobe } from "@central-icons-react/round-filled-radius-3-stroke-2/IconGlobe";
-import { IconKey1 as FilledKey } from "@central-icons-react/round-filled-radius-3-stroke-2/IconKey1";
 import { IconUser as FilledUser } from "@central-icons-react/round-filled-radius-3-stroke-2/IconUser";
 import { AccessibilitySettings } from "./accessibility-settings";
-import { PasswordUpdateForm } from "@/components/layout/auth/form/password";
+import { ProfileAccountSections } from "./account-identity";
+import { MessagePrivacy } from "./message-privacy";
+import {
+	type NotificationSaveResult,
+	NotificationSaveStatus,
+	NotificationSettings,
+} from "./notification-settings";
 
 import { useForm } from "@tanstack/react-form";
 import type { TFunction } from "i18next";
@@ -19,7 +25,6 @@ import { IconCirclePerson } from "@central-icons-react/round-outlined-radius-3-s
 import { IconColorPalette } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconColorPalette";
 import { IconCrossMedium } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconCrossMedium";
 import { IconGlobe } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconGlobe";
-import { IconKey1 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconKey1";
 import { IconMoon } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconMoon";
 import { IconShield } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconShield";
 import { IconStudioDisplay } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconStudioDisplay";
@@ -38,7 +43,10 @@ import { useTranslation } from "react-i18next";
 import { equalProfileBadges, type ProfileBadgeId } from "@/lib/profile-badges";
 import { useIsTablet } from "@/hooks/ui/use-mobile";
 import { useProfileBadges } from "@/hooks/user/use-profile-badges";
-import { replaceProfileUsername, useUpdateProfile } from "@/hooks/user/use-update-profile";
+import {
+	replaceProfileUsername,
+	useUpdateProfile,
+} from "@/hooks/user/use-update-profile";
 import type { ProfileEditorValues } from "@/components/layout/profile/profile-editor";
 import { SettingsProfileEditor } from "@/components/layout/profile/settings-profile-editor";
 import { useLanguageSelection } from "@/components/layout/select/language";
@@ -80,7 +88,10 @@ import {
 import {
 	Select,
 	SelectContent,
+	SelectGroup,
 	SelectItem,
+	SelectLabel,
+	SelectSeparator,
 	SelectTrigger,
 	SelectValue,
 } from "@/components/ui/select";
@@ -91,6 +102,8 @@ import {
 	SidebarGroupLabel,
 	SidebarMenu,
 	SidebarMenuItem,
+	SidebarMenuSub,
+	SidebarMenuSubItem,
 	SidebarProvider,
 } from "@/components/ui/sidebar";
 import { Switch } from "@/components/ui/switch";
@@ -99,11 +112,11 @@ import { cn } from "@/lib/utils";
 import { useAuth } from "@/providers/auth";
 import { useTheme } from "@/providers/theme";
 import type { TUserResponse } from "@/types/user";
+
 import "./settings-modal.css";
 
 type SettingsSection =
 	| "profile"
-	| "account"
 	| "appearance"
 	| "notifications"
 	| "privacy"
@@ -114,8 +127,9 @@ type SettingsSection =
 // Only these sections currently apply or persist their changes.
 const SUPPORTED_SETTINGS_SECTIONS = new Set<SettingsSection>([
 	"profile",
-	"account",
 	"appearance",
+	"notifications",
+	"privacy",
 	"language",
 ]);
 
@@ -128,6 +142,7 @@ interface SettingsNavigationItem {
 }
 
 interface UserSettingsModalProps {
+	initialSection?: SettingsSection;
 	open: boolean;
 	onOpenChange: (open: boolean) => void;
 	onSave?: () => void;
@@ -140,20 +155,10 @@ function getSettingsNavigation(t: TFunction): SettingsNavigationItem[] {
 			name: t("settings.navigation.profile.title", "Profile"),
 			description: t(
 				"settings.navigation.profile.description",
-				"Public profile information",
+				"Profile details and sign-in settings",
 			),
 			icon: IconUser,
 			activeIcon: FilledUser,
-		},
-		{
-			id: "account",
-			name: t("settings.navigation.account.title", "Account"),
-			description: t(
-				"settings.navigation.account.description",
-				"Email, password and account access",
-			),
-			icon: IconKey1,
-			activeIcon: FilledKey,
 		},
 		{
 			id: "appearance",
@@ -173,13 +178,14 @@ function getSettingsNavigation(t: TFunction): SettingsNavigationItem[] {
 				"Control when we notify you",
 			),
 			icon: IconBell2,
+			activeIcon: FilledBell,
 		},
 		{
 			id: "privacy",
 			name: t("settings.navigation.privacy.title", "Privacy & visibility"),
 			description: t(
 				"settings.navigation.privacy.description",
-				"Manage profile visibility",
+				"Choose who can message you",
 			),
 			icon: IconShield,
 		},
@@ -252,6 +258,7 @@ function getProfileEditorValues(
 }
 
 export function UserSettingsModal({
+	initialSection,
 	open,
 	onOpenChange,
 	onSave,
@@ -294,7 +301,12 @@ export function UserSettingsModal({
 				showCloseButton={false}
 				overlayClassName="settings-dialog-overlay"
 				onEscapeKeyDown={(event) => {
-					if (content.current?.querySelector("[data-badge-dragging]")) event.preventDefault();
+					if (
+						content.current?.querySelector(
+							'[data-badge-dragging], [data-slot="sortable"][data-dragging="true"]',
+						)
+					)
+						event.preventDefault();
 				}}
 				onOpenAutoFocus={(event) => {
 					event.preventDefault();
@@ -328,6 +340,7 @@ export function UserSettingsModal({
 					</DialogDescription>
 
 					<UserSettingsPanel
+						initialSection={initialSection}
 						className="min-h-0"
 						headerAction={
 							<DialogClose asChild>
@@ -354,6 +367,7 @@ export function UserSettingsModal({
 }
 
 interface UserSettingsPanelProps {
+	initialSection?: SettingsSection;
 	layout?: "dialog" | "page";
 	className?: string;
 	headerAction?: ReactNode;
@@ -361,7 +375,136 @@ interface UserSettingsPanelProps {
 	onSave?: () => void;
 }
 
+function profileSectionMarkers(pane: HTMLElement) {
+	return Array.from(pane.querySelectorAll<HTMLElement>("[data-profile-section]"));
+}
+
+// Both the menu and scroll tracking need the same reachable positions. Short
+// sections near the end can't all be aligned with the top of the viewport.
+function profileScrollStops(pane: HTMLElement, isPage: boolean) {
+	const y = isPage ? window.scrollY : pane.scrollTop;
+	const top = isPage ? 80 : pane.getBoundingClientRect().top + 16;
+	const bottom = isPage
+		? document.documentElement.scrollHeight - window.innerHeight
+		: pane.scrollHeight - pane.clientHeight;
+	const sections = profileSectionMarkers(pane).map((section) => ({
+		id: section.dataset.profileSection,
+		top: section.getBoundingClientRect().top + y - top,
+	}));
+	// Work backwards, leaving room to scroll through each preceding section.
+	const spacing = Math.min(160, bottom / Math.max(1, sections.length - 1));
+	let limit = bottom;
+	for (let i = sections.length - 1; i >= 0; i--) {
+		const stop = sections[i];
+		stop.top = i === 0 ? 0 : Math.max(0, Math.min(stop.top, limit));
+		limit = stop.top - spacing;
+	}
+	return sections;
+}
+
+function useProfileSections(isPage: boolean, enabled: boolean) {
+	const viewport = useRef<HTMLDivElement>(null);
+	const [active, setActive] = useState("details");
+
+	useLayoutEffect(() => {
+		const pane = viewport.current;
+		if (!pane) return;
+		if (!isPage) pane.scrollTop = 0;
+		setActive("details");
+		if (!enabled) return;
+		const scroller = isPage ? window : pane;
+		const track = () => {
+			const y = isPage ? window.scrollY : pane.scrollTop;
+			const current = profileScrollStops(pane, isPage).findLast(
+				(stop) => stop.top > 0 && stop.top <= y + 2,
+			);
+			setActive(current?.id ?? "details");
+		};
+		const focus = (event: FocusEvent) => {
+			const target = event.target;
+			if (!(target instanceof Element)) return;
+			// A marker starts a section, but may not wrap all its fields (e.g. payments).
+			const section = profileSectionMarkers(pane).findLast(
+				(marker) =>
+					marker === target ||
+					(marker.compareDocumentPosition(target) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0,
+			);
+			if (section?.dataset.profileSection)
+				setActive(section.dataset.profileSection);
+		};
+		track();
+		scroller.addEventListener("scroll", track, { passive: true });
+		pane.addEventListener("focusin", focus);
+		window.addEventListener("resize", track);
+		return () => {
+			scroller.removeEventListener("scroll", track);
+			pane.removeEventListener("focusin", focus);
+			window.removeEventListener("resize", track);
+		};
+	}, [enabled, isPage]);
+
+	function jump(id: string) {
+		const pane = viewport.current;
+		if (!pane) return;
+		const target = profileScrollStops(pane, isPage).find(
+			(stop) => stop.id === id,
+		);
+		if (!target) return;
+		if (isPage) window.scrollTo({ top: target.top, behavior: "instant" });
+		else pane.scrollTop = target.top;
+		setActive(id);
+	}
+	return { viewport, active, jump };
+}
+
+function ProfileSectionMenu({
+	expanded,
+	sections,
+	active,
+	onSelect,
+}: {
+	expanded: boolean;
+	sections: { id: string; label: string }[];
+	active: string;
+	onSelect: (id: string) => void;
+}) {
+	const index = sections.findIndex(({ id }) => id === active);
+	return (
+		<div
+			className="settings-profile-menu"
+			aria-hidden={!expanded}
+			inert={!expanded}
+		>
+			<div className="min-h-0 overflow-hidden">
+				<SidebarMenuSub
+					className="relative ms-5 me-0 my-1 grid auto-rows-fr gap-0 border-border p-0"
+					style={
+						{
+							"--section-count": sections.length,
+							"--section-index": Math.max(0, index),
+						} as CSSProperties
+					}
+				>
+					{sections.map(({ id, label }) => (
+						<SidebarMenuSubItem key={id}>
+							<button
+								type="button"
+								aria-current={expanded && active === id ? "location" : undefined}
+								className="flex h-full min-h-9 w-full cursor-pointer items-center ps-4 pe-1 text-start text-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-ring aria-[current=location]:font-medium aria-[current=location]:text-foreground motion-reduce:transition-none"
+								onClick={() => onSelect(id)}
+							>
+								{label}
+							</button>
+						</SidebarMenuSubItem>
+					))}
+				</SidebarMenuSub>
+			</div>
+		</div>
+	);
+}
+
 export function UserSettingsPanel({
+	initialSection = "profile",
 	layout = "dialog",
 	className,
 	headerAction,
@@ -372,7 +515,9 @@ export function UserSettingsPanel({
 	const { user, authEmail } = useAuth();
 	const navigation = useMemo(() => getSettingsNavigation(t), [t]);
 	const [activeSection, setActiveSection] =
-		useState<SettingsSection>("profile");
+		useState<SettingsSection>(initialSection);
+	const [notificationResult, setNotificationResult] =
+		useState<NotificationSaveResult>();
 	const badgePreferences = useProfileBadges(user);
 	const profileInitialValues = useMemo(
 		() => getProfileEditorValues(user, badgePreferences.selected),
@@ -414,43 +559,85 @@ export function UserSettingsPanel({
 		navigation.find((item) => item.id === activeSection) ?? navigation[0];
 	const isPage = layout === "page";
 	const isTablet = useIsTablet();
-	const actionsInSidebar = isPage && !isTablet;
+	const profile = useProfileSections(isPage, activeSection === "profile");
+	const profileSections = [
+		{ id: "details", label: t("settings.profile.details", "Profile details") },
+		{
+			id: "links",
+			label: t("settings.profile.links_payments", "Links & payments"),
+		},
+		...(user
+			? [
+					{ id: "badges", label: t("profile_badges.title", "Profile badges") },
+					{ id: "thought", label: t("community.thought", "Profile thought") },
+				]
+			: []),
+		{
+			id: "security",
+			label: t("settings.profile.security", "Sign-in & security"),
+		},
+	];
+	const showNotificationStatus =
+		activeSection === "notifications" && !!user?.userId;
+	const actionsInSidebar = isPage && !isTablet && !showNotificationStatus;
 	const Title = isPage ? "h1" : "p";
 	const SectionTitle = isPage ? "h2" : "p";
 	const activeNavVariant = isPage ? "default" : "secondary";
 
 	function selectSection(section: SettingsSection) {
-		if (section === activeSection) return;
+		if (section === activeSection) {
+			if (section === "profile") profile.jump("details");
+			return;
+		}
+		setNotificationResult(undefined);
 		setActiveSection(section);
-		if (isPage && window.scrollY > 0) window.scrollTo({ top: 0, behavior: "instant" });
+		if (!isPage && profile.viewport.current) profile.viewport.current.scrollTop = 0;
+		if (isPage && window.scrollY > 0)
+			window.scrollTo({ top: 0, behavior: "instant" });
 	}
 
 	const actions = (
-		<footer className={cn(
-			"flex shrink-0 items-center justify-end gap-2 bg-inherit py-3 sm:py-4",
-			isPage ? "empty:hidden" : "border-t",
-			!actionsInSidebar && (isPage ? "px-4 sm:px-6" : "px-3 sm:px-4"),
-		)}>
+		<footer
+			data-slot="dialog-footer"
+			className={cn(
+				"flex shrink-0 items-center justify-end gap-2 bg-inherit py-3 sm:py-4",
+				isPage ? "empty:hidden" : "border-t",
+				!actionsInSidebar && (isPage ? "px-4 sm:px-6" : "px-3 sm:px-4"),
+				isPage &&
+					showNotificationStatus &&
+					"sticky bottom-(--mobile-dock-space) z-20 border-t bg-background after:absolute after:inset-x-0 after:top-full after:h-(--mobile-dock-space) after:bg-background lg:px-1",
+			)}
+		>
+			{showNotificationStatus && (
+				<NotificationSaveStatus
+					userId={user.userId}
+					result={notificationResult}
+				/>
+			)}
 			{onCancel && (
 				<Button
 					size="responsive-xl"
 					type="button"
 					variant="outline"
-					className="min-w-0 flex-1 sm:flex-none"
+					className={
+						showNotificationStatus ? "shrink-0" : "min-w-0 flex-1 sm:flex-none"
+					}
 					disabled={savingProfile}
 					onClick={onCancel}
 				>
 					<IconCrossMedium aria-hidden="true" />
-					{t("common.cancel", "Cancel")}
+					{activeSection === "notifications"
+						? t("ui.close", "Close")
+						: t("common.cancel", "Cancel")}
 				</Button>
 			)}
 
-			{activeSection !== "account" && (
+			{activeSection === "profile" && (
 				<Button
 					size="responsive-xl"
 					type="submit"
 					form={`${activeSection}-settings-form`}
-					disabled={savingProfile || activeSection !== "profile"}
+					disabled={savingProfile}
 					aria-busy={savingProfile}
 					className={cn("min-w-0 flex-1", !actionsInSidebar && "sm:flex-none")}
 				>
@@ -465,25 +652,51 @@ export function UserSettingsPanel({
 
 	return (
 		<SidebarProvider
-			className={cn("settings-panel min-h-0 flex-1 items-stretch bg-background", !isPage && "overflow-hidden", className)}
+			className={cn(
+				"settings-panel min-h-0 flex-1 items-stretch bg-background",
+				!isPage && "overflow-hidden",
+				className,
+			)}
 			style={
 				{
-					"--sidebar-width": isPage ? "var(--settings-rail-width, 15rem)" : "14rem",
+					"--sidebar-width": isPage
+						? "var(--workspace-rail-width, 15rem)"
+						: "14rem",
 				} as CSSProperties
 			}
 		>
 			<Sidebar
 				collapsible="none"
-				className={cn("hidden shrink-0 bg-background lg:flex", isPage ? "sticky top-16 h-[calc(100dvh-4rem)] self-start" : "border-r")}
+				className={cn(
+					"hidden shrink-0 bg-background lg:flex",
+					isPage
+						? "sticky top-16 h-[calc(100dvh-4rem)] self-start"
+						: "border-r",
+				)}
 			>
 				<SidebarContent className="gap-0">
-					<div className={cn("flex shrink-0 items-center", isPage ? "h-22" : "h-18 border-b px-5")}>
+					<div
+						className={cn(
+							"flex shrink-0 items-center",
+							isPage ? "h-22" : "h-18 border-b px-5",
+						)}
+					>
 						<div>
-							<Title className={cn("font-semibold", isPage && "text-2xl tracking-tight")}>
+							<Title
+								className={cn(
+									"font-semibold",
+									isPage && "text-2xl tracking-tight",
+								)}
+							>
 								{t("settings.sidebar.title", "Settings")}
 							</Title>
 
-							<p className={cn("text-xs text-muted-foreground", isPage && "mt-1 text-sm")}>
+							<p
+								className={cn(
+									"text-xs text-muted-foreground",
+									isPage && "mt-1 text-sm",
+								)}
+							>
 								{t("settings.sidebar.description", "Manage your account")}
 							</p>
 						</div>
@@ -499,12 +712,15 @@ export function UserSettingsPanel({
 						<nav
 							aria-label={t("settings.sidebar.group", "User settings")}
 							data-slot="button-group"
-							className={isPage ? "settings-navigation" : undefined}
+							className={isPage ? "workspace-navigation" : undefined}
 						>
 							<SidebarMenu>
 								{navigation.map((item) => {
 									const isActive = activeSection === item.id;
-									const Icon = isPage && isActive ? (item.activeIcon ?? item.icon) : item.icon;
+									const Icon =
+										isPage && isActive
+											? (item.activeIcon ?? item.icon)
+											: item.icon;
 
 									return (
 										<SidebarMenuItem key={item.id} className="grid">
@@ -519,14 +735,25 @@ export function UserSettingsPanel({
 												size="xl"
 												className={cn(
 													"w-full justify-start gap-3 px-3",
-													isPage && "min-h-11 rounded-(--settings-nav-item-radius)",
+													isPage &&
+														"min-h-11 rounded-(--workspace-nav-item-radius)",
 												)}
 												onClick={() => selectSection(item.id)}
 											>
 												<Icon aria-hidden="true" />
 
-												<span className="min-w-0 truncate text-start text-sm font-medium">{item.name}</span>
+												<span className="min-w-0 truncate text-start text-sm font-medium">
+													{item.name}
+												</span>
 											</Button>
+											{item.id === "profile" && (
+												<ProfileSectionMenu
+													expanded={isActive}
+													sections={profileSections}
+													active={profile.active}
+													onSelect={profile.jump}
+												/>
+											)}
 										</SidebarMenuItem>
 									);
 								})}
@@ -539,12 +766,17 @@ export function UserSettingsPanel({
 
 			<section
 				aria-label={activeItem.name}
-				className={cn("flex min-h-0 min-w-0 flex-1 flex-col", isPage ? "mx-auto w-full max-w-3xl" : "overflow-hidden")}
+				className={cn(
+					"flex min-h-0 min-w-0 flex-1 flex-col",
+					isPage ? "mx-auto w-full max-w-3xl" : "overflow-hidden",
+				)}
 			>
-				<header className={cn(
-					"flex h-18 shrink-0 items-center justify-between gap-4 px-4 py-3 sm:px-6",
-					isPage ? "lg:h-22 lg:px-1" : "border-b",
-				)}>
+				<header
+					className={cn(
+						"flex min-h-18 shrink-0 items-center justify-between gap-4 px-4 py-3 sm:px-6",
+						isPage ? "lg:min-h-22 lg:px-1" : "border-b",
+					)}
+				>
 					<div className="min-w-0">
 						<Title
 							className={cn(
@@ -576,16 +808,27 @@ export function UserSettingsPanel({
 					{headerAction}
 				</header>
 
-				<div className={cn("shrink-0 px-4 pb-4 pt-2 sm:px-6 lg:hidden", !isPage && "border-b")}>
+				<div
+					className={cn(
+						"shrink-0 px-4 pb-4 pt-2 sm:px-6 lg:hidden",
+						isPage ? "sticky top-0 z-30 bg-background" : "border-b",
+					)}
+				>
 					<label htmlFor="mobile-settings-section" className="sr-only">
 						{t("settings.mobile.section_label", "Settings section")}
 					</label>
 
 					<Select
-						value={activeSection}
-						onValueChange={(value) =>
-							selectSection(value as SettingsSection)
-						}
+						value={activeSection === "profile" ? profile.active : activeSection}
+						disabled={savingProfile}
+						onValueChange={(value) => {
+							if (
+								activeSection === "profile" &&
+								profileSections.some(({ id }) => id === value)
+							)
+								profile.jump(value);
+							else selectSection(value as SettingsSection);
+						}}
 					>
 						<SelectTrigger
 							id="mobile-settings-section"
@@ -599,28 +842,58 @@ export function UserSettingsPanel({
 							/>
 						</SelectTrigger>
 
-						<SelectContent>
-							{navigation.map((item) => (
-								<SelectItem
-									key={item.id}
-									value={item.id}
-									disabled={!SUPPORTED_SETTINGS_SECTIONS.has(item.id)}
-								>
-									{item.name}
-								</SelectItem>
-							))}
+						<SelectContent position="popper" collisionPadding={10}>
+							{activeSection === "profile" && (
+								<>
+									<SelectGroup>
+										<SelectLabel>{activeItem.name}</SelectLabel>
+										{profileSections.map(({ id, label }) => (
+											<SelectItem key={id} value={id}>
+												{label}
+											</SelectItem>
+										))}
+									</SelectGroup>
+									<SelectSeparator />
+								</>
+							)}
+							{navigation
+								.filter(
+									(item) =>
+										item.id !== "profile" || activeSection !== "profile",
+								)
+								.map((item) => (
+									<SelectItem
+										key={item.id}
+										value={item.id}
+										disabled={!SUPPORTED_SETTINGS_SECTIONS.has(item.id)}
+									>
+										{item.name}
+									</SelectItem>
+								))}
 						</SelectContent>
 					</Select>
 				</div>
 
-				<div className={cn("relative flex-1", !isPage && "min-h-0 overflow-y-auto overscroll-contain")}>
-					<div className={cn("mx-auto w-full max-w-3xl p-4 sm:p-6", isPage && "lg:max-w-none lg:px-1 lg:pt-3")}>
+				<div
+					ref={profile.viewport}
+					className={cn(
+						"relative flex-1",
+						!isPage && "min-h-0 overflow-y-auto overscroll-contain",
+					)}
+				>
+					<div
+						className={cn(
+							"mx-auto w-full max-w-3xl p-4 sm:p-6",
+							isPage && "lg:max-w-none lg:px-1 lg:pt-3",
+						)}
+					>
 						<SettingsSectionContent
 							section={activeSection}
 							profileInitialValues={profileInitialValues}
 							badgeUser={user}
 							accountEmail={accountEmail}
 							onProfileSubmit={saveProfile}
+							onNotificationSave={setNotificationResult}
 							onSave={onSave}
 						/>
 					</div>
@@ -638,6 +911,7 @@ function SettingsSectionContent({
 	profileInitialValues,
 	accountEmail,
 	onProfileSubmit,
+	onNotificationSave,
 	onSave,
 }: {
 	badgeUser?: TUserResponse | null;
@@ -645,29 +919,37 @@ function SettingsSectionContent({
 	profileInitialValues: ProfileEditorValues;
 	accountEmail: string;
 	onProfileSubmit: ProfileSettingsProps["onSubmit"];
+	onNotificationSave: (result: NotificationSaveResult) => void;
 	onSave?: () => void;
 }) {
 	switch (section) {
 		case "profile":
 			return (
-				<ProfileSettings
-					badgeUser={badgeUser}
-					initialValues={profileInitialValues}
-					onSubmit={onProfileSubmit}
-				/>
+				<div className="grid min-w-0 gap-8">
+					<ProfileAccountSections key={badgeUser?.userId} email={accountEmail}>
+						<ProfileSettings
+							badgeUser={badgeUser}
+							initialValues={profileInitialValues}
+							onSubmit={onProfileSubmit}
+						/>
+					</ProfileAccountSections>
+				</div>
 			);
-
-		case "account":
-			return <AccountSettings email={accountEmail} />;
 
 		case "appearance":
 			return <AppearanceSettings onSubmit={onSave} />;
 
 		case "notifications":
-			return <NotificationSettings onSubmit={onSave} />;
+			return (
+				<NotificationSettings
+					key={badgeUser?.userId}
+					userId={badgeUser?.userId}
+					onSaveResult={onNotificationSave}
+				/>
+			);
 
 		case "privacy":
-			return <PrivacySettings onSubmit={onSave} />;
+			return <MessagePrivacy />;
 
 		case "language":
 			return <LanguageSettings onSubmit={onSave} />;
@@ -708,26 +990,6 @@ export function ProfileSettings({
 			bioClassName="min-h-32"
 			onSubmit={onSubmit}
 		/>
-	);
-}
-
-function AccountSettings({ email }: { email: string }) {
-	const { t } = useTranslation();
-	return (
-		<div className="flex flex-col gap-6">
-			<SettingsCard
-				title={t("settings.account.email.title")}
-				description={t("settings.account.email.description")}
-			>
-				<p className="break-all text-sm font-medium">{email}</p>
-			</SettingsCard>
-			<SettingsCard
-				title={t("settings.account.password.title")}
-				description={t("settings.account.password.description")}
-			>
-				<PasswordUpdateForm />
-			</SettingsCard>
-		</div>
 	);
 }
 
@@ -825,253 +1087,6 @@ function AppearanceSettings({
 								/>
 							)}
 						/>
-					</FieldGroup>
-				</SettingsCard>
-			</div>
-		</form>
-	);
-}
-
-function NotificationSettings({
-	onSubmit,
-}: {
-	onSubmit?: () => void | Promise<void>;
-}) {
-	const { t } = useTranslation();
-	const form = useForm({
-		defaultValues: {
-			messages: true,
-			comments: true,
-			likes: false,
-			newFollowers: true,
-			emailNotifications: false,
-		},
-		onSubmit: async () => {
-			await onSubmit?.();
-		},
-	});
-	const preferences = [
-		{
-			name: "messages",
-			title: t("settings.notifications.messages.title", "Messages"),
-			description: t(
-				"settings.notifications.messages.description",
-				"Notify me when I receive a new message.",
-			),
-		},
-		{
-			name: "comments",
-			title: t("settings.notifications.comments.title", "Comments"),
-			description: t(
-				"settings.notifications.comments.description",
-				"Notify me about comments on my posts.",
-			),
-		},
-		{
-			name: "likes",
-			title: t("settings.notifications.likes.title", "Likes"),
-			description: t(
-				"settings.notifications.likes.description",
-				"Notify me when someone likes my work.",
-			),
-		},
-		{
-			name: "newFollowers",
-			title: t("settings.notifications.new_followers.title", "New followers"),
-			description: t(
-				"settings.notifications.new_followers.description",
-				"Notify me when somebody follows my profile.",
-			),
-		},
-		{
-			name: "emailNotifications",
-			title: t("settings.notifications.email.title", "Email notifications"),
-			description: t(
-				"settings.notifications.email.description",
-				"Send important notifications to my email.",
-			),
-		},
-	] as const;
-
-	return (
-		<form
-			id="notifications-settings-form"
-			onSubmit={(event) => {
-				event.preventDefault();
-				void form.handleSubmit();
-			}}
-		>
-			<SettingsCard
-				title={t(
-					"settings.notifications.preferences.title",
-					"Notification preferences",
-				)}
-				description={t(
-					"settings.notifications.preferences.description",
-					"Choose which activity should notify you.",
-				)}
-			>
-				<FieldGroup>
-					{preferences.map((preference) => (
-						<form.Field
-							key={preference.name}
-							name={preference.name}
-							children={(field) => (
-								<SettingSwitch
-									id={field.name}
-									title={preference.title}
-									description={preference.description}
-									checked={field.state.value}
-									onCheckedChange={field.handleChange}
-								/>
-							)}
-						/>
-					))}
-				</FieldGroup>
-			</SettingsCard>
-		</form>
-	);
-}
-
-function PrivacySettings({
-	onSubmit,
-}: {
-	onSubmit?: () => void | Promise<void>;
-}) {
-	const { t } = useTranslation();
-	const form = useForm({
-		defaultValues: {
-			publicProfile: true,
-			showOnlineStatus: true,
-			showLikedPosts: false,
-			allowSearchEngines: false,
-			blurSensitiveContent: true,
-			rememberRevealedPosts: false,
-		},
-		onSubmit: async () => {
-			await onSubmit?.();
-		},
-	});
-	const visibilityPreferences = [
-		{
-			name: "publicProfile",
-			title: t("settings.privacy.public_profile.title", "Public profile"),
-			description: t(
-				"settings.privacy.public_profile.description",
-				"Allow anyone to view your profile.",
-			),
-		},
-		{
-			name: "showOnlineStatus",
-			title: t("settings.privacy.online_status.title", "Show online status"),
-			description: t(
-				"settings.privacy.online_status.description",
-				"Allow other users to see when you are active.",
-			),
-		},
-		{
-			name: "showLikedPosts",
-			title: t("settings.privacy.liked_posts.title", "Show liked posts"),
-			description: t(
-				"settings.privacy.liked_posts.description",
-				"Display your liked posts on your profile.",
-			),
-		},
-		{
-			name: "allowSearchEngines",
-			title: t("settings.privacy.search_engines.title", "Allow search engines"),
-			description: t(
-				"settings.privacy.search_engines.description",
-				"Allow external search engines to index your profile.",
-			),
-		},
-	] as const;
-	const contentPreferences = [
-		{
-			name: "blurSensitiveContent",
-			title: t(
-				"settings.privacy.sensitive_content.blur.title",
-				"Always blur sensitive content",
-			),
-			description: t(
-				"settings.privacy.sensitive_content.blur.description",
-				"Require confirmation before sensitive media is shown.",
-			),
-		},
-		{
-			name: "rememberRevealedPosts",
-			title: t(
-				"settings.privacy.sensitive_content.remember.title",
-				"Remember revealed posts",
-			),
-			description: t(
-				"settings.privacy.sensitive_content.remember.description",
-				"Keep sensitive posts revealed during the current session.",
-			),
-		},
-	] as const;
-
-	return (
-		<form
-			id="privacy-settings-form"
-			onSubmit={(event) => {
-				event.preventDefault();
-				void form.handleSubmit();
-			}}
-		>
-			<div className="flex flex-col gap-6">
-				<SettingsCard
-					title={t("settings.privacy.visibility.title", "Profile visibility")}
-					description={t(
-						"settings.privacy.visibility.description",
-						"Control who can see your profile and activity.",
-					)}
-				>
-					<FieldGroup>
-						{visibilityPreferences.map((preference) => (
-							<form.Field
-								key={preference.name}
-								name={preference.name}
-								children={(field) => (
-									<SettingSwitch
-										id={field.name}
-										title={preference.title}
-										description={preference.description}
-										checked={field.state.value}
-										onCheckedChange={field.handleChange}
-									/>
-								)}
-							/>
-						))}
-					</FieldGroup>
-				</SettingsCard>
-
-				<SettingsCard
-					title={t(
-						"settings.privacy.sensitive_content.title",
-						"Sensitive content",
-					)}
-					description={t(
-						"settings.privacy.sensitive_content.description",
-						"Control how content warnings are handled.",
-					)}
-				>
-					<FieldGroup>
-						{contentPreferences.map((preference) => (
-							<form.Field
-								key={preference.name}
-								name={preference.name}
-								children={(field) => (
-									<SettingSwitch
-										id={field.name}
-										title={preference.title}
-										description={preference.description}
-										checked={field.state.value}
-										onCheckedChange={field.handleChange}
-									/>
-								)}
-							/>
-						))}
 					</FieldGroup>
 				</SettingsCard>
 			</div>
