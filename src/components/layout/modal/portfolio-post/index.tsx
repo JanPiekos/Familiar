@@ -33,7 +33,6 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { ImageZoom } from "@/components/ui/image-zoom";
 import { Spinner } from "@/components/ui/spinner";
-import { rememberBookmarkCreator } from "@/hooks/portfolio/bookmark-creators";
 import {
 	useArtistPortfolioPost,
 	useDeletePortfolioPost,
@@ -139,18 +138,9 @@ function usePortfolioPostController({
 	const commentsRef = useRef<HTMLElement>(null);
 	const comments = usePostComments(postId);
 	const like = usePostLike(currentUser?.userId ?? "", postId, post);
-	const toggleBookmark = usePostBookmark(currentUser?.userId ?? "");
+	const toggleBookmark = usePostBookmark(currentUser?.userId ?? "", postId);
 	const bookmarked = !!bookmark || !!post?.bookmarkedByCurrentUser;
 	const signedIn = !!currentUser;
-	const verifiedCreatorId =
-		!bookmark && fetchedPost?.bookmarkedByCurrentUser
-			? artist?.userId
-			: undefined;
-	useEffect(() => {
-		if (currentUser?.userId && verifiedCreatorId) {
-			rememberBookmarkCreator(currentUser.userId, postId, verifiedCreatorId);
-		}
-	}, [postId, currentUser?.userId, verifiedCreatorId]);
 
 	// biome-ignore lint/correctness/useExhaustiveDependencies: Moving to a different post must reset the media index and close its dialogs.
 	useEffect(() => {
@@ -314,7 +304,6 @@ function usePortfolioPostController({
 		comments,
 		postPath,
 		sharePost,
-		postId,
 		bookmarked,
 		bookmark: toggleBookmark,
 		images,
@@ -661,8 +650,6 @@ function PostActions({ controller }: { controller: Controller }) {
 		bookmark,
 		post,
 		postPath,
-		postId,
-		profileUser,
 		sharePost,
 	} = controller;
 	const needsLogin = () => toast.info(t("community.signIn"));
@@ -772,13 +759,7 @@ function PostActions({ controller }: { controller: Controller }) {
 				}
 				className="col-start-4 size-11 justify-self-end transition-colors active:translate-y-0!"
 				onClick={() =>
-					signedIn
-						? bookmark.mutate({
-								postId,
-								bookmarked: !bookmarked,
-								creatorId: profileUser?.userId,
-							})
-						: needsLogin()
+					signedIn ? bookmark.setBookmarked(!bookmarked) : needsLogin()
 				}
 			>
 				<BookmarkIcon aria-hidden="true" className="size-5.5" />

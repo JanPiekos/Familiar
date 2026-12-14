@@ -24,6 +24,7 @@ export interface PortfolioPostTag {
 
 export interface PortfolioPostResponse {
 	id?: string; // UUID
+	authorId?: string | null; // Original creator, including on bookmarked posts
 	userId?: string; // UUID
 	title?: string;
 	description?: string;
@@ -98,7 +99,6 @@ export interface PostPageableParams {
 }
 
 export type PortfolioPostApiResponse = Omit<PortfolioPostResponse, "tags"> & {
-	authorId?: string;
 	author?: { userId?: string };
 	artistId?: string;
 	tags?: (string | PortfolioPostTag)[];
