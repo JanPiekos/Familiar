@@ -25,7 +25,7 @@ import {
 	type DragStartEvent,
 	type DropAnimation,
 	KeyboardSensor,
-
+	type KeyboardSensorOptions,
 	MeasuringStrategy,
 	type Modifiers,
 	MouseSensor,
@@ -102,8 +102,9 @@ export interface SortableRootProps<T>
 	}) => void;
 	strategy?: "horizontal" | "vertical" | "grid";
 	tiltOnDrag?: boolean;
-	renderOverlay?: (item: T) => ReactNode;
-
+	/** Pass false to move the original item in place, preserving its layout and controls. */
+	renderOverlay?: false | ((item: T) => ReactNode);
+	keyboardCodes?: KeyboardSensorOptions["keyboardCodes"];
 	touchActivationConstraint?: TouchSensorOptions["activationConstraint"];
 	autoScroll?: DndContextProps["autoScroll"];
 	onDragStart?: (event: DragStartEvent) => void;
@@ -121,7 +122,7 @@ function Sortable<T>({
 	strategy = "vertical",
 	tiltOnDrag = false,
 	renderOverlay,
-
+	keyboardCodes,
 	touchActivationConstraint,
 	autoScroll,
 	onDragStart,
@@ -148,7 +149,7 @@ function Sortable<T>({
 		}),
 		useSensor(KeyboardSensor, {
 			coordinateGetter: sortableKeyboardCoordinates,
-
+			keyboardCodes,
 		}),
 	);
 
@@ -227,7 +228,7 @@ function Sortable<T>({
 	};
 
 	const overlayContent = useMemo(() => {
-		if (activeId === null) return null;
+		if (activeId === null || renderOverlay === false) return null;
 		if (renderOverlay) {
 			const item = value.find((entry) => getItemValue(entry) === activeId);
 			return item === undefined ? null : renderOverlay(item);
@@ -271,7 +272,7 @@ function Sortable<T>({
 					})}
 				</SortableContext>
 
-				{typeof document !== "undefined" &&
+				{renderOverlay !== false && typeof document !== "undefined" &&
 					createPortal(
 						<DragOverlay
 							dropAnimation={dropAnimationConfig}

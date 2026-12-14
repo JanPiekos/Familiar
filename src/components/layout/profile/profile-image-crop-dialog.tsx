@@ -1,4 +1,3 @@
-import { IconCheckmark1 } from "@central-icons-react/round-filled-radius-3-stroke-2/IconCheckmark1";
 import { IconRotate360Left } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconRotate360Left";
 import { IconArrowRotateClockwise } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconArrowRotateClockwise";
 import { IconArrowRotateCounterClockwise } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconArrowRotateCounterClockwise";
@@ -13,6 +12,7 @@ import { IconTablet } from "@central-icons-react/round-outlined-radius-3-stroke-
 import { useEffect, useId, useRef, useState } from "react";
 import Cropper from "react-easy-crop";
 import "react-easy-crop/react-easy-crop.css";
+import { IconCheckmark1 } from "@central-icons-react/round-filled-radius-3-stroke-2/IconCheckmark1";
 import { getReadableTextColor } from "@/lib/colors";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
@@ -445,12 +445,11 @@ export function ProfileImageCropDialog({
 						)}
 					</div>
 				</div>
-				<footer className="flex shrink-0 justify-end gap-2 border-t bg-card px-4 py-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:px-6 [&>button]:max-sm:flex-1">
+				<footer data-slot="dialog-footer" className="flex shrink-0 justify-end gap-2 border-t bg-card px-4 py-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:px-6 [&>button]:max-sm:flex-1">
 					<Button
 						type="button"
 						variant="outline"
 						size="xl"
-						className="h-10 lg:h-9"
 						disabled={busy}
 						onClick={onCancel}
 					>
@@ -460,7 +459,6 @@ export function ProfileImageCropDialog({
 					<Button
 						type="button"
 						size="xl"
-						className="h-10 lg:h-9"
 						disabled={disabled}
 						aria-busy={busy}
 						onClick={() => void apply()}
