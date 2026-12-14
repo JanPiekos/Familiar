@@ -7,7 +7,7 @@ import { IconPencil } from "@central-icons-react/round-outlined-radius-3-stroke-
 import { IconShareOs } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconShareOs";
 import { IconUnblock } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconUnblock";
 import { Typography } from "@heroui/react";
-import { useNavigate, useParams } from "@tanstack/react-router";
+import { useHydrated, useNavigate, useParams } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import {
@@ -218,13 +218,15 @@ export function UserFeedsSkeleton({
 
 export function UserProfileSkeleton({ user }: { user?: TUserProfile } = {}) {
 	const { user: viewer } = useAuth();
+	const hydrated = useHydrated();
 	const { username, tab, folderSlug } = useParams({ strict: false }) as {
 		username?: string;
 		tab?: string;
 		folderSlug?: string;
 	};
 	const isMe = Boolean(
-		viewer &&
+		hydrated &&
+			viewer &&
 			viewer.username.toLowerCase() ===
 				(user?.username ?? username)?.toLowerCase(),
 	);

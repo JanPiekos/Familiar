@@ -6,8 +6,8 @@ import { IconMagnifyingGlass } from "@central-icons-react/round-outlined-radius-
 import { IconTag } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconTag";
 import { IconUser } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconUser";
 import { useInfiniteQuery } from "@tanstack/react-query";
-import { Navigate, useParams } from "@tanstack/react-router";
-import { useMemo, useState } from "react";
+import { useNavigate, useParams } from "@tanstack/react-router";
+import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { listBookmarks } from "@/api/portfolio/posts/engagement";
 import type { PortfolioPostResponse } from "@/api/portfolio/posts/post-types";
@@ -43,17 +43,21 @@ export function ProfileBookmarks({
 }) {
 	const { user, isPending } = useAuth();
 	const { locale } = useParams({ strict: false });
-	if (isPending || user === undefined) return <PortfolioGridSkeleton />;
-	if (!user?.userId || user.userId !== profileId) {
-		return (
-			<Navigate
-				to="/{-$locale}/user/$username/$tab"
-				params={{ locale, username, tab: "portfolio" }}
-				replace
-			/>
-		);
-	}
-	return <BookmarkGrid viewerId={user.userId} />;
+	const navigate = useNavigate();
+	const isOwner = !!user?.userId && user.userId === profileId;
+
+	// The old tab can render again while the portfolio route is loading.
+	useEffect(() => {
+		if (isPending || isOwner) return;
+		void navigate({
+			to: "/{-$locale}/user/$username/$tab",
+			params: { locale, username, tab: "portfolio" },
+			replace: true,
+		});
+	}, [isPending, isOwner, locale, navigate, username]);
+
+	if (isPending || !isOwner) return <PortfolioGridSkeleton />;
+	return <BookmarkGrid viewerId={profileId} />;
 }
 
 function mediaType(post: PortfolioPostResponse) {

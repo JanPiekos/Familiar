@@ -1,5 +1,13 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
+	createMemoryHistory,
+	createRootRoute,
+	createRoute,
+	createRouter,
+	RouterProvider,
+	useLocation,
+} from "@tanstack/react-router";
+import {
 	cleanup,
 	fireEvent,
 	render,
@@ -28,12 +36,6 @@ vi.mock("@tanstack/react-router", async (importOriginal) => ({
 	Link: ({ to, children }: { to: string; children: React.ReactNode }) => (
 		<a href={to}>{children}</a>
 	),
-	useParams: () => ({ locale: "pl" }),
-	Navigate: ({
-		params,
-	}: {
-		params: { locale: string; username: string; tab: string };
-	}) => <span>{[params.locale, params.username, params.tab].join("/")}</span>,
 }));
 vi.mock("@/components/layout/profile/feed/profile-feed", () => ({
 	ProfileFeed: ({
@@ -91,6 +93,7 @@ const client = new QueryClient({
 const viewer = { userId: "viewer", username: "ki" };
 beforeEach(() => {
 	HTMLElement.prototype.scrollIntoView = vi.fn();
+	vi.stubGlobal("scrollTo", vi.fn());
 	creatorId = undefined;
 	authorFields = {};
 	sessionStorage.clear();
@@ -194,33 +197,62 @@ function Tabs({ owner }: { owner: boolean }) {
 		</>
 	);
 }
-async function mount(profileId = viewer.userId) {
+async function mount(path = "/pl/user/ki/bookmarks") {
 	const i18n = createInstance();
 	await i18n.init({ lng: "en", resources: { en: { translation: en } } });
-	return render(
+	const root = createRootRoute();
+	const tab = createRoute({
+		getParentRoute: () => root,
+		path: "/{-$locale}/user/$username/$tab",
+		component: function ProfileTab(): ReactNode {
+			// Like the real tab route, re-render while navigation is in progress.
+			useLocation();
+			const { username, tab: current } = tab.useParams();
+			return current === "portfolio" ? (
+				<div>Public portfolio</div>
+			) : (
+				<ProfileBookmarks profileId={viewer.userId} username={username} />
+			);
+		},
+	});
+	const history = createMemoryHistory({ initialEntries: [path] });
+	const replace = vi.spyOn(history, "replace");
+	const router = createRouter({ routeTree: root.addChildren([tab]), history });
+	await router.load();
+	const { unmount } = render(
 		<I18nextProvider i18n={i18n}>
 			<QueryClientProvider client={client}>
-				<Tabs owner={auth.user?.userId === profileId} />
-				<ProfileBookmarks profileId={profileId} username="ki" />
+				<Tabs owner={auth.user?.userId === viewer.userId} />
+				<RouterProvider router={router} />
 			</QueryClientProvider>
 		</I18nextProvider>,
 	);
+	return { router, replace, unmount };
 }
-it.each([null, { userId: "different", username: "ki" }])(
-	"redirects non-owners without ever loading saved posts (%o)",
-	async (user) => {
+it.each([
+	{ path: "/user/ki/bookmarks", user: null },
+	{ path: "/pl/user/ki/bookmarks", user: { userId: "different", username: "ki" } },
+	{ path: "/pl/user/ki/saved", user: null },
+])(
+	"replaces $path once without loading private posts for a visitor",
+	async ({ user, path }) => {
 		auth.user = user;
-		await mount();
-		expect(screen.getByText("pl/ki/portfolio")).toBeTruthy();
+		const { router, replace } = await mount(path);
+		await screen.findByText("Public portfolio");
+		expect(router.state.location.pathname).toBe(
+			path.replace(/[^/]+$/, "portfolio"),
+		);
+		expect(replace).toHaveBeenCalledTimes(1);
 		expect(screen.getByText("Portfolio")).toBeTruthy();
 		expect(screen.queryByText("Bookmarks")).toBeNull();
 		expect(request).not.toHaveBeenCalled();
 	},
 );
 it("waits for the session before requesting private posts", async () => {
+	auth.user = null;
 	auth.isPending = true;
-	await mount();
-	expect(screen.queryByText("pl/ki/portfolio")).toBeNull();
+	const { replace } = await mount();
+	expect(replace).not.toHaveBeenCalled();
 	expect(request).not.toHaveBeenCalled();
 });
 it("shows the private tab for the owner, searches across pages and removes a bookmark from the viewer", async () => {
