@@ -1,6 +1,18 @@
-import type { TChatConversation, TChatMessage, TChatParticipant } from "@/api/chat/chat-types";
+import type {
+	TChatConversation,
+	TChatMessage,
+	TChatParticipant,
+} from "@/api/chat/chat-types";
 
 export type ChatSidebarProps = {
+	requests?: {
+		isLoading: boolean;
+		isFetchingNextPage: boolean;
+		hasNextPage: boolean;
+		error: Error | null;
+		fetchNextPage: () => unknown;
+		refetch: () => unknown;
+	};
 	headerAction?: React.ReactNode;
 	conversations: TChatConversation[];
 	activeConversationId: string | null;
@@ -29,6 +41,7 @@ export type ChatSidebarItemProps = {
 };
 
 export type ChatPanelProps = {
+	conversation?: TChatConversation | null;
 	headerAction?: React.ReactNode;
 	participant?: TChatParticipant;
 	recipientId?: string;
