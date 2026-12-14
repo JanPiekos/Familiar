@@ -1,18 +1,19 @@
-import { ProfileFollowStats, ProfileMessageButton, ProfileQueueButton } from "./profile-actions";
-import { ProfileFollowButton } from "./follow-button";
-import { KI_PROFILE_ID, KI_THOUGHT_PREVIEW } from "@/lib/profile-preview";
-import { Typography } from "@heroui/react";
-import { useNavigate, useParams } from "@tanstack/react-router";
+import { IconDotGrid1x3Horizontal } from "@central-icons-react/round-filled-radius-3-stroke-2/IconDotGrid1x3Horizontal";
 import { IconChevronRight } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconChevronRight";
-import { IconDotGrid1x3Horizontal } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconDotGrid1x3Horizontal";
+import { IconCircleBanSign } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconCircleBanSign";
 import { IconFlag1 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconFlag1";
+import { IconUser } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconUser";
 import { IconPencil } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconPencil";
 import { IconShareOs } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconShareOs";
-import { IconUser } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconUser";
-import { IconUserKey } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconUserKey";
+import { IconUnblock } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconUnblock";
+import { Typography } from "@heroui/react";
+import { useNavigate, useParams } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
-import { EmptyPage } from "@/components/layout/empty-page";
+import {
+	PortfolioContentSkeleton,
+	PortfolioGridSkeleton,
+} from "@/components/layout/profile/feed/portfolio-skeleton";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogTrigger } from "@/components/ui/dialog";
 import {
@@ -22,36 +23,46 @@ import {
 	DropdownMenuSeparator,
 	DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { MusicAvatarZoom } from "./profile-music-player";
 import { ImageZoom as StandardImageZoom } from "@/components/ui/image-zoom";
 import { Skeleton, SkeletonText } from "@/components/ui/skeleton";
+import { EmptyPage } from "@/components/layout/empty-page";
 import { useAvailableFeeds } from "@/hooks/feed/use-available-feeds";
 import { useIsTablet } from "@/hooks/ui/use-mobile";
+import { useRelationship } from "@/hooks/user/use-relationship";
 import { useShareProfile } from "@/hooks/user/use-share-profile";
+import { KI_PROFILE_ID } from "@/lib/profile-preview";
 import { createStaticList } from "@/lib/utils";
 import { useAuth } from "@/providers/auth";
 import type { TUserProfile } from "@/types/user";
 import { TRoles } from "@/types/user/roles";
 import UserAvatar from "./avatar";
-import { ProfileThought } from "./profile-thought";
 import { ProfileBadge } from "./badge";
 import { ProfileBio } from "./bio";
 import { ProfileCover, ProfileCoverSkeleton } from "./cover";
-import { PortfolioContentSkeleton } from "@/components/layout/profile/feed/portfolio-skeleton";
+import { ProfileFollowButton } from "./follow-button";
+import { ProfilePaymentMethods } from "./payment-methods";
+import {
+	ProfileFollowStats,
+	ProfileMessageButton,
+	ProfileQueueButton,
+} from "./profile-actions";
 import { ProfileDetailsContent } from "./profile-details";
 import {
 	ProfileLanguageSummary,
 	ProfileLocalTimeSummary,
 	ProfilePronounsSummary,
 } from "./profile-language-preview";
+import { MusicAvatarZoom } from "./profile-music-player";
+import { ProfileThought } from "./profile-thought";
+import { useRelationshipActions } from "./relationship-confirmation";
 import { ProfileSocials } from "./socials";
-import { ProfilePaymentMethods } from "./payment-methods";
 
 const CHARACTER_SKELETON_ITEMS = createStaticList("character-skeleton", 10);
 const COMMISSION_SKELETON_ITEMS = createStaticList("commission-skeleton", 2);
 const PROFILE_COLUMNS_CLASS_NAME = "flex flex-1 flex-col gap-4 lg:flex-row";
-const PROFILE_SIDEBAR_COLUMN_CLASS_NAME =
-	"min-w-0 shrink-0 lg:w-72 xl:w-80";
+const PROFILE_SIDEBAR_COLUMN_CLASS_NAME = "min-w-0 shrink-0 lg:w-72 xl:w-80";
+const PROFILE_ACTION_CLASS_NAME =
+	"min-w-0 flex-1 px-2.5 @max-[21rem]/actions:text-sm @max-[19rem]/actions:text-xs @max-[19rem]/actions:[&_svg]:size-4!";
 
 export function UserInfoSkeleton({
 	hasQueue = false,
@@ -71,7 +82,10 @@ export function UserInfoSkeleton({
 				<Skeleton className="size-24 rounded-full ring-6 ring-background md:size-32" />
 				<div className="flex items-end gap-3 pb-1 lg:max-xl:flex-col lg:max-xl:gap-1">
 					{["following", "followers"].map((stat) => (
-						<div key={stat} className="flex flex-col items-center gap-1 lg:max-xl:flex-row">
+						<div
+							key={stat}
+							className="flex flex-col items-center gap-1 lg:max-xl:flex-row"
+						>
 							<Skeleton className="h-4 w-4" />
 							<Skeleton className="h-3 w-12" />
 						</div>
@@ -105,11 +119,8 @@ export function UserInfoSkeleton({
 				)}
 				{linkCount > 0 && (
 					<div className="flex flex-wrap gap-1.5">
-						{Array.from({ length: linkCount }, (_, index) => (
-							<Skeleton
-								key={`profile-link-${index}`}
-								className="h-8 w-24 rounded-full"
-							/>
+						{createStaticList("profile-link", linkCount).map(({ id }) => (
+							<Skeleton key={id} className="h-8 w-24 rounded-full" />
 						))}
 					</div>
 				)}
@@ -177,6 +188,7 @@ export function TabContentSkeleton({
 	folder?: boolean;
 	isOwner?: boolean;
 }) {
+	if (tab === "bookmarks") return <PortfolioGridSkeleton />;
 	if (tab === "portfolio")
 		return (
 			<PortfolioContentSkeleton
@@ -234,7 +246,7 @@ export function UserProfileSkeleton({ user }: { user?: TUserProfile } = {}) {
 						<UserInfoSkeleton
 							hasQueue={hasQueue}
 							hasBio={user ? Boolean(user.bio?.trim()) : true}
-							linkCount={user?.socials?.length ?? 2}
+							linkCount={user?.links?.length ?? user?.socials?.length ?? 2}
 						/>
 					</div>
 					<div className="flex min-h-0 min-w-0 flex-1 flex-col pt-0">
@@ -264,54 +276,72 @@ function UserProfileMoreMenu({ user }: { user: TUserProfile }) {
 		toast.info(`Report user: @${user.username}`);
 	};
 
-	const handleBlockUser = () => {
-		// TODO: block the user when the blocking API is available
-		toast.info(`Block user: @${user.username}`);
-	};
-
+	const { user: viewer } = useAuth();
+	const { data } = useRelationship(user.userId);
+	const update = useRelationshipActions(user.userId, user.username);
 	return (
-		<DropdownMenu>
-			<DropdownMenuTrigger asChild className="absolute top-2 right-2">
-				<Button
-					type="button"
-					variant="secondary"
-					size="icon-xl"
-					className="bg-background/80 backdrop-blur-sm hover:bg-background"
-					aria-label={t("components.profile.actions.more", "More actions")}
+		<>
+			<DropdownMenu>
+				<DropdownMenuTrigger
+					ref={update.triggerRef}
+					asChild
+					className="absolute top-2 right-2"
 				>
-					<IconDotGrid1x3Horizontal />
-				</Button>
-			</DropdownMenuTrigger>
+					<Button
+						type="button"
+						variant="secondary"
+						size="icon-xl"
+						className="bg-background/80 backdrop-blur-sm hover:bg-background"
+						aria-label={t("components.profile.actions.more", "More actions")}
+					>
+						<IconDotGrid1x3Horizontal
+							aria-hidden="true"
+							mode="raw"
+							className="size-4.5"
+						/>
+					</Button>
+				</DropdownMenuTrigger>
 
-			<DropdownMenuContent align="end" className="w-48">
-				<DropdownMenuItem
-					disabled={isSharing}
-					onSelect={() => {
-						void shareProfile();
-					}}
-				>
-					<IconShareOs />
-					{t("components.profile.actions.share_profile", "Share Profile")}
-				</DropdownMenuItem>
-				<DropdownMenuSeparator />
-				<DropdownMenuItem
-					disabled
-					onClick={handleReportUser}
-					variant="destructive"
-				>
-					<IconFlag1 />
-					{t("components.profile.actions.report_user", "Report")}
-				</DropdownMenuItem>
-				<DropdownMenuItem
-					disabled
-					variant="destructive"
-					onClick={handleBlockUser}
-				>
-					<IconUserKey />
-					{t("components.profile.actions.block_user", "Block user")}
-				</DropdownMenuItem>
-			</DropdownMenuContent>
-		</DropdownMenu>
+				<DropdownMenuContent align="end" className="w-48">
+					<DropdownMenuItem
+						disabled={isSharing}
+						onSelect={() => {
+							void shareProfile();
+						}}
+					>
+						<IconShareOs />
+						{t("components.profile.actions.share_profile", "Share Profile")}
+					</DropdownMenuItem>
+					<DropdownMenuSeparator />
+					<DropdownMenuItem
+						disabled
+						onClick={handleReportUser}
+						variant="destructive"
+					>
+						<IconFlag1 />
+						{t("components.profile.actions.report_user", "Report")}
+					</DropdownMenuItem>
+					{viewer && (
+						<DropdownMenuItem
+							disabled={update.isPending || !data}
+							variant="destructive"
+							aria-haspopup="dialog"
+							onSelect={() =>
+								update.request(data?.blocking ? "unblock" : "block")
+							}
+						>
+							{data?.blocking ? (
+								<IconUnblock aria-hidden="true" mode="raw" />
+							) : (
+								<IconCircleBanSign aria-hidden="true" mode="raw" />
+							)}
+							{t(data?.blocking ? "community.unblock" : "community.block")}
+						</DropdownMenuItem>
+					)}
+				</DropdownMenuContent>
+			</DropdownMenu>
+			{update.dialog}
+		</>
 	);
 }
 
@@ -327,14 +357,14 @@ export default function UserProfile({
 	onTabChange?: (tab: string) => void;
 }) {
 	const { user: me, isPending } = useAuth();
-	const isMe = me?.username === user.username;
+	const isMe = Boolean(me?.userId && me.userId === user.userId);
 
 	if (isPending) return <UserProfileSkeleton user={user} />;
 
 	return (
 		<div className="flex flex-1 flex-col">
 			<div className="relative">
-				<ProfileCover user={user} />
+				<ProfileCover user={user} signedIn={!!me} />
 				{!isMe && <UserProfileMoreMenu user={user} />}
 			</div>
 			<div className="flex min-h-0 flex-1 flex-col">
@@ -370,8 +400,11 @@ export function UserProfileSidebar({
 }) {
 	const { t } = useTranslation();
 	const navigate = useNavigate();
+
 	const isTablet = useIsTablet();
-	const ImageZoom = !isSuspended && user.userId === KI_PROFILE_ID ? MusicAvatarZoom : StandardImageZoom;
+	const { user: viewer } = useAuth();
+	const showKiPreview = !isSuspended && user.userId === KI_PROFILE_ID;
+	const ImageZoom = showKiPreview ? MusicAvatarZoom : StandardImageZoom;
 	const actionButtonSize = isTablet ? "2xl" : "xl";
 	const aboutTrigger = (
 		<DialogTrigger asChild>
@@ -411,24 +444,36 @@ export function UserProfileSidebar({
 		});
 	};
 
-
 	return (
 		<>
 			<aside className="pointer-events-none -mt-12 h-fit flex flex-col gap-3 max-lg:px-4 lg:sticky lg:top-20 lg:-mt-16 lg:pb-10 lg:pl-4">
 				<div className="relative z-10 flex items-end justify-between gap-2">
 					<ImageZoom
 						src={user.avatarPath}
+						originalId={viewer ? user.avatarMediaId : undefined}
 						alt={t("ui.image_zoom.avatar", {
 							name: user.displayName || user.username,
 						})}
 						circle
 						className="pointer-events-auto self-start"
 					>
-						<UserAvatar user={user} isHuge hasOutline />
+						<UserAvatar
+							user={user}
+							mediaId={user.avatarMediaId}
+							isHuge
+							hasOutline
+						/>
 					</ImageZoom>
 
 					<div className="relative flex min-w-0 flex-1 flex-col items-end justify-end self-stretch">
-						{!isSuspended && user.userId === KI_PROFILE_ID && <ProfileThought user={user} text={KI_THOUGHT_PREVIEW} />}
+						{!isSuspended && user.thought?.text && (
+							<ProfileThought
+								user={user}
+								text={user.thought.text}
+								createdAt={user.thought.createdAt}
+								updatedAt={user.thought.updatedAt}
+							/>
+						)}
 						<ProfileFollowStats user={user} />
 					</div>
 				</div>
@@ -453,7 +498,7 @@ export function UserProfileSidebar({
 						</Typography.Paragraph>
 					</div>
 
-					<div className="flex items-center gap-2">
+					<div className="@container/actions flex items-center gap-2">
 						{isMe ? (
 							<>
 								<Button
@@ -461,7 +506,10 @@ export function UserProfileSidebar({
 									className="min-w-0 flex-1 px-2.5 text-sm"
 									variant={"outline"}
 									size={actionButtonSize}
-									aria-label={t("components.profile.actions.edit_profile", "Edit profile")}
+									aria-label={t(
+										"components.profile.actions.edit_profile",
+										"Edit profile",
+									)}
 									onClick={handleOpenSettings}
 								>
 									<IconPencil aria-hidden="true" />
@@ -473,7 +521,10 @@ export function UserProfileSidebar({
 									size={actionButtonSize}
 									className="min-w-0 flex-1 px-2.5 text-sm"
 									aria-busy={isSharing}
-									aria-label={t("components.profile.actions.share_profile", "Share profile")}
+									aria-label={t(
+										"components.profile.actions.share_profile",
+										"Share profile",
+									)}
 									disabled={isSharing}
 									onClick={() => {
 										void shareProfile();
@@ -486,13 +537,23 @@ export function UserProfileSidebar({
 						) : (
 							<>
 								<ProfileFollowButton
+									userId={user.userId}
+									username={user.username}
 									size={actionButtonSize}
-									className="min-w-0 flex-1 px-2.5"
+									className={PROFILE_ACTION_CLASS_NAME}
 								/>
-								<ProfileMessageButton userId={user.userId} size={actionButtonSize} className="min-w-0 flex-1 px-2.5" />
+								<ProfileMessageButton
+									userId={user.userId}
+									size={actionButtonSize}
+									className={PROFILE_ACTION_CLASS_NAME}
+								/>
 							</>
 						)}
-						<ProfileQueueButton user={user} size="icon-xl" className={isTablet ? "size-11" : undefined} />
+						<ProfileQueueButton
+							user={user}
+							size="icon-xl"
+							className={isTablet ? "size-11" : undefined}
+						/>
 					</div>
 
 					<Dialog>
@@ -500,7 +561,10 @@ export function UserProfileSidebar({
 							<div className="flex flex-col items-start">
 								{!isMe && (
 									<p className="text-sm text-muted-foreground">
-										{t("components.profile.info.suspended", "This account is suspended.")}
+										{t(
+											"components.profile.info.suspended",
+											"This account is suspended.",
+										)}
 									</p>
 								)}
 								{aboutTrigger}
@@ -511,17 +575,22 @@ export function UserProfileSidebar({
 						<ProfileDetailsContent user={user} />
 					</Dialog>
 
-					{!isSuspended && user.userId === KI_PROFILE_ID && (
-						<div className="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-2">
-							<ProfilePronounsSummary user={user} />
-							<ProfileLocalTimeSummary />
-							<ProfileLanguageSummary />
-						</div>
-					)}
+					{!isSuspended &&
+						Boolean(
+							user.pronouns || user.timeZone || user.spokenLanguages?.length,
+						) && (
+							<div className="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-2">
+								<ProfilePronounsSummary user={user} />
+								<ProfileLocalTimeSummary timeZone={user.timeZone} />
+								<ProfileLanguageSummary languages={user.spokenLanguages} />
+							</div>
+						)}
 
 					{/* Public profile links */}
-					<ProfileSocials socials={user.socials ?? []} />
-					{!isSuspended && <ProfilePaymentMethods profileId={user.userId} />}
+					<ProfileSocials links={user.links} socials={user.socials} />
+					{!isSuspended && (
+						<ProfilePaymentMethods methods={user.paymentLinks} />
+					)}
 				</div>
 			</aside>
 		</>
@@ -595,11 +664,7 @@ function UserProfileMainContent({
 	return (
 		<main className="flex min-h-0 min-w-0 flex-1 flex-col pt-0">
 			{!isSuspended && (
-				<UserFeeds
-					isMe={isMe}
-					activeTab={activeTab}
-					onTabChange={onTabChange}
-				>
+				<UserFeeds isMe={isMe} activeTab={activeTab} onTabChange={onTabChange}>
 					{children}
 				</UserFeeds>
 			)}

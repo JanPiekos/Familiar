@@ -19,6 +19,7 @@ import pl from "@/i18n/pl";
 afterEach(() => {
 	cleanup();
 	vi.restoreAllMocks();
+	vi.unstubAllGlobals();
 });
 async function mount(children: ReactNode, locale = "en") {
 	const i18n = createInstance();
@@ -151,6 +152,14 @@ describe("animated image viewer", () => {
 		expect(measure).toHaveBeenCalledTimes(2);
 	});
 	it("requires revealing warnings and closes only the enlarged layer above a post", async () => {
+		vi.stubGlobal(
+			"ResizeObserver",
+			class {
+				observe() {}
+				unobserve() {}
+				disconnect() {}
+			},
+		);
 		const closePost = vi.fn();
 		await mount(
 			<PostViewerLayout

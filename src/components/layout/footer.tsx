@@ -3,8 +3,9 @@ import { IconArrowUpRight } from "@central-icons-react/round-outlined-radius-3-s
 import { Link } from "@tanstack/react-router";
 import { Trans, useTranslation } from "react-i18next";
 import { SolidLogo } from "@/components/icons/assets/logo/logo";
+import { ProfileMention } from "./profile/bio/profile-mention";
 import { Elevated } from "@/lib/elevated";
-import { getLocaleParam } from "@/lib/i18n";
+import { getLocaleParam, localizePath } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
 const communityLinks = [
@@ -71,9 +72,9 @@ export default function Footer() {
 									i18nKey="footer.credits.designed_by"
 									components={{
 										designer: (
-											<Link
-												to="/{-$locale}/user/$username"
-												params={{ locale, username: "ki" }}
+											<ProfileMention
+												username="ki"
+												href={localizePath("/user/ki", i18n.language)}
 												className={cn(
 													focusRing,
 													"font-semibold text-foreground underline decoration-foreground/30 underline-offset-4 hover:decoration-current",

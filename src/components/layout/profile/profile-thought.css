@@ -59,6 +59,14 @@
 	height: 0.4rem;
 }
 
+.profile-thought-preview .profile-thought-bubble::before {
+	inset: -0.125rem auto auto -0.25rem;
+}
+
+.profile-thought-preview .profile-thought-bubble::after {
+	inset: -0.5rem auto auto -0.75rem;
+}
+
 .profile-thought-excerpt {
 	display: -webkit-box;
 	-webkit-line-clamp: 2;

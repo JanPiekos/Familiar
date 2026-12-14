@@ -16,8 +16,9 @@ type CardProfile = Pick<
 	TUserResponse,
 	"displayName" | "username" | "accentColor" | "avatarPath" | "coverPath"
 >;
-const paper = "#f8f9fa";
-const ink = "#10151e";
+const backdrop = "#101a48";
+const avatarRadius = 228;
+const avatarSize = avatarRadius * 2;
 
 for (const [family, font] of [
 	["Card Bold", boldFont],
@@ -29,7 +30,9 @@ for (const [family, font] of [
 		family,
 	);
 }
-const brand = loadImage(Buffer.from(markSvg.replace("currentColor", ink)));
+const brand = loadImage(
+	Buffer.from(markSvg.replace("currentColor", "#ffffff")),
+);
 const graphemes = new Intl.Segmenter(undefined, { granularity: "grapheme" });
 
 async function loadPhoto(path: string | null) {
@@ -66,14 +69,26 @@ function cover(
 	);
 }
 
-function fitText(ctx: SKRSContext2D, text: string, width: number) {
+function fitText(
+	ctx: SKRSContext2D,
+	text: string,
+	family: "Card Bold" | "Card Regular",
+	size: number,
+	minSize: number,
+) {
+	const width = 540;
+	const fonts = `"${family}", "Card Emoji", sans-serif`;
+	ctx.font = `${size}px ${fonts}`;
+	const measured = ctx.measureText(text).width;
+	if (measured <= width) return text;
+	ctx.font = `${Math.max(minSize, Math.floor((size * width) / measured))}px ${fonts}`;
 	if (ctx.measureText(text).width <= width) return text;
 	let result = "";
 	for (const { segment } of graphemes.segment(text)) {
-		if (ctx.measureText(result + segment + "…").width > width) break;
+		if (ctx.measureText(`${result}${segment}…`).width > width) break;
 		result += segment;
 	}
-	return result + "…";
+	return `${result}…`;
 }
 
 export async function renderProfileCard(profile: CardProfile) {
@@ -85,66 +100,67 @@ export async function renderProfileCard(profile: CardProfile) {
 	const canvas = createCanvas(1200, 630);
 	const ctx = canvas.getContext("2d");
 	const name = profile.displayName?.trim() || profile.username;
-	const accent = /^#[\da-f]{6}$/i.test(profile.accentColor ?? "")
-		? profile.accentColor!
-		: "#576c91";
-	ctx.fillStyle = paper;
+	const accent =
+		profile.accentColor && /^#[\da-f]{6}$/i.test(profile.accentColor)
+			? profile.accentColor
+			: "#576c91";
+	ctx.fillStyle = accent;
+	ctx.fillRect(0, 0, canvas.width, canvas.height);
+	if (banner) {
+		// Bleed the cover past the canvas so the blur reaches every edge.
+		ctx.save();
+		ctx.filter = "blur(42px) saturate(135%)";
+		cover(ctx, banner, -100, -100, canvas.width + 200, canvas.height + 200);
+		ctx.restore();
+	}
+	const shade = ctx.createLinearGradient(0, 0, canvas.width, 120);
+	shade.addColorStop(0, backdrop);
+	shade.addColorStop(0.5, `${backdrop}ab`);
+	shade.addColorStop(1, `${backdrop}22`);
+	ctx.fillStyle = shade;
 	ctx.fillRect(0, 0, canvas.width, canvas.height);
 
 	ctx.save();
-	ctx.beginPath();
-	ctx.roundRect(16, 16, 1168, 292, 32);
-	ctx.clip();
-	if (banner) {
-		cover(ctx, banner, 16, 16, 1168, 292);
-	} else {
-		ctx.fillStyle = accent;
-		ctx.fillRect(16, 16, 1168, 292);
-		ctx.strokeStyle = "#ffffff30";
-		ctx.lineWidth = 2;
-		for (const radius of [160, 240, 320, 400, 480]) {
-			ctx.beginPath();
-			ctx.arc(940, 24, radius, 0, Math.PI * 2);
-			ctx.stroke();
-		}
-	}
-	ctx.restore();
-
+	ctx.translate(canvas.width - 75 - avatarRadius, canvas.height / 2);
 	ctx.save();
 	ctx.beginPath();
-	ctx.arc(151, 312, 96, 0, Math.PI * 2);
-	ctx.fillStyle = paper;
+	ctx.arc(0, 0, avatarRadius + 10, 0, Math.PI * 2);
+	ctx.fillStyle = "#ffffff";
+	ctx.shadowBlur = 52;
+	ctx.shadowColor = "#10143755";
+	ctx.shadowOffsetY = 12;
 	ctx.fill();
+	ctx.restore();
 	ctx.beginPath();
-	ctx.arc(151, 312, 87, 0, Math.PI * 2);
+	ctx.arc(0, 0, avatarRadius, 0, Math.PI * 2);
 	ctx.clip();
 	ctx.fillStyle = "#e3e7ed";
-	ctx.fillRect(64, 225, 174, 174);
+	ctx.fillRect(-avatarRadius, -avatarRadius, avatarSize, avatarSize);
 	if (portrait) {
-		cover(ctx, portrait, 64, 225, 174, 174);
+		cover(ctx, portrait, -avatarRadius, -avatarRadius, avatarSize, avatarSize);
 	} else {
-		ctx.font = '82px "Card Bold", "Card Emoji", sans-serif';
-		ctx.fillStyle = ink;
+		ctx.font = '208px "Card Bold", "Card Emoji", sans-serif';
+		ctx.fillStyle = backdrop;
 		ctx.textAlign = "center";
 		ctx.textBaseline = "middle";
 		ctx.fillText(
 			[...graphemes.segment(profile.username)][0]?.segment.toUpperCase() ?? "?",
-			151,
-			312,
+			0,
+			0,
 		);
 	}
 	ctx.restore();
 
-	ctx.fillStyle = ink;
-	ctx.font = '76px "Card Bold", "Card Emoji", sans-serif';
-	ctx.fillText(fitText(ctx, name, 1072), 64, 493);
-	ctx.fillStyle = "#566170";
-	ctx.font = '38px "Card Regular", sans-serif';
-	ctx.fillText(fitText(ctx, "@" + profile.username, 800), 66, 562);
-	ctx.font = '34px "Card Bold", sans-serif';
-	ctx.fillStyle = ink;
-	const brandX = 1136 - ctx.measureText("Familiar").width;
-	ctx.drawImage(mark, brandX - 44, 526, 32, 44);
-	ctx.fillText("Familiar", brandX, 560);
+	ctx.fillStyle = "#ffffff";
+	ctx.drawImage(mark, 75, 60, 41, 56);
+	ctx.font = '38px "Card Bold", sans-serif';
+	ctx.fillText("Familiar", 128, 102);
+	ctx.fillText(fitText(ctx, name, "Card Bold", 108, 58), 72, 320);
+	ctx.fillStyle = "#e8ebff";
+	ctx.fillText(
+		fitText(ctx, `@${profile.username}`, "Card Regular", 62, 36),
+		76,
+		415,
+	);
 	return canvas.encode("png");
 }

@@ -33,6 +33,7 @@ import type { TUserProfile } from "@/types/user";
 import en from "@/i18n/en";
 import pl from "@/i18n/pl";
 
+const spokenLanguages = [{locale:"pl",experience:"native"},{locale:"en",experience:"fluent"},{locale:"cs",experience:"basic"}] satisfies TUserProfile["spokenLanguages"];
 const artist: TUserProfile = {
 	userId: "artist-id",
 	username: "artist",
@@ -132,7 +133,7 @@ describe("profile bio mentions and age", () => {
 describe("profile language flags", () => {
 	it("keeps an informational tooltip open after a touch tap and closes it on the next tap", async () => {
 		const i18n = await profileI18n("en");
-		render(<I18nextProvider i18n={i18n}><ProfileLanguageSummary /></I18nextProvider>);
+		render(<I18nextProvider i18n={i18n}><ProfileLanguageSummary languages={spokenLanguages} /></I18nextProvider>);
 		const flag = screen.getByRole("img", { name: /PL, / });
 		const tap = () => {
 			fireEvent.pointerDown(flag, { pointerType: "touch" });
@@ -162,8 +163,8 @@ describe("profile language flags", () => {
 		const i18n = await profileI18n("pl");
 		render(
 			<I18nextProvider i18n={i18n}>
-				<ProfileLocalTimeSummary />
-				<ProfileLanguageSummary />
+				<ProfileLocalTimeSummary timeZone="Europe/Warsaw" />
+				<ProfileLanguageSummary languages={spokenLanguages} />
 			</I18nextProvider>,
 		);
 		const clock = screen.getByRole("figure", { name: "Czas lokalny" });
@@ -182,7 +183,7 @@ describe("profile language flags", () => {
 
 	it("shows the flag, full language name and level for each code in the profile sidebar", async () => {
 		const i18n = await profileI18n("pl");
-		render(<I18nextProvider i18n={i18n}><ProfileLanguageSummary /></I18nextProvider>);
+		render(<I18nextProvider i18n={i18n}><ProfileLanguageSummary languages={spokenLanguages} /></I18nextProvider>);
 		const list = screen.getByRole("list", { name: "Znajomość języków" });
 		expect(within(list).queryByRole("button")).toBeNull();
 		expect(within(list).queryByRole("link")).toBeNull();
@@ -248,8 +249,7 @@ describe("About me dialog", () => {
 			const { dialog } = await show({
 				...artist,
 				userId: "675b7a6f-ee6f-4838-8f3e-9a0707851759",
-				username: "ki",
-				pronouns: null,
+				username:"ki",pronouns:"He/him",spokenLanguages,timeZone:"Europe/Warsaw",
 			}, locale);
 			expect(within(dialog).getByText("He/him")).toBeDefined();
 			const timeZone = within(dialog).getByRole("region", { name: zone });
