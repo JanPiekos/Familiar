@@ -856,7 +856,7 @@ function TemplateSidebarActions({
 }) {
 	const { t } = useTranslation();
 	return (
-		<div className="mt-auto flex gap-2 pt-6">
+		<div data-slot="dialog-footer" className="mt-auto flex gap-2 pt-6">
 			<Button
 				variant="outline"
 				onClick={onClose}

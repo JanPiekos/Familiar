@@ -2399,6 +2399,7 @@ const en = {
 		},
 	},
 	ui: {
+		clear_search: "Clear search",
 		resize_textarea: "Resize text area",
 		open_chat: "Open chat",
 		remove_attachment: "Remove attachment",

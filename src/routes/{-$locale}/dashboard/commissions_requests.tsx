@@ -713,28 +713,26 @@ function DashboardCommissionsRequestsPage({
 	);
 
 	return (
-		<div className="flex h-full flex-1 flex-col bg-muted/40">
-			<CommissionsRequestsHeader />
-
-			<div className="flex flex-1 flex-col gap-4 p-6">
-				<div className="flex items-center justify-between mb-2">
-					<h1 className="text-3xl font-semibold tracking-tight text-foreground">
-						{t("ui.commissions_requests", "Commissions Requests")}
-					</h1>
-					<div className="flex items-center gap-3">
-						<Button
-							size="xl"
-							onClick={() =>
-								dispatch({ type: "setCreateModalOpen", open: true })
-							}
-						>
-							<IconPlusLarge className="size-4 mr-2" />
-							<span className="hidden sm:inline">
-								{t("ui.create_commission", "Create Commission")}
-							</span>
-						</Button>
-					</div>
-				</div>
+		<div className="min-w-0">
+			<div className="flex min-w-0 flex-col gap-5">
+				<DashboardHeader
+					title={t("ui.commissions_requests", "Commissions Requests")}
+					actions={
+						<div className="flex flex-wrap items-center gap-2">
+							<Button
+								size="xl"
+								onClick={() =>
+									dispatch({ type: "setCreateModalOpen", open: true })
+								}
+							>
+								<IconPlusLarge className="size-4" />
+								<span className="max-sm:sr-only">
+									{t("ui.create_commission", "Create Commission")}
+								</span>
+							</Button>
+						</div>
+					}
+				/>
 
 				<RequestsErrorBanner error={pageModel.requestsError} />
 
@@ -780,14 +778,6 @@ function DashboardCommissionsRequestsPage({
 	);
 }
 
-function CommissionsRequestsHeader() {
-	const { t } = useTranslation();
-	return (
-		<DashboardHeader
-			title={t("ui.commissions_requests", "Commissions Requests")}
-		/>
-	);
-}
 
 function RequestsErrorBanner({ error }: { error: unknown }) {
 	const { t } = useTranslation();

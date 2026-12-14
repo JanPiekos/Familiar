@@ -474,10 +474,10 @@ function DashboardFormsPage({
 	onDelete,
 }: DashboardFormsPageProps) {
 	return (
-		<div className="flex h-full flex-1 flex-col bg-muted/40">
+		<div className="flex min-w-0 flex-col gap-5">
 			<FormsHeader onCreate={actions.openCreateModal} />
 
-			<main className="flex-1 overflow-y-auto p-6">
+			<main className="min-w-0">
 				{templatesPending ? (
 					<TemplatesLoadingState />
 				) : (
@@ -526,7 +526,7 @@ function FormsHeader({ onCreate }: { onCreate: () => void }) {
 			actions={
 				<Button onClick={onCreate} className="gap-2" size="xl">
 					<IconPlusLarge className="size-4" />
-					<span className="hidden sm:inline">
+					<span className="max-sm:sr-only">
 						{t("ui.new_template", "New Template")}
 					</span>
 				</Button>

@@ -1,6 +1,5 @@
 import { IconChevronBottom } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconChevronBottom";
 import { format, isEqual } from "date-fns";
-import { IconCheckmark1 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconCheckmark1";
 import { IconChevronLeft } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconChevronLeft";
 import { IconChevronRight } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconChevronRight";
 import { IconDotGrid1x3Horizontal } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconDotGrid1x3Horizontal";
@@ -18,6 +17,7 @@ import {
 import type { DateRange } from "react-day-picker";
 import { Button } from "src/components/ui/button";
 import { Calendar } from "src/components/ui/calendar";
+import { OptionCheck } from "src/components/ui/checkbox";
 import {
 	Command,
 	CommandEmpty,
@@ -453,22 +453,6 @@ interface OptionItemProps {
 	onFolderClick?: (id: string) => void;
 }
 
-export function FilterOptionCheck({ checked }: { checked: boolean }) {
-	return (
-		<span
-			aria-hidden="true"
-			className={cn(
-				"row-icon mr-1 grid size-5 shrink-0 [--row-icon-size:1.25rem] place-items-center rounded-md border-2",
-				checked
-					? "border-primary bg-primary text-primary-foreground"
-					: "border-foreground/50 bg-background",
-			)}
-		>
-			{checked && <IconCheckmark1 className="size-3 text-current" />}
-		</span>
-	);
-}
-
 const OptionItem = memo(function OptionItem({
 	option,
 	onToggle,
@@ -502,7 +486,7 @@ const OptionItem = memo(function OptionItem({
 			className="group flex items-center justify-between gap-1.5 cursor-pointer"
 		>
 			<div className="icon-row-4 flex items-start gap-1.5">
-				{!isFolder && <FilterOptionCheck checked={selected} />}
+				{!isFolder && <OptionCheck checked={selected} />}
 				{Icon &&
 					(isValidElement(Icon) ? (
 						Icon
