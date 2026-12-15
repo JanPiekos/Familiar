@@ -51,6 +51,7 @@ import {
 import {
 	InputGroup,
 	InputGroupInput,
+	InputGroupTextArea,
 	InputGroupNumberInput,
 } from "@/components/ui/input-group";
 import {
@@ -61,7 +62,6 @@ import {
 	SelectValue,
 } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
-import { Textarea } from "@/components/ui/textarea";
 import {
 	useCreateFormTemplate,
 	useUpdateFormTemplate,
@@ -76,7 +76,7 @@ import { useTranslation } from "react-i18next";
 import appI18n from "@/lib/i18n";
 
 const FLOATING_LABEL_CLASSES =
-	"absolute left-3 top-3 z-10 origin-left -translate-y-2 scale-75 transform text-muted-foreground duration-200 peer-has-placeholder-shown:translate-y-0 peer-has-placeholder-shown:scale-100 peer-focus-within:-translate-y-2! peer-focus-within:scale-75! cursor-text pointer-events-none";
+	"absolute left-3 top-3 z-10 origin-left -translate-y-2 scale-75 transform text-muted-foreground transition-[color,translate,scale] duration-200 peer-has-placeholder-shown:translate-y-0 peer-has-placeholder-shown:scale-100 peer-focus-within:-translate-y-2! peer-focus-within:scale-75! cursor-text pointer-events-none";
 
 const FIELD_TYPES_WITH_OPTIONS = ["RADIO", "CHECKBOX", "SELECT"];
 
@@ -568,7 +568,7 @@ function FieldTextInput({
 					<FormControl>
 						<InputGroup variant="floating" className="peer">
 							{textarea ? (
-								<Textarea
+								<InputGroupTextArea
 									placeholder=" "
 									disabled={isBusy}
 									className="peer min-h-[120px] resize-none border-none pt-6 pb-2"
@@ -881,7 +881,10 @@ function TemplateSidebarActions({
 						{t("ui.saving", "Saving…")}
 					</span>
 				) : (
-					<><IconFloppyDisk1 aria-hidden="true" />{t("ui.save_changes")}</>
+					<>
+						<IconFloppyDisk1 aria-hidden="true" />
+						{t("ui.save_changes")}
+					</>
 				)}
 			</Button>
 		</div>

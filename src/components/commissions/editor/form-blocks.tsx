@@ -792,6 +792,7 @@ export function FormCheckboxGroup<T extends FieldValues>({
 			name={name}
 			render={({ field, fieldState }) => {
 				const value = (field.value as string[]) || [];
+				const checkedValues = new Set(value);
 
 				return (
 					<FieldSet className={className}>
@@ -815,7 +816,7 @@ export function FormCheckboxGroup<T extends FieldValues>({
 									(option.price === 0 || option.price === undefined) &&
 									option.pricePercentage === undefined;
 
-								const isChecked = value.includes(option.id) || isIncluded;
+								const isChecked = checkedValues.has(option.id) || isIncluded;
 
 								return (
 									<Field

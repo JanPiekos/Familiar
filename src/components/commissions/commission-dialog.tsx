@@ -173,7 +173,6 @@ function CommissionMediaGallery({
 	commission?: CommissionLike;
 	isLoading: boolean;
 }) {
-
 	return (
 		<>
 			<MobileCommissionMedia commission={commission} isLoading={isLoading} />
@@ -192,9 +191,7 @@ function MobileCommissionMedia({
 	const { t } = useTranslation();
 
 	return (
-		<HorizontalScrollShadow
-			className="flex w-full gap-4 p-4 lg:hidden"
-		>
+		<HorizontalScrollShadow className="flex w-full gap-4 p-4 lg:hidden">
 			{commission?.multimedia?.length ? (
 				commission.multimedia.map((media) => {
 					const url = media.sizes.half;
