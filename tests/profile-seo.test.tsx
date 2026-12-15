@@ -226,7 +226,7 @@ describe("portfolio content previews", () => {
 				title: "Forest <b>study</b>",
 				description: "A woodland painting",
 				visibility: "PUBLIC",
-				images: [{ fullSize: { path: "https://images.example/forest.webp" } }],
+				images: [{ id: "forest-image", mediaType: "IMAGE", fullSize: { id: "forest", path: "https://images.example/forest.webp" } }],
 			},
 		);
 		const data = await loadPostSeo(client, params);
@@ -247,8 +247,8 @@ describe("portfolio content previews", () => {
 	});
 
 	it.each([
-		{ visibility: "PRIVATE" },
-		{ visibility: "PUBLIC", contentWarnings: ["sensitive"] },
+		{ visibility: "PRIVATE" as const },
+		{ visibility: "PUBLIC" as const, contentWarnings: ["sensitive"] },
 		{},
 	])(
 		"does not disclose private, sensitive, or unverified content",
@@ -261,7 +261,7 @@ describe("portfolio content previews", () => {
 					title: "Secret title",
 					description: "Secret description",
 					images: [
-						{ fullSize: { path: "https://images.example/secret.webp" } },
+						{ id: "secret-image", mediaType: "IMAGE", fullSize: { id: "secret", path: "https://images.example/secret.webp" } },
 					],
 				},
 			);
@@ -299,7 +299,7 @@ describe("portfolio content previews", () => {
 				id: "sketches",
 				name: "Sketchbook",
 				description: "Studies and sketches",
-				fullSize: { path: "https://images.example/unreviewed.webp" },
+				fullSize: { id: "unreviewed", path: "https://images.example/unreviewed.webp" },
 			},
 		]);
 		const data = await loadFolderSeo(client, {

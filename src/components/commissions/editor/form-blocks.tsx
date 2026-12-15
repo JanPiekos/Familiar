@@ -264,7 +264,7 @@ export function StaticDateInput({
 									setDate(d);
 									setOpen(false);
 								}}
-								initialFocus
+								autoFocus
 							/>
 						</PopoverContent>
 					</Popover>
