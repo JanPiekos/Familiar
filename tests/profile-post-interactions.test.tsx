@@ -147,7 +147,11 @@ it("labels post actions on hover and keyboard focus, including after a like", as
 	for (const name of ["Comment", "Share", "Bookmark"]) {
 		const button = await screen.findByRole("button", { name });
 		fireEvent.focus(button);
-		expect((await screen.findByRole("tooltip")).textContent).toBe(name);
+		const tooltip = await screen.findByRole("tooltip");
+		expect(tooltip.textContent).toBe(name);
+		expect(
+			tooltip.closest('[data-slot="tooltip-content"][data-variant="popover"]'),
+		).toBeTruthy();
 		fireEvent.blur(button);
 	}
 });

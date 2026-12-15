@@ -654,7 +654,7 @@ function PostActionButton({
 			<TooltipTrigger asChild>
 				<Button type="button" variant="ghost" aria-label={label} {...props} />
 			</TooltipTrigger>
-			<TooltipContent side="top" collisionPadding={8}>
+			<TooltipContent variant="popover" side="top" collisionPadding={8}>
 				{label}
 				{detail && ` · ${detail}`}
 			</TooltipContent>
