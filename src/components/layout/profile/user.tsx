@@ -89,40 +89,9 @@ function UserButtonContent({
 						{nameAdornment}
 					</span>
 
-					{description ? (
-						<span
-							className={cn(
-								"mt-0.5 w-full truncate text-xs",
-								status === "active"
-									? "text-accent-foreground/80"
-									: "text-muted-foreground",
-							)}
-						>
-							{description}
-						</span>
-					) : status ? (
-						<span
-							className={cn(
-								"mt-0.5 w-full truncate text-xs",
-								isOnline && status === "Online"
-									? "font-medium text-green-500"
-									: "text-muted-foreground",
-							)}
-						>
-							{status}
-						</span>
-					) : showUsername ? (
-						<span
-							className={cn(
-								"mt-0.5 w-full truncate text-xs",
-								status === "active"
-									? "text-accent-foreground/80"
-									: "text-muted-foreground",
-							)}
-						>
-							@{user.username || t("ui.unknown", "Unknown")}
-						</span>
-					) : null}
+					<UserSubtitle
+						{...{ user, description, status, isOnline, showUsername }}
+					/>
 				</div>
 			) : null}
 		</>
@@ -170,7 +139,7 @@ export default function User({
 	isOnline,
 	avatarBadgeClassName,
 }: UserProps) {
-	const { t } = useTranslation();
+	const { t, i18n } = useTranslation();
 	const menuTitle = drawerTitle ?? t("ui.user_menu", "User Menu");
 	const resolvedUser = user ?? {
 		displayName: "Unknown",
@@ -181,7 +150,7 @@ export default function User({
 	const isMobile = useIsMobile();
 	const isTablet = useIsTablet();
 	const [internalOpen, setInternalOpen] = useState(false);
-	const locale = getLocaleParam(document.documentElement.lang);
+	const locale = getLocaleParam(i18n.language);
 	const open = openProp ?? internalOpen;
 	const setOpen = onOpenChange ?? setInternalOpen;
 	const menuTrigger = useRef<HTMLButtonElement>(null);
@@ -438,5 +407,37 @@ export default function User({
 			</Drawer>
 			{logoutDialog}
 		</>
+	);
+}
+
+function UserSubtitle({
+	user,
+	description,
+	status,
+	isOnline,
+	showUsername,
+}: Pick<
+	UserButtonContentProps,
+	"user" | "description" | "status" | "isOnline" | "showUsername"
+>) {
+	const { t } = useTranslation();
+	if (!description && !status && !showUsername) return null;
+	const online = !description && isOnline && status === "Online";
+	const active = description && status === "active";
+	return (
+		<span
+			className={cn(
+				"mt-0.5 w-full truncate text-xs",
+				online
+					? "font-medium text-green-500"
+					: active
+						? "text-accent-foreground/80"
+						: "text-muted-foreground",
+			)}
+		>
+			{description ||
+				status ||
+				`@${user.username || t("ui.unknown", "Unknown")}`}
+		</span>
 	);
 }

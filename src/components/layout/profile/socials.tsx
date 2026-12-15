@@ -1,9 +1,10 @@
+import { buttonVariants } from "@/components/ui/button-variants";
 import { IconArrowUpRight } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconArrowUpRight";
 import { IconChainLink1 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconChainLink1";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { getProfileLinkIcon } from "@/components/icons/profile-link-icon";
-import { buttonVariants } from "@/components/ui/button-variants";
+
 import { HorizontalScrollShadow } from "@/components/ui/drag-scroll";
 import {
 	Tooltip,

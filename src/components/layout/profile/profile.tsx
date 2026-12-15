@@ -404,9 +404,6 @@ export function UserProfileSidebar({
 	const navigate = useNavigate();
 
 	const isTablet = useIsTablet();
-	const { user: viewer } = useAuth();
-	const showKiPreview = !isSuspended && user.userId === KI_PROFILE_ID;
-	const ImageZoom = showKiPreview ? MusicAvatarZoom : StandardImageZoom;
 	const actionButtonSize = isTablet ? "2xl" : "xl";
 	const aboutTrigger = (
 		<DialogTrigger asChild>
@@ -449,36 +446,7 @@ export function UserProfileSidebar({
 	return (
 		<>
 			<aside className="pointer-events-none -mt-12 h-fit flex flex-col gap-3 max-lg:px-4 lg:sticky lg:top-20 lg:-mt-16 lg:pb-10 lg:pl-4">
-				<div className="relative z-10 flex items-end justify-between gap-2">
-					<ImageZoom
-						src={user.avatarPath}
-						originalId={viewer ? user.avatarMediaId : undefined}
-						alt={t("ui.image_zoom.avatar", {
-							name: user.displayName || user.username,
-						})}
-						circle
-						className="pointer-events-auto self-start"
-					>
-						<UserAvatar
-							user={user}
-							mediaId={user.avatarMediaId}
-							isHuge
-							hasOutline
-						/>
-					</ImageZoom>
-
-					<div className="relative flex min-w-0 flex-1 flex-col items-end justify-end self-stretch">
-						{!isSuspended && user.thought?.text && (
-							<ProfileThought
-								user={user}
-								text={user.thought.text}
-								createdAt={user.thought.createdAt}
-								updatedAt={user.thought.updatedAt}
-							/>
-						)}
-						<ProfileFollowStats user={user} />
-					</div>
-				</div>
+				<ProfilePortrait user={user} isSuspended={isSuspended} />
 
 				<div className="pointer-events-auto flex flex-col gap-4">
 					{/* User identity */}
@@ -688,5 +656,44 @@ function UserProfileMainContent({
 				</UserFeeds>
 			)}
 		</main>
+	);
+}
+
+function ProfilePortrait({user, isSuspended}: {user:TUserProfile;isSuspended:boolean}) {
+	const {t} = useTranslation();
+	const { user: viewer } = useAuth();
+	const showKiPreview = !isSuspended && user.userId === KI_PROFILE_ID;
+	const ImageZoom = showKiPreview ? MusicAvatarZoom : StandardImageZoom;
+	return (
+				<div className="relative z-10 flex items-end justify-between gap-2">
+					<ImageZoom
+						src={user.avatarPath}
+						originalId={viewer ? user.avatarMediaId : undefined}
+						alt={t("ui.image_zoom.avatar", {
+							name: user.displayName || user.username,
+						})}
+						circle
+						className="pointer-events-auto self-start"
+					>
+						<UserAvatar
+							user={user}
+							mediaId={user.avatarMediaId}
+							isHuge
+							hasOutline
+						/>
+					</ImageZoom>
+
+					<div className="relative flex min-w-0 flex-1 flex-col items-end justify-end self-stretch">
+						{!isSuspended && user.thought?.text && (
+							<ProfileThought
+								user={user}
+								text={user.thought.text}
+								createdAt={user.thought.createdAt}
+								updatedAt={user.thought.updatedAt}
+							/>
+						)}
+						<ProfileFollowStats user={user} />
+					</div>
+				</div>
 	);
 }
