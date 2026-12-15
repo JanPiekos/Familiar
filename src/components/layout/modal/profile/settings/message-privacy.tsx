@@ -1,3 +1,4 @@
+import { dateFormatter } from "@/lib/formatters";
 import { IconCalendarDays } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconCalendarDays";
 import { IconUnblock } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconUnblock";
 import {
@@ -69,10 +70,10 @@ function BlockedUser({
 							>
 								<IconCalendarDays className="size-4" aria-hidden="true" />
 								{t("community.blockedOn", {
-									date: new Date(date).toLocaleDateString(
+									date: dateFormatter(
 										i18n.resolvedLanguage || i18n.language,
 										{ dateStyle: "medium" },
-									),
+							).format(new Date(date)),
 								})}
 							</time>
 						)}

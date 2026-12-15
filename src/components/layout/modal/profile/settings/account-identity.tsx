@@ -1,3 +1,4 @@
+import { ProfileThoughtDraftContext } from "@/components/layout/profile/thought-draft-context";
 import { IconFloppyDisk1 } from "@central-icons-react/round-filled-radius-3-stroke-2/IconFloppyDisk1";
 import { IconCrossMedium } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconCrossMedium";
 import { IconEmail1 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconEmail1";
@@ -25,7 +26,7 @@ import {
 	CharacterCount,
 	ProfileRemoveButton,
 } from "@/components/layout/profile/profile-fields";
-import { ProfileThoughtDraftContext } from "@/components/layout/profile/settings-profile-preview";
+
 import { Button } from "@/components/ui/button";
 import { InputGroup, InputGroupTextArea } from "@/components/ui/input-group";
 import { MorphingButtonContent } from "@/components/ui/morphing-button-content";
