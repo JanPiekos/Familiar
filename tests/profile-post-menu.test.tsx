@@ -147,7 +147,11 @@ describe("post card menus", () => {
 				finish = resolve;
 			}));
 			fireEvent.keyDown(trigger, { key: "Enter" });
-			fireEvent.click(await screen.findByRole("menuitem", { name }));
+			const bookmark = await screen.findByRole("menuitem", { name });
+			expect(
+				bookmark.querySelector(`svg path[${saved ? "fill" : "stroke"}="currentColor"]`),
+			).toBeTruthy();
+			fireEvent.click(bookmark);
 			await waitFor(() =>
 				expect(setBookmark).toHaveBeenCalledWith("post-1", !saved),
 			);
