@@ -21,6 +21,7 @@ vi.mock("@/components/layout/modal/profile/settings/settings-modal", async () =>
 	) };
 });
 
+vi.mock("@/hooks/user/use-relationship",()=>({useRelationship:()=>({data:{followerCount:0,followingCount:0}})}))
 vi.mock("@/hooks/chat/use-chat", () => ({ usePostConversationDirect: () => ({ mutate: vi.fn() }) }));
 vi.mock("@/components/layout/profile/avatar", () => ({ default: () => null }));
 vi.mock("@/components/layout/profile/socials", () => ({ ProfileSocials: () => null }));
