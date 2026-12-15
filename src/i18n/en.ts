@@ -337,6 +337,19 @@ const en = {
 		stay: "Stay on Familiar",
 		continue: "Continue to website",
 	},
+	test_users: {
+		title: "User directory",
+		development: "Development",
+		search: "Name or @username",
+		search_loaded: "Search loaded profiles",
+		admin: "Admin",
+		moderator: "Moderator",
+		showing: "{{shown}} of {{total}}",
+		you: "You",
+		empty: "No profiles available.",
+		error: "Couldn’t load profiles.",
+		refresh: "Refresh profiles",
+	},
 	error_preview: {
 		title: "Error page preview",
 		description: "Choose an example to see the error screen.",
@@ -733,6 +746,10 @@ const en = {
 			"Preferences applied for this session. Browser storage is unavailable.",
 	},
 	seo: {
+		test_users: {
+			title: "User directory",
+			description: "Browse public Familiar profiles for testing.",
+		},
 		error_preview: {
 			title: "Error page preview",
 			description: "Preview Familiar's error screens and recovery actions.",

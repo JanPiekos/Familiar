@@ -5,6 +5,7 @@ import type { Meta } from "@/types/seo";
 
 export const ROUTE_SEO = {
 	"/{-$locale}/_main/admin": { key: "admin", private: true },
+	"/{-$locale}/_main/test/users": { key: "test_users", private: true },
 	"/{-$locale}/error-preview": { key: "error_preview", private: true },
 	"/{-$locale}/_main": { key: "home" },
 	"/{-$locale}/_main/": { key: "home" },

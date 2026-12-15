@@ -339,6 +339,19 @@ const pl = {
 		stay: "Zostań w Familiar",
 		continue: "Przejdź do strony",
 	},
+	test_users: {
+		title: "Lista użytkowników",
+		development: "Wersja testowa",
+		search: "Nazwa lub @login",
+		search_loaded: "Szukaj we wczytanych profilach",
+		admin: "Administrator",
+		moderator: "Moderator",
+		showing: "{{shown}} z {{total}}",
+		you: "Ty",
+		empty: "Brak dostępnych profili.",
+		error: "Nie udało się wczytać profili.",
+		refresh: "Odśwież profile",
+	},
 	error_preview: {
 		title: "Podgląd stron błędów",
 		description: "Wybierz przykład, aby zobaczyć stronę błędu.",
@@ -739,6 +752,10 @@ const pl = {
 			"Preferencje zastosowano na tę sesję. Pamięć przeglądarki jest niedostępna.",
 	},
 	seo: {
+		test_users: {
+			title: "Lista użytkowników",
+			description: "Przeglądaj publiczne profile Familiar na potrzeby testów.",
+		},
 		error_preview: {
 			title: "Podgląd stron błędów",
 			description: "Zobacz strony błędów Familiar i dostępne działania.",
