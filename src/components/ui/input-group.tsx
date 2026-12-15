@@ -18,7 +18,7 @@ import { IconChevronBottom } from "@central-icons-react/round-outlined-radius-3-
 import { IconChevronTop } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconChevronTop";
 
 const inputGroupVariants = cva(
-	"group/input-group relative flex w-full items-center border border-input outline-none transition-[color,box-shadow] bg-input",
+	"group/input-group relative flex w-full items-center has-[textarea]:min-h-min border border-input outline-none transition-[color,box-shadow] bg-input",
 	{
 		variants: {
 			variant: {
@@ -207,7 +207,7 @@ function InputGroupInput({
 		<Input
 			data-slot="input-group-control"
 			className={cn(
-				"peer flex-1 rounded-none border-0 bg-transparent text-primary shadow-none transition-colors placeholder:text-muted-foreground focus-visible:ring-0 dark:bg-transparent",
+				"peer min-h-full flex-1 rounded-none border-0 bg-transparent text-primary shadow-none transition-colors placeholder:text-muted-foreground focus-visible:ring-0 dark:bg-transparent",
 				"group-has-[[data-slot=input-group-addon][data-align=inline-start]_[data-slot=input-group-text]]/input-group:pl-1",
 				"aria-invalid:text-destructive aria-invalid:caret-destructive aria-invalid:placeholder:text-destructive/60",
 				"group-data-[variant=floating]/input-group:h-10 group-data-[variant=floating]/input-group:pt-4 group-data-[variant=floating]/input-group:pb-1",
