@@ -1,3 +1,5 @@
+import { forEachInOrder } from "@/lib/for-each-in-order";
+import { useDialogSessionKey } from "@/hooks/use-dialog-session-key";
 import { postPreview } from "@/api/media/preview";
 import { IconMoveFolderInside } from "@central-icons-react/round-filled-radius-3-stroke-2/IconMoveFolderInside";
 import { IconCrossMedium } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconCrossMedium";
@@ -5,7 +7,7 @@ import { IconImages1 } from "@central-icons-react/round-outlined-radius-3-stroke
 import { IconMagnifyingGlass } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconMagnifyingGlass";
 import { IconShieldCrossed } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconShieldCrossed";
 import { IconVideoRoll } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconVideoRoll";
-import { useEffect, useId, useRef, useState } from "react";
+import { useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { PortfolioPostResponse } from "@/api/portfolio/posts/post-types";
 import { CreationDialogLayout } from "@/components/layout/creation-dialog-layout";
@@ -58,21 +60,33 @@ function PostThumbnail({ post }: { post: PortfolioPostResponse }) {
 	);
 }
 
-export function AddFolderPostsModal({
-	open,
-	onOpenChange,
-	folderId,
-	folderName,
-	posts,
-	onAddPost,
-}: {
+interface AddFolderPostsModalProps {
 	open: boolean;
 	onOpenChange: (open: boolean) => void;
 	folderId: string;
 	folderName: string;
 	posts: PortfolioPostResponse[];
 	onAddPost: (postId: string) => Promise<unknown>;
-}) {
+}
+
+export function AddFolderPostsModal(props: AddFolderPostsModalProps) {
+	const session = useDialogSessionKey(props.open);
+	return (
+		<AddFolderPostsModalContent
+			key={`${session}:${props.folderId}`}
+			{...props}
+		/>
+	);
+}
+
+function AddFolderPostsModalContent({
+	open,
+	onOpenChange,
+	folderId,
+	folderName,
+	posts,
+	onAddPost,
+}: AddFolderPostsModalProps) {
 	const { t } = useTranslation();
 	const id = useId();
 	const { icon } = useFolderAppearance(folderId);
@@ -82,16 +96,9 @@ export function AddFolderPostsModal({
 	const [searchHeight, setSearchHeight] = useState<number>();
 	const [query, setQuery] = useState("");
 	const [selected, setSelected] = useState<string[]>([]);
+	const selectedIds = new Set(selected);
 	const [isSaving, setIsSaving] = useState(false);
 	const [error, setError] = useState(false);
-	// biome-ignore lint/correctness/useExhaustiveDependencies: Switching folders must reset the selection even when the picker stays open.
-	useEffect(() => {
-		if (open) {
-			setQuery("");
-			setSelected([]);
-			setError(false);
-		}
-	}, [open, folderId]);
 	const available = posts.filter(
 		(post): post is PortfolioPostResponse & { id: string } =>
 			Boolean(post.id) && !post.catalogIds?.includes(folderId),
@@ -109,10 +116,10 @@ export function AddFolderPostsModal({
 		setIsSaving(true);
 		setError(false);
 		try {
-			for (const postId of selected) {
+			await forEachInOrder(selected, async (postId) => {
 				await onAddPost(postId);
 				setSelected((current) => current.filter((value) => value !== postId));
-			}
+			});
 			onOpenChange(false);
 		} catch {
 			setError(true);
@@ -227,7 +234,7 @@ export function AddFolderPostsModal({
 						const title =
 							post.title?.trim() ||
 							t("components.portfolio.folder.add.untitled");
-						const checked = selected.includes(post.id);
+						const checked = selectedIds.has(post.id);
 						return (
 							<label
 								key={post.id}
