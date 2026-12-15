@@ -391,8 +391,32 @@ it("opens the full inbox from a single icon beside notification settings", async
 	).toBeTruthy();
 });
 
-it("stacks grouped followers with a separate overflow count and no icon badge", async () => {
-	const ids = ["fox", "otter", "kiwi", "hare", "jay", "lynx"];
+it("badges a single person's avatar for follows and likes, including likes across posts", async () => {
+	const like = { ...event, type: "LIKE", targetType: "POST" };
+	request
+		.mockResolvedValueOnce(Response.json({ unreadCount: 2 }))
+		.mockResolvedValueOnce(
+			page([
+				event,
+				{ ...like, id: "like1", targetId: "work1" },
+				{ ...like, id: "like2", targetId: "work2" },
+			]),
+		);
+	const panel = await openInbox();
+	await panel.findAllByText("Fennec");
+	const follow = panel.getByRole("link", { name: /followed you/ });
+	const likes = panel.getByRole("button", { name: /liked 2 of your posts/ });
+	for (const row of [follow, likes]) {
+		expect(row.querySelector('[data-slot="avatar-group"]')).toBeNull();
+		expect(row.querySelectorAll('[data-slot="avatar"]')).toHaveLength(1);
+		expect(
+			row.querySelector('[data-slot="notification-badge"] svg'),
+		).toBeTruthy();
+	}
+});
+
+it.each([2, 6])("shows a standalone icon for a stack of %i followers", async (count) => {
+	const ids = ["fox", "otter", "kiwi", "hare", "jay", "lynx"].slice(0, count);
 	request.mockImplementation(async (url: string) => {
 		if (url.endsWith("/unread-count")) return Response.json({ unreadCount: 2 });
 		if (url.endsWith("/read-all")) return new Response(null, { status: 204 });
@@ -411,11 +435,15 @@ it("stacks grouped followers with a separate overflow count and no icon badge", 
 	const row = await panel.findByRole("listitem");
 	const group = row.querySelector('[data-slot="avatar-group"]');
 	await waitFor(() =>
-		expect(group?.querySelectorAll('[data-slot="avatar"]')).toHaveLength(4),
+		expect(group?.querySelectorAll('[data-slot="avatar"]')).toHaveLength(
+			Math.min(count, 4),
+		),
 	);
 	expect(row.querySelector('[data-slot="notification-badge"]')).toBeNull();
-	expect(group?.nextElementSibling?.textContent).toBe("+2");
-	fireEvent.click(within(row).getByRole("button"));
+	const toggle = within(row).getByRole("button");
+	expect(toggle.querySelector(":scope > span:first-child > svg")).toBeTruthy();
+	expect(group?.nextElementSibling?.textContent).toBe(count > 4 ? "+2" : undefined);
+	fireEvent.click(toggle);
 	expect(within(row).getAllByRole("link")).toHaveLength(ids.length);
 });
 
@@ -482,6 +510,7 @@ it("keeps the previous page visible and retries a failed request for more activi
 	const retry = await panel.findByRole("button", { name: "Try again" });
 	expect(panel.getAllByRole("listitem")).toHaveLength(2);
 	fireEvent.click(retry);
-	expect(await panel.findByText("Commission accepted")).toBeTruthy();
+	const system = (await panel.findByText("Commission accepted")).closest("li");
+	expect(system?.querySelector('[data-slot="notification-badge"]')).toBeTruthy();
 	expect(panel.getAllByRole("listitem")).toHaveLength(3);
 });
