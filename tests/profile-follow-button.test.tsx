@@ -45,13 +45,18 @@ it("shows an incoming follow, then mutuals until unfollow is confirmed", async (
 	expect(mutual.getAttribute("aria-description")).toBe("Mutuals");
 	expect(mutual.querySelector("svg path[stroke='currentColor']")).toBeTruthy();
 	expect(within(mutual).getByText("Mutuals")).toBeTruthy();
+	vi.stubGlobal("matchMedia", () => ({ matches: true }));
+	fireEvent.pointerEnter(mutual, { pointerType: "mouse" });
+	expect(
+		mutual.querySelector("[aria-hidden='false'] svg path[fill='currentColor']"),
+	).toBeTruthy();
 	fireEvent.click(mutual);
 	expect(request).toHaveBeenCalledOnce();
-	fireEvent.click(
-		within(screen.getByRole("alertdialog")).getByRole("button", {
-			name: "Unfollow",
-		}),
-	);
+	const confirm = within(screen.getByRole("alertdialog")).getByRole("button", {
+		name: "Unfollow",
+	});
+	expect(confirm.querySelector("svg path[fill='currentColor']")).toBeTruthy();
+	fireEvent.click(confirm);
 	await screen.findByRole("button", { name: "Follow back" });
 	expect(request.mock.calls.map(([, options]) => options.method)).toEqual([
 		"PUT",
