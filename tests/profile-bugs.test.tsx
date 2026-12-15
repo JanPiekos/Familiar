@@ -80,7 +80,12 @@ describe("post attribution", () => {
 			const button = screen.getByRole("button", { name }) as HTMLButtonElement;
 			expect(button.disabled).toBe(name==="Share");
 		}
-		expect(screen.getByText("0 likes")).toBeTruthy();
+		for (const name of ["Like", "Comment"]) {
+			const action = screen.getByRole("button", { name });
+			const count = action.querySelector(".sfi-numbers");
+			expect(count?.getAttribute("aria-hidden")).toBe("true");
+			expect(action.getAttribute("title")).toBeNull();
+		}
 		expect(screen.getAllByText("Real author")).toHaveLength(1);
 	});
 });

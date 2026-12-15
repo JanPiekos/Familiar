@@ -2,6 +2,7 @@
 @import "shadcn/tailwind.css";
 @plugin "@tailwindcss/typography";
 @import 'tw-animate-css';
+@import "@sfinterface/numbers/styles.css";
 @import "./accessibility.css";
 
 /* Base requirements */
