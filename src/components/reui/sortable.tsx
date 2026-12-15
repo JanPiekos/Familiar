@@ -365,15 +365,14 @@ function SortableItem({
 		props: mergeProps<"div">(defaultProps, props),
 	});
 
-	return (
-		<SortableItemContext.Provider
-			value={{
+	const context = useMemo(() => ({
 				listeners: isOverlay ? undefined : listeners,
 				activator: focusHandle && !isOverlay ? { attributes, setActivatorNodeRef } : undefined,
 				isDragging: isOverlay ? true : isSortableDragging,
 				disabled: isOverlay ? false : disabled,
-			}}
-		>
+	}), [isOverlay, listeners, focusHandle, attributes, setActivatorNodeRef, isSortableDragging, disabled]);
+	return (
+		<SortableItemContext.Provider value={context}>
 			{rendered}
 		</SortableItemContext.Provider>
 	);

@@ -30,7 +30,8 @@ import {
 	SortableItemHandle,
 } from "@/components/reui/sortable";
 import { Badge } from "@/components/ui/badge";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button-variants";
+import { Button } from "@/components/ui/button";
 import {
 	Select,
 	SelectContent,

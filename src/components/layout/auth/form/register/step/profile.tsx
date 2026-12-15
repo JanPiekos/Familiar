@@ -11,7 +11,8 @@ import { PROFILE_COVER_CLASS_NAME } from "@/lib/image-crop";
 import { IconAt } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconAt";
 import { IconPencil } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconPencil";
 import { IconUser } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconUser";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button-variants";
+import { Button } from "@/components/ui/button";
 import {
 	FormControl,
 	FormField,

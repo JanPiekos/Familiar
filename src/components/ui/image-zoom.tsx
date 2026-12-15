@@ -5,6 +5,7 @@ import {
 	type ReactNode,
 	useCallback,
 	useEffect,
+	useEffectEvent,
 	useRef,
 	useState,
 } from "react";
@@ -268,6 +269,7 @@ export function ImageZoom({
 		if (next) setFailed(false);
 		setOpen(next);
 	};
+	const resizeFrame = useEffectEvent(() => updateFrame());
 	useEffect(() => {
 		if (!open) return;
 		let pendingFrame = 0;
@@ -275,7 +277,7 @@ export function ImageZoom({
 			if (pendingFrame) return;
 			pendingFrame = requestAnimationFrame(() => {
 				pendingFrame = 0;
-				updateFrame();
+				resizeFrame();
 			});
 		};
 		window.addEventListener("resize", resize);
@@ -283,7 +285,7 @@ export function ImageZoom({
 			window.removeEventListener("resize", resize);
 			cancelAnimationFrame(pendingFrame);
 		};
-	}, [open, updateFrame]);
+	}, [open]);
 
 	if (!src) return <>{children}</>;
 	return (
@@ -306,7 +308,7 @@ export function ImageZoom({
 			<DialogPortal>
 				<DialogOverlay
 					data-image-zoom-overlay=""
-					className="z-90 cursor-zoom-out bg-black/85 duration-200 motion-reduce:animate-none"
+					className="z-90 cursor-zoom-out bg-black/85 transition-opacity duration-200 motion-reduce:animate-none"
 				/>
 				<DialogPrimitive.Content
 					data-slot="dialog-content"
