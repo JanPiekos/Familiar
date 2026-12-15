@@ -1,3 +1,5 @@
+import { matchesSearchText } from "@/lib/search";
+import { dateFormatter } from "@/lib/formatters";
 import { IconTrashCan as FilledIconTrashCan } from "@central-icons-react/round-filled-radius-3-stroke-2/IconTrashCan";
 import { createFileRoute } from "@tanstack/react-router";
 import { Surface } from "@heroui/react";
@@ -267,7 +269,7 @@ function formatRelativeDate(date?: string) {
 		return `${days}d ago`;
 	}
 
-	return value.toLocaleDateString();
+	return dateFormatter(appI18n.resolvedLanguage ?? "en", {}).format(value);
 }
 
 function getFieldPreviewLabel(field: TemplateField, index: number) {
@@ -369,9 +371,10 @@ function useFilteredTemplates(
 			: undefined;
 
 		const filtered = templates.filter((template) => {
-			const matchesSearch = query
-				? createTemplateSearchText(template).includes(query)
-				: true;
+			const matchesSearch = matchesSearchText(
+				createTemplateSearchText(template),
+				query,
+			);
 
 			const matchesDate = matchSubmittedDate(
 				template.updatedAt || template.createdAt,
@@ -788,7 +791,10 @@ function TemplateCardHeader({ template }: { template: FormTemplateItem }) {
 					</h3>
 					<p className="icon-row-3.5 mt-1 flex gap-1.5 text-xs text-muted-foreground">
 						<IconClock3OClock className="size-3.5" />
-						<span>{t("ui.updated", "Updated")} {formatRelativeDate(template.updatedAt)}</span>
+						<span>
+							{t("ui.updated", "Updated")}{" "}
+							{formatRelativeDate(template.updatedAt)}
+						</span>
 					</p>
 				</div>
 			</div>
@@ -824,7 +830,7 @@ function TemplateFieldsPreview({ template }: { template: FormTemplateItem }) {
 						<Badge
 							size="sm"
 							variant="secondary"
-							key={field.id || `${template.id}-${index}`}
+							key={field.id || `${template.id}-${field.type}-${field.label}`}
 						>
 							{getFieldPreviewLabel(field, index)}
 						</Badge>

@@ -306,6 +306,7 @@ function QuickSearchFiltersComponent<TData>({
 			{cols.map((column) => {
 				const filter = filters.find((f) => f.columnId === column.id);
 				const options = column.getOptions();
+				const selected = new Set<string>(filter?.values);
 				const optionsCount = column.getFacetedUniqueValues();
 
 				function handleOptionSelect(value: string, check: boolean) {
@@ -316,7 +317,7 @@ function QuickSearchFiltersComponent<TData>({
 				return (
 					<React.Fragment key={column.id}>
 						{options.map((v) => {
-							const checked = Boolean(filter?.values.includes(v.value));
+							const checked = selected.has(v.value);
 							const count = optionsCount?.get(v.value) ?? 0;
 
 							return (

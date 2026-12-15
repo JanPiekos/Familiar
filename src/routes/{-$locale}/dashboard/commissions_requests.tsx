@@ -1,3 +1,5 @@
+import { matchesSearchText } from "@/lib/search";
+import { getSelectedValues } from "@/components/commissions/requests/filtering";
 import { createFileRoute } from "@tanstack/react-router";
 import { IconCalendarDays } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconCalendarDays";
 import { IconCheckmark1 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconCheckmark1";
@@ -403,18 +405,6 @@ function resolveOptionOperator(
 	return valueCount <= 1 ? "is" : "is any of";
 }
 
-export function getSelectedValues(value: FilterValue | undefined): string[] {
-	if (Array.isArray(value)) {
-		return value.filter((item): item is string => typeof item === "string");
-	}
-
-	if (typeof value === "string") {
-		return [value];
-	}
-
-	return [];
-}
-
 function useDashboardRequestsController() {
 	const [state, dispatch] = useReducer(
 		dashboardRequestsReducer,
@@ -572,9 +562,10 @@ function useFilteredRequests(
 			const paymentLabel = getPaymentStatus(request);
 			const timeline = getRequestTimelineFilterValue(request);
 
-			const matchesSearch = query
-				? createSearchText(request, payment, paymentLabel).includes(query)
-				: true;
+			const matchesSearch = matchesSearchText(
+				createSearchText(request, payment, paymentLabel),
+				query,
+			);
 
 			const matchesStatus = matchesSelectFilter(
 				request.status,
@@ -709,7 +700,7 @@ function DashboardCommissionsRequestsPage({
 				console.log("Final delivery clicked for", request.id);
 			}
 		},
-		[actions, t],
+		[actions],
 	);
 
 	return (
@@ -776,7 +767,6 @@ function DashboardCommissionsRequestsPage({
 	);
 }
 
-
 function RequestsErrorBanner({ error }: { error: unknown }) {
 	const { t } = useTranslation();
 	if (!error) {
@@ -808,9 +798,5 @@ function CreateCommissionDialog({
 		return null;
 	}
 
-	return (
-		<CommissionForm
-			onClose={() => onOpenChange(false)}
-		/>
-	);
+	return <CommissionForm onClose={() => onOpenChange(false)} />;
 }
