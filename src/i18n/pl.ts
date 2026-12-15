@@ -426,7 +426,7 @@ const pl = {
 			confirm_remove: "Usunąć {{name}}?",
 			remove_hint: "Możesz ponownie dodać tę metodę płatności.",
 			methods_title: "Metody płatności",
-			public_description: "Zapisz zmiany, aby pokazać te metody na swoim profilu. Płatności są wyłączone w wersji demonstracyjnej.",
+			public_description: "Na profilu widać tylko nazwę i domenę. Pełny adres pozostaje prywatny.",
 			incomplete: "Podaj nazwę i poprawny adres HTTPS każdej metody płatności lub usuń dany wiersz.",
 			save_failed: "Nie udało się zapisać metod płatności. Spróbuj ponownie.",
 			loading: "Wczytywanie metod płatności…",
@@ -460,6 +460,13 @@ const pl = {
 			validation_failed: "Popraw zaznaczone pola przed zapisaniem.",
 			save_failed: "Nie udało się zapisać zmian profilu. Spróbuj ponownie.",
 			no_cover: "Brak zdjęcia w tle",
+			details: "Dane profilu",
+			links_payments: "Linki i płatności",
+			save_thought: "Zapisz myśl",
+			delete_thought: "Usuń myśl",
+			thought_placeholder: "O czym myślisz?",
+			security: "E-mail i hasło",
+			hide_password_form: "Zamknij formularz hasła",
 			display_name: "Nazwa wyświetlana",
 			username: "nazwa użytkownika",
 			save_unavailable: "Zapisywanie zmian profilu nie jest jeszcze dostępne.",
@@ -467,11 +474,7 @@ const pl = {
 		navigation: {
 			profile: {
 				title: "Profil",
-				description: "Publiczne informacje o profilu",
-			},
-			account: {
-				title: "Konto",
-				description: "E-mail, hasło i dostęp do konta",
+				description: "Dane profilu i ustawienia logowania",
 			},
 			appearance: {
 				title: "Wygląd",
@@ -479,11 +482,11 @@ const pl = {
 			},
 			notifications: {
 				title: "Powiadomienia",
-				description: "Wybierz, kiedy mamy Cię powiadamiać",
+				description: "Wybierz, jak chcesz otrzymywać powiadomienia",
 			},
 			privacy: {
 				title: "Prywatność i widoczność",
-				description: "Zarządzaj widocznością profilu",
+				description: "Wybierz, kto może do Ciebie pisać",
 			},
 			language: {
 				title: "Język i region",
@@ -521,6 +524,8 @@ const pl = {
 				label: "Adres e-mail",
 				placeholder: "Adres e-mail",
 				change: "Zmień",
+				reveal: "Pokaż",
+				hide: "Ukryj",
 			},
 			password: {
 				title: "Hasło",
@@ -563,32 +568,28 @@ const pl = {
 			},
 		},
 		notifications: {
-			messages: {
-				title: "Wiadomości",
-				description: "Powiadamiaj mnie o nowych wiadomościach.",
-			},
-			comments: {
-				title: "Komentarze",
-				description: "Powiadamiaj mnie o komentarzach pod moimi postami.",
-			},
-			likes: {
-				title: "Polubienia",
-				description: "Powiadamiaj mnie, gdy ktoś polubi moją pracę.",
-			},
-			new_followers: {
-				title: "Nowi obserwujący",
-				description:
-					"Powiadamiaj mnie, gdy ktoś zacznie obserwować mój profil.",
-			},
-			email: {
-				title: "Powiadomienia e-mail",
-				description: "Wysyłaj ważne powiadomienia na mój adres e-mail.",
-			},
 			preferences: {
 				title: "Ustawienia powiadomień",
-				description:
-					"Wybierz aktywności, o których chcesz otrzymywać powiadomienia.",
+				description: "Wybierz powiadomienia dla każdego kanału.",
 			},
+			status: {
+				automatic: "Zmiany zapisują się automatycznie",
+				saving: "Zapisywanie zmian…",
+				saved: "Zapisano automatycznie",
+				failed: "Nie udało się zapisać wszystkich zmian",
+				device: "Zapisano na tym urządzeniu",
+				session: "Zastosowano tylko na czas tej sesji",
+			},
+			delivery: "Kanały powiadomień",
+			channel: { EMAIL: "E-mail", SMS: "SMS", TELEGRAM: "Telegram" },
+			group: { COMMISSION: "Zlecenia", PAYMENT: "Płatności", MESSAGING: "Wiadomości" },
+			enableAll: "Włącz wszystkie",
+			disableAll: "Wyłącz wszystkie",
+			inboxTitle: "W aplikacji",
+			inboxHint: "Ustawienia wysyłki nie wpływają na powiadomienia w aplikacji. Te opcje zmieniają widok tylko na tym urządzeniu.",
+			loadError: "Nie udało się wczytać ustawień powiadomień.",
+			saveError: "Nie udało się zapisać zmiany. Przywrócono poprzednie ustawienie.",
+			signIn: "Zaloguj się, aby zarządzać powiadomieniami.",
 		},
 		privacy: {
 			public_profile: {
@@ -792,6 +793,10 @@ const pl = {
 			title: "Ustawienia profilu",
 			description:
 				"Zarządzaj profilem Familiar, wyglądem aplikacji, językiem i preferencjami konta.",
+		},
+		notifications: {
+			title: "Powiadomienia",
+			description: "Przeglądaj nowe obserwacje, polubienia, odpowiedzi, wiadomości i informacje o zleceniach w Familiar.",
 		},
 		chat: {
 			title: "Wiadomości",
@@ -1390,6 +1395,14 @@ const pl = {
 					media: {
 						title: "Multimedia",
 						upload: "Dodaj multimedia",
+						replace: "Zamień",
+						checking: "Sprawdzanie wymiarów…",
+						review: "Sprawdź pliki",
+						unsupported: "Wybierz inny plik",
+						unreadable: "Plik jest pusty, uszkodzony lub ma nieobsługiwany format.",
+						upload_failed: "Nie udało się przesłać pliku. Spróbuj ponownie lub wybierz inny plik.",
+						post_created: "Post został utworzony. Do przesłania pozostały tylko widoczne tu pliki.",
+						finish: "Prześlij pliki",
 						remove: "Usuń wybrane multimedia",
 						remove_file: "Usuń {{name}}",
 						reorder_file: "Zmień kolejność pliku {{name}}",

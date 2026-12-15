@@ -135,7 +135,7 @@ export function CreateCatalogModal({
 			detailsContent={
 				<form
 					id={formId}
-					className="flex min-w-0 flex-col gap-6 p-5 sm:p-6"
+					className="flex min-w-0 flex-col gap-5 px-4 py-5 sm:px-5"
 					onSubmit={handleSubmit}
 				>
 					<FieldGroup>
@@ -176,7 +176,7 @@ export function CreateCatalogModal({
 								{t("ui.description", "Description")}
 							</FieldLabel>
 
-							<InputGroup className="rounded-xl">
+							<InputGroup className="rounded-2xl">
 								<InputGroupTextArea
 									resizable
 									className="min-h-28"
@@ -367,7 +367,7 @@ export function RenameCatalogModal({
 			detailsContent={
 				<form
 					id={formId}
-					className="flex min-w-0 flex-col gap-6 p-5 sm:p-6"
+					className="flex min-w-0 flex-col gap-5 px-4 py-5 sm:px-5"
 					onSubmit={handleSubmit}
 				>
 					<FieldGroup>
@@ -408,7 +408,7 @@ export function RenameCatalogModal({
 								{t("ui.description", "Description")}
 							</FieldLabel>
 
-							<InputGroup className="rounded-xl">
+							<InputGroup className="rounded-2xl">
 								<InputGroupTextArea
 									resizable
 									className="min-h-28"
@@ -502,8 +502,8 @@ function CatalogPreview({
 }: CatalogPreviewProps) {
 	const { t } = useTranslation();
 	return (
-		<div className="mx-auto w-full max-w-40 sm:max-w-52">
-			<p className="mb-4 text-xs font-medium tracking-wide text-muted-foreground">
+		<div className="mx-auto w-full max-w-36 sm:max-w-52">
+			<p className="mb-2 text-xs font-medium text-muted-foreground">
 				{t("ui.folder_preview", "Preview")}
 			</p>
 			<FolderCard
@@ -556,10 +556,10 @@ function CatalogModalLayout({
 				isBusy={isBusy}
 				footer={detailsFooterContent}
 			>
-				{detailsContent}
-				<aside className="border-t bg-surface-1 px-4 py-5">
+				<aside className="mx-4 rounded-3xl bg-muted/50 p-4">
 					{mediaContent}
 				</aside>
+				{detailsContent}
 			</CreationPageLayout>
 		) : null;
 	}
@@ -572,9 +572,9 @@ function CatalogModalLayout({
 			isBusy={isBusy}
 			footer={detailsFooterContent}
 			className="sm:max-w-2xl sm:max-h-[min(34rem,calc(100dvh-2rem))]"
-			bodyClassName="sm:grid sm:grid-cols-[12.5rem_minmax(0,1fr)] sm:grid-rows-[minmax(0,1fr)] sm:overflow-hidden"
+			bodyClassName="sm:grid sm:grid-cols-[13rem_minmax(0,1fr)] sm:grid-rows-[minmax(0,1fr)] sm:overflow-hidden"
 		>
-			<div className="border-b bg-surface-1 px-6 py-5 sm:overflow-hidden sm:border-r sm:border-b-0 sm:p-4">
+			<div className="m-3 mb-0 rounded-[calc(1.75rem-0.75rem-1px)] bg-muted/50 p-4 sm:me-0 sm:mb-3 sm:self-start">
 				{mediaContent}
 			</div>
 			<div className="min-w-0 sm:min-h-0 sm:overflow-y-auto sm:overscroll-contain">{detailsContent}</div>

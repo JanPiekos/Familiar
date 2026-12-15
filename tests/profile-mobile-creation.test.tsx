@@ -23,6 +23,7 @@ import { I18nextProvider } from "react-i18next";
 import type { TTagResponse } from "@/types/commissions";
 import type { TUserResponse } from "@/types/user";
 import { TRoles } from "@/types/user/roles";
+import { ApiFetchError } from "@/lib/fetch";
 import en from "@/i18n/en";
 import pl from "@/i18n/pl";
 
@@ -443,6 +444,109 @@ describe("mobile creation pages", () => {
 		await screen.findByRole("heading", { name: "Portfolio" });
 	});
 
+	it("checks each image on selection and replaces the failed file in place", async () => {
+		let height = 500;
+		vi.stubGlobal(
+			"Image",
+			class {
+				naturalWidth = 1500;
+				naturalHeight = height;
+				async decode() {}
+			},
+		);
+		await app("/create/post");
+		const title = await screen.findByRole("textbox", { name: "Title *" });
+		fireEvent.change(title, { target: { value: "Panorama" } });
+		const input = document.querySelector('input[type="file"][multiple]')!;
+		const video = new File(["video"], "intro.mp4", { type: "video/mp4" });
+		const small = new File(["small"], "cover.png", { type: "image/png" });
+		fireEvent.change(input, { target: { files: [video, small] } });
+		const alert = await screen.findByRole("alert");
+		expect(alert.textContent).toContain("Increase height by 12 px");
+		expect(alert.textContent).toContain("1500 × 500 px");
+		expect(alert.textContent).not.toContain("4096");
+		expect(screen.getByRole("button", { name: /Preview 2/ }).getAttribute("aria-invalid")).toBe("true");
+		fireEvent.click(screen.getByRole("button", { name: /Preview 1/ }));
+		fireEvent.click(screen.getByRole("button", { name: "Review media" }));
+		expect(screen.getByRole("img", { name: "Preview cover.png" })).toBeDefined();
+		fireEvent.submit(title.closest("form")!);
+		expect(state.createPost).not.toHaveBeenCalled();
+		expect(state.upload).not.toHaveBeenCalled();
+
+		height = 512;
+		const fixed = new File(["fixed"], "cover.png", { type: "image/png" });
+		fireEvent.change(document.querySelector('input[type="file"]:not([multiple])')!, {
+			target: { files: [fixed] },
+		});
+		await waitFor(() => expect(screen.queryByRole("alert")).toBeNull());
+		expect(URL.revokeObjectURL).toHaveBeenCalledWith("blob:preview-2");
+		expect((title as HTMLInputElement).value).toBe("Panorama");
+		fireEvent.click(screen.getByRole("button", { name: "Create post" }));
+		await waitFor(() => expect(state.upload).toHaveBeenCalledTimes(2));
+		expect(state.createPost).toHaveBeenCalledTimes(1);
+		expect(state.upload.mock.calls[0][1]).toBe(video);
+		expect(state.upload.mock.calls[1][1]).toBe(fixed);
+	});
+
+	it("blocks submission while a file is being checked and ignores a late result after removal", async () => {
+		let finish!: () => void;
+		const pending = new Promise<void>((resolve) => {
+			finish = resolve;
+		});
+		vi.stubGlobal(
+			"Image",
+			class {
+				naturalWidth = 250;
+				naturalHeight = 250;
+				decode() {
+					return pending;
+				}
+			},
+		);
+		await app("/create/post");
+		const title = await screen.findByRole("textbox", { name: "Title *" });
+		fireEvent.change(title, { target: { value: "Landscape" } });
+		fireEvent.change(document.querySelector('input[type="file"]')!, {
+			target: { files: [new File(["file"], "image.png", { type: "image/png" })] },
+		});
+		const submit = screen.getByRole("button", { name: "Create post" }) as HTMLButtonElement;
+		expect(submit.disabled).toBe(true);
+		fireEvent.submit(title.closest("form")!);
+		expect(state.createPost).not.toHaveBeenCalled();
+		fireEvent.click(screen.getByRole("button", { name: "Remove selected media" }));
+		await act(async () => finish());
+		expect(screen.queryByRole("alert")).toBeNull();
+		expect(screen.queryByText("image.png")).toBeNull();
+		expect(submit.disabled).toBe(false);
+		expect(URL.revokeObjectURL).toHaveBeenCalledWith("blob:preview-1");
+	});
+
+	it("resumes a rejected upload without creating another post or repeating successful files", async () => {
+		state.upload.mockResolvedValueOnce({}).mockRejectedValueOnce(
+			new ApiFetchError(new Response(null, { status: 422 }), JSON.stringify({
+				code: "MEDIA_DIMENSIONS_OUT_OF_RANGE",
+				detected: { width: 4100, height: 900 },
+			})),
+		);
+		await app("/create/post");
+		const title = await screen.findByRole("textbox", { name: "Title *" });
+		fireEvent.change(title, { target: { value: "Triptych" } });
+		const files = ["first", "wide", "last"].map(
+			(name) => new File(["image"], name + ".png", { type: "image/png" }),
+		);
+		fireEvent.change(document.querySelector('input[type="file"]')!, { target: { files } });
+		await waitFor(() => expect((screen.getByRole("button", { name: "Create post" }) as HTMLButtonElement).disabled).toBe(false));
+		fireEvent.click(screen.getByRole("button", { name: "Create post" }));
+		expect((await screen.findByRole("alert")).textContent).toContain("Reduce width by 4 px");
+		expect(screen.queryByText("first.png")).toBeNull();
+		expect(screen.getByText("wide.png")).toBeDefined();
+		fireEvent.click(screen.getByRole("button", { name: "Remove selected media" }));
+		fireEvent.click(screen.getByRole("button", { name: "Finish upload" }));
+		await waitFor(() => expect(state.upload).toHaveBeenCalledTimes(3));
+		expect(state.createPost).toHaveBeenCalledTimes(1);
+		expect(state.upload.mock.calls[2]).toEqual(["post-1", files[2]]);
+	});
+
 	it("labels media previews and releases their object URLs on removal and exit", async () => {
 		await app();
 		openPost();
@@ -473,9 +577,19 @@ describe("mobile creation pages", () => {
 		expect(screen.getByRole("img", { name: "Video" })).toBeDefined();
 		expect(screen.getByLabelText("Preview three.mp4").tagName).toBe("VIDEO");
 		expect(URL.revokeObjectURL).not.toHaveBeenCalled();
-		fireEvent.click(screen.getByRole("button", { name: "Remove one.png" }));
+		const thumbnailRemove = screen.getByRole("button", { name: "Remove one.png" });
+		const selectedRemove = screen.getByRole("button", { name: "Remove selected media" });
+		expect(thumbnailRemove.getAttribute("data-variant")).toBe("on-media");
+		expect(selectedRemove.getAttribute("data-variant")).toBe("secondary");
+		for (const button of [thumbnailRemove, selectedRemove]) {
+			expect(button.className).not.toMatch(/(?:text|bg)-destructive/);
+			expect(button.getAttribute("aria-invalid")).not.toBe("true");
+			expect(button.hasAttribute("aria-haspopup")).toBe(false);
+		}
+		fireEvent.click(thumbnailRemove);
 		expect(screen.getByLabelText("Preview three.mp4").tagName).toBe("VIDEO");
-		fireEvent.click(screen.getByRole("button", { name: "Remove selected media" }));
+		fireEvent.click(selectedRemove);
+		expect(screen.queryByRole("alertdialog")).toBeNull();
 		expect(screen.getByRole("img", { name: "Preview two.gif" }).getAttribute("src")).toBe("blob:preview-2");
 		expect(screen.queryByRole("button", { pressed: true, name: /Preview/ })).toBeNull();
 		expect(URL.revokeObjectURL).toHaveBeenCalledWith("blob:preview-1");
@@ -653,9 +767,19 @@ describe("post warning selection", () => {
 		fireEvent.change(screen.getByRole("textbox", { name: "Title *" }), {
 			target: { value: "Artwork" },
 		});
-		fireEvent.click(screen.getByRole("combobox", { name: "Tags" }));
-		fireEvent.click(await screen.findByRole("option", { name: /Fantasy/ }));
-		fireEvent.click(screen.getByRole("combobox", { name: "Tags" }));
+		const tags = screen.getByRole("combobox", { name: "Tags" });
+		fireEvent.click(tags);
+		const fantasy = await screen.findByRole("option", { name: "Fantasy" });
+		expect(fantasy.getAttribute("aria-checked")).toBe("false");
+		fireEvent.click(fantasy);
+		expect(fantasy.getAttribute("aria-checked")).toBe("true");
+		fireEvent.click(tags);
+		fireEvent.click(screen.getByRole("button", { name: "Remove Fantasy" }));
+		expect(tags.getAttribute("aria-expanded")).toBe("false");
+		expect(document.activeElement).toBe(tags);
+		fireEvent.click(tags);
+		fireEvent.click(await screen.findByRole("option", { name: "Fantasy" }));
+		fireEvent.click(tags);
 		fireEvent.click(screen.getByRole("combobox", { name: "Warnings" }));
 		fireEvent.click(await screen.findByRole("option", { name: /Violence/ }));
 		fireEvent.click(screen.getByRole("combobox", { name: "Warnings" }));

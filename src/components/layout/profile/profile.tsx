@@ -2,12 +2,12 @@ import { IconDotGrid1x3Horizontal } from "@central-icons-react/round-filled-radi
 import { IconChevronRight } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconChevronRight";
 import { IconCircleBanSign } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconCircleBanSign";
 import { IconFlag1 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconFlag1";
-import { IconUser } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconUser";
+import { IconLock } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconLock";
 import { IconPencil } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconPencil";
 import { IconShareOs } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconShareOs";
 import { IconUnblock } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconUnblock";
 import { Typography } from "@heroui/react";
-import { useNavigate, useParams } from "@tanstack/react-router";
+import { useHydrated, useNavigate, useParams } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import {
@@ -25,7 +25,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { ImageZoom as StandardImageZoom } from "@/components/ui/image-zoom";
 import { Skeleton, SkeletonText } from "@/components/ui/skeleton";
-import { EmptyPage } from "@/components/layout/empty-page";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useAvailableFeeds } from "@/hooks/feed/use-available-feeds";
 import { useIsTablet } from "@/hooks/ui/use-mobile";
 import { useRelationship } from "@/hooks/user/use-relationship";
@@ -218,13 +218,15 @@ export function UserFeedsSkeleton({
 
 export function UserProfileSkeleton({ user }: { user?: TUserProfile } = {}) {
 	const { user: viewer } = useAuth();
+	const hydrated = useHydrated();
 	const { username, tab, folderSlug } = useParams({ strict: false }) as {
 		username?: string;
 		tab?: string;
 		folderSlug?: string;
 	};
 	const isMe = Boolean(
-		viewer &&
+		hydrated &&
+			viewer &&
 			viewer.username.toLowerCase() ===
 				(user?.username ?? username)?.toLowerCase(),
 	);
@@ -600,6 +602,8 @@ export function UserProfileSidebar({
 function UserFeeds({
 	isMe,
 	children,
+	activeTab = "portfolio",
+	onTabChange,
 }: {
 	isMe: boolean;
 	children?: React.ReactNode;
@@ -607,44 +611,59 @@ function UserFeeds({
 	onTabChange?: (tab: string) => void;
 }) {
 	const { t } = useTranslation();
-	const availableFeeds = useAvailableFeeds(isMe);
-
-	if (availableFeeds.length === 0) {
+	const feeds = useAvailableFeeds(isMe);
+	const current = activeTab === "saved" ? "bookmarks" : activeTab;
+	if (!isMe)
 		return (
-			<div className="flex h-full min-h-0 flex-1 flex-col items-center justify-center">
-				<EmptyPage
-					icon={IconUser}
-					title={t("components.profile.feeds.empty.title")}
-					description={t("components.profile.feeds.empty.description")}
-				/>
-			</div>
-		);
-	}
-
-	return (
-		<div className="flex min-h-0 flex-1 flex-col">
-			{/* TODO: TABS DISABLED TILL WE WILL NOT TAKE CARE OF COMMMISSIONS AND OTHER STUFF */}
-			{/* <div className="mb-6 shrink-0 justify-start pb-0 pt-2 transition-all">
-				<ScrollShadow
-					orientation="horizontal"
-					className="h-full w-full"
-					hideScrollBar
-				>
-					<div className="w-full border-b">
-						<ProfileFeedTabs
-							items={availableFeeds}
-							value={currentFeed}
-							onValueChange={handleTabChange}
-							size="lg"
-						/>
-					</div>
-				</ScrollShadow>
-			</div> */}
-
-			<div className="mt-2 flex min-h-0 lg:mt-6 flex-1 flex-col pb-4 lg:pb-6">
+			<div className="mt-2 flex min-h-0 flex-1 flex-col pb-4 lg:mt-6 lg:pb-6">
 				{children}
 			</div>
-		</div>
+		);
+	return (
+		<Tabs
+			value={current}
+			onValueChange={onTabChange}
+			className="mt-2 min-h-0 flex-1 gap-4 pb-4 lg:mt-3 lg:pb-6"
+		>
+			<div className="flex items-center gap-2 border-b max-lg:px-4">
+				<TabsList
+					aria-label={t("community.profileTabs")}
+					variant="line"
+					className="h-12 min-w-0 flex-1 justify-start gap-1 rounded-none bg-transparent p-0"
+				>
+					{feeds.map(({ id, label, icon, activeIcon }) => {
+						const Icon = id === current ? activeIcon : icon;
+						return (
+							<TabsTrigger
+								key={id}
+								value={id}
+								className="h-full gap-2 rounded-xl px-4 max-[380px]:gap-1.5 max-[380px]:px-2 font-medium group-data-[orientation=horizontal]/tabs:after:-bottom-px! group-data-[orientation=horizontal]/tabs:after:h-0.5! sm:flex-none"
+							>
+								<Icon aria-hidden="true" className="size-5.5" />
+								{label}
+							</TabsTrigger>
+						);
+					})}
+				</TabsList>
+				{current === "bookmarks" && (
+					<span
+						className="flex shrink-0 items-center gap-1.5 text-xs text-muted-foreground"
+						title={t("community.privateBookmarks")}
+					>
+						<IconLock aria-hidden="true" className="size-4" />
+						<span className="max-sm:sr-only">
+							{t("community.privateBookmarks")}
+						</span>
+					</span>
+				)}
+			</div>
+			<TabsContent
+				value={current}
+				className="flex min-h-0 min-w-0 flex-col text-base"
+			>
+				{children}
+			</TabsContent>
+		</Tabs>
 	);
 }
 

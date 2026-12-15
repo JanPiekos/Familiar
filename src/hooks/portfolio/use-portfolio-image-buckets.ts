@@ -1,3 +1,4 @@
+import { postPreview } from "@/api/media/preview";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { PortfolioPostResponse } from "@/api/portfolio/posts/post-types";
 import {
@@ -13,6 +14,7 @@ export interface TileBucket extends BentoTileBucket {
 interface PostImageSource {
 	postId: string;
 	path: string | null;
+	measured?: TileBucket;
 }
 
 const FALLBACK_BUCKET: TileBucket = {
@@ -26,26 +28,15 @@ const MEASUREMENT_TIMEOUT = 10_000;
 
 const bucketCache = new Map<string, Promise<TileBucket>>();
 
-function getFirstImagePath(post: PortfolioPostResponse): string | null {
+function getFirstImage(post: PortfolioPostResponse) {
 	const image = [...(post.images ?? [])]
 		.sort(
 			(a, b) =>
 				(a.position ?? Number.MAX_SAFE_INTEGER) -
 				(b.position ?? Number.MAX_SAFE_INTEGER),
 		)
-		.find(
-			(item) => Boolean(item.fullSize?.path) || Boolean(item.thumbnail?.path),
-		);
-
-	if (!image) {
-		return null;
-	}
-
-	/*
-	 * Prefer the original image. Thumbnails may be square-cropped and produce
-	 * an incorrect 1x1 bucket.
-	 */
-	return image.fullSize?.path ?? image.thumbnail?.path ?? null;
+		.find((item) => Boolean(postPreview(item)));
+	return image;
 }
 
 function measureImageBucket(path: string): Promise<TileBucket> {
@@ -127,11 +118,20 @@ export function usePortfolioImageBuckets(posts: PortfolioPostResponse[]): {
 				if (!post.id) {
 					return [];
 				}
-
+				const image = getFirstImage(post);
+				const { widthPx: w, heightPx: h } = image?.fullSize ?? {};
 				return [
 					{
 						postId: post.id,
-						path: getFirstImagePath(post),
+						path: postPreview(image, 256) ?? null,
+						measured:
+							w && h
+								? {
+										...bucketFromDimensions(w, h),
+										imageWidth: w,
+										imageHeight: h,
+									}
+								: undefined,
 					},
 				];
 			}),
@@ -141,7 +141,10 @@ export function usePortfolioImageBuckets(posts: PortfolioPostResponse[]): {
 	const sourceSignature = useMemo(
 		() =>
 			imageSources
-				.map(({ postId, path }) => `${postId}\u0000${path ?? ""}`)
+				.map(
+					({ postId, path, measured }) =>
+						`${postId}\u0000${path ?? ""}:${measured?.imageWidth}x${measured?.imageHeight}`,
+				)
 				.join("\u0001"),
 		[imageSources],
 	);
@@ -173,8 +176,9 @@ export function usePortfolioImageBuckets(posts: PortfolioPostResponse[]): {
 		setIsMeasuring(true);
 
 		void Promise.all(
-			sources.map(async ({ postId, path }) => {
-				const bucket = path ? await measureImageBucket(path) : FALLBACK_BUCKET;
+			sources.map(async ({ postId, path, measured }) => {
+				const bucket =
+					measured ?? (path ? await measureImageBucket(path) : FALLBACK_BUCKET);
 
 				return [postId, bucket] as const;
 			}),

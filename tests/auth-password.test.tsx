@@ -438,11 +438,30 @@ describe("email recovery", () => {
 		await screen.findByText("Check your inbox");
 		expect(recovery.resetPasswordForEmail).toHaveBeenCalled();
 	});
-	it("makes the settings account section usable and renders only supported controls", async () => {
+	it("keeps email and password controls under Profile without an Account tab", async () => {
 		await route("/settings/profile", true);
-		fireEvent.click(screen.getAllByRole("button", { name: /^Account/ })[0]);
-		await screen.findByLabelText("Current password");
+		const security = await screen.findByRole("button", {
+			name: "Sign-in & security",
+		});
+		expect(screen.queryByRole("button", { name: "Account" })).toBeNull();
+		fireEvent.click(security);
+		expect(security.getAttribute("aria-current")).toBe("location");
+		expect(screen.queryByText("me@example.test")).toBeNull();
+		const reveal = screen.getByRole("button", { name: "Reveal" });
+		fireEvent.click(reveal);
 		expect(screen.getByText("me@example.test")).toBeDefined();
+		expect(screen.getByRole("button", { name: "Hide" })).toBe(reveal);
+		fireEvent.click(reveal);
+		expect(screen.queryByText("me@example.test")).toBeNull();
+		expect(screen.queryByLabelText("Current password")).toBeNull();
+		const change = screen.getByRole("button", { name: "Change password" });
+		fireEvent.click(change);
+		expect(await screen.findByLabelText("Current password")).toBe(document.activeElement);
+		expect(change.getAttribute("aria-expanded")).toBe("true");
+		expect(screen.getByRole("button", { name: "Close password form" })).toBe(change);
+		fireEvent.click(change);
+		expect(change.getAttribute("aria-expanded")).toBe("false");
+		expect(screen.queryByLabelText("Current password")).toBeNull();
 		expect(screen.queryByRole("button", { name: "Delete account" })).toBeNull();
 	});
 });

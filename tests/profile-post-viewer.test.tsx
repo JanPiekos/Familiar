@@ -30,6 +30,9 @@ const data = vi.hoisted(() => ({
 		],
 	},
 }));
+vi.mock("@/api/portfolio/posts/engagement", () => ({
+	listComments: async () => ({ content: [], last: true }),
+}));
 vi.mock("@/hooks/portfolio/use-portfolio", () => ({
 	useArtistPortfolioPost: () => ({
 		data: data.post,
@@ -75,6 +78,14 @@ import { PostViewerLayout } from "@/components/layout/modal/portfolio-post/post-
 const clients: QueryClient[] = [];
 const defaultImages = [...data.post.images];
 beforeEach(() => {
+	vi.stubGlobal(
+		"ResizeObserver",
+		class {
+			observe() {}
+			unobserve() {}
+			disconnect() {}
+		},
+	);
 	data.pending = false;
 	data.remove.mockReset().mockResolvedValue(undefined);
 	data.update.mockReset().mockResolvedValue(undefined);

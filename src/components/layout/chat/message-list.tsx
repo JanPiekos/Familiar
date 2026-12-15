@@ -1,4 +1,7 @@
-import { Fragment, useMemo } from "react";
+import { IconCheckmark2Small } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconCheckmark2Small";
+import { IconDoubleCheckmark2Small } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconDoubleCheckmark2Small";
+import { Fragment, type ReactNode, useMemo } from "react";
+import { VisibleMessage, useReadReceiptCutoff } from "./message-visibility";
 import type { TChatMessage } from "@/api/chat/chat-types";
 import { Bubble, BubbleContent } from "@/components/ui/bubble";
 import { Marker, MarkerContent } from "@/components/ui/marker";
@@ -27,13 +30,14 @@ type MessageListProps = {
 
 export function MessageList({ messages, unreadCount = 0 }: MessageListProps) {
 	const { t } = useTranslation();
+	const readThrough = useReadReceiptCutoff(messages[0]?.conversationId ?? "");
 	const orderedMessages = useMemo(() => {
 		return [...messages].reverse();
-	}, [messages, t]);
+	}, [messages]);
 
 	const timelineItems = useMemo(() => {
 		return createTimelineItems(orderedMessages, unreadCount);
-	}, [orderedMessages, unreadCount, t]);
+	}, [orderedMessages, unreadCount]);
 
 	return (
 		<MessageScrollerProvider autoScroll>
@@ -79,12 +83,21 @@ export function MessageList({ messages, unreadCount = 0 }: MessageListProps) {
 								>
 									<MessageGroup>
 										{item.messages.map((message, index) => (
-											<ChatMessageRows
-												key={message.id}
-												message={message}
-												isFirstInGroup={index === 0}
-												isLastInGroup={index === item.messages.length - 1}
-											/>
+											<Fragment key={message.id}>
+												<ChatMessageRows
+													message={message}
+													seen={
+														message.isMine &&
+														readThrough !== undefined &&
+														Date.parse(message.createdAt) <= readThrough
+													}
+													isFirstInGroup={index === 0}
+													isLastInGroup={index === item.messages.length - 1}
+												/>
+												{unreadCount > 0 && message.id === messages[0]?.id && (
+													<VisibleMessage message={message} />
+												)}
+											</Fragment>
 										))}
 									</MessageGroup>
 								</MessageScrollerItem>
@@ -111,15 +124,18 @@ function DatePill({ children }: { children: string }) {
 
 type ChatMessageRowsProps = {
 	message: TChatMessage;
+	seen: boolean;
 	isFirstInGroup: boolean;
 	isLastInGroup: boolean;
 };
 
 function ChatMessageRows({
 	message,
+	seen,
 	isFirstInGroup,
 	isLastInGroup,
 }: ChatMessageRowsProps) {
+	const { t } = useTranslation();
 	const body = message.body ?? "";
 	const attachments = getOrderedAttachments(message);
 	const hasBody = body.trim().length > 0;
@@ -129,11 +145,33 @@ function ChatMessageRows({
 		return null;
 	}
 
+	const Check = seen ? IconDoubleCheckmark2Small : IconCheckmark2Small;
+	const status = seen ? t("community.seen") : t("community.sent");
+	const time = (
+		<time
+			dateTime={message.createdAt}
+			className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap tabular-nums"
+		>
+			{formatMessageTime(message.createdAt)}
+			{message.isMine && (
+				<span
+					role="img"
+					aria-label={status}
+					title={status}
+					className="flex h-4 items-center"
+				>
+					<Check mode="raw" aria-hidden="true" className="size-5" />
+				</span>
+			)}
+		</time>
+	);
+
 	return (
 		<Fragment>
 			{hasBody ? (
 				<ChatTextMessageRow
 					message={message}
+					time={time}
 					isFirstInGroup={isFirstInGroup}
 					isLastInGroup={!hasAttachments && isLastInGroup}
 				/>
@@ -152,7 +190,7 @@ function ChatMessageRows({
 						attachment={attachment}
 						index={index}
 						align={message.isMine ? "end" : "start"}
-						time={formatMessageTime(message.createdAt)}
+						time={time}
 						isFirstInGroup={isRowFirstInGroup}
 						isLastInGroup={isRowLastInGroup}
 					/>
@@ -164,17 +202,18 @@ function ChatMessageRows({
 
 type ChatTextMessageRowProps = {
 	message: TChatMessage;
+	time: ReactNode;
 	isFirstInGroup: boolean;
 	isLastInGroup: boolean;
 };
 
 function ChatTextMessageRow({
 	message,
+	time,
 	isFirstInGroup,
 	isLastInGroup,
 }: ChatTextMessageRowProps) {
 	const align = message.isMine ? "end" : "start";
-	const time = formatMessageTime(message.createdAt);
 
 	return (
 		<Message

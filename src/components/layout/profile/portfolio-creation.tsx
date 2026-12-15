@@ -165,7 +165,7 @@ export function PortfolioCreationMenu() {
 						ref={trigger}
 						type="button"
 						size="icon-xl"
-						className="size-10 shrink-0"
+						className="size-10 shrink-0 bg-clip-border"
 						aria-label={createLabel}
 					>
 						<IconPlusLarge aria-hidden="true" />
@@ -204,7 +204,7 @@ export function PortfolioCreationMenu() {
 							<Button
 								type="button"
 								size="icon-xl"
-								className="absolute inset-0 size-full active:translate-y-0!"
+								className="absolute inset-0 size-full bg-clip-border active:translate-y-0!"
 								aria-label={t("ui.close", "Close")}
 							>
 								<IconCrossMedium aria-hidden="true" />

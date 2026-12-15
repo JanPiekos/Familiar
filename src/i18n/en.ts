@@ -424,7 +424,7 @@ const en = {
 			confirm_remove: "Remove {{name}}?",
 			remove_hint: "You can add this payment method again.",
 			methods_title: "Payment methods",
-			public_description: "Save changes to show these methods on your profile. Payments are turned off during the demo.",
+			public_description: "Visitors see the name and domain. The full payment address stays private.",
 			incomplete: "Give each payment method a name and a valid HTTPS address, or remove the row.",
 			save_failed: "Your payment methods couldn’t be saved. Try again.",
 			loading: "Loading payment methods…",
@@ -445,6 +445,13 @@ const en = {
 			empty: "Add a label and payment URL to preview a link.",
 		},
 		profile: {
+			details: "Profile details",
+			links_payments: "Links & payments",
+			save_thought: "Save thought",
+			delete_thought: "Delete thought",
+			thought_placeholder: "What’s on your mind?",
+			security: "Sign-in & security",
+			hide_password_form: "Close password form",
 			preview: "Preview profile",
 			edit_avatar: "Edit profile picture",
 			edit_cover: "Edit cover image",
@@ -465,11 +472,7 @@ const en = {
 		navigation: {
 			profile: {
 				title: "Profile",
-				description: "Public profile information",
-			},
-			account: {
-				title: "Account",
-				description: "Email, password and account access",
+				description: "Profile details and sign-in settings",
 			},
 			appearance: {
 				title: "Appearance",
@@ -477,11 +480,11 @@ const en = {
 			},
 			notifications: {
 				title: "Notifications",
-				description: "Control when we notify you",
+				description: "Choose how you receive notifications",
 			},
 			privacy: {
 				title: "Privacy & visibility",
-				description: "Manage profile visibility",
+				description: "Choose who can message you",
 			},
 			language: {
 				title: "Language & region",
@@ -518,6 +521,8 @@ const en = {
 				label: "Email address",
 				placeholder: "Email address",
 				change: "Change",
+				reveal: "Reveal",
+				hide: "Hide",
 			},
 			password: {
 				title: "Password",
@@ -559,30 +564,28 @@ const en = {
 			},
 		},
 		notifications: {
-			messages: {
-				title: "Messages",
-				description: "Notify me when I receive a new message.",
-			},
-			comments: {
-				title: "Comments",
-				description: "Notify me about comments on my posts.",
-			},
-			likes: {
-				title: "Likes",
-				description: "Notify me when someone likes my work.",
-			},
-			new_followers: {
-				title: "New followers",
-				description: "Notify me when somebody follows my profile.",
-			},
-			email: {
-				title: "Email notifications",
-				description: "Send important notifications to my email.",
-			},
 			preferences: {
 				title: "Notification preferences",
-				description: "Choose which activity should notify you.",
+				description: "Choose which alerts to receive on each channel.",
 			},
+			status: {
+				automatic: "Changes save automatically",
+				saving: "Saving changes…",
+				saved: "Saved automatically",
+				failed: "Some changes couldn’t be saved",
+				device: "Saved on this device",
+				session: "Applied for this session only",
+			},
+			delivery: "Delivery channels",
+			channel: { EMAIL: "Email", SMS: "SMS", TELEGRAM: "Telegram" },
+			group: { COMMISSION: "Commissions", PAYMENT: "Payments", MESSAGING: "Messages" },
+			enableAll: "Enable all",
+			disableAll: "Disable all",
+			inboxTitle: "In-app inbox",
+			inboxHint: "Delivery settings don’t affect your inbox. These display options apply only on this device.",
+			loadError: "Couldn’t load your notification preferences.",
+			saveError: "Couldn’t save that change. Your previous setting was restored.",
+			signIn: "Sign in to manage your notifications.",
 		},
 		privacy: {
 			public_profile: {
@@ -785,6 +788,10 @@ const en = {
 			title: "Profile settings",
 			description:
 				"Manage your Familiar profile, appearance, language, and account preferences.",
+		},
+		notifications: {
+			title: "Notifications",
+			description: "See new followers, likes, replies, messages, and commission updates on Familiar.",
 		},
 		chat: {
 			title: "Messages",
@@ -1380,6 +1387,14 @@ const en = {
 					media: {
 						title: "Media",
 						upload: "Add media",
+						replace: "Replace",
+						checking: "Checking image size…",
+						review: "Review media",
+						unsupported: "Choose a different file",
+						unreadable: "This file is empty, unsupported or damaged.",
+						upload_failed: "Upload failed. Try again or replace the file.",
+						post_created: "Post created. Only the files shown here still need to upload.",
+						finish: "Finish upload",
 						remove: "Remove selected media",
 						remove_file: "Remove {{name}}",
 						reorder_file: "Reorder {{name}}",

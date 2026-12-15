@@ -2,7 +2,7 @@ import { IconUserAdd } from "@central-icons-react/round-filled-radius-3-stroke-2
 import { IconEnter } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconEnter";
 import { IconLayoutDashboard as FilledIconLayoutDashboard } from "@central-icons-react/round-filled-radius-3-stroke-2/IconLayoutDashboard";
 import { Link, useLocation } from "@tanstack/react-router";
-import { IconBubble2 as FilledIconBubble2 } from "@central-icons-react/round-filled-radius-3-stroke-2/IconBubble2";
+import { CommunityInbox } from "./community-inbox";
 import { QuickChat } from "./chat/quick-chat";
 import { IconLayoutDashboard } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconLayoutDashboard";
 import { IconPeopleCircle } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconPeopleCircle";
@@ -48,7 +48,9 @@ export function AccountNavigation({ className }: { className?: string }) {
 	const isDashboard =
 		pathname === "/dashboard" || pathname.startsWith("/dashboard/");
 
-	const DashboardIcon = isDashboard ? FilledIconLayoutDashboard : IconLayoutDashboard;
+	const DashboardIcon = isDashboard
+		? FilledIconLayoutDashboard
+		: IconLayoutDashboard;
 	return (
 		<div
 			className={cn(
@@ -62,13 +64,20 @@ export function AccountNavigation({ className }: { className?: string }) {
 				aria-busy={isPending}
 				className="pointer-events-auto flex min-w-0 max-w-full items-center gap-1.5 rounded-full border border-border/60 bg-background/95 p-1 shadow-lg backdrop-blur-xl lg:gap-1 lg:border-transparent lg:bg-background lg:p-1 lg:shadow-none"
 			>
-				{!isPending && user && (isChat ? (
-					<Button variant="default" size="icon-xl" asChild>
-						<Link to={localizePath("/chat", i18n.language)} aria-label={t("header.navigation.messages")} aria-current="page">
-							<FilledIconBubble2 aria-hidden="true" />
-						</Link>
-					</Button>
-				) : <QuickChat key={`${user.userId}:${pathname}`} viewerId={user.userId} />)}
+				{!isPending && user && (
+					<CommunityInbox
+						key={user.userId}
+						viewer={user}
+						active={pathname === "/notifications" || pathname === "/notifications/"}
+					/>
+				)}
+				{!isPending && user && (
+					<QuickChat
+						key={`${user.userId}:${pathname}`}
+						viewerId={user.userId}
+						active={isChat}
+					/>
+				)}
 				{isPending ? (
 					<div aria-hidden="true" className="flex items-center gap-2">
 						<Skeleton className="h-10 w-24 rounded-full" />
@@ -88,7 +97,7 @@ export function AccountNavigation({ className }: { className?: string }) {
 									aria-current={isDashboard ? "page" : undefined}
 								>
 									<DashboardIcon aria-hidden="true" />
-									<span className="truncate">
+									<span className="truncate max-[24rem]:sr-only">
 										{t("header.artist-dashboard", "Dashboard")}
 									</span>
 								</Link>
