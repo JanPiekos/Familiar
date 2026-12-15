@@ -120,6 +120,17 @@
   --chat-radius: 1.75rem;
 }
 
+[data-quick-inbox] [data-slot="conversation-row"] {
+  border-radius: var(--radius-xl);
+}
+
+/* Only nest the last row into the panel corners when there is no footer. */
+[data-quick-inbox] > [data-slot="tabs"]:last-child [data-slot="conversation-row"]:last-child {
+  --inner-radius: calc(var(--chat-radius) - var(--chat-row-inset) - 1px);
+  border-bottom-left-radius: var(--inner-radius);
+  border-bottom-right-radius: var(--inner-radius);
+}
+
 @font-face {
   font-family: 'OpenRunde';
   src: url('/assets/fonts/OpenRunde-Regular.woff') format('woff');
