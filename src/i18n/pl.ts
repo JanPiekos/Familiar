@@ -143,6 +143,12 @@ const pl = {
 		previous: "Poprzednia strona",
 		next: "Następna strona",
 	},
+	console_warning: {
+		title: "Chroń swoje konto Familiar",
+		instruction: "Nie wklejaj niczego do tej konsoli.",
+		risk: "Wklejony kod może pozwolić oszustom przejąć Twoje konto.",
+		support: "Zespół Familiar nigdy nie poprosi Cię o uruchomienie kodu w konsoli.",
+	},
 	external_link_guard: {
 		title: "Opuszczasz Familiar",
 		description:
