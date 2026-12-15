@@ -320,6 +320,12 @@ const en = {
 		previous: "Previous page",
 		next: "Next page",
 	},
+	console_warning: {
+		title: "Stay safe with Familiar",
+		instruction: "Don’t paste anything into this console.",
+		risk: "Scammers can use pasted code to take over your account.",
+		support: "Familiar staff will never ask you to run code here.",
+	},
 	external_link_guard: {
 		title: "You're leaving Familiar",
 		description:
