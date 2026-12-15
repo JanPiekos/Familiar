@@ -1,10 +1,16 @@
+import { languageFlag } from "@/lib/language-flag";
+import {
+	dateFormatter,
+	listFormatter,
+	languageNamesFor,
+} from "@/lib/formatters";
 import { useEffect, useMemo, useState } from "react";
 import type { ReactElement } from "react";
 import { useTranslation } from "react-i18next";
 import { IconClock3OClock } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconClock3OClock";
 import { IconTranslate } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconTranslate";
 import { IconUser } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconUser";
-import { LanguageFlag, languageFlag } from "@/components/ui/language-flag";
+import { LanguageFlag } from "@/components/ui/language-flag";
 import {
 	Tooltip,
 	TooltipContent,
@@ -19,7 +25,7 @@ function LocalTime({ locale, timeZone }: { locale: string; timeZone: string }) {
 	const [now, setNow] = useState<number | null>(null);
 	const formatter = useMemo(
 		() =>
-			new Intl.DateTimeFormat(locale, {
+			dateFormatter(locale, {
 				timeZone,
 				hour: "2-digit",
 				minute: "2-digit",
@@ -56,7 +62,7 @@ function LocalTime({ locale, timeZone }: { locale: string; timeZone: string }) {
 function useProfileLanguages(languages: readonly ProfileLanguage[]) {
 	const { t, i18n } = useTranslation();
 	const locale = i18n.resolvedLanguage || i18n.language;
-	const languageNames = new Intl.DisplayNames(locale, { type: "language" });
+	const languageNames = languageNamesFor(locale);
 
 	return languages
 		.slice(0, MAX_SPOKEN_LANGUAGES)
@@ -165,9 +171,9 @@ export function ProfileLanguageSummary({
 		>
 			<ProfileInfoTooltip
 				title={title}
-				detail={new Intl.ListFormat(
-					i18n.resolvedLanguage || i18n.language,
-				).format(spokenLanguages.map(({ name }) => name))}
+				detail={listFormatter(i18n.resolvedLanguage || i18n.language).format(
+					spokenLanguages.map(({ name }) => name),
+				)}
 			>
 				<span role="img" aria-label={title} className="row-icon">
 					<IconTranslate aria-hidden="true" />

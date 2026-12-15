@@ -1,3 +1,4 @@
+import { buttonVariants } from "@/components/ui/button-variants";
 import { IconPeopleAdded } from "@central-icons-react/round-filled-radius-3-stroke-2/IconPeopleAdded";
 import { IconUserAdd } from "@central-icons-react/round-filled-radius-3-stroke-2/IconUserAdd";
 import { IconUserRemove } from "@central-icons-react/round-filled-radius-3-stroke-2/IconUserRemove";
@@ -6,7 +7,6 @@ import { IconUserDuo } from "@central-icons-react/round-outlined-radius-3-stroke
 import { type ComponentProps, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
-import { buttonVariants } from "@/components/ui/button-variants";
 import { Button } from "@/components/ui/button";
 import { MorphingButtonContent } from "@/components/ui/morphing-button-content";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -15,24 +15,25 @@ import { cn } from "@/lib/utils";
 import { useAuth } from "@/providers/auth";
 import { useRelationshipActions } from "./relationship-confirmation";
 
+type FollowButtonProps = Pick<
+	ComponentProps<typeof Button>,
+	"size" | "className"
+> & {
+	userId: string;
+	username?: string;
+	onDialogChange?: (open: boolean) => void;
+};
+
 export function ProfileFollowButton({
 	userId,
 	username,
 	onDialogChange,
 	className,
 	...props
-}: Pick<ComponentProps<typeof Button>, "size" | "className"> & {
-	userId: string;
-	username?: string;
-	onDialogChange?: (open: boolean) => void;
-}) {
+}: FollowButtonProps) {
 	const { t } = useTranslation();
 	const { user, isPending: authPending } = useAuth();
 	const { data, isPending, refetch } = useRelationship(userId);
-	const update = useRelationshipActions(userId, username, onDialogChange);
-	const [hovered, setHovered] = useState(false);
-	const [focused, setFocused] = useState(false);
-	const showAction = hovered || focused;
 	if (data?.blocking) return null;
 	if (authPending || (user && isPending)) {
 		return (
@@ -59,8 +60,22 @@ export function ProfileFollowButton({
 			</Button>
 		);
 	}
-	const following = !!user && data?.following;
-	const followsYou = !!user && data?.followsYou;
+	return (
+		<FollowControl
+			{...props}
+			className={className}
+			userId={userId}
+			username={username}
+			onDialogChange={onDialogChange}
+			signedIn={!!user}
+			following={!!user && !!data?.following}
+			followsYou={!!user && !!data?.followsYou}
+		/>
+	);
+}
+
+function useFollowLabels(following: boolean, followsYou: boolean) {
+	const { t } = useTranslation();
 	const status = followsYou
 		? t(following ? "community.mutuals" : "community.follows")
 		: t("community.following");
@@ -71,6 +86,33 @@ export function ProfileFollowButton({
 			? IconUserDuo
 			: IconUserAdded;
 	const ActionIcon = following ? IconUserRemove : IconUserAdd;
+	return { status, action, StatusIcon, ActionIcon };
+}
+
+function FollowControl({
+	userId,
+	username,
+	onDialogChange,
+	className,
+	signedIn,
+	following,
+	followsYou,
+	...props
+}: FollowButtonProps & {
+	signedIn: boolean;
+	following: boolean;
+	followsYou: boolean;
+}) {
+	const { t } = useTranslation();
+	const update = useRelationshipActions(userId, username, onDialogChange);
+	const [hovered, setHovered] = useState(false);
+	const [focused, setFocused] = useState(false);
+	const showAction = hovered || focused;
+	const { status, action, StatusIcon, ActionIcon } = useFollowLabels(
+		following,
+		followsYou,
+	);
+	const hasRelationship = following || followsYou;
 	return (
 		<>
 			<Button
@@ -96,17 +138,17 @@ export function ProfileFollowButton({
 					following &&
 						"bg-clip-border transition-[background-color,color,box-shadow] active:translate-y-0!",
 				)}
-				aria-label={following || followsYou ? action : undefined}
-				aria-description={following || followsYou ? status : undefined}
+				aria-label={hasRelationship ? action : undefined}
+				aria-description={hasRelationship ? status : undefined}
 				disabled={update.isPending}
 				{...props}
 				onClick={() => {
-					if (!user) return toast.info(t("community.signIn"));
+					if (!signedIn) return toast.info(t("community.signIn"));
 					if (following) update.request("unfollow");
 					else update.follow();
 				}}
 			>
-				{following || followsYou ? (
+				{hasRelationship ? (
 					<MorphingButtonContent
 						fixedIcon
 						active={showAction}

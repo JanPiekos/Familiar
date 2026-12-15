@@ -1,3 +1,4 @@
+import { dateFormatter } from "@/lib/formatters";
 import { IconCalendarDays } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconCalendarDays";
 import { memo } from "react";
 import { useTranslation } from "react-i18next";
@@ -40,10 +41,12 @@ export const ProfileDetailsContent = memo(function ProfileDetailsContent({
 	);
 });
 
+const EMPTY_BADGES: ProfileBadgeId[] = [];
+
 export function ProfileCardBody({
 	user,
 	selected,
-	collection = [],
+	collection = EMPTY_BADGES,
 	preview,
 }: {
 	user: TUserProfile;
@@ -54,14 +57,10 @@ export function ProfileCardBody({
 	const { t, i18n } = useTranslation();
 	const { coverBgStyle } = getUserAccentStylesFromHex(user.accentColor);
 	const name = user.displayName || user.username;
-	const createdAt = user.createdAt ? new Date(user.createdAt) : null;
-	const joinDate =
-		createdAt && !Number.isNaN(createdAt.getTime())
-			? new Intl.DateTimeFormat(
-					i18n.resolvedLanguage || i18n.language || "en",
-					{ month: "long", year: "numeric" },
-				).format(createdAt)
-			: null;
+	const joinDate = formatJoinDate(
+		user.createdAt,
+		i18n.resolvedLanguage || i18n.language || "en",
+	);
 
 	const joined = joinDate && (
 		<p
@@ -161,4 +160,12 @@ export function ProfileCardBody({
 			</div>
 		</>
 	);
+}
+
+function formatJoinDate(value: TUserProfile["createdAt"], locale: string) {
+	if (!value) return null;
+	const date = new Date(value);
+	return Number.isNaN(date.getTime())
+		? null
+		: dateFormatter(locale, { month: "long", year: "numeric" }).format(date);
 }

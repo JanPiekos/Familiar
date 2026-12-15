@@ -1,3 +1,5 @@
+import { matchesSearchText } from "@/lib/search";
+import { PROFILE_BADGE_CATALOG } from "@/components/layout/profile/badge-catalog";
 import { IconEraser } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconEraser";
 import { IconChevronRight } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconChevronRight";
 import { useId, useState } from "react";
@@ -25,12 +27,7 @@ import {
 	type ProfileBadgeId,
 } from "@/lib/profile-badges";
 import { cn } from "@/lib/utils";
-import {
-	BadgeEmblem,
-	BadgeShowcase,
-	BadgeTooltip,
-	PROFILE_BADGE_CATALOG,
-} from "./badge-showcase";
+import { BadgeEmblem, BadgeShowcase, BadgeTooltip } from "./badge-showcase";
 
 import { IconGrid } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconGrid";
 import { IconCrown } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconCrown";
@@ -66,7 +63,7 @@ export function useBadgeCollectionFilter(ids: ProfileBadgeId[]) {
 			t(`profile_badges.catalog.${id}.description`, badge.description),
 			t(`profile_badges.catalog.${id}.detail`, badge.detail),
 		].join(" ");
-		return !query || searchableText(text).includes(query);
+		return matchesSearchText(searchableText(text), query);
 	});
 	return {
 		search,
@@ -119,22 +116,22 @@ export function BadgeCollectionFilters({
 				{(["all", ...PROFILE_BADGE_CATEGORIES] as const).map((category) => {
 					const Icon = categoryIcons[category];
 					return (
-					<Button
-						key={category}
-						type="button"
-						variant={filter.category === category ? "secondary" : "outline"}
-						disabled={disabled}
-						aria-pressed={filter.category === category}
-						onClick={() => filter.setCategory(category)}
-						className={cn(
-							"gap-1.5 px-3 text-sm font-medium aria-pressed:ring-1 aria-pressed:ring-foreground/30 pointer-coarse:min-h-11",
-							filter.category !== category &&
-								"text-muted-foreground hover:text-foreground",
-						)}
-					>
-						<Icon aria-hidden="true" />
-						{t(`profile_badges.browse.category.${category}`)}
-					</Button>
+						<Button
+							key={category}
+							type="button"
+							variant={filter.category === category ? "secondary" : "outline"}
+							disabled={disabled}
+							aria-pressed={filter.category === category}
+							onClick={() => filter.setCategory(category)}
+							className={cn(
+								"gap-1.5 px-3 text-sm font-medium aria-pressed:ring-1 aria-pressed:ring-foreground/30 pointer-coarse:min-h-11",
+								filter.category !== category &&
+									"text-muted-foreground hover:text-foreground",
+							)}
+						>
+							<Icon aria-hidden="true" />
+							{t(`profile_badges.browse.category.${category}`)}
+						</Button>
 					);
 				})}
 			</div>
