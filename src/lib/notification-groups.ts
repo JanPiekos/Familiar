@@ -1,3 +1,4 @@
+import { dateFormatter, relativeFormatter } from "@/lib/formatters";
 import type { InboxNotification } from "@/api/notifications";
 
 export type ActivityGroup = {
@@ -15,6 +16,7 @@ export function groupNotifications(
 	const days = new Map<string, ActivityDay>();
 	const seen = new Set<string>();
 	const groups = new Map<string, ActivityGroup>();
+	const actors = new Map<string, Set<string>>();
 	for (const item of notices) {
 		if (seen.has(item.id)) continue;
 		seen.add(item.id);
@@ -38,25 +40,30 @@ export function groupNotifications(
 			section.groups.push(group);
 		}
 		group.items.push(item);
-		for (const id of item.actorUserIds)
-			if (!group.actorIds.includes(id)) group.actorIds.push(id);
+		let members = actors.get(key);
+		if (!members) {
+			members = new Set();
+			actors.set(key, members);
+		}
+		for (const id of item.actorUserIds) {
+			if (members.has(id)) continue;
+			members.add(id);
+			group.actorIds.push(id);
+		}
 	}
 	return [...days.values()];
 }
 
 export function activityTime(value: string, now: Date, locale: string) {
 	const elapsed = Math.max(0, now.getTime() - Date.parse(value));
-	const time = new Intl.RelativeTimeFormat(locale, {
-		style: "narrow",
-		numeric: "auto",
-	});
+	const time = relativeFormatter(locale);
 	if (elapsed < 60000) return time.format(0, "second");
 	if (elapsed < 3600000)
 		return time.format(-Math.floor(elapsed / 60000), "minute");
 	if (elapsed < 86400000)
 		return time.format(-Math.floor(elapsed / 3600000), "hour");
-	return new Date(value).toLocaleDateString(locale, {
+	return dateFormatter(locale, {
 		month: "short",
 		day: "numeric",
-	});
+	}).format(new Date(value));
 }

@@ -31,14 +31,7 @@ export function MessageAttachmentBubble({
 		? attachment.position
 		: index;
 	const title = t("ui.attachment_value0", { value0: position + 1 });
-	const original = attachment.fullSizeUrl || "";
-	const thumbnail = attachment.thumbnailUrl || "";
-	const imageUrl = isImageUrl(original)
-		? original
-		: (!original || !/\.[a-z0-9]+$/i.test(original.split(/[?#]/)[0])) &&
-				isImageUrl(thumbnail)
-			? original || thumbnail
-			: "";
+	const {original, thumbnail, imageUrl} = attachmentSources(attachment);
 
 	return (
 		<Message
@@ -196,4 +189,16 @@ function isImageUrl(url: string) {
 	const cleanUrl = url.split(/[?#]/)[0] ?? "";
 
 	return /\.(avif|bmp|gif|jpe?g|png|svg|webp)$/i.test(cleanUrl);
+}
+
+function attachmentSources(attachment: TChatMessageAttachment) {
+	const original = attachment.fullSizeUrl || "";
+	const thumbnail = attachment.thumbnailUrl || "";
+	const imageUrl = isImageUrl(original)
+		? original
+		: (!original || !/\.[a-z0-9]+$/i.test(original.split(/[?#]/)[0])) &&
+				isImageUrl(thumbnail)
+			? original || thumbnail
+			: "";
+	return {original, thumbnail, imageUrl};
 }

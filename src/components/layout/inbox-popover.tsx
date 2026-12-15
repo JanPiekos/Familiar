@@ -1,4 +1,4 @@
-import { type ReactNode, useEffect, useRef } from "react";
+import { type ReactNode, useEffect, useEffectEvent, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import {
 	Popover,
@@ -40,6 +40,7 @@ export function InboxPopover({
 	const trigger = useRef<HTMLButtonElement>(null);
 	const panel = useRef<HTMLDivElement>(null);
 	const switchingMenus = useRef(false);
+	const closeForMenu = useEffectEvent(() => onOpenChange(false));
 
 	useEffect(() => {
 		if (!open) return;
@@ -53,7 +54,7 @@ export function InboxPopover({
 			);
 			if (!otherTrigger || otherTrigger === trigger.current) return;
 			switchingMenus.current = true;
-			onOpenChange(false);
+			closeForMenu();
 		};
 		// A menu can claim the pointer or focus before Radix reports an outside interaction.
 		document.addEventListener("pointerdown", dismissForOtherMenu, true);
@@ -62,7 +63,7 @@ export function InboxPopover({
 			document.removeEventListener("pointerdown", dismissForOtherMenu, true);
 			document.removeEventListener("focusin", dismissForOtherMenu, true);
 		};
-	}, [open, onOpenChange]);
+	}, [open]);
 
 	return (
 		<Popover open={open} onOpenChange={onOpenChange}>

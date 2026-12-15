@@ -126,136 +126,21 @@ export function NotificationPanel({
 	const { t, i18n } = useTranslation();
 	const id = viewer.userId;
 	const open = popover?.open ?? true;
-	const unread = useUnreadCount(id);
-	const client = useQueryClient();
+
 	const [filter, setFilter] = useState<Filter>("all");
 	const [search, setSearch] = useState("");
 	const [onlyUnread, setOnlyUnread] = useState(false);
 	const [grouped, setGrouped] = useInboxPreference(id, "grouped");
 	const [showPreviews, setShowPreviews] = useInboxPreference(id, "previews");
-	const inbox = useInfiniteQuery({
-		queryKey: ["notifications", id, "inbox"],
-		queryFn: ({ pageParam }) => getInbox(pageParam),
-		initialPageParam: 0,
-		getNextPageParam: (page) => (page.last ? undefined : page.number + 1),
-		enabled: open,
-		// Keep the initial highlights and unread filter until the panel closes.
-		gcTime: 0,
-		staleTime: 0,
-		refetchOnWindowFocus: false,
-		retry: false,
+	const view = useInboxResults({
+		viewer,
+		open,
+		filter,
+		search,
+		onlyUnread,
+		showPreviews,
 	});
-	const { mutate: markRead, isPending: markingRead } = useMutation({
-		mutationFn: readAllNotifications,
-		onSuccess: async () => {
-			const queryKey = ["notifications", id, "unread"];
-			await client.cancelQueries({ queryKey });
-			client.setQueryData(queryKey, { unreadCount: 0 });
-		},
-		onError: () => toast.error(t("community.failed")),
-	});
-	const handledOpen = useRef(false);
-	// A refresh can complete in one render with structurally identical rows.
-	const loadedAt =
-		inbox.isSuccess && !inbox.isFetching ? inbox.dataUpdatedAt : null;
-	useEffect(() => {
-		if (!open) {
-			handledOpen.current = false;
-			return;
-		}
-		if (handledOpen.current || loadedAt === null || !inbox.data) return;
-		// Later count polls and page loads must not clear newly arrived notifications.
-		handledOpen.current = true;
-		if (unread || inbox.data.pages[0].content.some((item) => !item.readAt)) {
-			markRead();
-		}
-	}, [open, loadedAt, inbox.data, unread, markRead]);
-	const notices = (inbox.data?.pages ?? [])
-		.flatMap((page) => page.content)
-		.filter((item) => {
-			if (onlyUnread && item.readAt) return false;
-			switch (filter) {
-				case "replyFilter":
-					return item.type === "REPLY" || item.type === "COMMENT";
-				case "followFilter":
-					return item.type === "FOLLOW";
-				case "postFilter":
-					return item.targetType === "POST";
-				default:
-					return true;
-			}
-		});
-	const ids = Array.from(new Set(notices.flatMap((item) => item.actorUserIds)));
-	const actors = useQueries({ queries: ids.map(userByIdQueryOptions) });
-	const byId = new Map(ids.map((id, index) => [id, actors[index].data]));
-	const relationships = useQueries({
-		queries:
-			filter === "followingFilter"
-				? ids.map((actor) => relationshipQueryOptions(id, actor))
-				: [],
-	});
-	const following = new Set(
-		ids.filter((_, index) => relationships[index]?.data?.following),
-	);
-	const eligible =
-		filter !== "followingFilter"
-			? notices
-			: notices.flatMap((item) => {
-					const actorUserIds = item.actorUserIds.filter((actor) =>
-						following.has(actor),
-					);
-					return actorUserIds.length ? [{ ...item, actorUserIds }] : [];
-				});
-
-	// Only the owner's post list reliably identifies their work. Do not fetch a post per notification.
-	const previews = useQuery({
-		queryKey: ["portfolio", "notification-previews", id],
-		queryFn: () => getMyPortfolioPosts({ page: 0, size: 100 }),
-		enabled:
-			showPreviews &&
-			!!viewer.roles?.includes(TRoles.Artist) &&
-			eligible.some((item) => item.targetType === "POST"),
-		staleTime: 60000,
-		gcTime: 0,
-		retry: false,
-	});
-	const posts = new Map(
-		(showPreviews ? (previews.data?.content ?? []) : []).flatMap((post) =>
-			post.id ? [[post.id, post] as const] : [],
-		),
-	);
-	const query = search.trim().toLowerCase();
-	const message = (item: InboxNotification) =>
-		item.type === "COMMISSION_ALERT" && item.subtype
-			? t(`community.${item.subtype}`, {
-					defaultValue: t("community.COMMISSION_ALERT"),
-				})
-			: t(`community.${item.type}`);
-	const results = eligible.filter((item) => {
-		if (!query) return true;
-		const post = posts.get(item.targetId);
-		return [
-			message(item),
-			item.actorUserIds.length ? null : "Familiar",
-			post?.contentWarnings?.length ? null : post?.title,
-			...item.actorUserIds.flatMap((actorId) => {
-				const actor = byId.get(actorId);
-				return actor ? [actor.displayName, `@${actor.username}`] : [];
-			}),
-		].some((text) => text?.toLowerCase().includes(query));
-	});
-	const loading =
-		inbox.isPending ||
-		relationships.some((entry) => entry.isPending) ||
-		(!!query && actors.some((entry) => entry.isPending));
-	const failed = relationships.filter((entry) => entry.isError);
-	const retry = () => {
-		if (inbox.isError)
-			void (inbox.isFetchNextPageError
-				? inbox.fetchNextPage()
-				: inbox.refetch());
-		for (const entry of failed) void entry.refetch();
-	};
+	const { inbox, markingRead, failed, retry } = view;
 	return (
 		<div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
 			<InboxHeader
@@ -282,10 +167,7 @@ export function NotificationPanel({
 								aria-label={t("community.refreshNotifications")}
 								title={t("community.refreshNotifications")}
 								disabled={inbox.isFetching || markingRead}
-								onClick={() => {
-									handledOpen.current = false;
-									void inbox.refetch();
-								}}
+								onClick={view.refresh}
 							>
 								<IconArrowRotateClockwise
 									aria-hidden="true"
@@ -395,43 +277,16 @@ export function NotificationPanel({
 			)}
 			<div className="min-h-0 flex-1 overflow-hidden">
 				<ScrollArea key={filter} className="h-full min-h-0">
-					{results.length ? (
-						<NotificationFeed
-							notices={results}
-							groupSimilar={grouped}
-							actors={byId}
-							posts={posts}
-							viewer={viewer.username}
-							message={message}
-							close={popover?.close}
-						/>
-					) : loading ? (
-						<ChatListSkeleton />
-					) : inbox.isError || failed.length ? (
-						<InboxEmptyState
-							icon={IconExclamationCircle}
-							title={t("community.inboxError")}
-							description={t("ui.chat_retry_hint")}
-						/>
-					) : query ? (
-						<InboxEmptyState
-							icon={IconMagnifyingGlass}
-							title={t("ui.no_results_found")}
-							description={t("ui.try_a_different_search")}
-						/>
-					) : filter !== "all" || onlyUnread ? (
-						<InboxEmptyState
-							icon={IconInboxChecked}
-							title={t("community.emptyFilter")}
-							description={t("community.filterHint")}
-						/>
-					) : (
-						<InboxEmptyState
-							icon={IconInboxChecked}
-							title={t("community.noNotices")}
-							description={t("community.notificationHint")}
-						/>
-					)}
+					<InboxResults
+						{...{
+							view,
+							viewer,
+							grouped,
+							filter,
+							onlyUnread,
+							close: popover?.close,
+						}}
+					/>
 				</ScrollArea>
 			</div>
 			{inbox.isError || failed.length ? (
@@ -454,5 +309,239 @@ export function NotificationPanel({
 				)
 			)}
 		</div>
+	);
+}
+
+function useInboxResults({
+	viewer,
+	open,
+	filter,
+	search,
+	onlyUnread,
+	showPreviews,
+}: {
+	viewer: Viewer;
+	open: boolean;
+	filter: Filter;
+	search: string;
+	onlyUnread: boolean;
+	showPreviews: boolean;
+}) {
+	const { t } = useTranslation();
+	const id = viewer.userId;
+	const unread = useUnreadCount(id);
+	const client = useQueryClient();
+	const inbox = useInfiniteQuery({
+		queryKey: ["notifications", id, "inbox"],
+		queryFn: ({ pageParam }) => getInbox(pageParam),
+		initialPageParam: 0,
+		getNextPageParam: (page) => (page.last ? undefined : page.number + 1),
+		enabled: open,
+		// Keep the initial highlights and unread filter until the panel closes.
+		gcTime: 0,
+		staleTime: 0,
+		refetchOnWindowFocus: false,
+		retry: false,
+	});
+	const { mutate: markRead, isPending: markingRead } = useMutation({
+		mutationFn: readAllNotifications,
+		onSuccess: async () => {
+			const queryKey = ["notifications", id, "unread"];
+			await client.cancelQueries({ queryKey });
+			client.setQueryData(queryKey, { unreadCount: 0 });
+		},
+		onError: () => toast.error(t("community.failed")),
+	});
+	const handledOpen = useRef(false);
+	// A refresh can complete in one render with structurally identical rows.
+	const loadedAt =
+		inbox.isSuccess && !inbox.isFetching ? inbox.dataUpdatedAt : null;
+	useEffect(() => {
+		if (!open) {
+			handledOpen.current = false;
+			return;
+		}
+		if (handledOpen.current || loadedAt === null || !inbox.data) return;
+		// Later count polls and page loads must not clear newly arrived notifications.
+		handledOpen.current = true;
+		if (unread || inbox.data.pages[0].content.some((item) => !item.readAt)) {
+			markRead();
+		}
+	}, [open, loadedAt, inbox.data, unread, markRead]);
+	const notices = (inbox.data?.pages ?? [])
+		.flatMap((page) => page.content)
+		.filter((item) => {
+			if (onlyUnread && item.readAt) return false;
+			switch (filter) {
+				case "replyFilter":
+					return item.type === "REPLY" || item.type === "COMMENT";
+				case "followFilter":
+					return item.type === "FOLLOW";
+				case "postFilter":
+					return item.targetType === "POST";
+				default:
+					return true;
+			}
+		});
+	const ids = Array.from(new Set(notices.flatMap((item) => item.actorUserIds)));
+	const actors = useQueries({ queries: ids.map(userByIdQueryOptions) });
+	const byId = new Map(ids.map((id, index) => [id, actors[index].data]));
+	const relationships = useQueries({
+		queries:
+			filter === "followingFilter"
+				? ids.map((actor) => relationshipQueryOptions(id, actor))
+				: [],
+	});
+	const following = new Set(
+		ids.filter((_, index) => relationships[index]?.data?.following),
+	);
+	const eligible =
+		filter !== "followingFilter"
+			? notices
+			: notices.flatMap((item) => {
+					const actorUserIds = item.actorUserIds.filter((actor) =>
+						following.has(actor),
+					);
+					return actorUserIds.length ? [{ ...item, actorUserIds }] : [];
+				});
+
+	const posts = usePostPreviews(viewer, eligible, showPreviews);
+	const query = search.trim().toLowerCase();
+	const message = (item: InboxNotification) =>
+		item.type === "COMMISSION_ALERT" && item.subtype
+			? t(`community.${item.subtype}`, {
+					defaultValue: t("community.COMMISSION_ALERT"),
+				})
+			: t(`community.${item.type}`);
+	const results = eligible.filter((item) => {
+		if (!query) return true;
+		const post = posts.get(item.targetId);
+		return [
+			message(item),
+			item.actorUserIds.length ? null : "Familiar",
+			post?.contentWarnings?.length ? null : post?.title,
+			...item.actorUserIds.flatMap((actorId) => {
+				const actor = byId.get(actorId);
+				return actor ? [actor.displayName, `@${actor.username}`] : [];
+			}),
+		].some((text) => text?.toLowerCase().includes(query));
+	});
+	const loading =
+		inbox.isPending ||
+		relationships.some((entry) => entry.isPending) ||
+		(!!query && actors.some((entry) => entry.isPending));
+	const failed = relationships.filter((entry) => entry.isError);
+	const retry = () => {
+		if (inbox.isError)
+			void (inbox.isFetchNextPageError
+				? inbox.fetchNextPage()
+				: inbox.refetch());
+		for (const entry of failed) void entry.refetch();
+	};
+	const refresh = () => {
+		handledOpen.current = false;
+		void inbox.refetch();
+	};
+	return {
+		refresh,
+		inbox,
+		markingRead,
+		failed,
+		retry,
+		results,
+		byId,
+		posts,
+		message,
+		loading,
+		query,
+	};
+}
+
+function usePostPreviews(
+	viewer: Viewer,
+	eligible: InboxNotification[],
+	showPreviews: boolean,
+) {
+	const id = viewer.userId;
+	// Only the owner's post list reliably identifies their work. Do not fetch a post per notification.
+	const previews = useQuery({
+		queryKey: ["portfolio", "notification-previews", id],
+		queryFn: () => getMyPortfolioPosts({ page: 0, size: 100 }),
+		enabled:
+			showPreviews &&
+			!!viewer.roles?.includes(TRoles.Artist) &&
+			eligible.some((item) => item.targetType === "POST"),
+		staleTime: 60000,
+		gcTime: 0,
+		retry: false,
+	});
+	const posts = new Map(
+		(showPreviews ? (previews.data?.content ?? []) : []).flatMap((post) =>
+			post.id ? [[post.id, post] as const] : [],
+		),
+	);
+	return posts;
+}
+
+function InboxResults({
+	view,
+	viewer,
+	grouped,
+	filter,
+	onlyUnread,
+	close,
+}: {
+	view: ReturnType<typeof useInboxResults>;
+	viewer: Viewer;
+	grouped: boolean;
+	filter: Filter;
+	onlyUnread: boolean;
+	close?: () => void;
+}) {
+	const { t } = useTranslation();
+	const { results, byId, posts, message, loading, inbox, failed, query } = view;
+	if (results.length)
+		return (
+			<NotificationFeed
+				notices={results}
+				groupSimilar={grouped}
+				actors={byId}
+				posts={posts}
+				viewer={viewer.username}
+				message={message}
+				close={close}
+			/>
+		);
+	if (loading) return <ChatListSkeleton />;
+	if (inbox.isError || failed.length)
+		return (
+			<InboxEmptyState
+				icon={IconExclamationCircle}
+				title={t("community.inboxError")}
+				description={t("ui.chat_retry_hint")}
+			/>
+		);
+	if (query)
+		return (
+			<InboxEmptyState
+				icon={IconMagnifyingGlass}
+				title={t("ui.no_results_found")}
+				description={t("ui.try_a_different_search")}
+			/>
+		);
+	if (filter !== "all" || onlyUnread)
+		return (
+			<InboxEmptyState
+				icon={IconInboxChecked}
+				title={t("community.emptyFilter")}
+				description={t("community.filterHint")}
+			/>
+		);
+	return (
+		<InboxEmptyState
+			icon={IconInboxChecked}
+			title={t("community.noNotices")}
+			description={t("community.notificationHint")}
+		/>
 	);
 }
