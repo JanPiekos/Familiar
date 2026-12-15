@@ -16,7 +16,7 @@ import { IconTrashCan } from "@central-icons-react/round-outlined-radius-3-strok
 import { ScrollShadow, Typography } from "@heroui/react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { type ComponentProps, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import { postPreview } from "@/api/media/preview";
@@ -33,6 +33,11 @@ import {
 	DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { ImageZoom } from "@/components/ui/image-zoom";
+import {
+	Tooltip,
+	TooltipContent,
+	TooltipTrigger,
+} from "@/components/ui/tooltip";
 import { Spinner } from "@/components/ui/spinner";
 import { rememberBookmarkCreator } from "@/hooks/portfolio/bookmark-creators";
 import {
@@ -651,6 +656,25 @@ function PostFooter({ controller }: { controller: Controller }) {
 	);
 }
 
+function PostActionButton({
+	label,
+	detail,
+	...props
+}: ComponentProps<typeof Button> & { label: string; detail?: string }) {
+	return (
+		<Tooltip delayDuration={150}>
+			<TooltipTrigger asChild>
+				<Button type="button" variant="ghost" aria-label={label} {...props} />
+			</TooltipTrigger>
+			<TooltipContent side="top" collisionPadding={8}>
+				{label}
+				{detail && ` · ${detail}`}
+			</TooltipContent>
+		</Tooltip>
+	);
+}
+
+const compactCountThreshold = 10_000;
 const compactCount = { notation: "compact", maximumFractionDigits: 1 } as const;
 const wholeCompactCount = {
 	notation: "compact",
@@ -682,7 +706,7 @@ function PostActions({ controller }: { controller: Controller }) {
 		const format =
 			value >= 100000
 				? wholeCompactCount
-				: value >= 10000
+				: value >= compactCountThreshold
 					? compactCount
 					: undefined;
 		const label = value.toLocaleString(i18n.language, format);
@@ -698,6 +722,7 @@ function PostActions({ controller }: { controller: Controller }) {
 			</span>
 		);
 	}
+	const commentCount = post?.commentCount ?? 0;
 	const likes = t(
 		"components.portfolio.post.likes",
 		`${like.likeCount.toLocaleString(i18n.language)} ${like.likeCount === 1 ? "like" : "likes"}`,
@@ -716,18 +741,16 @@ function PostActions({ controller }: { controller: Controller }) {
 
 	return (
 		<div className="grid grid-cols-[minmax(0,5.75rem)_minmax(0,5.75rem)_2.75rem_minmax(2.75rem,1fr)] items-center bg-background px-3 py-2 tabular-nums max-[380px]:px-1.5">
-			<Button
+			<PostActionButton
 				aria-pressed={like.liked}
 				aria-disabled={like.isPending}
-				type="button"
-				variant="ghost"
 				size="xl"
-				aria-label={
+				label={
 					like.liked
 						? t("components.portfolio.post.unlike", "Unlike")
 						: t("components.portfolio.post.like", "Like")
 				}
-				title={like.likeCount ? likes : undefined}
+				detail={like.likeCount >= compactCountThreshold ? likes : undefined}
 				className={cn(
 					countButton,
 					"hover:bg-rose-500/10 hover:text-rose-500",
@@ -740,24 +763,25 @@ function PostActions({ controller }: { controller: Controller }) {
 				<span className="sr-only" aria-live="polite">
 					{like.likeCount ? likes : null}
 				</span>
-			</Button>
-			<Button
-				type="button"
-				variant="ghost"
+			</PostActionButton>
+			<PostActionButton
 				size="xl"
 				onClick={focusComments}
-				aria-label={t("components.portfolio.post.comment", "Comment")}
+				label={t("components.portfolio.post.comment", "Comment")}
+				detail={
+					commentCount >= compactCountThreshold
+						? commentCount.toLocaleString(i18n.language)
+						: undefined
+				}
 				className={countButton}
 			>
 				<IconBubble2 aria-hidden="true" className="size-5.5" />
-				{renderCount(post?.commentCount ?? 0)}
-			</Button>
+				{renderCount(commentCount)}
+			</PostActionButton>
 			{postPath && (
-				<Button
-					type="button"
-					variant="ghost"
+				<PostActionButton
 					size="icon-xl"
-					aria-label={t("components.portfolio.post.share", "Share")}
+					label={t("components.portfolio.post.share", "Share")}
 					className="size-11 transition-colors active:translate-y-0!"
 					disabled={
 						typeof navigator === "undefined" ||
@@ -766,15 +790,13 @@ function PostActions({ controller }: { controller: Controller }) {
 					onClick={() => void sharePost(true)}
 				>
 					<IconSend aria-hidden="true" className="size-5.5" />
-				</Button>
+				</PostActionButton>
 			)}
-			<Button
+			<PostActionButton
 				aria-pressed={bookmarked}
 				disabled={bookmark.isPending}
-				type="button"
-				variant="ghost"
 				size="icon-xl"
-				aria-label={
+				label={
 					bookmarked
 						? t("components.portfolio.post.remove_bookmark", "Remove bookmark")
 						: t("components.portfolio.post.bookmark", "Bookmark")
@@ -791,7 +813,7 @@ function PostActions({ controller }: { controller: Controller }) {
 				}
 			>
 				<BookmarkIcon aria-hidden="true" className="size-5.5" />
-			</Button>
+			</PostActionButton>
 		</div>
 	);
 }

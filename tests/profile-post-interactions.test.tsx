@@ -125,6 +125,33 @@ function mount(
 	);
 }
 
+it("labels post actions on hover and keyboard focus, including after a like", async () => {
+	vi.stubGlobal("navigator", {
+		userAgent: navigator.userAgent,
+		platform: navigator.platform,
+		share: vi.fn(),
+	});
+	like.mockResolvedValueOnce({ liked: true, likeCount: 12345 });
+	mount();
+	const heart = await screen.findByRole("button", { name: "Like" });
+	expect(heart.hasAttribute("title")).toBe(false);
+	fireEvent.pointerMove(heart, { pointerType: "mouse" });
+	expect((await screen.findByRole("tooltip")).textContent).toBe("Like");
+	fireEvent.click(heart);
+	await within(heart).findByText("12,345 likes");
+	fireEvent.focus(heart);
+	expect((await screen.findByRole("tooltip")).textContent).toBe(
+		"Unlike · 12,345 likes",
+	);
+	fireEvent.blur(heart);
+	for (const name of ["Comment", "Share", "Bookmark"]) {
+		const button = await screen.findByRole("button", { name });
+		fireEvent.focus(button);
+		expect((await screen.findByRole("tooltip")).textContent).toBe(name);
+		fireEvent.blur(button);
+	}
+});
+
 it("shows a like immediately, accepts the server count, and rolls back a failed unlike", async () => {
 	const saved = ["bookmarks", "me"];
 	const others = ["bookmarks", "someone-else"];
