@@ -381,24 +381,7 @@ function useRequestDetailsModel(
 	const listingCurrency = commission?.currencyCode || "USD";
 	const listingPrice = commissionPrice ?? 0;
 
-	const isAccepted = request.status === TCommissionRequestStatus.Accepted;
-	const isPaid = payment === TPaymentStatus.Completed;
-	const isCancelled = request.status === TCommissionRequestStatus.Cancelled;
-	const isDeliveredAndPaid =
-		request.status === TCommissionRequestStatus.Delivered && isPaid;
-
-	const shouldShowPayButton = isAccepted && !isPaid;
-	const shouldShowTipButton = isAccepted && isPaid && !isCancelled;
-	const shouldShowArchiveAction = isDeliveredAndPaid || isCancelled;
-	const shouldShowInvoiceButton = isPaid && !isCancelled;
-
-	const overviewStatus = getOverviewStatus({
-		isCancelled,
-		isPaid,
-		requestStatus: request.status,
-		shouldShowPayButton,
-		viewType,
-	});
+	const actions = requestActions(request, payment, viewType);
 
 	return {
 		request,
@@ -410,13 +393,7 @@ function useRequestDetailsModel(
 		commissionDescription,
 		listingCurrency,
 		listingPrice,
-		isPaid,
-		isCancelled,
-		shouldShowPayButton,
-		shouldShowTipButton,
-		shouldShowArchiveAction,
-		shouldShowInvoiceButton,
-		overviewStatus,
+		...actions,
 	};
 }
 
@@ -1280,4 +1257,34 @@ export function RequestDetailsModal({
 			</DialogContent>
 		</Dialog>
 	);
+}
+
+function requestActions(request:RequestItem, payment: TPaymentStatus, viewType:ViewType) {
+	const isAccepted = request.status === TCommissionRequestStatus.Accepted;
+	const isPaid = payment === TPaymentStatus.Completed;
+	const isCancelled = request.status === TCommissionRequestStatus.Cancelled;
+	const isDeliveredAndPaid =
+		request.status === TCommissionRequestStatus.Delivered && isPaid;
+
+	const shouldShowPayButton = isAccepted && !isPaid;
+	const shouldShowTipButton = isAccepted && isPaid && !isCancelled;
+	const shouldShowArchiveAction = isDeliveredAndPaid || isCancelled;
+	const shouldShowInvoiceButton = isPaid && !isCancelled;
+
+	const overviewStatus = getOverviewStatus({
+		isCancelled,
+		isPaid,
+		requestStatus: request.status,
+		shouldShowPayButton,
+		viewType,
+	});
+	return {
+		isPaid,
+		isCancelled,
+		shouldShowPayButton,
+		shouldShowTipButton,
+		shouldShowArchiveAction,
+		shouldShowInvoiceButton,
+		overviewStatus,
+	};
 }
