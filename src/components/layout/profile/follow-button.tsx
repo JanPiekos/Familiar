@@ -6,8 +6,9 @@ import { IconUserDuo } from "@central-icons-react/round-outlined-radius-3-stroke
 import { type ComponentProps, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { MorphingButtonContent } from "@/components/ui/morphing-button-content";
+import { Skeleton } from "@/components/ui/skeleton";
 import { useRelationship } from "@/hooks/user/use-relationship";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/providers/auth";
@@ -25,13 +26,38 @@ export function ProfileFollowButton({
 	onDialogChange?: (open: boolean) => void;
 }) {
 	const { t } = useTranslation();
-	const { user } = useAuth();
-	const { data, isPending } = useRelationship(userId);
+	const { user, isPending: authPending } = useAuth();
+	const { data, isPending, refetch } = useRelationship(userId);
 	const update = useRelationshipActions(userId, username, onDialogChange);
 	const [hovered, setHovered] = useState(false);
 	const [focused, setFocused] = useState(false);
 	const showAction = hovered || focused;
 	if (data?.blocking) return null;
+	if (authPending || (user && isPending)) {
+		return (
+			<Skeleton
+				aria-hidden="true"
+				className={cn(
+					buttonVariants({ size: props.size, variant: null }),
+					"pointer-events-none w-24",
+					className,
+				)}
+			/>
+		);
+	}
+	if (user && !data) {
+		return (
+			<Button
+				type="button"
+				variant="secondary"
+				className={className}
+				{...props}
+				onClick={() => void refetch()}
+			>
+				{t("community.retry")}
+			</Button>
+		);
+	}
 	const following = !!user && data?.following;
 	const followsYou = !!user && data?.followsYou;
 	const status = followsYou
@@ -71,7 +97,7 @@ export function ProfileFollowButton({
 				)}
 				aria-label={following || followsYou ? action : undefined}
 				aria-description={following || followsYou ? status : undefined}
-				disabled={!!user && (isPending || update.isPending || !data)}
+				disabled={update.isPending}
 				{...props}
 				onClick={() => {
 					if (!user) return toast.info(t("community.signIn"));
