@@ -183,12 +183,14 @@ export const BookmarkButton = memo(function BookmarkButton({
 		[handleAction, onBookmark],
 	);
 
+	const { t } = useTranslation();
 	const BookmarkIcon = getBookmarkActionIcon(bookmarked);
 	const isOverlay = variant === "overlay";
 
 	return (
 		<Button
 			disabled
+			aria-label={t(bookmarked ? "ui.remove_bookmark" : "ui.save_bookmark")}
 			variant="ghost"
 			size="icon-xl"
 			className={cn(
