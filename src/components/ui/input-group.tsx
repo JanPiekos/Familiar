@@ -295,7 +295,10 @@ function NumberStepButton({
 				const repeat = () => {
 					repeated.current = true;
 					step.current();
-					timer.current = setTimeout(repeat, performance.now() - started > 1200 ? 55 : 110);
+					timer.current = setTimeout(
+						repeat,
+						performance.now() - started > 1200 ? 55 : 110,
+					);
 				};
 				timer.current = setTimeout(repeat, 400);
 			}}
@@ -338,7 +341,10 @@ function InputGroupNumberInput({
 	const locked = props.disabled || props.readOnly;
 	function step(direction: 1 | -1) {
 		if (locked) return;
-		const next = Math.min(max, Math.max(min, (value ?? 0) + direction * (stepper ?? 1)));
+		const next = Math.min(
+			max,
+			Math.max(min, (value ?? 0) + direction * (stepper ?? 1)),
+		);
 		if (next === value) return;
 		setValue(next);
 		onValueChange?.(next);
@@ -713,18 +719,10 @@ function useDateInputController({
 	const [dateParts, setDateParts] = useState<DateParts>(emptyDateParts);
 	const [focused, setFocused] = useState<DatePart | null>(null);
 
-	const setDatePartsAndRefs = useCallback(
-		(next: DateParts | ((previousDateParts: DateParts) => DateParts)) => {
-			setDateParts((previousDateParts) => {
-				const resolved =
-					typeof next === "function" ? next(previousDateParts) : next;
-
-				valuesRef.current = resolved;
-				return resolved;
-			});
-		},
-		[],
-	);
+	const setDatePartsAndRefs = useCallback((next: DateParts) => {
+		valuesRef.current = next;
+		setDateParts(next);
+	}, []);
 
 	const emitDateChange = useCallback(
 		(nextParts: DateParts) => {
@@ -1087,7 +1085,7 @@ function InputGroupDateInput({
 				disabled && "cursor-not-allowed opacity-50",
 				className,
 			)}
-			onMouseDown={handleMouseDown}
+			onMouseDownCapture={handleMouseDown}
 		>
 			<DateSegments
 				controller={controller}
@@ -1108,5 +1106,4 @@ export {
 	InputGroupNumberInput,
 	InputGroupText,
 	InputGroupTextarea as InputGroupTextArea,
-	inputGroupVariants,
 };

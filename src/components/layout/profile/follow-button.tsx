@@ -6,7 +6,8 @@ import { IconUserDuo } from "@central-icons-react/round-outlined-radius-3-stroke
 import { type ComponentProps, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button-variants";
+import { Button } from "@/components/ui/button";
 import { MorphingButtonContent } from "@/components/ui/morphing-button-content";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useRelationship } from "@/hooks/user/use-relationship";

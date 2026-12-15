@@ -1,4 +1,4 @@
-import { Link } from "@tanstack/react-router";
+import { Link, useHydrated } from "@tanstack/react-router";
 import {
 	type AnchorHTMLAttributes,
 	createContext,
@@ -90,13 +90,7 @@ function useNewTabModifier() {
 }
 
 function useCurrentOrigin() {
-	const [origin, setOrigin] = useState<string | null>(null);
-
-	useEffect(() => {
-		setOrigin(window.location.origin);
-	}, []);
-
-	return origin;
+	return useHydrated() && typeof window !== "undefined" ? window.location.origin : null;
 }
 
 export function MarkdownLink({

@@ -1,3 +1,4 @@
+import { buttonVariants } from "@/components/ui/button-variants";
 import { IconChevronBottom } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconChevronBottom";
 import { IconChevronLeft } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconChevronLeft";
 import { IconChevronRight } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconChevronRight";
@@ -8,7 +9,7 @@ import {
 	getDefaultClassNames,
 	type Locale,
 } from "react-day-picker";
-import { Button, buttonVariants } from "src/components/ui/button";
+import { Button } from "src/components/ui/button";
 import { cn } from "src/lib/utils";
 
 function Calendar({
