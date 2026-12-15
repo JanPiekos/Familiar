@@ -90,7 +90,10 @@ function __FilterValue<TData, TType extends ColumnDataType>({
 						actions={actions}
 						locale={locale}
 					/>
-				<IconChevronBottom aria-hidden="true" className="size-3.5 text-muted-foreground" />
+					<IconChevronBottom
+						aria-hidden="true"
+						className="size-3.5 text-muted-foreground"
+					/>
 				</Button>
 			</PopoverTrigger>
 
@@ -184,10 +187,10 @@ export function FilterValueOptionDisplay<TData>({
 	column,
 }: FilterValueDisplayProps<TData, "option">) {
 	const options = useMemo(() => column.getOptions(), [column]);
-	const selected = useMemo(
-		() => options.filter((option) => filter?.values.includes(option.value)),
-		[filter?.values, options],
-	);
+	const selected = useMemo(() => {
+		const values = new Set(filter?.values);
+		return options.filter((option) => values.has(option.value));
+	}, [filter?.values, options]);
 
 	if (selected.length === 1) {
 		const { label, icon: Icon } = selected[0];
@@ -234,10 +237,10 @@ export function FilterValueMultiOptionDisplay<TData>({
 	column,
 }: FilterValueDisplayProps<TData, "multiOption">) {
 	const options = useMemo(() => column.getOptions(), [column]);
-	const selected = useMemo(
-		() => options.filter((option) => filter.values.includes(option.value)),
-		[filter.values, options],
-	);
+	const selected = useMemo(() => {
+		const values = new Set(filter.values);
+		return options.filter((option) => values.has(option.value));
+	}, [filter.values, options]);
 
 	if (selected.length === 1) {
 		const { label, icon: Icon } = selected[0];
@@ -301,7 +304,8 @@ export function FilterValueDateDisplay<TData>({
 	filter,
 }: FilterValueDisplayProps<TData, "date">) {
 	if (!filter?.values) return null;
-	if (filter.values.length === 0) return <IconDotGrid1x3Horizontal className="size-4" />;
+	if (filter.values.length === 0)
+		return <IconDotGrid1x3Horizontal className="size-4" />;
 
 	if (filter.values.length === 1) {
 		const value = filter.values[0];
@@ -547,12 +551,13 @@ function getVisibleOptions(
 	const folders: FilterOptionState[] = [];
 	const visibleOptions: FilterOptionState[] = [];
 	const foldersMap = new Map<string, FilterOptionState>();
+	const byId = new Map(options.map((option) => [option.id, option]));
 
 	for (const option of options) {
 		if (option.parentId) {
 			if (!foldersMap.has(option.parentId)) {
 				// Find the parent option to get its label instead of using the raw ID
-				const parentOption = options.find((opt) => opt.id === option.parentId);
+				const parentOption = byId.get(option.parentId);
 
 				const newFolder = {
 					...option,
@@ -590,10 +595,8 @@ function getVisibleOptions(
 
 	// If we're inside a folder, we want to include the parent item itself at the top of the visible options list
 	if (activeFolder) {
-		const parentItem = options.find(
-			(opt) => opt.id === activeFolder && !opt.parentId,
-		);
-		if (parentItem) {
+		const parentItem = byId.get(activeFolder);
+		if (parentItem && !parentItem.parentId) {
 			visibleOptions.unshift(parentItem);
 		}
 	}
@@ -632,7 +635,13 @@ function useFilterOptionsState<TData, TType extends "option" | "multiOption">(
 	return useMemo(() => getInitialOptions(column, filter), [column, filter]);
 }
 
-export function FloatingBackButton({ onClick, locale }: { onClick: () => void; locale: Locale }) {
+export function FloatingBackButton({
+	onClick,
+	locale,
+}: {
+	onClick: () => void;
+	locale: Locale;
+}) {
 	const [position, setPosition] = useState<"left" | "right">("left");
 	const ref = useRef<HTMLButtonElement>(null);
 
@@ -706,17 +715,18 @@ function FilterOptionSearch({
 	);
 }
 
-export function FilterValueOptionController<TData>({
-	filter,
-	column,
-	actions,
-	locale = "en",
-	backButtonMode = "inside",
-	onBack,
-}: FilterValueControllerProps<TData, "option"> & { onBack?: () => void }) {
-	const [activeFolder, setActiveFolder] = useState<string | null>(null);
-	const options = useFilterOptionsState(column, filter);
+type OptionControllerProps<
+	TData,
+	TType extends "option" | "multiOption",
+> = FilterValueControllerProps<TData, TType> & { onBack?: () => void };
 
+export function FilterValueOptionController<TData>({
+	column,
+	filter,
+	actions,
+	...props
+}: OptionControllerProps<TData, "option">) {
+	const options = useFilterOptionsState(column, filter);
 	const handleToggle = useCallback(
 		(value: string, checked: boolean) => {
 			if (checked) actions.addFilterValue(column, [value]);
@@ -724,21 +734,62 @@ export function FilterValueOptionController<TData>({
 		},
 		[actions, column],
 	);
+	return (
+		<OptionController
+			{...props}
+			options={options}
+			handleToggle={handleToggle}
+			listClassName="max-h-fit"
+		/>
+	);
+}
+export function FilterValueMultiOptionController<TData>({
+	column,
+	filter,
+	actions,
+	...props
+}: OptionControllerProps<TData, "multiOption">) {
+	const options = useFilterOptionsState(column, filter);
+	const handleToggle = useCallback(
+		(value: string, checked: boolean) => {
+			if (checked) actions.addFilterValue(column, [value]);
+			else actions.removeFilterValue(column, [value]);
+		},
+		[actions, column],
+	);
+	return (
+		<OptionController
+			{...props}
+			options={options}
+			handleToggle={handleToggle}
+			listClassName="max-h-[300px]"
+		/>
+	);
+}
+
+function OptionController({
+	options,
+	handleToggle,
+	locale = "en",
+	backButtonMode = "inside",
+	onBack,
+	listClassName,
+}: {
+	options: ReturnType<typeof useFilterOptionsState>;
+	handleToggle: (value: string, checked: boolean) => void;
+	locale?: Locale;
+	backButtonMode?: "inside" | "floating";
+	onBack?: () => void;
+	listClassName: string;
+}) {
+	const [activeFolder, setActiveFolder] = useState<string | null>(null);
 
 	const { folders, visibleOptions } = useMemo(
 		() => getVisibleOptions(options, activeFolder),
 		[activeFolder, options],
 	);
 
-	const { selectedOptions, unselectedOptions } = useMemo(
-		() => splitSelectedOptions(visibleOptions),
-		[visibleOptions],
-	);
-
-	const mainItems = unselectedOptions.filter((opt) => !opt.parentId);
-	const subItems = unselectedOptions.filter((opt) => opt.parentId);
 	const goBack = activeFolder ? () => setActiveFolder(null) : onBack;
-
 	return (
 		<>
 			{backButtonMode === "floating" && goBack && (
@@ -751,7 +802,7 @@ export function FilterValueOptionController<TData>({
 					focusOnMount={!!onBack}
 				/>
 				<CommandEmpty>{t("noresults", locale)}</CommandEmpty>
-				<CommandList className="max-h-fit">
+				<CommandList className={listClassName}>
 					<CommandGroup className={cn(folders.length === 0 && "hidden")}>
 						{folders.map((folder) => (
 							<OptionItem
@@ -762,83 +813,29 @@ export function FilterValueOptionController<TData>({
 							/>
 						))}
 					</CommandGroup>
-					{folders.length > 0 && selectedOptions.length > 0 && (
-						<CommandSeparator className="my-1" />
-					)}
-					<CommandGroup
-						className={cn(selectedOptions.length === 0 && "hidden")}
-					>
-						{selectedOptions.map((option) => (
-							<OptionItem
-								key={option.value}
-								option={option}
-								onToggle={handleToggle}
-							/>
-						))}
-					</CommandGroup>
-					{selectedOptions.length > 0 && unselectedOptions.length > 0 && (
-						<CommandSeparator className="my-1" />
-					)}
-
-					<CommandGroup
-						heading={activeFolder ? "Category" : undefined}
-						className={cn(mainItems.length === 0 && "hidden")}
-					>
-						{mainItems.map((option) => (
-							<OptionItem
-								key={option.value}
-								option={option}
-								onToggle={handleToggle}
-							/>
-						))}
-					</CommandGroup>
-
-					{mainItems.length > 0 && subItems.length > 0 && (
-						<CommandSeparator className="my-1" />
-					)}
-
-					<CommandGroup
-						heading={activeFolder ? "Subcategories" : undefined}
-						className={cn(subItems.length === 0 && "hidden")}
-					>
-						{subItems.map((option) => (
-							<OptionItem
-								key={option.value}
-								option={option}
-								onToggle={handleToggle}
-							/>
-						))}
-					</CommandGroup>
+					<OptionGroups
+						visibleOptions={visibleOptions}
+						hasFolders={folders.length > 0}
+						inFolder={!!activeFolder}
+						handleToggle={handleToggle}
+					/>
 				</CommandList>
 			</Command>
 		</>
 	);
 }
 
-export function FilterValueMultiOptionController<TData>({
-	filter,
-	column,
-	actions,
-	locale = "en",
-	backButtonMode = "inside",
-	onBack,
-}: FilterValueControllerProps<TData, "multiOption"> & { onBack?: () => void }) {
-	const [activeFolder, setActiveFolder] = useState<string | null>(null);
-	const options = useFilterOptionsState(column, filter);
-
-	const handleToggle = useCallback(
-		(value: string, checked: boolean) => {
-			if (checked) actions.addFilterValue(column, [value]);
-			else actions.removeFilterValue(column, [value]);
-		},
-		[actions, column],
-	);
-
-	const { folders, visibleOptions } = useMemo(
-		() => getVisibleOptions(options, activeFolder),
-		[activeFolder, options],
-	);
-
+function OptionGroups({
+	visibleOptions,
+	hasFolders,
+	inFolder,
+	handleToggle,
+}: {
+	visibleOptions: ReturnType<typeof getVisibleOptions>["visibleOptions"];
+	hasFolders: boolean;
+	inFolder: boolean;
+	handleToggle: (value: string, checked: boolean) => void;
+}) {
 	const { selectedOptions, unselectedOptions } = useMemo(
 		() => splitSelectedOptions(visibleOptions),
 		[visibleOptions],
@@ -846,80 +843,53 @@ export function FilterValueMultiOptionController<TData>({
 
 	const mainItems = unselectedOptions.filter((opt) => !opt.parentId);
 	const subItems = unselectedOptions.filter((opt) => opt.parentId);
-	const goBack = activeFolder ? () => setActiveFolder(null) : onBack;
-
 	return (
 		<>
-			{backButtonMode === "floating" && goBack && (
-				<FloatingBackButton locale={locale} onClick={goBack} />
+			{hasFolders && selectedOptions.length > 0 && (
+				<CommandSeparator className="my-1" />
 			)}
-			<Command loop>
-				<FilterOptionSearch
-					locale={locale}
-					onBack={backButtonMode === "inside" ? goBack : undefined}
-					focusOnMount={!!onBack}
-				/>
-				<CommandEmpty>{t("noresults", locale)}</CommandEmpty>
-				<CommandList className="max-h-[300px]">
-					<CommandGroup className={cn(folders.length === 0 && "hidden")}>
-						{folders.map((folder) => (
-							<OptionItem
-								key={`folder-${folder.id}`}
-								option={folder}
-								onToggle={handleToggle}
-								onFolderClick={setActiveFolder}
-							/>
-						))}
-					</CommandGroup>
-					{folders.length > 0 && selectedOptions.length > 0 && (
-						<CommandSeparator className="my-1" />
-					)}
-					<CommandGroup
-						className={cn(selectedOptions.length === 0 && "hidden")}
-					>
-						{selectedOptions.map((option) => (
-							<OptionItem
-								key={option.value}
-								option={option}
-								onToggle={handleToggle}
-							/>
-						))}
-					</CommandGroup>
-					{selectedOptions.length > 0 && unselectedOptions.length > 0 && (
-						<CommandSeparator className="my-1" />
-					)}
+			<CommandGroup className={cn(selectedOptions.length === 0 && "hidden")}>
+				{selectedOptions.map((option) => (
+					<OptionItem
+						key={option.value}
+						option={option}
+						onToggle={handleToggle}
+					/>
+				))}
+			</CommandGroup>
+			{selectedOptions.length > 0 && unselectedOptions.length > 0 && (
+				<CommandSeparator className="my-1" />
+			)}
 
-					<CommandGroup
-						heading={activeFolder ? "Category" : undefined}
-						className={cn(mainItems.length === 0 && "hidden")}
-					>
-						{mainItems.map((option) => (
-							<OptionItem
-								key={option.value}
-								option={option}
-								onToggle={handleToggle}
-							/>
-						))}
-					</CommandGroup>
+			<CommandGroup
+				heading={inFolder ? "Category" : undefined}
+				className={cn(mainItems.length === 0 && "hidden")}
+			>
+				{mainItems.map((option) => (
+					<OptionItem
+						key={option.value}
+						option={option}
+						onToggle={handleToggle}
+					/>
+				))}
+			</CommandGroup>
 
-					{mainItems.length > 0 && subItems.length > 0 && (
-						<CommandSeparator className="my-1" />
-					)}
+			{mainItems.length > 0 && subItems.length > 0 && (
+				<CommandSeparator className="my-1" />
+			)}
 
-					<CommandGroup
-						heading={activeFolder ? "Subcategories" : undefined}
-						className={cn(subItems.length === 0 && "hidden")}
-					>
-						{subItems.map((option) => (
-							<OptionItem
-								key={option.value}
-								option={option}
-								onToggle={handleToggle}
-							/>
-						))}
-					</CommandGroup>
-				</CommandList>
-			</Command>
+			<CommandGroup
+				heading={inFolder ? "Subcategories" : undefined}
+				className={cn(subItems.length === 0 && "hidden")}
+			>
+				{subItems.map((option) => (
+					<OptionItem
+						key={option.value}
+						option={option}
+						onToggle={handleToggle}
+					/>
+				))}
+			</CommandGroup>
 		</>
 	);
 }
@@ -956,35 +926,15 @@ export function FilterValueDateController<TData>({
 	onBack,
 }: FilterValueControllerProps<TData, "date"> & { onBack?: () => void }) {
 	const clientCurrentDate = useClientCurrentDate();
-	const [date, setDate] = useState<DateRange | undefined>({
-		from: filter?.values[0] ?? undefined,
-		to: filter?.values[1] ?? undefined,
-	});
-
-	const filterValuesStr = JSON.stringify(filter?.values);
-
-	useEffect(() => {
-		setDate((prev) => {
-			const newFrom = filter?.values[0] ?? undefined;
-			const newTo = filter?.values[1] ?? undefined;
-
-			if (prev?.from === newFrom && prev?.to === newTo) {
-				return prev;
-			}
-
-			return {
-				from: newFrom,
-				to: newTo,
-			};
-		});
-	}, [filterValuesStr]);
+	const date: DateRange = {
+		from: filter?.values[0],
+		to: filter?.values[1],
+	};
 
 	function changeDateRange(value: DateRange | undefined) {
 		const start = value?.from;
 		const end =
 			start && value?.to && !isEqual(start, value.to) ? value.to : undefined;
-
-		setDate({ from: start, to: end });
 
 		const isRange = !!start && !!end;
 		const newValues = isRange ? [start, end] : start ? [start] : [];
@@ -1079,10 +1029,19 @@ export function FilterValueNumberController<TData>({
 }: FilterValueControllerProps<TData, "number"> & { onBack?: () => void }) {
 	const minMax = useMemo(() => column.getFacetedMinMaxValues(), [column]);
 
-	const [values, setValues] = useState<number[]>(() => {
-		const init = filter?.values ?? [0, 0];
-		return [Number(init[0] ?? 0), Number(init[1] ?? init[0] ?? 0)];
-	});
+	const min = Number(filter?.values[0] ?? 0);
+	const max = Number(filter?.values[1] ?? min);
+	const [draft, setDraft] = useState<{
+		min: number;
+		max: number;
+		values: number[];
+	}>();
+	if (draft && (draft.min !== min || draft.max !== max)) setDraft(undefined);
+	const values = useMemo(() => draft?.values ?? [min, max], [draft, min, max]);
+	const setValues = useCallback(
+		(next: number[]) => setDraft({ min, max, values: next }),
+		[min, max],
+	);
 
 	const [sliderMin, sliderMax] = useMemo(() => {
 		const min = Number(minMax?.[0] ?? 0);
@@ -1091,30 +1050,6 @@ export function FilterValueNumberController<TData>({
 	}, [minMax]);
 
 	// TODO: Add accessibility hold to add remove numbers / InputGroupNumberInput
-
-	// const filterValuesStr = JSON.stringify(filter?.values);
-
-	useEffect(() => {
-		const filterValues = filter?.values;
-
-		if (!filterValues) return;
-
-		const numValues = [
-			Number(filterValues[0] ?? 0),
-			Number(filterValues[1] ?? filterValues[0] ?? 0),
-		];
-
-		setValues((prevValues) => {
-			const sameValues =
-				numValues.length === prevValues.length &&
-				numValues.every((value, index) => value === prevValues[index]);
-
-			if (!sameValues) {
-				return numValues;
-			}
-			return prevValues;
-		});
-	}, [filter?.values]);
 
 	const isNumberRange =
 		filter && numberFilterOperators[filter.operator].target === "multiple";
@@ -1179,6 +1114,7 @@ export function FilterValueNumberController<TData>({
 			minMax,
 			setFilterOperatorDebounced,
 			setFilterValueDebounced,
+			setValues,
 			values,
 		],
 	);
