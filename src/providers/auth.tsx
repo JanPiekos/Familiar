@@ -1,3 +1,7 @@
+import {
+	RegistrationError,
+	type RegistrationErrorField,
+} from "@/lib/registration-error";
 import type { Session, User } from "@supabase/supabase-js";
 import {
 	createContext,
@@ -84,23 +88,6 @@ const REGISTRATION_ROLE_BY_ACCOUNT_TYPE = {
 	client: "CLIENT",
 	artist: "ARTIST",
 } satisfies Record<AccountType, AuthRole>;
-
-export type RegistrationErrorField = Extract<keyof RegisterData, string>;
-
-export class RegistrationError extends Error {
-	readonly field?: RegistrationErrorField;
-	readonly status?: number;
-
-	constructor(
-		message: string,
-		options: { field?: RegistrationErrorField; status?: number } = {},
-	) {
-		super(message);
-		this.name = "RegistrationError";
-		this.field = options.field;
-		this.status = options.status;
-	}
-}
 
 function optionalTrimmedValue(value: string) {
 	const trimmedValue = value.trim();
@@ -254,39 +241,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
 	const listeners = useRef<Array<(user: TUserResponse | null) => void>>([]);
 
-	const sessionUserId = session?.user?.id ?? null;
-
-	const optimisticUser = useMemo(() => {
-		if (session?.user) {
-			return toOptimisticUser(session.user);
-		}
-
-		if (session === undefined) {
-			return getOptimisticUserFromStorage();
-		}
-
-		return null;
-	}, [session]);
-
-	const {
-		user: fetchedUser,
-		isPending: userQueryPending,
-		error: userQueryError,
-	} = useSessionProfile(
-		sessionUserId ?? "",
-		!!sessionUserId && session !== undefined,
+	const { user, authEmail, isEmailVerified, error, isPending } = useAuthProfile(
+		{ session, authBusy },
 	);
-
-	const user = fetchedUser ?? optimisticUser ?? null;
-	const authEmail = session?.user?.email?.trim().toLowerCase() ?? null;
-	const isEmailVerified = Boolean(
-		session?.user?.email_confirmed_at ?? session?.user?.confirmed_at,
-	);
-	const error = userQueryError instanceof Error ? userQueryError : null;
-
-	const isPending =
-		authBusy || session === undefined || (!!sessionUserId && userQueryPending);
-
 	const pending = isPending;
 
 	const notifyListeners = useCallback((newUser: TUserResponse | null) => {
@@ -561,4 +518,40 @@ export function useAuth() {
 	}
 
 	return context;
+}
+
+function useAuthProfile({ session, authBusy }: AuthState) {
+	const sessionUserId = session?.user?.id ?? null;
+
+	const optimisticUser = useMemo(() => {
+		if (session?.user) {
+			return toOptimisticUser(session.user);
+		}
+
+		if (session === undefined) {
+			return getOptimisticUserFromStorage();
+		}
+
+		return null;
+	}, [session]);
+
+	const {
+		user: fetchedUser,
+		isPending: userQueryPending,
+		error: userQueryError,
+	} = useSessionProfile(
+		sessionUserId ?? "",
+		!!sessionUserId && session !== undefined,
+	);
+
+	const user = fetchedUser ?? optimisticUser ?? null;
+	const authEmail = session?.user?.email?.trim().toLowerCase() ?? null;
+	const isEmailVerified = Boolean(
+		session?.user?.email_confirmed_at ?? session?.user?.confirmed_at,
+	);
+	const error = userQueryError instanceof Error ? userQueryError : null;
+
+	const isPending =
+		authBusy || session === undefined || (!!sessionUserId && userQueryPending);
+	return { user, authEmail, isEmailVerified, error, isPending };
 }
