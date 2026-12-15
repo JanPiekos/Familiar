@@ -1,3 +1,5 @@
+import { buttonVariants } from "@/components/ui/button-variants";
+import { getSelectedValues } from "@/components/commissions/requests/filtering";
 import { IconTag } from "@central-icons-react/round-filled-radius-3-stroke-2/IconTag";
 import { Surface } from "@heroui/react";
 import { createFileRoute, Link } from "@tanstack/react-router";
@@ -30,7 +32,6 @@ import {
 	SortableItemHandle,
 } from "@/components/reui/sortable";
 import { Badge } from "@/components/ui/badge";
-import { buttonVariants } from "@/components/ui/button-variants";
 import { Button } from "@/components/ui/button";
 import {
 	Select,
@@ -45,7 +46,7 @@ import {
 } from "@/hooks/commissions/use-commissions";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/providers/auth";
-import { getSelectedValues } from "./commissions_requests";
+
 import { type TCommission, TCommissionStatus } from "@/types/commissions";
 import { useTranslation } from "react-i18next";
 import appI18n from "@/lib/i18n";
