@@ -1,8 +1,8 @@
 import { IconPeopleAdded } from "@central-icons-react/round-filled-radius-3-stroke-2/IconPeopleAdded";
 import { IconUserAdd } from "@central-icons-react/round-filled-radius-3-stroke-2/IconUserAdd";
+import { IconUserRemove } from "@central-icons-react/round-filled-radius-3-stroke-2/IconUserRemove";
 import { IconUserAdded } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconUserAdded";
 import { IconUserDuo } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconUserDuo";
-import { IconUserRemove } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconUserRemove";
 import { type ComponentProps, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";

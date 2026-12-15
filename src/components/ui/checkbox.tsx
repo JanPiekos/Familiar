@@ -28,19 +28,9 @@ function Checkbox({
 
 /** Selection mark for menu options that already handle pointer and keyboard input. */
 function OptionCheck({ checked }: { checked: boolean }) {
-	return (
-		<span
-			aria-hidden="true"
-			className={cn(
-				"row-icon mr-1 grid size-5 shrink-0 [--row-icon-size:1.25rem] place-items-center rounded-md border-2",
-				checked
-					? "border-primary bg-primary text-primary-foreground"
-					: "border-foreground/50 bg-background",
-			)}
-		>
-			{checked && <IconCheckmark1 className="size-3 text-current" />}
-		</span>
-	);
+	return checked ? (
+		<IconCheckmark1 aria-hidden="true" className="ms-auto size-4 shrink-0" />
+	) : null;
 }
 
 export { Checkbox, OptionCheck };

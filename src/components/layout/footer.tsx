@@ -3,15 +3,19 @@ import { IconArrowUpRight } from "@central-icons-react/round-outlined-radius-3-s
 import { Link } from "@tanstack/react-router";
 import { Trans, useTranslation } from "react-i18next";
 import { SolidLogo } from "@/components/icons/assets/logo/logo";
-import { ProfileMention } from "./profile/bio/profile-mention";
 import { Elevated } from "@/lib/elevated";
 import { getLocaleParam, localizePath } from "@/lib/i18n";
+import { officialLinks } from "@/lib/trusted-links";
 import { cn } from "@/lib/utils";
+import { ProfileMention } from "./profile/bio/profile-mention";
 
 const communityLinks = [
-	{ label: "footer.links.discord", href: "https://discord.gg/DW8rqjmpPZ" },
-	{ label: "footer.links.telegram_group", href: "https://t.me/familiar_art_community" },
-	{ label: "footer.links.telegram_news", href: "https://t.me/familiar_art_news" },
+	{ label: "footer.links.discord", href: officialLinks.discord },
+	{
+		label: "footer.links.telegram_group",
+		href: officialLinks.telegramCommunity,
+	},
+	{ label: "footer.links.telegram_news", href: officialLinks.telegramNews },
 ];
 
 const focusRing =
@@ -28,7 +32,10 @@ export default function Footer() {
 
 	return (
 		<Elevated asChild shadowLevel={0}>
-			<footer data-slot="site-footer" className="mt-4 px-4 max-lg:border-t max-lg:border-border max-lg:shadow-none sm:px-8 lg:mx-4 lg:mt-6 lg:mb-5 lg:rounded-3xl lg:px-10">
+			<footer
+				data-slot="site-footer"
+				className="mt-4 px-4 max-lg:border-t max-lg:border-border max-lg:shadow-none sm:px-8 lg:mx-4 lg:mt-6 lg:mb-5 lg:rounded-3xl lg:px-10"
+			>
 				<div className="grid grid-cols-2 gap-x-4 gap-y-7 py-7 sm:grid-cols-[2fr_1fr_1fr] sm:gap-8 sm:py-9 lg:gap-12">
 					<div className="col-span-2 sm:col-span-1">
 						<Link
@@ -118,7 +125,10 @@ export default function Footer() {
 									>
 										<span className="icon-row-3.5 inline-flex gap-1.5">
 											{t(label)}
-											<IconArrowUpRight aria-hidden="true" className="size-3.5" />
+											<IconArrowUpRight
+												aria-hidden="true"
+												className="size-3.5"
+											/>
 										</span>
 									</a>
 								</li>

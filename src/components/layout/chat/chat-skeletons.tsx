@@ -46,7 +46,7 @@ export function ChatInboxSkeleton() {
 			>
 				<div className="flex h-11 items-center justify-between">
 					<Skeleton className="h-4 w-12 rounded-full" />
-					<Skeleton className="h-11 w-30 rounded-full" />
+					<Skeleton className="size-9 rounded-full" />
 				</div>
 				<Skeleton className="h-10 w-full rounded-full" />
 				<div className="grid h-10 grid-cols-2 place-items-center">

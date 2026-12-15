@@ -1,8 +1,7 @@
 import { useTranslation } from "react-i18next";
 import type { MouseEvent } from "react";
 import { memo, useCallback, useEffect, useRef, useState } from "react";
-import { IconBookmark as FilledIconBookmark } from "@central-icons-react/round-filled-radius-3-stroke-2/IconBookmark";
-import { IconBookmark } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconBookmark";
+import { getBookmarkActionIcon } from "@/components/icons/bookmark-action-icon";
 import { IconEyeOpen } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconEyeOpen";
 import { IconHeart as FilledIconHeart } from "@central-icons-react/round-filled-radius-3-stroke-2/IconHeart";
 import { IconHeart } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconHeart";
@@ -184,6 +183,7 @@ export const BookmarkButton = memo(function BookmarkButton({
 		[handleAction, onBookmark],
 	);
 
+	const BookmarkIcon = getBookmarkActionIcon(bookmarked);
 	const isOverlay = variant === "overlay";
 
 	return (
@@ -206,7 +206,7 @@ export const BookmarkButton = memo(function BookmarkButton({
 			onClick={handleBookmarkClick}
 			style={{ transition: "none" }}
 		>
-			{bookmarked ? <FilledIconBookmark /> : <IconBookmark />}
+			<BookmarkIcon />
 		</Button>
 	);
 });

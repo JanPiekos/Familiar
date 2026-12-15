@@ -278,7 +278,10 @@ it("shows the private tab for the owner, searches across pages and removes a boo
 	expect(request.mock.calls.some(([url]) => url.includes("/users/"))).toBe(
 		false,
 	);
-	fireEvent.click(dialog.getByRole("button", { name: "Remove bookmark" }));
+	const remove = dialog.getByRole("button", { name: "Remove bookmark" });
+	fireEvent.pointerMove(remove, { pointerType: "mouse" });
+	expect((await screen.findByRole("tooltip")).textContent).toBe("Remove bookmark");
+	fireEvent.click(remove);
 	await waitFor(() =>
 		expect(request).toHaveBeenCalledWith(
 			expect.stringContaining("/portfolio/posts/art/bookmark"),

@@ -258,6 +258,9 @@ describe("mobile account dock", () => {
 		fireEvent.click(within(popup).getByRole("button", { name: i18n.t("ui.back") }));
 		const expand = await within(popup).findByRole("link", { name: "Otwórz pełny czat" });
 		expect(expand.getAttribute("href")).toBe("/pl/chat");
+		expect(expand.getAttribute("title")).toBe("Otwórz pełny czat");
+		expect(expand.textContent).toBe("");
+		expect(expand.querySelector("svg")).toBeTruthy();
 		fireEvent.click(expand);
 		await waitFor(() =>
 			expect(router.state.location.pathname).toBe("/pl/chat"),
@@ -279,8 +282,9 @@ describe("mobile account dock", () => {
 		});
 		const inbox = await screen.findByRole("dialog");
 		fireEvent.click(await within(inbox).findByRole("button", { name: /Artist,/ }));
-		const expand = await within(inbox).findByText("Otwórz pełny czat");
-		await waitFor(() => expect(expand.closest("a")?.getAttribute("href")).toContain("/conversation/chat-1"));
+		const expand = await within(inbox).findByRole("link", { name: "Otwórz pełny czat" });
+		expect(expand.textContent).toBe("");
+		await waitFor(() => expect(expand.getAttribute("href")).toContain("/conversation/chat-1"));
 		const account = within(navigation).getByRole("button", { name: "Hasira" });
 		fireEvent.pointerDown(account, { button: 0, ctrlKey: false, pointerType: "mouse" });
 		await screen.findByRole("menu");

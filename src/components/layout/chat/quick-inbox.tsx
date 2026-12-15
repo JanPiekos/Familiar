@@ -44,13 +44,9 @@ export default function QuickInbox({
 	);
 	const unread = selected?.unreadCount ?? 0;
 
+	const expandLabel = t("ui.open_full_chat");
 	const expand = (
-		<Button
-			asChild
-			variant="secondary"
-			size="xl"
-			className="h-11 max-w-full gap-2 px-3"
-		>
+		<Button asChild variant="ghost" size="icon-lg">
 			<Link
 				{...(selected
 					? {
@@ -59,10 +55,11 @@ export default function QuickInbox({
 						}
 					: { to: "/{-$locale}/chat" as const, params: { locale } })}
 				search={{}}
+				aria-label={expandLabel}
+				title={expandLabel}
 				onClick={onExpand}
 			>
-				<IconExpand aria-hidden="true" />
-				{t("ui.open_full_chat")}
+				<IconExpand aria-hidden="true" className="size-4.5" />
 			</Link>
 		</Button>
 	);

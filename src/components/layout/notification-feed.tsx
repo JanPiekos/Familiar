@@ -11,7 +11,8 @@ import { useTranslation } from "react-i18next";
 import { postPreview } from "@/api/media/preview";
 import type { InboxNotification } from "@/api/notifications";
 import type { PortfolioPostResponse } from "@/api/portfolio/posts/post-types";
-import { AvatarGroup } from "@/components/ui/avatar";
+import { SolidLogo } from "@/components/icons/assets/logo/logo";
+import { Avatar, AvatarGroup } from "@/components/ui/avatar";
 import { localizePath } from "@/lib/i18n";
 import {
 	type ActivityGroup,
@@ -103,7 +104,8 @@ function ActivityRow({
 	const [expanded, setExpanded] = useState(false);
 	const { items, actorIds } = group;
 	const item = items[0];
-	const actor = actors.get(actorIds[0]);
+	const stacked = actorIds.length > 1;
+	const actor = actorIds.length === 1 ? actors.get(actorIds[0]) : undefined;
 	const [Icon, color] = icons[item.type] ?? icons.COMMISSION_ALERT;
 	const unread = items.some((event) => !event.readAt);
 	const follow = item.type === "FOLLOW";
@@ -112,9 +114,8 @@ function ActivityRow({
 		item.targetType === "POST" ? posts.get(item.targetId) : undefined;
 	const multiplePosts =
 		like && new Set(items.map((event) => event.targetId)).size > 1;
-	const details = multiplePosts || actorIds.length > 1;
+	const details = multiplePosts || stacked;
 	const sentence = follow || like;
-	const showActors = sentence && actorIds.length > 0;
 	const names = actorIds
 		.slice(0, 2)
 		.map(
@@ -142,9 +143,17 @@ function ActivityRow({
 				aria-hidden="true"
 				className="relative flex w-9 shrink-0 justify-center"
 			>
-				{!sentence && actor ? (
+				{stacked ? (
+					<Icon className={cn("mt-1 size-5", color)} />
+				) : (
 					<>
-						<UserAvatar user={actor} size="md" className="isolate size-9" />
+						{actorIds.length === 0 ? (
+							<Avatar className="grid size-9 place-items-center bg-surface-2">
+								<SolidLogo size={22} />
+							</Avatar>
+						) : (
+							<UserAvatar user={actor} size="md" className="isolate size-9" />
+						)}
 						<span
 							data-slot="notification-badge"
 							className={cn(
@@ -155,12 +164,10 @@ function ActivityRow({
 							<Icon className="size-3.5 text-background" />
 						</span>
 					</>
-				) : (
-					<Icon className={cn("size-5", showActors && "mt-1", color)} />
 				)}
 			</span>
 			<span className="min-w-0 flex-1">
-				{showActors && (
+				{stacked && (
 					<span aria-hidden="true" className="mb-1.5 flex items-center gap-1.5">
 						<AvatarGroup className="-space-x-3 *:isolate *:rounded-full *:ring-2 *:ring-popover [&_[data-slot=premium-avatar-crown]]:-translate-0.5">
 							{actorIds.slice(0, 4).map((id) => {
@@ -194,7 +201,7 @@ function ActivityRow({
 							{" "}
 							{follow
 								? t(
-										actorIds.length > 1
+										stacked
 											? "community.followsEvent"
 											: "community.followEvent",
 									)
@@ -275,7 +282,7 @@ function ActivityRow({
 			)}
 			{details && expanded && (
 				<div className="grid gap-1 pb-3 ps-12 pe-3">
-					{actorIds.length > 1 &&
+					{stacked &&
 						actorIds.map((id) => {
 							const user = actors.get(id);
 							return (

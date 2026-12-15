@@ -147,7 +147,7 @@ export function BadgeTooltip({
 				side="top"
 				variant="popover"
 				collisionPadding={8}
-				className="max-w-[min(18rem,calc(100vw-2rem))]"
+				className="w-max max-w-[min(15rem,calc(100vw-2rem))] whitespace-normal text-pretty min-[28rem]:max-w-[26rem]"
 			>
 				<p className="font-semibold">{label}</p>
 				<p className="mt-1 leading-relaxed text-muted-foreground">
