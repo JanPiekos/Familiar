@@ -1,11 +1,6 @@
+import { useDialogSessionKey } from "@/hooks/use-dialog-session-key";
 import { IconCrossMedium } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconCrossMedium";
-import {
-	type FormEvent,
-	type ReactNode,
-	useEffect,
-	useId,
-	useState,
-} from "react";
+import { type FormEvent, type ReactNode, useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type {
 	CatalogResponse,
@@ -49,7 +44,12 @@ interface CreateCatalogModalProps {
 	isCreating: boolean;
 }
 
-export function CreateCatalogModal({
+export function CreateCatalogModal(props: CreateCatalogModalProps) {
+	const session = useDialogSessionKey(props.open);
+	return <CreateCatalogModalContent key={session} {...props} />;
+}
+
+function CreateCatalogModalContent({
 	layout = "dialog",
 	open,
 	onOpenChange,
@@ -58,9 +58,6 @@ export function CreateCatalogModal({
 }: CreateCatalogModalProps) {
 	const { t } = useTranslation();
 	const formId = useId();
-	const nameInputId = useId();
-	const descriptionInputId = useId();
-	const nameDescriptionId = useId();
 	const submitErrorId = useId();
 
 	const [name, setName] = useState("");
@@ -72,16 +69,6 @@ export function CreateCatalogModal({
 	const trimmedName = name.trim();
 
 	const nameInvalid = submitted && trimmedName.length === 0;
-
-	useEffect(() => {
-		if (!open) {
-			setName("");
-			setDescription("");
-			setAppearance(defaultFolderAppearance);
-			setSubmitted(false);
-			setSubmitError(null);
-		}
-	}, [open]);
 
 	async function handleSubmit(event: FormEvent<HTMLFormElement>) {
 		event.preventDefault();
@@ -133,89 +120,20 @@ export function CreateCatalogModal({
 				"Group related portfolio posts into one catalog.",
 			)}
 			detailsContent={
-				<form
-					id={formId}
-					className="flex min-w-0 flex-col gap-5 px-4 py-5 sm:px-5"
-					onSubmit={handleSubmit}
-				>
-					<FieldGroup>
-						<Field data-invalid={nameInvalid || undefined}>
-							<FieldLabel htmlFor={nameInputId}>
-								{t("ui.folder_name", "Folder name *")}
-							</FieldLabel>
-
-							<InputGroup
-								className="h-12"
-								data-invalid={nameInvalid || undefined}
-							>
-								<InputGroupInput
-									id={nameInputId}
-									value={name}
-									maxLength={100}
-									required
-									disabled={isCreating}
-									aria-invalid={nameInvalid || undefined}
-									aria-describedby={nameDescriptionId}
-									placeholder={t(
-										"ui.character_illustrations",
-										"Character illustrations",
-									)}
-									onChange={(event) => setName(event.target.value)}
-								/>
-							</InputGroup>
-
-							<FieldDescription id={nameDescriptionId}>
-								{nameInvalid
-									? t("ui.folder_name_is_required", "Folder name is required.")
-									: t("ui.maximum_100_characters", "Maximum 100 characters.")}
-							</FieldDescription>
-						</Field>
-
-						<Field>
-							<FieldLabel htmlFor={descriptionInputId}>
-								{t("ui.description", "Description")}
-							</FieldLabel>
-
-							<InputGroup className="rounded-2xl">
-								<InputGroupTextArea
-									resizable
-									className="min-h-28"
-									id={descriptionInputId}
-									value={description}
-									rows={4}
-									disabled={isCreating}
-									placeholder={t(
-										"ui.a_selected_collection_of_finished_character_artwork",
-										"A selected collection of finished character artwork.",
-									)}
-									onChange={(event) => setDescription(event.target.value)}
-								/>
-							</InputGroup>
-
-							<FieldDescription>
-								{t(
-									"ui.optional_you_can_edit_this_later",
-									"Optional. You can edit this later.",
-								)}
-							</FieldDescription>
-						</Field>
-						<FolderIconPicker
-							value={appearance}
-							onChange={setAppearance}
-							disabled={isCreating}
-						/>
-					</FieldGroup>
-
-					{submitError && (
-						<p
-							id={submitErrorId}
-							role="alert"
-							className="text-sm text-destructive"
-						>
-							{submitError}
-						</p>
-					)}
-				</form>
+				<CatalogForm
+					formId={formId}
+					name={name}
+					setName={setName}
+					nameInvalid={nameInvalid}
+					description={description}
+					setDescription={setDescription}
+					appearance={appearance}
+					submitError={submitError}
+					submitErrorId={submitErrorId}
+					handleSubmit={handleSubmit}
+					setAppearance={setAppearance}
+					disabled={isCreating}
+				/>
 			}
 			detailsFooterContent={
 				<div className="flex items-center justify-end gap-2 p-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:px-6">
@@ -270,7 +188,17 @@ interface RenameCatalogModalProps {
 	isRenaming: boolean;
 }
 
-export function RenameCatalogModal({
+export function RenameCatalogModal(props: RenameCatalogModalProps) {
+	const session = useDialogSessionKey(props.open);
+	return (
+		<RenameCatalogModalContent
+			key={`${session}:${props.catalog.id}`}
+			{...props}
+		/>
+	);
+}
+
+function RenameCatalogModalContent({
 	open,
 	onOpenChange,
 	catalog,
@@ -280,9 +208,6 @@ export function RenameCatalogModal({
 }: RenameCatalogModalProps) {
 	const { t } = useTranslation();
 	const formId = useId();
-	const nameInputId = useId();
-	const descriptionInputId = useId();
-	const nameDescriptionId = useId();
 	const submitErrorId = useId();
 
 	const [name, setName] = useState(catalog.name);
@@ -299,19 +224,6 @@ export function RenameCatalogModal({
 	const trimmedName = name.trim();
 
 	const nameInvalid = submitted && trimmedName.length === 0;
-
-	// biome-ignore lint/correctness/useExhaustiveDependencies: Switching folders must reset the draft even when their saved text matches.
-	useEffect(() => {
-		if (!open) {
-			return;
-		}
-
-		setName(catalog.name);
-		setDescription(catalog.description || "");
-		setDraft(null);
-		setSubmitted(false);
-		setSubmitError(null);
-	}, [open, catalog.id, catalog.name, catalog.description]);
 
 	async function handleSubmit(event: FormEvent<HTMLFormElement>) {
 		event.preventDefault();
@@ -365,89 +277,21 @@ export function RenameCatalogModal({
 			}
 			description={t("components.portfolio.folder.manage.description")}
 			detailsContent={
-				<form
-					id={formId}
-					className="flex min-w-0 flex-col gap-5 px-4 py-5 sm:px-5"
-					onSubmit={handleSubmit}
-				>
-					<FieldGroup>
-						<Field data-invalid={nameInvalid || undefined}>
-							<FieldLabel htmlFor={nameInputId}>
-								{t("ui.folder_name_898add", "Folder name")}
-							</FieldLabel>
-
-							<InputGroup
-								className="h-12"
-								data-invalid={nameInvalid || undefined}
-							>
-								<InputGroupInput
-									id={nameInputId}
-									value={name}
-									maxLength={100}
-									required
-									disabled={isRenaming}
-									aria-invalid={nameInvalid || undefined}
-									aria-describedby={nameDescriptionId}
-									placeholder={t(
-										"ui.character_illustrations",
-										"Character illustrations",
-									)}
-									onChange={(event) => setName(event.target.value)}
-								/>
-							</InputGroup>
-
-							<FieldDescription id={nameDescriptionId}>
-								{nameInvalid
-									? t("ui.folder_name_is_required", "Folder name is required.")
-									: t("ui.maximum_100_characters", "Maximum 100 characters.")}
-							</FieldDescription>
-						</Field>
-
-						<Field>
-							<FieldLabel htmlFor={descriptionInputId}>
-								{t("ui.description", "Description")}
-							</FieldLabel>
-
-							<InputGroup className="rounded-2xl">
-								<InputGroupTextArea
-									resizable
-									className="min-h-28"
-									id={descriptionInputId}
-									value={description}
-									rows={4}
-									disabled={isRenaming}
-									placeholder={t(
-										"ui.a_selected_collection_of_finished_character_artwork",
-										"A selected collection of finished character artwork.",
-									)}
-									onChange={(event) => setDescription(event.target.value)}
-								/>
-							</InputGroup>
-
-							<FieldDescription>
-								{t(
-									"ui.optional_leave_this_empty_to_remove_the_current_description",
-									"Optional. Leave this empty to remove the current description.",
-								)}
-							</FieldDescription>
-						</Field>
-						<FolderIconPicker
-							value={appearance}
-							onChange={setDraft}
-							disabled={isRenaming}
-						/>
-					</FieldGroup>
-
-					{submitError && (
-						<p
-							id={submitErrorId}
-							role="alert"
-							className="text-sm text-destructive"
-						>
-							{submitError}
-						</p>
-					)}
-				</form>
+				<CatalogForm
+					formId={formId}
+					name={name}
+					setName={setName}
+					nameInvalid={nameInvalid}
+					description={description}
+					setDescription={setDescription}
+					appearance={appearance}
+					submitError={submitError}
+					submitErrorId={submitErrorId}
+					handleSubmit={handleSubmit}
+					setAppearance={setDraft}
+					disabled={isRenaming}
+					editing
+				/>
 			}
 			detailsFooterContent={
 				<div className="flex items-center justify-end gap-2 p-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:px-6">
@@ -577,7 +421,129 @@ function CatalogModalLayout({
 			<div className="m-3 mb-0 rounded-[calc(1.75rem-0.75rem-1px)] bg-muted/50 p-4 sm:me-0 sm:mb-3 sm:self-start">
 				{mediaContent}
 			</div>
-			<div className="min-w-0 sm:min-h-0 sm:overflow-y-auto sm:overscroll-contain">{detailsContent}</div>
+			<div className="min-w-0 sm:min-h-0 sm:overflow-y-auto sm:overscroll-contain">
+				{detailsContent}
+			</div>
 		</CreationDialogLayout>
+	);
+}
+
+function CatalogForm({
+	formId,
+	name,
+	setName,
+	description,
+	setDescription,
+	appearance,
+	setAppearance,
+	nameInvalid,
+	submitError,
+	submitErrorId,
+	handleSubmit,
+	disabled,
+	editing = false,
+}: {
+	formId: string;
+	name: string;
+	setName: (name: string) => void;
+	description: string;
+	setDescription: (description: string) => void;
+	appearance: FolderAppearance;
+	setAppearance: (appearance: FolderAppearance) => void;
+	nameInvalid: boolean;
+	submitError: string | null;
+	submitErrorId: string;
+	handleSubmit: (event: FormEvent<HTMLFormElement>) => void;
+	disabled: boolean;
+	editing?: boolean;
+}) {
+	const { t } = useTranslation();
+	const nameInputId = useId();
+	const descriptionInputId = useId();
+	const nameDescriptionId = useId();
+	return (
+		<form
+			id={formId}
+			className="flex min-w-0 flex-col gap-5 px-4 py-5 sm:px-5"
+			onSubmit={handleSubmit}
+		>
+			<FieldGroup>
+				<Field data-invalid={nameInvalid || undefined}>
+					<FieldLabel htmlFor={nameInputId}>
+						{editing
+							? t("ui.folder_name_898add", "Folder name")
+							: t("ui.folder_name", "Folder name *")}
+					</FieldLabel>
+
+					<InputGroup className="h-12" data-invalid={nameInvalid || undefined}>
+						<InputGroupInput
+							id={nameInputId}
+							value={name}
+							maxLength={100}
+							required
+							disabled={disabled}
+							aria-invalid={nameInvalid || undefined}
+							aria-describedby={nameDescriptionId}
+							placeholder={t(
+								"ui.character_illustrations",
+								"Character illustrations",
+							)}
+							onChange={(event) => setName(event.target.value)}
+						/>
+					</InputGroup>
+
+					<FieldDescription id={nameDescriptionId}>
+						{nameInvalid
+							? t("ui.folder_name_is_required", "Folder name is required.")
+							: t("ui.maximum_100_characters", "Maximum 100 characters.")}
+					</FieldDescription>
+				</Field>
+
+				<Field>
+					<FieldLabel htmlFor={descriptionInputId}>
+						{t("ui.description", "Description")}
+					</FieldLabel>
+
+					<InputGroup className="rounded-2xl">
+						<InputGroupTextArea
+							resizable
+							className="min-h-28"
+							id={descriptionInputId}
+							value={description}
+							rows={4}
+							disabled={disabled}
+							placeholder={t(
+								"ui.a_selected_collection_of_finished_character_artwork",
+								"A selected collection of finished character artwork.",
+							)}
+							onChange={(event) => setDescription(event.target.value)}
+						/>
+					</InputGroup>
+
+					<FieldDescription>
+						{editing
+							? t(
+									"ui.optional_leave_this_empty_to_remove_the_current_description",
+									"Optional. Leave this empty to remove the current description.",
+								)
+							: t(
+									"ui.optional_you_can_edit_this_later",
+									"Optional. You can edit this later.",
+								)}
+					</FieldDescription>
+				</Field>
+				<FolderIconPicker
+					value={appearance}
+					onChange={setAppearance}
+					disabled={disabled}
+				/>
+			</FieldGroup>
+
+			{submitError && (
+				<p id={submitErrorId} role="alert" className="text-sm text-destructive">
+					{submitError}
+				</p>
+			)}
+		</form>
 	);
 }

@@ -1,3 +1,6 @@
+import { useDialogSessionKey } from "@/hooks/use-dialog-session-key";
+import { BlobPreview } from "@/lib/blob-preview";
+import { forEachInOrder } from "@/lib/for-each-in-order";
 import { IconExclamationTriangle } from "@central-icons-react/round-filled-radius-3-stroke-2/IconExclamationTriangle";
 import { IconCrossMedium } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconCrossMedium";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -106,12 +109,14 @@ function MultiSelectPopover({
 	const { t } = useTranslation();
 	const [open, setOpen] = useState(false);
 	const triggerRef = useRef<HTMLButtonElement>(null);
+	const optionsId = useId();
+	const selectedValues = new Set(selected);
 	const { textRef, fits } = useSingleLineText<HTMLDivElement>(
 		selected.length ? "row" : "text",
 	);
 
 	const toggleOption = (value: string) => {
-		const newSelected = selected.includes(value)
+		const newSelected = selectedValues.has(value)
 			? selected.filter((v) => v !== value)
 			: [...selected, value];
 		onChange(newSelected);
@@ -125,6 +130,8 @@ function MultiSelectPopover({
 						ref={triggerRef}
 						type="button"
 						role="combobox"
+						aria-controls={open ? optionsId : undefined}
+						aria-haspopup="dialog"
 						aria-label={title}
 						aria-expanded={open}
 						className={cn(
@@ -177,6 +184,7 @@ function MultiSelectPopover({
 				</div>
 			</div>
 			<PopoverContent
+				id={optionsId}
 				className="w-(--radix-popover-trigger-width) p-0"
 				align="start"
 			>
@@ -191,7 +199,7 @@ function MultiSelectPopover({
 					<CommandList>
 						<CommandGroup>
 							{options.map((option) => {
-								const isSelected = selected.includes(option.value);
+								const isSelected = selectedValues.has(option.value);
 								return (
 									<CommandItem
 										key={option.value}
@@ -304,7 +312,12 @@ interface CreatePostModalProps {
 	catalogs: CatalogResponse[];
 }
 
-export function CreatePostModal({
+export function CreatePostModal(props: CreatePostModalProps) {
+	const session = useDialogSessionKey(props.open);
+	return <CreatePostModalContent key={session} {...props} />;
+}
+
+function usePostDraft({
 	layout = "dialog",
 	onBusyChange,
 	open,
@@ -318,7 +331,7 @@ export function CreatePostModal({
 	const titleDescriptionId = useId();
 	const formId = useId();
 	const submitLock = useRef(false);
-	const previewUrls = useRef(new Set<string>());
+	const [previewUrls] = useState(() => new Map<string, () => void>());
 	const fileInput = useRef<HTMLInputElement>(null);
 	const addImagesButton = useRef<HTMLButtonElement>(null);
 	const replaceInput = useRef<HTMLInputElement>(null);
@@ -355,10 +368,6 @@ export function CreatePostModal({
 	const [submitError, setSubmitError] = useState<string | null>(null);
 
 	const isBusy = isCreating || isSubmitting;
-	useEffect(() => {
-		onBusyChange?.(isBusy);
-		return () => onBusyChange?.(false);
-	}, [isBusy, onBusyChange]);
 	const handleOpenChange = (nextOpen: boolean) => {
 		if (!isBusy) onOpenChange(nextOpen);
 	};
@@ -375,34 +384,16 @@ export function CreatePostModal({
 	const availableCWs = allTags.filter((tag) => tag.hasContentWarning);
 
 	useEffect(() => {
-		if (!open) {
-			for (const url of previewUrls.current) URL.revokeObjectURL(url);
-			previewUrls.current.clear();
-			setTitle("");
-			setDescription("");
-			setVisibility("PUBLIC");
-			setSelectedTags([]);
-			setSelectedContentWarnings([]);
-			setSelectedCatalogs([]);
-			setImages([]);
-			setCreatedPostId(undefined);
-			setActiveUrl(undefined);
-			setSubmitted(false);
-			setSubmitError(null);
-		}
-	}, [open]);
-
-	useEffect(
-		() => () => {
-			for (const url of previewUrls.current) URL.revokeObjectURL(url);
-			previewUrls.current.clear();
-		},
-		[],
-	);
+		if (!open) return;
+		return () => {
+			for (const release of previewUrls.values()) release();
+			previewUrls.clear();
+		};
+	}, [open, previewUrls]);
 
 	const releasePreview = (url: string) => {
-		previewUrls.current.delete(url);
-		URL.revokeObjectURL(url);
+		previewUrls.get(url)?.();
+		previewUrls.delete(url);
 	};
 
 	const unreadableFile = () => ({
@@ -417,8 +408,8 @@ export function CreatePostModal({
 		const input = event.currentTarget;
 		if (isBusy || !input.files?.length) return;
 		const added = Array.from(input.files, (file): DraftMedia => {
-			const url = URL.createObjectURL(file);
-			previewUrls.current.add(url);
+			const { url, release } = new BlobPreview(file);
+			previewUrls.set(url, release);
 			const kind = getDraftMediaKind(file);
 			return {
 				file,
@@ -441,21 +432,21 @@ export function CreatePostModal({
 		}
 
 		// Check one image at a time. A preview can be removed or replaced while decoding.
-		for (const { url, checking } of added) {
-			if (!checking || !previewUrls.current.has(url)) continue;
+		await forEachInOrder(added, async ({ url, checking }) => {
+			if (!checking || !previewUrls.has(url)) return;
 			let issue: MediaIssue | undefined;
 			try {
 				await checkImageSize(url);
 			} catch (error) {
 				issue = mediaIssue(error, t) ?? unreadableFile();
 			}
-			if (!previewUrls.current.has(url)) continue;
+			if (!previewUrls.has(url)) return;
 			setImages((current) =>
 				current.map((image) =>
 					image.url === url ? { ...image, checking: false, issue } : image,
 				),
 			);
-		}
+		});
 	};
 
 	const removeImage = (url: string, fromThumbnail = false) => {
@@ -494,29 +485,30 @@ export function CreatePostModal({
 	}
 
 	async function uploadMedia(postId: string) {
-		for (const [index, image] of images.entries()) {
-			try {
+		let index = 0;
+		try {
+			await forEachInOrder(images, async (image) => {
 				await uploadMediaMutation.mutateAsync({ postId, file: image.file });
-			} catch (error) {
-				// The post and earlier files are already saved. Resume at the failed file.
-				setCreatedPostId(postId);
-				for (const saved of images.slice(0, index)) releasePreview(saved.url);
-				const issue =
-					mediaIssue(error, t) ??
-					(error instanceof ApiFetchError && [400, 415].includes(error.status)
-						? unreadableFile()
-						: {
-								title: t(
-									"components.portfolio.post.create.media.upload_failed",
-								),
-								retryable: true,
-							});
-				setImages([{ ...image, issue }, ...images.slice(index + 1)]);
-				showIssue(image.url);
-				return false;
-			}
+				index++;
+			});
+			return true;
+		} catch (error) {
+			const image = images[index];
+			// The post and earlier files are already saved. Resume at the failed file.
+			setCreatedPostId(postId);
+			for (const saved of images.slice(0, index)) releasePreview(saved.url);
+			const issue =
+				mediaIssue(error, t) ??
+				(error instanceof ApiFetchError && [400, 415].includes(error.status)
+					? unreadableFile()
+					: {
+							title: t("components.portfolio.post.create.media.upload_failed"),
+							retryable: true,
+						});
+			setImages([{ ...image, issue }, ...images.slice(index + 1)]);
+			showIssue(image.url);
+			return false;
 		}
-		return true;
 	}
 
 	async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -532,6 +524,7 @@ export function CreatePostModal({
 
 		submitLock.current = true;
 		setIsSubmitting(true);
+		onBusyChange?.(true);
 		try {
 			let postId = createdPostId;
 			if (!postId) {
@@ -572,10 +565,78 @@ export function CreatePostModal({
 		} finally {
 			submitLock.current = false;
 			setIsSubmitting(false);
+			onBusyChange?.(false);
 		}
 	}
 
-	const mediaContent = (
+	return {
+		t,
+		isPage,
+		checkingMedia,
+		images,
+		addImagesButton,
+		isBusy,
+		fileInput,
+		handleImageChange,
+		createdPostId,
+		activeImage,
+		issueId,
+		replaceButton,
+		replaceInput,
+		captionId,
+		removeImage,
+		setActiveUrl,
+		setImages,
+		thumbnailRefs,
+		formId,
+		handleSubmit,
+		titleInvalid,
+		title,
+		titleDescriptionId,
+		setTitle,
+		description,
+		setDescription,
+		visibility,
+		setVisibility,
+		availableTags,
+		selectedTags,
+		setSelectedTags,
+		availableCWs,
+		selectedContentWarnings,
+		setSelectedContentWarnings,
+		catalogs,
+		selectedCatalogs,
+		setSelectedCatalogs,
+		submitError,
+		submitErrorId,
+		handleOpenChange,
+		invalidMedia,
+		trimmedTitle,
+		showIssue,
+		isSubmitting,
+	};
+}
+type PostDraft = ReturnType<typeof usePostDraft>;
+
+function MediaPicker({ draft }: { draft: PostDraft }) {
+	const {
+		t,
+		isPage,
+		checkingMedia,
+		images,
+		addImagesButton,
+		isBusy,
+		fileInput,
+		handleImageChange,
+		createdPostId,
+		activeImage,
+		issueId,
+		replaceButton,
+		replaceInput,
+		captionId,
+	} = draft;
+
+	return (
 		<section
 			className={cn(
 				"flex min-h-0 flex-col gap-3",
@@ -677,217 +738,276 @@ export function CreatePostModal({
 					/>
 				</div>
 			)}
-			<div
-				className={cn(
-					"flex min-h-0 flex-col",
-					!isPage && "md:flex-1",
-					!isPage && (activeImage?.issue || createdPostId) && "md:min-h-24",
-				)}
-			>
-				{!activeImage ? (
-					<button
-						type="button"
-						disabled={isBusy}
-						onClick={() => fileInput.current?.click()}
-						className={cn(
-							"flex min-h-40 w-full flex-col items-center justify-center gap-3 rounded-[calc(var(--media-panel-radius)-0.75rem)] border border-dashed border-muted-foreground/30 bg-background px-6 py-10 text-center transition-colors hover:bg-secondary/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-50",
-							!isPage && "flex-1 md:min-h-0 md:py-2",
-						)}
-					>
-						<span className="flex size-14 items-center justify-center rounded-full bg-secondary text-muted-foreground">
-							<IconAddImage aria-hidden="true" className="size-6" />
-						</span>
-						<span className="text-sm font-medium">
-							{t("components.portfolio.post.create.media.choose")}
-						</span>
-						<span className="max-w-64 text-sm leading-relaxed text-muted-foreground">
-							{t("components.portfolio.post.create.media.hint")}
-						</span>
-					</button>
-				) : (
-					<figure
-						className={cn(
-							"@container/gallery flex min-w-0 flex-col gap-2",
-							!isPage && "post-media-gallery md:min-h-0 md:flex-1",
-						)}
-					>
-						<div
-							className={cn(
-								"flex w-full shrink-0 items-center justify-center rounded-[calc(var(--media-panel-radius)-0.75rem)]",
-								activeImage.issue ? "h-[min(32svh,60vw)]" : "h-[48svh]",
-								!isPage && "md:min-h-0 md:flex-1",
-							)}
-						>
-							<PostMediaPreview
-								media={activeImage}
-								label={t("ui.preview_value0", {
-									value0: activeImage.file.name,
-								})}
-								className="block h-auto max-h-full w-auto max-w-full rounded-[inherit] object-contain"
-							/>
-						</div>
-						{images.length > 1 && (
-							<Sortable
-								value={images}
-								getItemValue={getDraftMediaId}
-								onValueChange={(ordered) => {
-									setActiveUrl(activeImage.url);
-									setImages(ordered);
-								}}
-								strategy="horizontal"
-								tiltOnDrag
-								touchActivationConstraint={{ distance: { x: 6 } }}
-								autoScroll={mediaStripAutoScroll}
-								renderOverlay={(image) => (
-									<PostMediaPreview
-										media={image}
-										className="block aspect-square w-full rounded-2xl border-2 border-primary bg-muted object-cover"
-									/>
-								)}
-								render={
-									<HorizontalScrollShadow
-										hideScrollBar
-										size={28}
-										role="group"
-										aria-label={t(
-											"components.portfolio.post.create.media.title",
-										)}
-									/>
-								}
-								className="grid min-w-0 shrink-0 auto-cols-[max(5.5rem,calc((100%+0.5rem)/var(--visible-thumbnails)-0.5rem))] grid-flow-col gap-2 overflow-x-auto overscroll-x-contain p-1 [--visible-thumbnails:2.75] @xs/gallery:[--visible-thumbnails:3.5] @md/gallery:[--visible-thumbnails:4.5] @xl/gallery:[--visible-thumbnails:5.5]"
-							>
-								{images.map((image, index) => {
-									const { file, kind, url } = image;
-									return (
-										<SortableItem
-											key={url}
-											value={url}
-											disabled={isBusy}
-											focusHandle
-											className="group/thumbnail relative aspect-square min-w-0"
-										>
-											<button
-												type="button"
-												disabled={isBusy}
-												ref={(element) => {
-													if (!element) return;
-													thumbnailRefs.current.set(url, element);
-													return () => {
-														if (thumbnailRefs.current.get(url) === element)
-															thumbnailRefs.current.delete(url);
-													};
-												}}
-												aria-label={t("ui.preview_value0", {
-													value0: `${index + 1} · ${file.name}`,
-												})}
-												aria-invalid={image.issue ? true : undefined}
-												aria-description={
-													image.issue?.title ??
-													t(
-														`components.portfolio.post.create.media.kind.${kind}`,
-													)
-												}
-												aria-pressed={activeImage.url === url}
-												onClick={() => setActiveUrl(url)}
-												className="block size-full rounded-2xl border-2 border-transparent p-0.5 transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring aria-pressed:border-primary! aria-[pressed=false]:hover:border-muted-foreground/50"
-											>
-												<PostMediaPreview
-													media={image}
-													className="pointer-events-none block size-full rounded-xl bg-muted object-cover"
-												/>
-												{image.issue && (
-													<span className="pointer-events-none absolute end-2 bottom-2 grid size-6 place-items-center rounded-full bg-black/75 text-white">
-														<IconExclamationTriangle
-															aria-hidden="true"
-															className="size-4"
-														/>
-													</span>
-												)}
-												{kind !== "photo" && (
-													<span className="pointer-events-none absolute start-2 bottom-2 grid size-6 place-items-center rounded-full bg-black/75 text-white">
-														<MediaKindIcon kind={kind} />
-													</span>
-												)}
-											</button>
-											<SortableItemHandle
-												render={
-													<Button
-														type="button"
-														variant="on-media"
-														size="icon-sm"
-														disabled={isBusy}
-													/>
-												}
-												aria-label={t(
-													"components.portfolio.post.create.media.reorder_file",
-													{ name: file.name },
-												)}
-												title={t("ui.drag_to_reorder")}
-												className="absolute start-2 top-2 size-6 touch-none select-none active:translate-y-0! pointer-coarse:size-7"
-											>
-												<IconDotGrid2x3
-													mode="raw"
-													aria-hidden="true"
-													className="size-4"
-												/>
-											</SortableItemHandle>
-											<ProfileRemoveButton
-												onMedia
-												size="icon-sm"
-												disabled={isBusy}
-												label={t(
-													"components.portfolio.post.create.media.remove_file",
-													{ name: file.name },
-												)}
-												onRemove={() => removeImage(url, true)}
-												className="pointer-events-none absolute end-2 top-2 size-6 opacity-0 transition-[opacity,color,background-color] duration-150 group-hover/thumbnail:pointer-events-auto group-hover/thumbnail:opacity-100 group-focus-within/thumbnail:pointer-events-auto group-focus-within/thumbnail:opacity-100 [@media(hover:none)]:pointer-events-auto [@media(hover:none)]:opacity-100 pointer-coarse:size-7"
-											/>
-										</SortableItem>
-									);
-								})}
-							</Sortable>
-						)}
-						<figcaption className="flex min-w-0 shrink-0 items-center gap-2">
-							<Tooltip>
-								<TooltipTrigger asChild>
-									<span
-										role="img"
-										tabIndex={0}
-										aria-label={t(
-											`components.portfolio.post.create.media.kind.${activeImage.kind}`,
-										)}
-										className="grid size-7 shrink-0 place-items-center rounded-full bg-secondary text-secondary-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring"
-									>
-										<MediaKindIcon kind={activeImage.kind} />
-									</span>
-								</TooltipTrigger>
-								<TooltipContent>
-									{t(
-										`components.portfolio.post.create.media.kind.${activeImage.kind}`,
-									)}
-								</TooltipContent>
-							</Tooltip>
-							<span
-								id={captionId}
-								className="min-w-0 flex-1 truncate text-sm text-muted-foreground"
-								title={activeImage.file.name}
-							>
-								{activeImage.file.name}
-							</span>
-							<ProfileRemoveButton
-								size="icon-xl"
-								label={t("components.portfolio.post.create.media.remove")}
-								aria-describedby={captionId}
-								disabled={isBusy}
-								onRemove={() => removeImage(activeImage.url)}
-							/>
-						</figcaption>
-					</figure>
-				)}
-			</div>
+			<MediaGallery draft={draft} />
 		</section>
 	);
-	const detailsContent = (
+}
+
+function MediaGallery({ draft }: { draft: PostDraft }) {
+	const {
+		t,
+		isPage,
+		activeImage,
+		createdPostId,
+		isBusy,
+		fileInput,
+		images,
+		captionId,
+		removeImage,
+	} = draft;
+
+	return (
+		<div
+			className={cn(
+				"flex min-h-0 flex-col",
+				!isPage && "md:flex-1",
+				!isPage && (activeImage?.issue || createdPostId) && "md:min-h-24",
+			)}
+		>
+			{!activeImage ? (
+				<button
+					type="button"
+					disabled={isBusy}
+					onClick={() => fileInput.current?.click()}
+					className={cn(
+						"flex min-h-40 w-full flex-col items-center justify-center gap-3 rounded-[calc(var(--media-panel-radius)-0.75rem)] border border-dashed border-muted-foreground/30 bg-background px-6 py-10 text-center transition-colors hover:bg-secondary/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-50",
+						!isPage && "flex-1 md:min-h-0 md:py-2",
+					)}
+				>
+					<span className="flex size-14 items-center justify-center rounded-full bg-secondary text-muted-foreground">
+						<IconAddImage aria-hidden="true" className="size-6" />
+					</span>
+					<span className="text-sm font-medium">
+						{t("components.portfolio.post.create.media.choose")}
+					</span>
+					<span className="max-w-64 text-sm leading-relaxed text-muted-foreground">
+						{t("components.portfolio.post.create.media.hint")}
+					</span>
+				</button>
+			) : (
+				<figure
+					className={cn(
+						"@container/gallery flex min-w-0 flex-col gap-2",
+						!isPage && "post-media-gallery md:min-h-0 md:flex-1",
+					)}
+				>
+					<div
+						className={cn(
+							"flex w-full shrink-0 items-center justify-center rounded-[calc(var(--media-panel-radius)-0.75rem)]",
+							activeImage.issue ? "h-[min(32svh,60vw)]" : "h-[48svh]",
+							!isPage && "md:min-h-0 md:flex-1",
+						)}
+					>
+						<PostMediaPreview
+							media={activeImage}
+							label={t("ui.preview_value0", {
+								value0: activeImage.file.name,
+							})}
+							className="block h-auto max-h-full w-auto max-w-full rounded-[inherit] object-contain"
+						/>
+					</div>
+					{images.length > 1 && <MediaThumbnails draft={draft} />}
+					<figcaption className="flex min-w-0 shrink-0 items-center gap-2">
+						<Tooltip>
+							<TooltipTrigger asChild>
+								<span
+									role="img"
+									tabIndex={0}
+									aria-label={t(
+										`components.portfolio.post.create.media.kind.${activeImage.kind}`,
+									)}
+									className="grid size-7 shrink-0 place-items-center rounded-full bg-secondary text-secondary-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring"
+								>
+									<MediaKindIcon kind={activeImage.kind} />
+								</span>
+							</TooltipTrigger>
+							<TooltipContent>
+								{t(
+									`components.portfolio.post.create.media.kind.${activeImage.kind}`,
+								)}
+							</TooltipContent>
+						</Tooltip>
+						<span
+							id={captionId}
+							className="min-w-0 flex-1 truncate text-sm text-muted-foreground"
+							title={activeImage.file.name}
+						>
+							{activeImage.file.name}
+						</span>
+						<ProfileRemoveButton
+							size="icon-xl"
+							label={t("components.portfolio.post.create.media.remove")}
+							aria-describedby={captionId}
+							disabled={isBusy}
+							onRemove={() => removeImage(activeImage.url)}
+						/>
+					</figcaption>
+				</figure>
+			)}
+		</div>
+	);
+}
+
+function MediaThumbnails({ draft }: { draft: PostDraft }) {
+	const {
+		t,
+		images,
+		isBusy,
+		activeImage,
+		setActiveUrl,
+		setImages,
+		thumbnailRefs,
+		removeImage,
+	} = draft;
+	if (!activeImage) return null;
+	return (
+		<Sortable
+			value={images}
+			getItemValue={getDraftMediaId}
+			onValueChange={(ordered) => {
+				setActiveUrl(activeImage.url);
+				setImages(ordered);
+			}}
+			strategy="horizontal"
+			tiltOnDrag
+			touchActivationConstraint={{ distance: { x: 6 } }}
+			autoScroll={mediaStripAutoScroll}
+			renderOverlay={(image) => (
+				<PostMediaPreview
+					media={image}
+					className="block aspect-square w-full rounded-2xl border-2 border-primary bg-muted object-cover"
+				/>
+			)}
+			render={
+				<HorizontalScrollShadow
+					hideScrollBar
+					size={28}
+					role="group"
+					aria-label={t("components.portfolio.post.create.media.title")}
+				/>
+			}
+			className="grid min-w-0 shrink-0 auto-cols-[max(5.5rem,calc((100%+0.5rem)/var(--visible-thumbnails)-0.5rem))] grid-flow-col gap-2 overflow-x-auto overscroll-x-contain p-1 [--visible-thumbnails:2.75] @xs/gallery:[--visible-thumbnails:3.5] @md/gallery:[--visible-thumbnails:4.5] @xl/gallery:[--visible-thumbnails:5.5]"
+		>
+			{images.map((image, index) => {
+				const { file, kind, url } = image;
+				return (
+					<SortableItem
+						key={url}
+						value={url}
+						disabled={isBusy}
+						focusHandle
+						className="group/thumbnail relative aspect-square min-w-0"
+					>
+						<button
+							type="button"
+							disabled={isBusy}
+							ref={(element) => {
+								if (!element) return;
+								thumbnailRefs.current.set(url, element);
+								return () => {
+									if (thumbnailRefs.current.get(url) === element)
+										thumbnailRefs.current.delete(url);
+								};
+							}}
+							aria-label={t("ui.preview_value0", {
+								value0: `${index + 1} · ${file.name}`,
+							})}
+							aria-invalid={image.issue ? true : undefined}
+							aria-description={
+								image.issue?.title ??
+								t(`components.portfolio.post.create.media.kind.${kind}`)
+							}
+							aria-pressed={activeImage.url === url}
+							onClick={() => setActiveUrl(url)}
+							className="block size-full rounded-2xl border-2 border-transparent p-0.5 transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring aria-pressed:border-primary! aria-[pressed=false]:hover:border-muted-foreground/50"
+						>
+							<PostMediaPreview
+								media={image}
+								className="pointer-events-none block size-full rounded-xl bg-muted object-cover"
+							/>
+							{image.issue && (
+								<span className="pointer-events-none absolute end-2 bottom-2 grid size-6 place-items-center rounded-full bg-black/75 text-white">
+									<IconExclamationTriangle
+										aria-hidden="true"
+										className="size-4"
+									/>
+								</span>
+							)}
+							{kind !== "photo" && (
+								<span className="pointer-events-none absolute start-2 bottom-2 grid size-6 place-items-center rounded-full bg-black/75 text-white">
+									<MediaKindIcon kind={kind} />
+								</span>
+							)}
+						</button>
+						<SortableItemHandle
+							render={
+								<Button
+									type="button"
+									variant="on-media"
+									size="icon-sm"
+									disabled={isBusy}
+								/>
+							}
+							aria-label={t(
+								"components.portfolio.post.create.media.reorder_file",
+								{ name: file.name },
+							)}
+							title={t("ui.drag_to_reorder")}
+							className="absolute start-2 top-2 size-6 touch-none select-none active:translate-y-0! pointer-coarse:size-7"
+						>
+							<IconDotGrid2x3
+								mode="raw"
+								aria-hidden="true"
+								className="size-4"
+							/>
+						</SortableItemHandle>
+						<ProfileRemoveButton
+							onMedia
+							size="icon-sm"
+							disabled={isBusy}
+							label={t("components.portfolio.post.create.media.remove_file", {
+								name: file.name,
+							})}
+							onRemove={() => removeImage(url, true)}
+							className="pointer-events-none absolute end-2 top-2 size-6 opacity-0 transition-[opacity,color,background-color] duration-150 group-hover/thumbnail:pointer-events-auto group-hover/thumbnail:opacity-100 group-focus-within/thumbnail:pointer-events-auto group-focus-within/thumbnail:opacity-100 [@media(hover:none)]:pointer-events-auto [@media(hover:none)]:opacity-100 pointer-coarse:size-7"
+						/>
+					</SortableItem>
+				);
+			})}
+		</Sortable>
+	);
+}
+
+function PostFields({ draft }: { draft: PostDraft }) {
+	const {
+		t,
+		formId,
+		isBusy,
+		isPage,
+		handleSubmit,
+		createdPostId,
+		titleInvalid,
+		title,
+		titleDescriptionId,
+		setTitle,
+		description,
+		setDescription,
+		visibility,
+		setVisibility,
+		availableTags,
+		selectedTags,
+		setSelectedTags,
+		availableCWs,
+		selectedContentWarnings,
+		setSelectedContentWarnings,
+		catalogs,
+		selectedCatalogs,
+		setSelectedCatalogs,
+		submitError,
+		submitErrorId,
+	} = draft;
+
+	return (
 		<form
 			id={formId}
 			aria-busy={isBusy}
@@ -1099,7 +1219,28 @@ export function CreatePostModal({
 			</fieldset>
 		</form>
 	);
-	const footerContent = (
+}
+
+function CreatePostActions({ draft }: { draft: PostDraft }) {
+	const {
+		t,
+		isBusy,
+		handleOpenChange,
+		createdPostId,
+		images,
+		invalidMedia,
+		formId,
+		checkingMedia,
+		trimmedTitle,
+		showIssue,
+		activeImage,
+		issueId,
+		submitError,
+		submitErrorId,
+		isSubmitting,
+	} = draft;
+
+	return (
 		<div className="flex items-center justify-end gap-2 p-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:px-6">
 			<Button
 				type="button"
@@ -1149,6 +1290,15 @@ export function CreatePostModal({
 			</Button>
 		</div>
 	);
+}
+
+function CreatePostModalContent(props: CreatePostModalProps) {
+	const { open } = props;
+	const draft = usePostDraft(props);
+	const { t, isPage, handleOpenChange, isBusy, images } = draft;
+	const mediaContent = <MediaPicker draft={draft} />;
+	const detailsContent = <PostFields draft={draft} />;
+	const footerContent = <CreatePostActions draft={draft} />;
 	const editorTitle = t(
 		"components.portfolio.post.create.title",
 		"Create post",
