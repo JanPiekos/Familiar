@@ -2411,7 +2411,9 @@ const en = {
 		view_service: "View service",
 		image_zoom: {
 			open: "Enlarge {{image}}",
-			close_image: "Close enlarged image",
+			zoom_in: "Zoom in 2×",
+			fit: "Fit to screen",
+			pan: "Drag or use the arrow keys to move around the image.",
 			avatar: "{{name}}'s profile picture",
 			unavailable: "This image couldn't be loaded.",
 		},

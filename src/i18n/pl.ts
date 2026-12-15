@@ -2426,7 +2426,9 @@ const pl = {
 		view_service: "Zobacz usługę",
 		image_zoom: {
 			open: "Powiększ {{image}}",
-			close_image: "Zamknij powiększony obraz",
+			zoom_in: "Powiększ 2×",
+			fit: "Dopasuj do ekranu",
+			pan: "Przeciągnij obraz lub użyj klawiszy strzałek, aby go przesunąć.",
 			avatar: "Zdjęcie profilowe użytkownika {{name}}",
 			unavailable: "Nie udało się wczytać tego obrazu.",
 		},

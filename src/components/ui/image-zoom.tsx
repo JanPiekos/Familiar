@@ -72,6 +72,136 @@ function measureFrame(
 	};
 }
 
+type Offset = { x: number; y: number };
+
+const panSteps = new Map<string, Offset>([
+	["ArrowLeft", { x: 0.1, y: 0 }],
+	["ArrowRight", { x: -0.1, y: 0 }],
+	["ArrowUp", { x: 0, y: 0.1 }],
+	["ArrowDown", { x: 0, y: -0.1 }],
+]);
+
+// At 2×, each side has half a frame to pan through. Fractions keep the
+// focal point stable on resize and when a higher resolution image loads.
+function boundedOffset(x: number, y: number): Offset {
+	return {
+		x: Math.max(-0.5, Math.min(0.5, x)),
+		y: Math.max(-0.5, Math.min(0.5, y)),
+	};
+}
+
+function ZoomableMedia({
+	children,
+	circle,
+	failed,
+}: {
+	children: ReactNode;
+	circle: boolean;
+	failed: boolean;
+}) {
+	const { t } = useTranslation();
+	const [offset, setOffset] = useState<Offset | null>(null);
+	const [panning, setPanning] = useState(false);
+	const drag = useRef<{
+		id: number;
+		start: Offset;
+		offset: Offset;
+		width: number;
+		height: number;
+	} | null>(null);
+	const moved = useRef(false);
+
+	function endDrag() {
+		drag.current = null;
+		setPanning(false);
+	}
+
+	return (
+		<button
+			type="button"
+			disabled={failed}
+			aria-label={t(offset ? "ui.image_zoom.fit" : "ui.image_zoom.zoom_in")}
+			aria-description={offset ? t("ui.image_zoom.pan") : undefined}
+			className={cn(
+				"image-zoom-media flex size-full touch-none items-center justify-center overflow-hidden rounded-[inherit] border-0 p-0 select-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white",
+				circle && "bg-background",
+				failed
+					? "cursor-default"
+					: panning
+						? "cursor-grabbing"
+						: offset
+							? "cursor-zoom-out"
+							: "cursor-zoom-in",
+			)}
+			onClick={(event) => {
+				if (event.detail && moved.current) return;
+				if (offset) return setOffset(null);
+				const rect = event.currentTarget.getBoundingClientRect();
+				setOffset(
+					event.detail && rect.width && rect.height
+						? boundedOffset(
+								0.5 - (event.clientX - rect.left) / rect.width,
+								0.5 - (event.clientY - rect.top) / rect.height,
+							)
+						: { x: 0, y: 0 },
+				);
+			}}
+			onPointerDown={(event) => {
+				if (!event.isPrimary || event.button !== 0) return;
+				moved.current = false;
+				if (!offset) return;
+				const { width, height } = event.currentTarget.getBoundingClientRect();
+				event.currentTarget.setPointerCapture(event.pointerId);
+				drag.current = {
+					id: event.pointerId,
+					start: { x: event.clientX, y: event.clientY },
+					offset,
+					width,
+					height,
+				};
+			}}
+			onPointerMove={(event) => {
+				const current = drag.current;
+				if (!current || current.id !== event.pointerId) return;
+				const dx = event.clientX - current.start.x;
+				const dy = event.clientY - current.start.y;
+				if (!moved.current && Math.hypot(dx, dy) < 5) return;
+				moved.current = true;
+				setPanning(true);
+				setOffset(
+					boundedOffset(
+						current.offset.x + dx / current.width,
+						current.offset.y + dy / current.height,
+					),
+				);
+			}}
+			onLostPointerCapture={endDrag}
+			onKeyDown={(event) => {
+				const step = panSteps.get(event.key);
+				if (!offset || !step) return;
+				event.preventDefault();
+				event.stopPropagation();
+				setOffset(boundedOffset(offset.x + step.x, offset.y + step.y));
+			}}
+		>
+			<span
+				className={cn(
+					"block size-full",
+					!panning &&
+						"motion-safe:transition-transform motion-safe:duration-200",
+				)}
+				style={{
+					transform: offset
+						? `translate(${offset.x * 100}%, ${offset.y * 100}%) scale(2)`
+						: undefined,
+				}}
+			>
+				{children}
+			</span>
+		</button>
+	);
+}
+
 /** Enlarges the displayed image from its actual on-screen frame and back. */
 export function ImageZoom({
 	src,
@@ -198,51 +328,39 @@ export function ImageZoom({
 							<IconCrossMedium aria-hidden="true" />
 						</Button>
 					</DialogPrimitive.Close>
-					<DialogPrimitive.Close asChild>
-						<button
-							type="button"
-							aria-label={t("ui.image_zoom.close_image")}
-							className={cn(
-								"image-zoom-media flex size-full cursor-zoom-out items-center justify-center overflow-hidden rounded-[inherit] border-0 p-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white [&_img]:cursor-zoom-out",
-								circle && "bg-background",
-							)}
-						>
-							{failed ? (
-								<span
-									role="alert"
-									className={cn(
-										"px-6",
-										circle ? "text-foreground" : "text-white",
-									)}
-								>
-									{t("ui.image_zoom.unavailable")}
-								</span>
-							) : (
-								<img
-									ref={enlargedImage}
-									src={full || src}
-									alt={alt}
-									decoding="async"
-									draggable={false}
-									className="block size-full object-cover"
-									onLoad={(event) => {
-										const image = event.currentTarget;
-										const ratio = circle
-											? 1
-											: image.naturalWidth / image.naturalHeight;
-										if (
-											ratio > 0 &&
-											Math.abs(ratio - frameRatio.current) > 0.001
-										)
-											updateFrame(image);
-									}}
-									onError={() =>
-										full ? setOriginal(undefined) : setFailed(true)
-									}
-								/>
-							)}
-						</button>
-					</DialogPrimitive.Close>
+					<ZoomableMedia key={src} circle={circle} failed={failed}>
+						{failed ? (
+							<span
+								role="alert"
+								className={cn(
+									"flex size-full items-center justify-center px-6",
+									circle ? "text-foreground" : "text-white",
+								)}
+							>
+								{t("ui.image_zoom.unavailable")}
+							</span>
+						) : (
+							<img
+								ref={enlargedImage}
+								src={full || src}
+								alt={alt}
+								decoding="async"
+								draggable={false}
+								className="block size-full object-cover"
+								onLoad={(event) => {
+									const image = event.currentTarget;
+									const ratio = circle
+										? 1
+										: image.naturalWidth / image.naturalHeight;
+									if (ratio > 0 && Math.abs(ratio - frameRatio.current) > 0.001)
+										updateFrame(image);
+								}}
+								onError={() =>
+									full ? setOriginal(undefined) : setFailed(true)
+								}
+							/>
+						)}
+					</ZoomableMedia>
 				</DialogPrimitive.Content>
 			</DialogPortal>
 		</Dialog>
