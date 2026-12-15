@@ -1,3 +1,4 @@
+import { collatorFor } from "@/lib/formatters";
 import { IconBookmark } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconBookmark";
 import { IconEyeOpen } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconEyeOpen";
 import { IconHeart } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconHeart";
@@ -67,7 +68,7 @@ function mediaType(post: PortfolioPostResponse) {
 }
 
 function BookmarkGrid({ viewerId }: { viewerId: string }) {
-	const { t, i18n } = useTranslation();
+	const { t } = useTranslation();
 	const [filters, setFilters] = useState<Record<string, ManagedFilterValue>>(
 		{},
 	);
@@ -93,101 +94,14 @@ function BookmarkGrid({ viewerId }: { viewerId: string }) {
 		[query.data],
 	);
 	const creatorFor = useBookmarkCreators(posts);
-	const groups: FilterGroup<PortfolioPostResponse>[] = [];
-	const creators = new Map<string, string>();
-	const tags = new Set<string>();
-	for (const post of posts) {
-		const creator = creatorFor(post.id ?? "");
-		if (creator?.username)
-			creators.set(
-				creator.userId,
-				creator.displayName
-					? `${creator.displayName} @${creator.username}`
-					: `@${creator.username}`,
-			);
-		for (const tag of post.tags ?? []) tags.add(tag);
-	}
-	const collator = new Intl.Collator(i18n.language);
-	if (creators.size)
-		groups.push({
-			id: "creator",
-			label: t("community.bookmarkCreator"),
-			type: "select",
-			icon: IconUser,
-			getItemValue: (post) => post.authorId,
-			options: [...creators]
-				.map(([id, label]) => ({ id, label }))
-				.sort((a, b) => collator.compare(a.label, b.label)),
-		});
-	if (tags.size)
-		groups.push({
-			id: "tags",
-			label: t("components.portfolio.filters.tags"),
-			type: "multiselect",
-			icon: IconTag,
-			getItemValue: (post) => post.tags ?? [],
-			options: [...tags]
-				.sort(collator.compare)
-				.map((tag) => ({ id: tag, label: tag })),
-		});
-	groups.push(
-		{
-			id: "media",
-			label: t("community.bookmarkMedia"),
-			type: "select",
-			icon: IconImages,
-			getItemValue: mediaType,
-			options: [
-				{ id: "single", label: t("community.bookmarkSingle") },
-				{ id: "multiple", label: t("community.bookmarkMultiple") },
-				{ id: "video", label: t("ui.video") },
-			],
-		},
-		{
-			id: "liked",
-			label: t("community.bookmarkLiked"),
-			type: "boolean",
-			icon: IconHeart,
-			getItemValue: (post) => Boolean(post.likedByCurrentUser),
-			options: [
-				{ id: "true", label: t("ui.yes") },
-				{ id: "false", label: t("ui.no") },
-			],
-		},
+	const groups = useBookmarkFilters(posts, creatorFor);
+	const { filtered, visible } = filterBookmarks(
+		posts,
+		creatorFor,
+		search,
+		groups,
+		filters,
 	);
-	const queryText = search.trim().toLowerCase();
-	const activeFilters = groups.flatMap(({ id, getItemValue }) => {
-		const filter = filters[id];
-		const values = getStringFilterValues(filter?.value);
-		return values.length
-			? [{ getItemValue, values, operator: filter.operator }]
-			: [];
-	});
-	const filtered = Boolean(queryText || activeFilters.length);
-	const visible = filtered
-		? posts.filter((post) => {
-				const creator = creatorFor(post.id ?? "");
-				if (
-					queryText &&
-					![
-						post.title,
-						post.description,
-						creator?.displayName,
-						creator?.username && `@${creator.username}`,
-						...(post.tags ?? []),
-					].some((value) => value?.toLowerCase().includes(queryText))
-				)
-					return false;
-				return activeFilters.every(({ getItemValue, values, operator }) => {
-					const raw = getItemValue(post);
-					const actual =
-						typeof raw === "boolean"
-							? [String(raw)]
-							: getStringFilterValues(raw);
-					return matchesMultiOptionFilter(actual, values, operator);
-				});
-			})
-		: posts;
 	const active = posts.find((post) => post.id === selected);
 	return (
 		<div className="flex min-w-0 flex-1 flex-col gap-4">
@@ -242,18 +156,7 @@ function BookmarkGrid({ viewerId }: { viewerId: string }) {
 					)}
 				/>
 			) : (
-				!query.isError && (
-					<EmptyPage
-						icon={filtered ? IconMagnifyingGlass : IconBookmark}
-						title={t(
-							filtered ? "ui.no_results_found" : "community.emptyBookmarks",
-						)}
-						description={t(
-							filtered ? "ui.try_a_different_search" : "community.noBookmarks",
-						)}
-						className="min-h-80"
-					/>
-				)
+				!query.isError && <EmptyBookmarks filtered={filtered} />
 			)}
 			{query.isError && (
 				<p role="alert" className="text-center text-sm text-muted-foreground">
@@ -286,5 +189,130 @@ function BookmarkGrid({ viewerId }: { viewerId: string }) {
 				/>
 			)}
 		</div>
+	);
+}
+
+function useBookmarkFilters(
+	posts: PortfolioPostResponse[],
+	creatorFor: ReturnType<typeof useBookmarkCreators>,
+) {
+	const { t, i18n } = useTranslation();
+	const groups: FilterGroup<PortfolioPostResponse>[] = [];
+	const creators = new Map<string, string>();
+	const tags = new Set<string>();
+	for (const post of posts) {
+		const creator = creatorFor(post.id ?? "");
+		if (creator?.username)
+			creators.set(
+				creator.userId,
+				creator.displayName
+					? `${creator.displayName} @${creator.username}`
+					: `@${creator.username}`,
+			);
+		for (const tag of post.tags ?? []) tags.add(tag);
+	}
+	const collator = collatorFor(i18n.language);
+	if (creators.size)
+		groups.push({
+			id: "creator",
+			label: t("community.bookmarkCreator"),
+			type: "select",
+			icon: IconUser,
+			getItemValue: (post) => post.authorId,
+			options: [...creators]
+				.map(([id, label]) => ({ id, label }))
+				.sort((a, b) => collator.compare(a.label, b.label)),
+		});
+	if (tags.size)
+		groups.push({
+			id: "tags",
+			label: t("components.portfolio.filters.tags"),
+			type: "multiselect",
+			icon: IconTag,
+			getItemValue: (post) => post.tags ?? [],
+			options: [...tags]
+				.sort(collator.compare)
+				.map((tag) => ({ id: tag, label: tag })),
+		});
+	groups.push(
+		{
+			id: "media",
+			label: t("community.bookmarkMedia"),
+			type: "select",
+			icon: IconImages,
+			getItemValue: mediaType,
+			options: [
+				{ id: "single", label: t("community.bookmarkSingle") },
+				{ id: "multiple", label: t("community.bookmarkMultiple") },
+				{ id: "video", label: t("ui.video") },
+			],
+		},
+		{
+			id: "liked",
+			label: t("community.bookmarkLiked"),
+			type: "boolean",
+			icon: IconHeart,
+			getItemValue: (post) => Boolean(post.likedByCurrentUser),
+			options: [
+				{ id: "true", label: t("ui.yes") },
+				{ id: "false", label: t("ui.no") },
+			],
+		},
+	);
+	return groups;
+}
+function filterBookmarks(
+	posts: PortfolioPostResponse[],
+	creatorFor: ReturnType<typeof useBookmarkCreators>,
+	search: string,
+	groups: FilterGroup<PortfolioPostResponse>[],
+	filters: Record<string, ManagedFilterValue>,
+) {
+	const queryText = search.trim().toLowerCase();
+	const activeFilters = groups.flatMap(({ id, getItemValue }) => {
+		const filter = filters[id];
+		const values = getStringFilterValues(filter?.value);
+		return values.length
+			? [{ getItemValue, values, operator: filter.operator }]
+			: [];
+	});
+	const filtered = Boolean(queryText || activeFilters.length);
+	const visible = filtered
+		? posts.filter((post) => {
+				const creator = creatorFor(post.id ?? "");
+				if (
+					queryText &&
+					![
+						post.title,
+						post.description,
+						creator?.displayName,
+						creator?.username && `@${creator.username}`,
+						...(post.tags ?? []),
+					].some((value) => value?.toLowerCase().includes(queryText))
+				)
+					return false;
+				return activeFilters.every(({ getItemValue, values, operator }) => {
+					const raw = getItemValue(post);
+					const actual =
+						typeof raw === "boolean"
+							? [String(raw)]
+							: getStringFilterValues(raw);
+					return matchesMultiOptionFilter(actual, values, operator);
+				});
+			})
+		: posts;
+	return { filtered, visible };
+}
+function EmptyBookmarks({ filtered }: { filtered: boolean }) {
+	const { t } = useTranslation();
+	return (
+		<EmptyPage
+			icon={filtered ? IconMagnifyingGlass : IconBookmark}
+			title={t(filtered ? "ui.no_results_found" : "community.emptyBookmarks")}
+			description={t(
+				filtered ? "ui.try_a_different_search" : "community.noBookmarks",
+			)}
+			className="min-h-80"
+		/>
 	);
 }

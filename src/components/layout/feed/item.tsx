@@ -99,13 +99,10 @@ export const PortfolioFeedItem = memo(function PortfolioFeedItem({
 	post,
 	handlePostClick,
 	style,
-	isOwner,
-	menuItems,
 	credit,
-	onRemoveFromCatalog,
-	onManagePost,
+	...menuProps
 }: PortfolioFeedItemProps) {
-	const { t, i18n } = useTranslation();
+	const { t } = useTranslation();
 	const [isMenuOpen, setIsMenuOpen] = useState(false);
 
 	const medias = useMemo<NormalizedMedia[]>(
@@ -143,16 +140,9 @@ export const PortfolioFeedItem = memo(function PortfolioFeedItem({
 	);
 
 	const firstMedia = medias[0];
-	const source = useImageSource(firstMedia?.path, firstMedia?.fallback);
 	const hasMedia = Boolean(firstMedia);
 	const hasMultipleImages = medias.length > 1;
 	const hasContentWarnings = (post.contentWarnings?.length ?? 0) > 0;
-	const postWithComments = post as PortfolioPostWithComments;
-	const likeCount = post.likeCount ?? 0;
-	const commentCount =
-		postWithComments.commentCount ?? postWithComments.commentsCount ?? 0;
-
-	const formatCount = (count: number) => count.toLocaleString(i18n.language);
 
 	return (
 		<article
@@ -175,30 +165,7 @@ export const PortfolioFeedItem = memo(function PortfolioFeedItem({
 					className="size-full"
 				>
 					{firstMedia ? (
-						<img
-							{...source}
-							srcSet={
-								source.src === firstMedia.path ? firstMedia.srcSet : undefined
-							}
-							sizes={
-								firstMedia.srcSet
-									? "auto, (max-width: 640px) 50vw, (max-width: 1024px) 40vw, 600px"
-									: undefined
-							}
-							alt={firstMedia.alt}
-							loading="lazy"
-							decoding="async"
-							draggable={false}
-							className={cn(
-								"size-full object-cover",
-								"transition-[filter] duration-200 ease-out",
-								!hasContentWarnings && [
-									"group-hover:brightness-[0.45]",
-									"group-hover:blur-md",
-									isMenuOpen && "brightness-[0.45] blur-md",
-								],
-							)}
-						/>
+						<FeedImage {...{ firstMedia, hasContentWarnings, isMenuOpen }} />
 					) : (
 						<div className="flex size-full flex-col items-center justify-center gap-2 bg-muted/30 p-4 text-center">
 							<div className="flex size-10 items-center justify-center rounded-full bg-muted text-muted-foreground">
@@ -228,25 +195,7 @@ export const PortfolioFeedItem = memo(function PortfolioFeedItem({
 			) : null}
 
 			{hasMedia && !hasContentWarnings ? (
-				<div
-					aria-hidden="true"
-					className={cn(
-						"pointer-events-none absolute -inset-px z-20",
-						"flex items-center justify-center gap-5 @md/tile:gap-7",
-						"bg-black/35 text-white backdrop-blur-lg",
-						"transition-opacity duration-200",
-						isMenuOpen ? "opacity-100" : "opacity-0 group-hover:opacity-100",
-					)}
-				>
-					<div className="flex items-center gap-1.5 text-sm font-semibold @md/tile:text-base">
-						<IconHeart className="size-5 @md/tile:size-6" />
-						<span>{formatCount(likeCount)}</span>
-					</div>
-					<div className="flex items-center gap-1.5 text-sm font-semibold @md/tile:text-base">
-						<IconBubble2 className="size-5 @md/tile:size-6" />
-						<span>{formatCount(commentCount)}</span>
-					</div>
-				</div>
+				<EngagementCounts post={post} isMenuOpen={isMenuOpen} />
 			) : null}
 
 			{credit && (
@@ -274,109 +223,208 @@ export const PortfolioFeedItem = memo(function PortfolioFeedItem({
 				/>
 			) : null}
 
-			<div
-				className={cn(
-					postCornerControl,
-					"portfolio-post-options end-(--tile-inset) flex transition-opacity duration-150",
-				)}
-				data-open={isMenuOpen}
-			>
-				<DropdownMenu
-					modal={false}
-					open={isMenuOpen}
-					onOpenChange={setIsMenuOpen}
-				>
-					<DropdownMenuTrigger asChild>
-						<Button
-							type="button"
-							variant="on-media"
-							size="icon-xl"
-							className="size-full border-0 active:translate-y-0!"
-							aria-label={t(
-								"components.profile.portfolio.manage.options",
-								"Post options",
-							)}
-							onClick={(event) => event.stopPropagation()}
-						>
-							<IconDotGrid1x3Horizontal
-								aria-hidden="true"
-								mode="raw"
-								className={postCornerIcon}
-							/>
-						</Button>
-					</DropdownMenuTrigger>
-					<DropdownMenuContent
-						align="end"
-						onClick={(event) => event.stopPropagation()}
-					>
-						{menuItems == null && (
-							<PostBookmarkMenuItem
-								postId={p.id}
-								bookmarked={!!post.bookmarkedByCurrentUser}
-							/>
-						)}
-						{menuItems ??
-							(isOwner ? (
-								<>
-									<DropdownMenuItem
-										disabled={!onManagePost}
-										onSelect={(event) => {
-											event.stopPropagation();
-											onManagePost?.(post, "edit");
-										}}
-									>
-										<IconPencil />
-										{t("components.portfolio.post.manage.edit")}
-									</DropdownMenuItem>
-									<DropdownMenuItem
-										disabled={!onManagePost}
-										onSelect={(event) => {
-											event.stopPropagation();
-											onManagePost?.(post, "move");
-										}}
-									>
-										<IconMoveFolderInside />
-										{t("components.portfolio.post.manage.move")}
-									</DropdownMenuItem>
-									{onRemoveFromCatalog && (
-										<DropdownMenuItem
-											variant="destructive"
-											onSelect={(event) => {
-												event.stopPropagation();
-												onRemoveFromCatalog(p.id);
-											}}
-										>
-											<IconFolderDelete />
-											{t("components.profile.portfolio.manage.remove")}
-										</DropdownMenuItem>
-									)}
-									<DropdownMenuSeparator />
-									<DropdownMenuItem
-										disabled={!onManagePost}
-										variant="destructive"
-										onSelect={(event) => {
-											event.stopPropagation();
-											onManagePost?.(post, "delete");
-										}}
-									>
-										<IconTrashCan />
-										{t("components.portfolio.post.manage.delete")}
-									</DropdownMenuItem>
-								</>
-							) : (
-								<DropdownMenuItem
-									disabled
-									title={t("components.portfolio.post.report_coming_soon")}
-								>
-									<IconFlag1 />
-									{t("components.portfolio.post.manage.report")}
-								</DropdownMenuItem>
-							))}
-					</DropdownMenuContent>
-				</DropdownMenu>
-			</div>
+			<PostOptions
+				{...menuProps}
+				post={post}
+				p={p}
+				isMenuOpen={isMenuOpen}
+				setIsMenuOpen={setIsMenuOpen}
+			/>
 		</article>
 	);
 });
 
 PortfolioFeedItem.displayName = "PortfolioFeedItem";
+
+function EngagementCounts({
+	post,
+	isMenuOpen,
+}: Pick<PortfolioFeedItemProps, "post"> & { isMenuOpen: boolean }) {
+	const { i18n } = useTranslation();
+	const postWithComments = post as PortfolioPostWithComments;
+	const likeCount = post.likeCount ?? 0;
+	const commentCount =
+		postWithComments.commentCount ?? postWithComments.commentsCount ?? 0;
+
+	const formatCount = (count: number) => count.toLocaleString(i18n.language);
+	return (
+		<div
+			aria-hidden="true"
+			className={cn(
+				"pointer-events-none absolute -inset-px z-20",
+				"flex items-center justify-center gap-5 @md/tile:gap-7",
+				"bg-black/35 text-white backdrop-blur-lg",
+				"transition-opacity duration-200",
+				isMenuOpen ? "opacity-100" : "opacity-0 group-hover:opacity-100",
+			)}
+		>
+			<div className="flex items-center gap-1.5 text-sm font-semibold @md/tile:text-base">
+				<IconHeart className="size-5 @md/tile:size-6" />
+				<span>{formatCount(likeCount)}</span>
+			</div>
+			<div className="flex items-center gap-1.5 text-sm font-semibold @md/tile:text-base">
+				<IconBubble2 className="size-5 @md/tile:size-6" />
+				<span>{formatCount(commentCount)}</span>
+			</div>
+		</div>
+	);
+}
+
+function PostOptions({
+	post,
+	p,
+	menuItems,
+	isMenuOpen,
+	setIsMenuOpen,
+	isOwner,
+	onRemoveFromCatalog,
+	onManagePost,
+}: Pick<
+	PortfolioFeedItemProps,
+	| "post"
+	| "p"
+	| "menuItems"
+	| "isOwner"
+	| "onRemoveFromCatalog"
+	| "onManagePost"
+> & { isMenuOpen: boolean; setIsMenuOpen: (open: boolean) => void }) {
+	const { t } = useTranslation();
+	return (
+		<div
+			className={cn(
+				postCornerControl,
+				"portfolio-post-options end-(--tile-inset) flex transition-opacity duration-150",
+			)}
+			data-open={isMenuOpen}
+		>
+			<DropdownMenu
+				modal={false}
+				open={isMenuOpen}
+				onOpenChange={setIsMenuOpen}
+			>
+				<DropdownMenuTrigger asChild>
+					<Button
+						type="button"
+						variant="on-media"
+						size="icon-xl"
+						className="size-full border-0 active:translate-y-0!"
+						aria-label={t(
+							"components.profile.portfolio.manage.options",
+							"Post options",
+						)}
+						onClick={(event) => event.stopPropagation()}
+					>
+						<IconDotGrid1x3Horizontal
+							aria-hidden="true"
+							mode="raw"
+							className={postCornerIcon}
+						/>
+					</Button>
+				</DropdownMenuTrigger>
+				<DropdownMenuContent
+					align="end"
+					onClick={(event) => event.stopPropagation()}
+				>
+					{menuItems == null && (
+						<PostBookmarkMenuItem
+							postId={p.id}
+							bookmarked={!!post.bookmarkedByCurrentUser}
+						/>
+					)}
+					{menuItems ??
+						(isOwner ? (
+							<>
+								<DropdownMenuItem
+									disabled={!onManagePost}
+									onSelect={(event) => {
+										event.stopPropagation();
+										onManagePost?.(post, "edit");
+									}}
+								>
+									<IconPencil />
+									{t("components.portfolio.post.manage.edit")}
+								</DropdownMenuItem>
+								<DropdownMenuItem
+									disabled={!onManagePost}
+									onSelect={(event) => {
+										event.stopPropagation();
+										onManagePost?.(post, "move");
+									}}
+								>
+									<IconMoveFolderInside />
+									{t("components.portfolio.post.manage.move")}
+								</DropdownMenuItem>
+								{onRemoveFromCatalog && (
+									<DropdownMenuItem
+										variant="destructive"
+										onSelect={(event) => {
+											event.stopPropagation();
+											onRemoveFromCatalog(p.id);
+										}}
+									>
+										<IconFolderDelete />
+										{t("components.profile.portfolio.manage.remove")}
+									</DropdownMenuItem>
+								)}
+								<DropdownMenuSeparator />
+								<DropdownMenuItem
+									disabled={!onManagePost}
+									variant="destructive"
+									onSelect={(event) => {
+										event.stopPropagation();
+										onManagePost?.(post, "delete");
+									}}
+								>
+									<IconTrashCan />
+									{t("components.portfolio.post.manage.delete")}
+								</DropdownMenuItem>
+							</>
+						) : (
+							<DropdownMenuItem
+								disabled
+								title={t("components.portfolio.post.report_coming_soon")}
+							>
+								<IconFlag1 />
+								{t("components.portfolio.post.manage.report")}
+							</DropdownMenuItem>
+						))}
+				</DropdownMenuContent>
+			</DropdownMenu>
+		</div>
+	);
+}
+function FeedImage({
+	firstMedia,
+	hasContentWarnings,
+	isMenuOpen,
+}: {
+	firstMedia: NormalizedMedia;
+	hasContentWarnings: boolean;
+	isMenuOpen: boolean;
+}) {
+	const source = useImageSource(firstMedia?.path, firstMedia?.fallback);
+	return (
+		<img
+			{...source}
+			srcSet={source.src === firstMedia.path ? firstMedia.srcSet : undefined}
+			sizes={
+				firstMedia.srcSet
+					? "auto, (max-width: 640px) 50vw, (max-width: 1024px) 40vw, 600px"
+					: undefined
+			}
+			alt={firstMedia.alt}
+			loading="lazy"
+			decoding="async"
+			draggable={false}
+			className={cn(
+				"size-full object-cover",
+				"transition-[filter] duration-200 ease-out",
+				!hasContentWarnings && [
+					"group-hover:brightness-[0.45]",
+					"group-hover:blur-md",
+					isMenuOpen && "brightness-[0.45] blur-md",
+				],
+			)}
+		/>
+	);
+}

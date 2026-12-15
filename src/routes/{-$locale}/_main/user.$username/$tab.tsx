@@ -1,3 +1,4 @@
+import { hasArtistPortfolio } from "@/components/layout/profile/feed/artist-portfolio";
 import { IconReceiptBill } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconReceiptBill";
 import { createFileRoute, Outlet, useLocation } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
@@ -6,10 +7,7 @@ import { ErrorPage } from "@/components/layout/error-page";
 import { ProfileBookmarks } from "@/components/layout/profile/feed/bookmarks";
 import { ProfileCharacters } from "@/components/layout/profile/feed/characters";
 import { ProfilePortfolio } from "@/components/layout/profile/feed/portfolio";
-import {
-	hasArtistPortfolio,
-	PortfolioUnavailable,
-} from "@/components/layout/profile/feed/portfolio-unavailable";
+import { PortfolioUnavailable } from "@/components/layout/profile/feed/portfolio-unavailable";
 import { TabContentSkeleton } from "@/components/layout/profile/profile";
 import { useIsMobile } from "@/hooks/ui/use-mobile";
 import { useProfileContent } from "@/hooks/user/use-profile-content";

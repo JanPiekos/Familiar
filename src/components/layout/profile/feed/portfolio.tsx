@@ -167,31 +167,201 @@ function getFolderPreview(
 	};
 }
 
-export function ProfilePortfolio({
-	pagination,
-	posts,
-	folderId,
-	username,
-	folders,
-	currentFolder: propCurrentFolder,
-	canManageCatalogs = false,
-	canCreatePosts = false,
-	onCreateCatalog,
-	isCreatingCatalog = false,
-	onCreatePost,
-	isCreatingPost = false,
-}: ProfilePortfolioProps) {
+export function ProfilePortfolio(props: ProfilePortfolioProps) {
+	const {
+		folderId,
+		username,
+		posts,
+		pagination,
+		canManageCatalogs = false,
+	} = props;
 	const { t, i18n } = useTranslation();
 	const locale = getLocaleParam(i18n.resolvedLanguage ?? i18n.language);
-	const isCompact = useIsTablet();
-	const isMobile = useIsMobile();
-	const location = useLocation();
-	const navigate = useNavigate();
 	const hasMorePosts = Boolean(pagination?.hasNextPage);
 	const loadMore = pagination?.hasNextPage ? (
 		<PortfolioPagination pagination={pagination} />
 	) : null;
+	const {
+		currentFolder,
+		currentFolderPosts,
+		postsByCatalogId,
+		filterSourcePosts,
+	} = useFolderPosts(props);
+	const filtersState = usePortfolioFilters(props, filterSourcePosts);
+	const actions = usePortfolioActions(props, currentFolder, postsByCatalogId);
+	const { managementDialog, managePost, handlePostClick } = actions;
+	const creation = usePortfolioCreation(props);
+	const { creationActions } = creation;
+	const {
+		filteredPosts,
+		filters,
+		filterGroups,
+		handleFilterChange,
+		searchQuery,
+		setSearchQuery,
+		handleClearAll,
+		hasSearchOrFilters,
+		filteredFolders,
+		showFolders,
+	} = filtersState;
+	const managementDialogs = <FolderDialogs actions={actions} />;
+	if (folderId && currentFolder) {
+		return (
+			<OpenedFolder
+				{...{
+					actions,
+					filtersState,
+					currentFolder,
+					currentFolderPosts,
+					posts,
+					username,
+					locale,
+					pagination,
+					canManageCatalogs,
+					hasMorePosts,
+					loadMore,
+					managementDialogs,
+				}}
+			/>
+		);
+	}
+	const emptyActions =
+		!hasSearchOrFilters && filterSourcePosts.length === 0 && creationActions ? (
+			<PortfolioEmptyActions
+				onCreatePost={creationActions.onCreatePost}
+				onCreateFolder={creationActions.onCreateFolder}
+			/>
+		) : undefined;
+	const emptyDescription = emptyActions
+		? t(
+				"ui.empty_portfolio_owner_description",
+				"Share your first artwork or organize your portfolio with a folder.",
+			)
+		: undefined;
+	const showCatalogs = showFolders && filteredFolders.length > 0;
+	return (
+		<>
+			<div className="flex min-h-0 flex-1 flex-col gap-6">
+				<FilterBar
+					className="px-4 lg:px-0 xl:px-4"
+					data={posts}
+					groups={filterGroups}
+					values={filters}
+					onFilterChange={handleFilterChange}
+					searchQuery={searchQuery}
+					onSearchChange={setSearchQuery}
+					onClearAll={handleClearAll}
+					searchPlaceholder={t(
+						"components.portfolio.filters.search_placeholder",
+						"Search portfolio...",
+					)}
+				/>
 
+				{showCatalogs && (
+					<PortfolioCatalogs
+						{...{
+							filteredFolders,
+							postsByCatalogId,
+							hasMorePosts,
+							locale,
+							username,
+							actions,
+						}}
+					/>
+				)}
+				{hasSearchOrFilters && !hasMorePosts && filteredPosts.length === 0 ? (
+					showCatalogs ? null : (
+						<EmptyPage
+							icon={IconMagnifyingGlass}
+							title={t("components.portfolio.folder.empty.search_title")}
+							description={t(
+								"components.portfolio.folder.empty.search_description",
+							)}
+							className="min-h-80 px-6 py-12"
+						>
+							<Button
+								type="button"
+								variant="secondary"
+								size="xl"
+								onClick={handleClearAll}
+							>
+								<IconEraser aria-hidden="true" />
+								{t("components.portfolio.folder.empty.clear")}
+							</Button>
+						</EmptyPage>
+					)
+				) : (
+					<ProfileFeed
+						pagination={pagination}
+						posts={filteredPosts}
+						emptyActions={emptyActions}
+						emptyDescription={emptyDescription}
+						onPostClick={handlePostClick}
+						variant="portfolio"
+						isOwner={canManageCatalogs}
+						onManagePost={managePost}
+						className="lg:mx-0 xl:mx-4"
+					/>
+				)}
+			</div>
+
+			{managementDialogs}
+			{creation.dialogs}
+			{managementDialog}
+		</>
+	);
+}
+
+function useFolderPosts({
+	posts,
+	folders,
+	currentFolder: propCurrentFolder,
+	folderId,
+}: ProfilePortfolioProps) {
+	const postsByCatalogId = useMemo(() => {
+		const result = new Map<string, PortfolioPostResponse[]>();
+
+		for (const post of posts) {
+			for (const catalogId of post.catalogIds ?? []) {
+				const catalogPosts = result.get(catalogId);
+
+				if (catalogPosts) {
+					catalogPosts.push(post);
+				} else {
+					result.set(catalogId, [post]);
+				}
+			}
+		}
+
+		return result;
+	}, [posts]);
+
+	const currentFolder =
+		propCurrentFolder ??
+		(folderId ? folders.find((folder) => folder.id === folderId) : undefined);
+	const currentFolderPosts = useMemo(
+		() => (currentFolder ? (postsByCatalogId.get(currentFolder.id) ?? []) : []),
+		[currentFolder, postsByCatalogId],
+	);
+
+	const filterSourcePosts =
+		folderId && currentFolder ? currentFolderPosts : posts;
+	return {
+		currentFolder,
+		currentFolderPosts,
+		postsByCatalogId,
+		filterSourcePosts,
+	};
+}
+
+function usePortfolioFilters(
+	{ folders, folderId }: ProfilePortfolioProps,
+	filterSourcePosts: PortfolioPostResponse[],
+) {
+	const { t, i18n } = useTranslation();
+	const locale = getLocaleParam(i18n.resolvedLanguage ?? i18n.language);
+	const location = useLocation();
+	const navigate = useNavigate();
 	const search = useMemo(
 		() => readPortfolioSearch(location.search),
 		[location.search],
@@ -226,139 +396,6 @@ export function ProfilePortfolio({
 	function setSearchQuery(value: string) {
 		updateSearch({ q: value || undefined });
 	}
-	const [createCatalogOpen, setCreateCatalogOpen] = useState(false);
-	const [createPostOpen, setCreatePostOpen] = useState(false);
-	const [renameCatalogOpen, setRenameCatalogOpen] = useState(false);
-	const [deleteCatalogOpen, setDeleteCatalogOpen] = useState(false);
-	const [managedCatalog, setManagedCatalog] = useState<CatalogResponse>();
-	const [deleteCatalogFailed, setDeleteCatalogFailed] = useState(false);
-	const deletingCatalog = useRef<{
-		active: boolean;
-		returnToPortfolio: boolean;
-		onExited?: () => void;
-	} | null>(null);
-	const [addPostsOpen, setAddPostsOpen] = useState(false);
-	const [management, setManagement] = useState<{
-		post: PortfolioPostResponse;
-		action: PostManagementAction;
-		folder?: CatalogResponse;
-	} | null>(null);
-	const managePost = useCallback(
-		(post: PortfolioPostResponse, action: PostManagementAction) => {
-			if (canManageCatalogs && post.id) setManagement({ post, action });
-		},
-		[canManageCatalogs],
-	);
-	// Keep the dialog mounted if a refetch removes the last visible post.
-	const managementDialog =
-		canManageCatalogs && management ? (
-			<PostManagementDialog
-				key={`${management.post.id}-${management.action}`}
-				{...management}
-				folders={folders}
-				onClose={() => setManagement(null)}
-			/>
-		) : null;
-
-	const updateCatalogMutation = useUpdateCatalog();
-	const deleteCatalogMutation = useDeleteCatalog(() => {
-		const pending = deletingCatalog.current;
-		if (!pending?.active) return;
-		return new Promise<void>((resolve) => {
-			pending.onExited = resolve;
-			// Keep cached folder content until the confirmation has finished closing.
-			setDeleteCatalogOpen(false);
-		}).then(async () => {
-			if (pending.active && pending.returnToPortfolio) {
-				await navigate({
-					to: "/{-$locale}/user/$username/$tab",
-					params: { locale, username: username ?? "", tab: "portfolio" },
-				});
-			}
-		});
-	});
-	const addPostMutation = useAddPortfolioPostToCatalog();
-
-	const canCreateCatalog = canManageCatalogs && Boolean(onCreateCatalog);
-	const canCreatePost = canCreatePosts && Boolean(onCreatePost);
-	const hasCreateActions = canCreateCatalog || canCreatePost;
-	const openCreation = useCallback(
-		(kind: "post" | "folder") => {
-			if (!isCompact) {
-				if (kind === "post") setCreatePostOpen(true);
-				else setCreateCatalogOpen(true);
-				return;
-			}
-			void navigate(getCreationPageOptions(kind, locale, location.href));
-		},
-		[isCompact, locale, location.href, navigate],
-	);
-	const creationActions = useMemo(
-		() =>
-			hasCreateActions && username
-				? {
-						username,
-						pathname: location.pathname,
-						onCreatePost: canCreatePost
-							? () => openCreation("post")
-							: undefined,
-						onCreateFolder: canCreateCatalog
-							? () => openCreation("folder")
-							: undefined,
-					}
-				: null,
-		[
-			hasCreateActions,
-			username,
-			location.pathname,
-			canCreatePost,
-			canCreateCatalog,
-			openCreation,
-		],
-	);
-	usePublishPortfolioCreation(creationActions);
-
-	const postsByCatalogId = useMemo(() => {
-		const result = new Map<string, PortfolioPostResponse[]>();
-
-		for (const post of posts) {
-			for (const catalogId of post.catalogIds ?? []) {
-				const catalogPosts = result.get(catalogId);
-
-				if (catalogPosts) {
-					catalogPosts.push(post);
-				} else {
-					result.set(catalogId, [post]);
-				}
-			}
-		}
-
-		return result;
-	}, [posts]);
-
-	const currentFolder =
-		propCurrentFolder ??
-		(folderId ? folders.find((folder) => folder.id === folderId) : undefined);
-	const managedFolder = managedCatalog ?? currentFolder;
-	const managedFolderPreview = useMemo(
-		() =>
-			managedFolder
-				? getFolderPreview(
-						managedFolder,
-						postsByCatalogId.get(managedFolder.id) ?? [],
-						hasMorePosts,
-					)
-				: undefined,
-		[managedFolder, postsByCatalogId, hasMorePosts],
-	);
-
-	const currentFolderPosts = useMemo(
-		() => (currentFolder ? (postsByCatalogId.get(currentFolder.id) ?? []) : []),
-		[currentFolder, postsByCatalogId],
-	);
-
-	const filterSourcePosts =
-		folderId && currentFolder ? currentFolderPosts : posts;
 	const folderFilterOptions = useMemo(() => {
 		const folderNames = folders.map((folder) =>
 			folder.name.trim().replace(/\s+/g, " "),
@@ -395,58 +432,6 @@ export function ProfilePortfolio({
 		}
 		return options.sort((a, b) => collator.compare(a.label, b.label));
 	}, [folders, search.folders, collator, t]);
-
-	// biome-ignore lint/correctness/useExhaustiveDependencies: Changing profiles or folders must reset their management dialogs.
-	useEffect(() => {
-		setRenameCatalogOpen(false);
-		setDeleteCatalogOpen(false);
-		setManagedCatalog(undefined);
-		return () => {
-			const pending = deletingCatalog.current;
-			if (pending) {
-				pending.active = false;
-				pending.onExited?.();
-			}
-		};
-	}, [folderId, username]);
-
-	const handleRenameCatalog = async (
-		catalogId: string,
-		data: UpdateCatalogRequest,
-	) => {
-		return updateCatalogMutation.mutateAsync({
-			catalogId,
-			data,
-		});
-	};
-
-	const handleDeleteCatalog = async () => {
-		if (!managedFolder || !deleteCatalogOpen || deleteCatalogMutation.isPending)
-			return;
-		const pending = {
-			active: true,
-			returnToPortfolio: managedFolder.id === currentFolder?.id,
-		};
-		deletingCatalog.current = pending;
-		setDeleteCatalogFailed(false);
-		try {
-			await deleteCatalogMutation.mutateAsync(managedFolder.id);
-			saveFolderAppearance(managedFolder.id, defaultFolderAppearance);
-			if (!pending.active) return;
-			setDeleteCatalogOpen(false);
-		} catch {
-			if (pending.active) setDeleteCatalogFailed(true);
-		} finally {
-			if (deletingCatalog.current === pending) deletingCatalog.current = null;
-		}
-	};
-
-	const handleRemovePostFromCatalog = (postId: string) => {
-		const post = posts.find((item) => item.id === postId);
-		if (!canManageCatalogs || !currentFolder || !post) return;
-		setManagement({ post, action: "remove", folder: currentFolder });
-	};
-
 	const availableTags = useMemo(
 		() =>
 			Array.from(
@@ -563,20 +548,241 @@ export function ProfilePortfolio({
 		Object.values(filters).some(
 			(filter) => getStringFilterValues(filter.value).length > 0,
 		);
-	const emptyActions =
-		!hasSearchOrFilters && filterSourcePosts.length === 0 && creationActions ? (
-			<PortfolioEmptyActions
-				onCreatePost={creationActions.onCreatePost}
-				onCreateFolder={creationActions.onCreateFolder}
-			/>
-		) : undefined;
-	const emptyDescription = emptyActions
-		? t(
-				"ui.empty_portfolio_owner_description",
-				"Share your first artwork or organize your portfolio with a folder.",
-			)
-		: undefined;
+	const normalizedSearchQuery = searchQuery.trim().toLowerCase();
 
+	const filteredFolders = folders.filter((folder) =>
+		folder.name.toLowerCase().includes(normalizedSearchQuery),
+	);
+
+	const selectedTags = getStringFilterValues(filters.tags?.value);
+	const selectedFolderIds = getStringFilterValues(filters.folders?.value);
+	const hasActiveFilters =
+		selectedTags.length > 0 || selectedFolderIds.length > 0;
+	const showFolders = !hasActiveFilters && !folderId;
+	return {
+		filteredPosts,
+		filters,
+		filterGroups,
+		handleFilterChange,
+		searchQuery,
+		setSearchQuery,
+		handleClearAll,
+		hasSearchOrFilters,
+		filteredFolders,
+		showFolders,
+	};
+}
+
+function usePortfolioCreation({
+	username,
+	canManageCatalogs = false,
+	canCreatePosts = false,
+	onCreatePost,
+	onCreateCatalog,
+	isCreatingPost = false,
+	isCreatingCatalog = false,
+	folders,
+}: ProfilePortfolioProps) {
+	const { i18n } = useTranslation();
+	const locale = getLocaleParam(i18n.resolvedLanguage ?? i18n.language);
+	const isCompact = useIsTablet();
+	const location = useLocation();
+	const navigate = useNavigate();
+	const [createCatalogOpen, setCreateCatalogOpen] = useState(false);
+	const [createPostOpen, setCreatePostOpen] = useState(false);
+	const canCreateCatalog = canManageCatalogs && Boolean(onCreateCatalog);
+	const canCreatePost = canCreatePosts && Boolean(onCreatePost);
+	const hasCreateActions = canCreateCatalog || canCreatePost;
+	const openCreation = useCallback(
+		(kind: "post" | "folder") => {
+			if (!isCompact) {
+				if (kind === "post") setCreatePostOpen(true);
+				else setCreateCatalogOpen(true);
+				return;
+			}
+			void navigate(getCreationPageOptions(kind, locale, location.href));
+		},
+		[isCompact, locale, location.href, navigate],
+	);
+	const creationActions = useMemo(
+		() =>
+			hasCreateActions && username
+				? {
+						username,
+						pathname: location.pathname,
+						onCreatePost: canCreatePost
+							? () => openCreation("post")
+							: undefined,
+						onCreateFolder: canCreateCatalog
+							? () => openCreation("folder")
+							: undefined,
+					}
+				: null,
+		[
+			hasCreateActions,
+			username,
+			location.pathname,
+			canCreatePost,
+			canCreateCatalog,
+			openCreation,
+		],
+	);
+	usePublishPortfolioCreation(creationActions);
+	const dialogs = (
+		<>
+			{canManageCatalogs && onCreateCatalog && (
+				<CreateCatalogModal
+					open={createCatalogOpen}
+					onOpenChange={setCreateCatalogOpen}
+					onCreateCatalog={onCreateCatalog}
+					isCreating={isCreatingCatalog}
+				/>
+			)}
+
+			{canCreatePosts && onCreatePost && (
+				<CreatePostModal
+					open={createPostOpen}
+					onOpenChange={setCreatePostOpen}
+					onCreatePost={onCreatePost}
+					isCreating={isCreatingPost}
+					catalogs={folders}
+				/>
+			)}
+		</>
+	);
+	return { creationActions, dialogs };
+}
+
+type PostsByCatalog = ReturnType<typeof useFolderPosts>["postsByCatalogId"];
+function usePortfolioActions(
+	{
+		folderId,
+		username,
+		canManageCatalogs = false,
+		posts,
+		folders,
+		pagination,
+	}: ProfilePortfolioProps,
+	currentFolder: CatalogResponse | undefined,
+	postsByCatalogId: PostsByCatalog,
+) {
+	const { t, i18n } = useTranslation();
+	const locale = getLocaleParam(i18n.resolvedLanguage ?? i18n.language);
+	const isMobile = useIsMobile();
+	const navigate = useNavigate();
+	const hasMorePosts = Boolean(pagination?.hasNextPage);
+	const [renameCatalogOpen, setRenameCatalogOpen] = useState(false);
+	const [deleteCatalogOpen, setDeleteCatalogOpen] = useState(false);
+	const [managedCatalog, setManagedCatalog] = useState<CatalogResponse>();
+	const [deleteCatalogFailed, setDeleteCatalogFailed] = useState(false);
+	const deletingCatalog = useRef<{
+		active: boolean;
+		returnToPortfolio: boolean;
+		onExited?: () => void;
+	} | null>(null);
+	const [addPostsOpen, setAddPostsOpen] = useState(false);
+	const [management, setManagement] = useState<{
+		post: PortfolioPostResponse;
+		action: PostManagementAction;
+		folder?: CatalogResponse;
+	} | null>(null);
+	const managePost = useCallback(
+		(post: PortfolioPostResponse, action: PostManagementAction) => {
+			if (canManageCatalogs && post.id) setManagement({ post, action });
+		},
+		[canManageCatalogs],
+	);
+	// Keep the dialog mounted if a refetch removes the last visible post.
+	const managementDialog =
+		canManageCatalogs && management ? (
+			<PostManagementDialog
+				key={`${management.post.id}-${management.action}`}
+				{...management}
+				folders={folders}
+				onClose={() => setManagement(null)}
+			/>
+		) : null;
+
+	const updateCatalogMutation = useUpdateCatalog();
+	const deleteCatalogMutation = useDeleteCatalog(() => {
+		const pending = deletingCatalog.current;
+		if (!pending?.active) return;
+		return new Promise<void>((resolve) => {
+			pending.onExited = resolve;
+			// Keep cached folder content until the confirmation has finished closing.
+			setDeleteCatalogOpen(false);
+		}).then(async () => {
+			if (pending.active && pending.returnToPortfolio) {
+				await navigate({
+					to: "/{-$locale}/user/$username/$tab",
+					params: { locale, username: username ?? "", tab: "portfolio" },
+				});
+			}
+		});
+	});
+	const addPostMutation = useAddPortfolioPostToCatalog();
+	const managedFolder = managedCatalog ?? currentFolder;
+	const managedFolderPreview = useMemo(
+		() =>
+			managedFolder
+				? getFolderPreview(
+						managedFolder,
+						postsByCatalogId.get(managedFolder.id) ?? [],
+						hasMorePosts,
+					)
+				: undefined,
+		[managedFolder, postsByCatalogId, hasMorePosts],
+	);
+	// biome-ignore lint/correctness/useExhaustiveDependencies: Changing profiles or folders must reset their management dialogs.
+	useEffect(() => {
+		setRenameCatalogOpen(false);
+		setDeleteCatalogOpen(false);
+		setManagedCatalog(undefined);
+		return () => {
+			const pending = deletingCatalog.current;
+			if (pending) {
+				pending.active = false;
+				pending.onExited?.();
+			}
+		};
+	}, [folderId, username]);
+
+	const handleRenameCatalog = async (
+		catalogId: string,
+		data: UpdateCatalogRequest,
+	) => {
+		return updateCatalogMutation.mutateAsync({
+			catalogId,
+			data,
+		});
+	};
+
+	const handleDeleteCatalog = async () => {
+		if (!managedFolder || !deleteCatalogOpen || deleteCatalogMutation.isPending)
+			return;
+		const pending = {
+			active: true,
+			returnToPortfolio: managedFolder.id === currentFolder?.id,
+		};
+		deletingCatalog.current = pending;
+		setDeleteCatalogFailed(false);
+		try {
+			await deleteCatalogMutation.mutateAsync(managedFolder.id);
+			saveFolderAppearance(managedFolder.id, defaultFolderAppearance);
+			if (!pending.active) return;
+			setDeleteCatalogOpen(false);
+		} catch {
+			if (pending.active) setDeleteCatalogFailed(true);
+		} finally {
+			if (deletingCatalog.current === pending) deletingCatalog.current = null;
+		}
+	};
+
+	const handleRemovePostFromCatalog = (postId: string) => {
+		const post = posts.find((item) => item.id === postId);
+		if (!canManageCatalogs || !currentFolder || !post) return;
+		setManagement({ post, action: "remove", folder: currentFolder });
+	};
 	const handlePostClick = (post: PortfolioPostResponse) => {
 		if (!post.id) return;
 
@@ -674,322 +880,325 @@ export function ProfilePortfolio({
 			</DropdownMenu>
 		);
 	}
+	return {
+		t,
+		folderMenu,
+		managedFolder,
+		canManageCatalogs,
+		renameCatalogOpen,
+		setRenameCatalogOpen,
+		managedFolderPreview,
+		handleRenameCatalog,
+		updateCatalogMutation,
+		deleteCatalogOpen,
+		deleteCatalogMutation,
+		setDeleteCatalogOpen,
+		deletingCatalog,
+		deleteCatalogFailed,
+		handleDeleteCatalog,
+		addPostsOpen,
+		setAddPostsOpen,
+		addPostMutation,
+		handlePostClick,
+		managePost,
+		handleRemovePostFromCatalog,
+		managementDialog,
+	};
+}
 
-	const managementDialogs =
-		canManageCatalogs && managedFolder ? (
-			<>
-				<RenameCatalogModal
-					open={renameCatalogOpen}
-					onOpenChange={setRenameCatalogOpen}
-					catalog={managedFolder}
-					preview={managedFolderPreview}
-					onRenameCatalog={handleRenameCatalog}
-					isRenaming={updateCatalogMutation.isPending}
-				/>
-				<AlertDialog
-					open={deleteCatalogOpen}
-					onOpenChange={(open) => {
-						if (!deleteCatalogMutation.isPending) setDeleteCatalogOpen(open);
-					}}
+type PortfolioActions = ReturnType<typeof usePortfolioActions>;
+function FolderDialogs({ actions }: { actions: PortfolioActions }) {
+	const {
+		t,
+		managedFolder,
+		canManageCatalogs,
+		renameCatalogOpen,
+		setRenameCatalogOpen,
+		managedFolderPreview,
+		handleRenameCatalog,
+		updateCatalogMutation,
+		deleteCatalogOpen,
+		deleteCatalogMutation,
+		setDeleteCatalogOpen,
+		deletingCatalog,
+		deleteCatalogFailed,
+		handleDeleteCatalog,
+	} = actions;
+	return canManageCatalogs && managedFolder ? (
+		<>
+			<RenameCatalogModal
+				open={renameCatalogOpen}
+				onOpenChange={setRenameCatalogOpen}
+				catalog={managedFolder}
+				preview={managedFolderPreview}
+				onRenameCatalog={handleRenameCatalog}
+				isRenaming={updateCatalogMutation.isPending}
+			/>
+			<AlertDialog
+				open={deleteCatalogOpen}
+				onOpenChange={(open) => {
+					if (!deleteCatalogMutation.isPending) setDeleteCatalogOpen(open);
+				}}
+			>
+				<AlertDialogContent
+					className="flex max-h-[calc(100dvh-2rem)] flex-col gap-0 overflow-hidden rounded-3xl bg-background p-0 outline-none data-[size=default]:sm:max-w-md"
+					onCloseAutoFocus={() => deletingCatalog.current?.onExited?.()}
 				>
-					<AlertDialogContent
-						className="flex max-h-[calc(100dvh-2rem)] flex-col gap-0 overflow-hidden rounded-3xl bg-background p-0 outline-none data-[size=default]:sm:max-w-md"
-						onCloseAutoFocus={() => deletingCatalog.current?.onExited?.()}
-					>
-						<Surface className="min-h-0 overflow-y-auto p-5 text-left sm:p-6">
-							<div
-								className="mb-4 flex size-11 items-center justify-center rounded-full bg-destructive/10 text-destructive"
-								aria-hidden="true"
-							>
-								<IconTrashCan className="size-5" />
-							</div>
-							<AlertDialogTitle className="text-xl leading-snug text-foreground">
-								{t(
-									"components.portfolio.folder.delete.title",
-									"Delete folder?",
-								)}
-							</AlertDialogTitle>
+					<Surface className="min-h-0 overflow-y-auto p-5 text-left sm:p-6">
+						<div
+							className="mb-4 flex size-11 items-center justify-center rounded-full bg-destructive/10 text-destructive"
+							aria-hidden="true"
+						>
+							<IconTrashCan className="size-5" />
+						</div>
+						<AlertDialogTitle className="text-xl leading-snug text-foreground">
+							{t("components.portfolio.folder.delete.title", "Delete folder?")}
+						</AlertDialogTitle>
 
-							<AlertDialogDescription className="mt-2 text-pretty leading-relaxed text-foreground/70">
-								{t(
-									"components.portfolio.folder.delete.description",
-									"Are you sure you want to delete this folder? Posts inside it will not be deleted.",
-								)}
-							</AlertDialogDescription>
-							<Surface
-								variant="secondary"
-								className="mt-4 rounded-2xl border border-border px-4 py-3"
-							>
-								<p className="line-clamp-2 break-words text-sm font-medium text-foreground">
-									{managedFolder.name}
-								</p>
-							</Surface>
-							{deleteCatalogFailed && (
-								<p role="alert" className="mt-4 text-sm text-destructive">
-									{t(
-										"components.portfolio.folder.delete.error",
-										"The folder could not be deleted. Please try again.",
-									)}
-								</p>
+						<AlertDialogDescription className="mt-2 text-pretty leading-relaxed text-foreground/70">
+							{t(
+								"components.portfolio.folder.delete.description",
+								"Are you sure you want to delete this folder? Posts inside it will not be deleted.",
 							)}
+						</AlertDialogDescription>
+						<Surface
+							variant="secondary"
+							className="mt-4 rounded-2xl border border-border px-4 py-3"
+						>
+							<p className="line-clamp-2 break-words text-sm font-medium text-foreground">
+								{managedFolder.name}
+							</p>
 						</Surface>
+						{deleteCatalogFailed && (
+							<p role="alert" className="mt-4 text-sm text-destructive">
+								{t(
+									"components.portfolio.folder.delete.error",
+									"The folder could not be deleted. Please try again.",
+								)}
+							</p>
+						)}
+					</Surface>
 
-						<Surface className="shrink-0">
-							<AlertDialogFooter className="flex-row p-4 sm:px-6">
-								<AlertDialogCancel
-									size="2xl"
-									className="flex-1 sm:flex-none"
-									disabled={
-										deleteCatalogMutation.isPending || !deleteCatalogOpen
-									}
-								>
-									<IconCrossMedium aria-hidden="true" />
-									{t("components.portfolio.folder.delete.cancel", "Cancel")}
-								</AlertDialogCancel>
+					<Surface className="shrink-0">
+						<AlertDialogFooter className="flex-row p-4 sm:px-6">
+							<AlertDialogCancel
+								size="2xl"
+								className="flex-1 sm:flex-none"
+								disabled={deleteCatalogMutation.isPending || !deleteCatalogOpen}
+							>
+								<IconCrossMedium aria-hidden="true" />
+								{t("components.portfolio.folder.delete.cancel", "Cancel")}
+							</AlertDialogCancel>
 
-								<AlertDialogAction
-									variant="destructive"
-									size="2xl"
-									className="flex-1 sm:flex-none"
-									disabled={
-										deleteCatalogMutation.isPending || !deleteCatalogOpen
-									}
-									onClick={(event) => {
-										event.preventDefault();
-										void handleDeleteCatalog();
-									}}
-								>
-									<FilledIconTrashCan aria-hidden="true" />
-									{deleteCatalogMutation.isPending
-										? t(
-												"components.portfolio.folder.delete.deleting",
-												"Deleting...",
-											)
-										: t("components.portfolio.folder.delete.confirm", "Delete")}
-								</AlertDialogAction>
-							</AlertDialogFooter>
-						</Surface>
-					</AlertDialogContent>
-				</AlertDialog>
-			</>
-		) : null;
+							<AlertDialogAction
+								variant="destructive"
+								size="2xl"
+								className="flex-1 sm:flex-none"
+								disabled={deleteCatalogMutation.isPending || !deleteCatalogOpen}
+								onClick={(event) => {
+									event.preventDefault();
+									void handleDeleteCatalog();
+								}}
+							>
+								<FilledIconTrashCan aria-hidden="true" />
+								{deleteCatalogMutation.isPending
+									? t(
+											"components.portfolio.folder.delete.deleting",
+											"Deleting...",
+										)
+									: t("components.portfolio.folder.delete.confirm", "Delete")}
+							</AlertDialogAction>
+						</AlertDialogFooter>
+					</Surface>
+				</AlertDialogContent>
+			</AlertDialog>
+		</>
+	) : null;
+}
 
-	if (folderId && currentFolder) {
-		const folderActions = canManageCatalogs ? (
-			<div className="flex shrink-0 items-center">
-				{folderMenu(currentFolder)}
+function OpenedFolder({
+	actions,
+	filtersState,
+	currentFolder,
+	currentFolderPosts,
+	posts,
+	username,
+	locale,
+	pagination,
+	canManageCatalogs,
+	hasMorePosts,
+	loadMore,
+	managementDialogs,
+}: {
+	actions: PortfolioActions;
+	filtersState: ReturnType<typeof usePortfolioFilters>;
+	currentFolder: CatalogResponse;
+	currentFolderPosts: PortfolioPostResponse[];
+	posts: PortfolioPostResponse[];
+	username?: string;
+	locale: ReturnType<typeof getLocaleParam>;
+	pagination?: PortfolioPaginationState;
+	canManageCatalogs: boolean;
+	hasMorePosts: boolean;
+	loadMore: React.ReactElement | null;
+	managementDialogs: React.ReactElement;
+}) {
+	const {
+		t,
+		folderMenu,
+		addPostsOpen,
+		setAddPostsOpen,
+		addPostMutation,
+		handlePostClick,
+		managePost,
+		handleRemovePostFromCatalog,
+		managementDialog,
+	} = actions;
+	const {
+		filteredPosts,
+		filters,
+		filterGroups,
+		handleFilterChange,
+		searchQuery,
+		setSearchQuery,
+		handleClearAll,
+		hasSearchOrFilters,
+	} = filtersState;
+	const folderActions = canManageCatalogs ? (
+		<div className="flex shrink-0 items-center">
+			{folderMenu(currentFolder)}
 
-				<AddFolderPostsModal
-					open={addPostsOpen}
-					onOpenChange={setAddPostsOpen}
-					folderId={currentFolder.id}
-					folderName={currentFolder.name}
-					posts={posts}
-					onAddPost={(postId) =>
-						addPostMutation.mutateAsync({ postId, catalogId: currentFolder.id })
-					}
-				/>
-				{managementDialogs}
-			</div>
-		) : undefined;
-
-		return (
-			<>
-				<PortfolioFolderView
-					folder={currentFolder}
-					username={username ?? ""}
-					locale={locale}
-					postCount={hasMorePosts ? undefined : currentFolderPosts.length}
-					isOwner={canManageCatalogs}
-					actions={folderActions}
-					isFiltered={hasSearchOrFilters}
-					onClearFilters={handleClearAll}
-					onAddPosts={
-						canManageCatalogs &&
-						posts.some(
-							(post) => post.id && !post.catalogIds?.includes(currentFolder.id),
-						)
-							? () => setAddPostsOpen(true)
-							: undefined
-					}
-					toolbar={
-						<FilterBar
-							data={currentFolderPosts}
-							groups={filterGroups}
-							values={filters}
-							onFilterChange={handleFilterChange}
-							searchQuery={searchQuery}
-							onSearchChange={setSearchQuery}
-							onClearAll={handleClearAll}
-							searchPlaceholder={t(
-								"components.portfolio.folder.filters.search_placeholder",
-								"Search this folder...",
-							)}
-						/>
-					}
-				>
-					{filteredPosts.length > 0 ? (
-						<ProfileFeed
-							pagination={pagination}
-							posts={filteredPosts}
-							onPostClick={handlePostClick}
-							variant="portfolio"
-							isOwner={canManageCatalogs}
-							onManagePost={managePost}
-							onRemoveFromCatalog={
-								canManageCatalogs ? handleRemovePostFromCatalog : undefined
-							}
-						/>
-					) : (
-						(loadMore ?? undefined)
-					)}
-				</PortfolioFolderView>
-				{managementDialog}
-			</>
-		);
-	}
-
-	const normalizedSearchQuery = searchQuery.trim().toLowerCase();
-
-	const filteredFolders = folders.filter((folder) =>
-		folder.name.toLowerCase().includes(normalizedSearchQuery),
-	);
-
-	const selectedTags = getStringFilterValues(filters.tags?.value);
-	const selectedFolderIds = getStringFilterValues(filters.folders?.value);
-	const hasActiveFilters =
-		selectedTags.length > 0 || selectedFolderIds.length > 0;
-	const showFolders = !hasActiveFilters && !folderId;
+			<AddFolderPostsModal
+				open={addPostsOpen}
+				onOpenChange={setAddPostsOpen}
+				folderId={currentFolder.id}
+				folderName={currentFolder.name}
+				posts={posts}
+				onAddPost={(postId) =>
+					addPostMutation.mutateAsync({ postId, catalogId: currentFolder.id })
+				}
+			/>
+			{managementDialogs}
+		</div>
+	) : undefined;
 
 	return (
 		<>
-			<div className="flex min-h-0 flex-1 flex-col gap-6">
-				<FilterBar
-					className="px-4 lg:px-0 xl:px-4"
-					data={posts}
-					groups={filterGroups}
-					values={filters}
-					onFilterChange={handleFilterChange}
-					searchQuery={searchQuery}
-					onSearchChange={setSearchQuery}
-					onClearAll={handleClearAll}
-					searchPlaceholder={t(
-						"components.portfolio.filters.search_placeholder",
-						"Search portfolio...",
-					)}
-				/>
-
-				{showFolders && filteredFolders.length > 0 && (
-					<section
-						aria-label={t(
-							"components.portfolio.folder.catalogs",
-							"Portfolio folders",
-						)}
-						className="min-w-0 lg:px-0 xl:px-4"
-					>
-						<PortfolioFolderStrip>
-							{filteredFolders.map((folder) => {
-								const catalogPosts = postsByCatalogId.get(folder.id) ?? [];
-								const preview = getFolderPreview(
-									folder,
-									catalogPosts,
-									hasMorePosts,
-								);
-
-								return (
-									// biome-ignore lint/a11y/useSemanticElements: This groups folder navigation and management controls, not form fields.
-									<div
-										key={folder.id}
-										role="group"
-										aria-label={folder.name}
-										tabIndex={-1}
-										className="group portfolio-folder-item relative"
-									>
-										<Link
-											to="/{-$locale}/user/$username/$tab/folder/$folderSlug"
-											params={{
-												locale,
-												username: username ?? "",
-												tab: "portfolio",
-												folderSlug: folder.id,
-											}}
-											className="block h-full cursor-inherit rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-										>
-											<FolderCard
-												folder={folder}
-												fallbackCoverSrc={preview.coverSrc}
-												coverPending={preview.coverPending}
-												contentWarnings={preview.contentWarnings}
-												itemCount={
-													hasMorePosts ? undefined : catalogPosts.length
-												}
-											/>
-										</Link>
-										{canManageCatalogs && folderMenu(folder, true)}
-									</div>
-								);
-							})}
-						</PortfolioFolderStrip>
-					</section>
-				)}
-
-				{hasSearchOrFilters && !hasMorePosts && filteredPosts.length === 0 ? (
-					showFolders && filteredFolders.length > 0 ? null : (
-						<EmptyPage
-							icon={IconMagnifyingGlass}
-							title={t("components.portfolio.folder.empty.search_title")}
-							description={t(
-								"components.portfolio.folder.empty.search_description",
-							)}
-							className="min-h-80 px-6 py-12"
-						>
-							<Button
-								type="button"
-								variant="secondary"
-								size="xl"
-								onClick={handleClearAll}
-							>
-								<IconEraser aria-hidden="true" />
-								{t("components.portfolio.folder.empty.clear")}
-							</Button>
-						</EmptyPage>
+			<PortfolioFolderView
+				folder={currentFolder}
+				username={username ?? ""}
+				locale={locale}
+				postCount={hasMorePosts ? undefined : currentFolderPosts.length}
+				isOwner={canManageCatalogs}
+				actions={folderActions}
+				isFiltered={hasSearchOrFilters}
+				onClearFilters={handleClearAll}
+				onAddPosts={
+					canManageCatalogs &&
+					posts.some(
+						(post) => post.id && !post.catalogIds?.includes(currentFolder.id),
 					)
-				) : (
+						? () => setAddPostsOpen(true)
+						: undefined
+				}
+				toolbar={
+					<FilterBar
+						data={currentFolderPosts}
+						groups={filterGroups}
+						values={filters}
+						onFilterChange={handleFilterChange}
+						searchQuery={searchQuery}
+						onSearchChange={setSearchQuery}
+						onClearAll={handleClearAll}
+						searchPlaceholder={t(
+							"components.portfolio.folder.filters.search_placeholder",
+							"Search this folder...",
+						)}
+					/>
+				}
+			>
+				{filteredPosts.length > 0 ? (
 					<ProfileFeed
 						pagination={pagination}
 						posts={filteredPosts}
-						emptyActions={emptyActions}
-						emptyDescription={emptyDescription}
 						onPostClick={handlePostClick}
 						variant="portfolio"
 						isOwner={canManageCatalogs}
 						onManagePost={managePost}
-						className="lg:mx-0 xl:mx-4"
+						onRemoveFromCatalog={
+							canManageCatalogs ? handleRemovePostFromCatalog : undefined
+						}
 					/>
+				) : (
+					(loadMore ?? undefined)
 				)}
-			</div>
-
-			{managementDialogs}
-
-			{canManageCatalogs && onCreateCatalog && (
-				<CreateCatalogModal
-					open={createCatalogOpen}
-					onOpenChange={setCreateCatalogOpen}
-					onCreateCatalog={onCreateCatalog}
-					isCreating={isCreatingCatalog}
-				/>
-			)}
-
-			{canCreatePosts && onCreatePost && (
-				<CreatePostModal
-					open={createPostOpen}
-					onOpenChange={setCreatePostOpen}
-					onCreatePost={onCreatePost}
-					isCreating={isCreatingPost}
-					catalogs={folders}
-				/>
-			)}
+			</PortfolioFolderView>
 			{managementDialog}
 		</>
+	);
+}
+
+function PortfolioCatalogs({
+	filteredFolders,
+	postsByCatalogId,
+	hasMorePosts,
+	locale,
+	username,
+	actions,
+}: {
+	filteredFolders: CatalogResponse[];
+	postsByCatalogId: PostsByCatalog;
+	hasMorePosts: boolean;
+	locale: ReturnType<typeof getLocaleParam>;
+	username?: string;
+	actions: PortfolioActions;
+}) {
+	const { t, canManageCatalogs, folderMenu } = actions;
+	return (
+		<section
+			aria-label={t(
+				"components.portfolio.folder.catalogs",
+				"Portfolio folders",
+			)}
+			className="min-w-0 lg:px-0 xl:px-4"
+		>
+			<PortfolioFolderStrip>
+				{filteredFolders.map((folder) => {
+					const catalogPosts = postsByCatalogId.get(folder.id) ?? [];
+					const preview = getFolderPreview(folder, catalogPosts, hasMorePosts);
+
+					return (
+						// biome-ignore lint/a11y/useSemanticElements: This groups folder navigation and management controls, not form fields.
+						<div
+							key={folder.id}
+							role="group"
+							aria-label={folder.name}
+							tabIndex={-1}
+							className="group portfolio-folder-item relative"
+						>
+							<Link
+								to="/{-$locale}/user/$username/$tab/folder/$folderSlug"
+								params={{
+									locale,
+									username: username ?? "",
+									tab: "portfolio",
+									folderSlug: folder.id,
+								}}
+								className="block h-full cursor-inherit rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+							>
+								<FolderCard
+									folder={folder}
+									fallbackCoverSrc={preview.coverSrc}
+									coverPending={preview.coverPending}
+									contentWarnings={preview.contentWarnings}
+									itemCount={hasMorePosts ? undefined : catalogPosts.length}
+								/>
+							</Link>
+							{canManageCatalogs && folderMenu(folder, true)}
+						</div>
+					);
+				})}
+			</PortfolioFolderStrip>
+		</section>
 	);
 }
