@@ -1,7 +1,5 @@
-import { IconBookmark as FilledIconBookmark } from "@central-icons-react/round-filled-radius-3-stroke-2/IconBookmark";
 import { IconHeart as FilledIconHeart } from "@central-icons-react/round-filled-radius-3-stroke-2/IconHeart";
 import { IconArrowLeft } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconArrowLeft";
-import { IconBookmark } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconBookmark";
 import { IconBubble2 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconBubble2";
 import { IconChevronLeft } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconChevronLeft";
 import { IconChevronRight } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconChevronRight";
@@ -21,6 +19,7 @@ import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import { postPreview } from "@/api/media/preview";
 import type { PortfolioPostResponse } from "@/api/portfolio/posts/post-types";
+import { getBookmarkActionIcon } from "@/components/icons/bookmark-action-icon";
 import { EmptyPage } from "@/components/layout/empty-page";
 import { AlertDialog } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
@@ -657,7 +656,7 @@ function PostActions({ controller }: { controller: Controller }) {
 	const countButton =
 		"h-11 w-fit min-w-11 max-w-full justify-self-start gap-1 border-y-4 px-2 text-[13px] transition-colors active:translate-y-0!";
 	const HeartIcon = like.liked ? FilledIconHeart : IconHeart;
-	const BookmarkIcon = bookmarked ? FilledIconBookmark : IconBookmark;
+	const BookmarkIcon = getBookmarkActionIcon(bookmarked);
 	function renderCount(value: number) {
 		const label = value.toLocaleString(
 			i18n.language,

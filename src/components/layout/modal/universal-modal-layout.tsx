@@ -1,8 +1,7 @@
 import { Dialog as DialogPrimitive } from "radix-ui";
 import type { MouseEvent, ReactNode } from "react";
 import { useCallback, useRef, useState } from "react";
-import { IconBookmark as FilledIconBookmark } from "@central-icons-react/round-filled-radius-3-stroke-2/IconBookmark";
-import { IconBookmark } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconBookmark";
+import { getBookmarkActionIcon } from "@/components/icons/bookmark-action-icon";
 import { IconCrossMedium } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconCrossMedium";
 import { IconDotGrid1x3Horizontal } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconDotGrid1x3Horizontal";
 import { useLocalAction } from "@/components/layout/feed/ctas";
@@ -93,6 +92,7 @@ export function UniversalModalLayout({
 		initialActive: isBookmarked,
 		initialCount: 0,
 	});
+	const BookmarkIcon = getBookmarkActionIcon(bookmarked);
 
 	const [detectedMediaAspectRatio, setDetectedMediaAspectRatio] = useState(
 		mediaAspectRatio ?? 1,
@@ -204,7 +204,7 @@ export function UniversalModalLayout({
 										)}
 										onClick={handleBookmarkClick}
 									>
-										{bookmarked ? <FilledIconBookmark /> : <IconBookmark />}
+										<BookmarkIcon />
 									</Button>
 								)}
 
@@ -343,7 +343,7 @@ export function UniversalModalLayout({
 										)}
 										onClick={handleBookmarkClick}
 									>
-										{bookmarked ? <FilledIconBookmark /> : <IconBookmark />}
+										<BookmarkIcon />
 									</Button>
 								)}
 

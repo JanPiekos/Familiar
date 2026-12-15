@@ -1,8 +1,6 @@
-import { IconBookmark as FilledIconBookmark } from "@central-icons-react/round-filled-radius-3-stroke-2/IconBookmark";
 import { IconBubble2 } from "@central-icons-react/round-filled-radius-3-stroke-2/IconBubble2";
 import { IconDotGrid1x3Horizontal } from "@central-icons-react/round-filled-radius-3-stroke-2/IconDotGrid1x3Horizontal";
 import { IconHeart } from "@central-icons-react/round-filled-radius-3-stroke-2/IconHeart";
-import { IconBookmark } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconBookmark";
 import { IconCirclePlaceholderOff } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconCirclePlaceholderOff";
 import { IconFlag1 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconFlag1";
 import { IconFolderDelete } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconFolderDelete";
@@ -20,6 +18,7 @@ import {
 import { useTranslation } from "react-i18next";
 import { mediaPreview, postPreview } from "@/api/media/preview";
 import type { PortfolioPostResponse } from "@/api/portfolio/posts/post-types";
+import { getBookmarkActionIcon } from "@/components/icons/bookmark-action-icon";
 import { ContentWarningOverlay } from "@/components/layout/content-warning-overlay";
 import type { PostManagementAction } from "@/components/layout/modal/portfolio-post/post-management-dialog";
 import { Button } from "@/components/ui/button";
@@ -47,7 +46,7 @@ export function PostBookmarkMenuItem({
 	const { user, isPending } = useAuth();
 	const bookmark = usePostBookmark(user?.userId ?? "", postId);
 	if (isPending || !user?.userId) return null;
-	const Icon = bookmarked ? FilledIconBookmark : IconBookmark;
+	const Icon = getBookmarkActionIcon(bookmarked);
 	return (
 		<DropdownMenuItem
 			disabled={bookmark.isPending}
