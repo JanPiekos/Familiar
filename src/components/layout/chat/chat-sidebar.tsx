@@ -103,7 +103,7 @@ function SidebarConversationScroller({
 	return (
 		<ScrollArea className="h-full min-h-0">
 			{conversations.length > 0 ? (
-				<div className="flex flex-col gap-1 p-1.5 [contain:inline-size]">
+				<div className="flex flex-col gap-1 p-(--chat-row-inset) [contain:inline-size]">
 					<ChatSidebarList
 						conversations={conversations}
 						activeConversationId={activeConversationId}
@@ -191,8 +191,9 @@ export function ChatSidebar({
 
 	return (
 		<aside
+			data-quick-inbox={headerAction ? "" : undefined}
 			className={cn(
-				"chat-surface flex min-h-0 w-full flex-col overflow-hidden",
+				"chat-surface flex min-h-0 w-full flex-col overflow-hidden [--chat-row-inset:--spacing(1.5)]",
 				headerAction
 					? "flex-1"
 					: "shrink-0 bg-surface md:w-72 md:rounded-(--chat-radius) md:border lg:w-80 xl:w-[22rem]",

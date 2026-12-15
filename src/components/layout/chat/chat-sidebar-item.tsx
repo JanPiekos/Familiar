@@ -27,6 +27,7 @@ export function ChatSidebarItem({
 	return (
 		<button
 			type="button"
+			data-slot="conversation-row"
 			onClick={onSelect}
 			aria-current={isActive ? "true" : undefined}
 			aria-label={t("ui.value0_value1_unread_messages", {
