@@ -24,7 +24,7 @@ export function PostWarningsDialog({
 	const existingWarnings = (post.tagDetails ?? []).filter(
 		(tag) => tag.hasContentWarning,
 	);
-	const [selected, setSelected] = useState(
+	const [selected, setSelected] = useState(() =>
 		existingWarnings.map((tag) => tag.id),
 	);
 	const [error, setError] = useState(false);
@@ -42,9 +42,10 @@ export function PostWarningsDialog({
 			].map((tag) => [tag.id, tag]),
 		).values(),
 	);
+	const selectedIds = new Set(selected);
 	const changed =
 		selected.length !== existingWarnings.length ||
-		selected.some((id) => !existingWarnings.some((tag) => tag.id === id));
+		existingWarnings.some((tag) => !selectedIds.has(tag.id));
 	const save = async () => {
 		if (
 			lock.current ||
@@ -99,7 +100,11 @@ export function PostWarningsDialog({
 						}
 						onClick={() => void save()}
 					>
-						{update.isPending ? <Spinner aria-hidden="true" /> : <FilledIconFloppyDisk1 aria-hidden="true" />}
+						{update.isPending ? (
+							<Spinner aria-hidden="true" />
+						) : (
+							<FilledIconFloppyDisk1 aria-hidden="true" />
+						)}
 						{t("ui.save_changes")}
 					</Button>
 				</div>
@@ -128,7 +133,7 @@ export function PostWarningsDialog({
 							<Checkbox
 								id={id + tag.id}
 								aria-label={tag.name}
-								checked={selected.includes(tag.id)}
+								checked={selectedIds.has(tag.id)}
 								disabled={update.isPending}
 								onCheckedChange={(checked) =>
 									setSelected((current) =>
