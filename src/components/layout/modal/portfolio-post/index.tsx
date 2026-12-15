@@ -1,3 +1,4 @@
+import { dateFormatter } from "@/lib/formatters";
 import { IconHeart as FilledIconHeart } from "@central-icons-react/round-filled-radius-3-stroke-2/IconHeart";
 import { IconArrowLeft } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconArrowLeft";
 import { IconBubble2 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconBubble2";
@@ -14,7 +15,13 @@ import { IconTrashCan } from "@central-icons-react/round-outlined-radius-3-strok
 import { ScrollShadow, Typography } from "@heroui/react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { type ComponentProps, useEffect, useMemo, useRef, useState } from "react";
+import {
+	type ComponentProps,
+	useEffect,
+	useMemo,
+	useRef,
+	useState,
+} from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import { postPreview } from "@/api/media/preview";
@@ -79,20 +86,15 @@ interface PortfolioPostPageProps {
 	onDeleted?: () => void;
 }
 
-function usePortfolioPostController({
-	bookmark,
-	postId,
-	username,
-	onDeleted,
-}: {
+type PostRequest = {
 	bookmark?: BookmarkPost;
 	postId: string;
 	username?: string;
 	onDeleted?: () => void;
-}) {
-	const { t, i18n } = useTranslation();
+};
+
+function usePostData({ bookmark, postId, username }: PostRequest) {
 	const { user: currentUser, isPending: isAuthPending } = useAuth();
-	const queryClient = useQueryClient();
 	// A bookmark belongs to the viewer, but the artwork can belong to anyone.
 	const requestedUsername = bookmark
 		? ""
@@ -111,13 +113,43 @@ function usePortfolioPostController({
 		post ? requestedUsername : "",
 	);
 
-	const profileUser = bookmark ? bookmark.creator : artist;
-	const isError =
-		!bookmark && !isAuthPending && (isPostError || !requestedUsername);
+	if (bookmark) {
+		return {
+			post: bookmark,
+			profileUser: bookmark.creator,
+			currentUser,
+			requestedUsername,
+			isError: false,
+			isPending: isAuthPending,
+		};
+	}
+	const profileUser = artist;
+	const isError = !isAuthPending && (isPostError || !requestedUsername);
 	const isPending =
 		!isError &&
-		(isAuthPending ||
-			(!bookmark && (isPostPending || Boolean(post && isUserPending))));
+		(isAuthPending || isPostPending || Boolean(post && isUserPending));
+	return {
+		isError,
+		isPending,
+		requestedUsername,
+		currentUser,
+		post,
+		profileUser,
+	};
+}
+
+function usePortfolioPostController(request: PostRequest) {
+	const { bookmark, postId, onDeleted } = request;
+	const { t, i18n } = useTranslation();
+	const queryClient = useQueryClient();
+	const {
+		isError,
+		isPending,
+		requestedUsername,
+		currentUser,
+		post,
+		profileUser,
+	} = usePostData(request);
 
 	const deletePostMutation = useDeletePortfolioPost();
 
@@ -139,7 +171,6 @@ function usePortfolioPostController({
 		[postId, requestedUsername],
 	);
 	const [warningsDialogOpen, setWarningsDialogOpen] = useState(false);
-	const [activeMediaIndex, setActiveMediaIndex] = useState(0);
 	const commentsRef = useRef<HTMLElement>(null);
 	const comments = usePostComments(postId);
 	const like = usePostLike(currentUser?.userId ?? "", postId, post);
@@ -147,98 +178,19 @@ function usePortfolioPostController({
 	const bookmarked = !!bookmark || !!post?.bookmarkedByCurrentUser;
 	const signedIn = !!currentUser;
 
-	// biome-ignore lint/correctness/useExhaustiveDependencies: Moving to a different post must reset the media index and close its dialogs.
-	useEffect(() => {
-		setActiveMediaIndex(0);
-		setWarningsDialogOpen(false);
-		setEditDialogOpen(false);
-	}, [postId]);
+	const gallery = usePostGallery(post);
 
-	const images = useMemo(
-		() =>
-			[...(post?.images ?? [])]
-				.filter((image) =>
-					Boolean(
-						postPreview(image) ||
-							(image.mediaType === "VIDEO" && image.fullSize?.path),
-					),
-				)
-				.sort((a, b) => (a.position ?? 0) - (b.position ?? 0)),
-		[post?.images],
+	const { displayTitle, postPath, createdAt, sharePost } = usePostSharing(
+		post,
+		profileUser?.username,
 	);
-
-	useEffect(() => {
-		if (images.length > 0 && activeMediaIndex >= images.length) {
-			setActiveMediaIndex(0);
-		}
-	}, [activeMediaIndex, images.length]);
-
-	const currentMedia = images[activeMediaIndex] ?? images[0];
-
-	const currentMediaPath =
-		currentMedia?.mediaType === "VIDEO"
-			? currentMedia.fullSize?.path
-			: currentMedia?.fullSize?.path || postPreview(currentMedia, 2048);
-
-	const displayTitle =
-		post?.title || t("components.portfolio.post.untitled", "Untitled");
-
-	const postPath =
-		profileUser?.username && post?.id && post.visibility !== "PRIVATE"
-			? localizePath(
-					`/user/${encodeURIComponent(profileUser.username)}/portfolio/${encodeURIComponent(post.id)}`,
-					i18n.language,
-				)
-			: undefined;
-	async function sharePost(share = false) {
-		if (!postPath) return;
-		const url = new URL(postPath, window.location.origin).href;
-		try {
-			if (share && navigator.share) {
-				await navigator.share({ title: displayTitle, url });
-				return;
-			}
-			await navigator.clipboard.writeText(url);
-			toast.success(t("components.portfolio.post.manage.copy_link_success"));
-		} catch (error) {
-			if (error instanceof Error && error.name === "AbortError") return;
-			toast.error(t("community.failed"));
-		}
-	}
-
-	const createdAt =
-		post?.createdAt && !Number.isNaN(Date.parse(post.createdAt))
-			? new Intl.DateTimeFormat(i18n.language, {
-					day: "numeric",
-					month: "long",
-					year: "numeric",
-				}).format(new Date(post.createdAt))
-			: null;
-
 	const canManagePost = Boolean(
 		!bookmark &&
 			post &&
 			!isError &&
 			currentUser?.userId &&
-			profileUser?.userId &&
-			currentUser.userId === profileUser.userId,
+			currentUser.userId === profileUser?.userId,
 	);
-
-	const goToPreviousMedia = () => {
-		if (images.length <= 1) return;
-
-		setActiveMediaIndex((currentIndex) =>
-			currentIndex === 0 ? images.length - 1 : currentIndex - 1,
-		);
-	};
-
-	const goToNextMedia = () => {
-		if (images.length <= 1) return;
-
-		setActiveMediaIndex((currentIndex) =>
-			currentIndex === images.length - 1 ? 0 : currentIndex + 1,
-		);
-	};
 
 	const handleDelete = async () => {
 		if (
@@ -301,8 +253,7 @@ function usePortfolioPostController({
 		setEditDialogOpen,
 		warningsDialogOpen,
 		setWarningsDialogOpen,
-		activeMediaIndex,
-		setActiveMediaIndex,
+		...gallery,
 		like,
 		signedIn,
 		commentsRef,
@@ -311,14 +262,9 @@ function usePortfolioPostController({
 		sharePost,
 		bookmarked,
 		bookmark: toggleBookmark,
-		images,
-		currentMedia,
-		currentMediaPath,
 		displayTitle,
 		createdAt,
 		canManagePost,
-		goToPreviousMedia,
-		goToNextMedia,
 		handleDelete,
 		finishDeleteExit: () => deleteRequest.current?.onExited?.(),
 	};
@@ -361,10 +307,7 @@ function PostHeader({
 				i18n.language,
 			)}
 			preload={false}
-			className={cn(
-				className,
-				"group/author rounded-xl focus-visible:ring-2",
-			)}
+			className={cn(className, "group/author rounded-xl focus-visible:ring-2")}
 		>
 			{identity}
 		</Link>
@@ -448,20 +391,11 @@ function PostMedia({
 		t,
 		post,
 		images,
-		currentMedia,
-		currentMediaPath,
-		displayTitle,
 		activeMediaIndex,
 		setActiveMediaIndex,
 		goToPreviousMedia,
 		goToNextMedia,
 	} = controller;
-	const source = useImageSource(
-		currentMediaPath,
-		currentMedia?.mediaType === "IMAGE" && currentMedia.fullSize?.id
-			? postPreview(currentMedia, 2048)
-			: undefined,
-	);
 	if (!post) return null;
 	return (
 		<ContentWarningOverlay
@@ -480,46 +414,7 @@ function PostMedia({
 					preview ? "bg-muted/30" : "bg-black",
 				)}
 			>
-				{currentMedia && currentMediaPath ? (
-					currentMedia.mediaType === "VIDEO" ? (
-						<video
-							muted
-							key={currentMedia.id}
-							src={currentMediaPath}
-							controls
-							playsInline
-							className="size-full object-contain"
-						/>
-					) : (
-						<ImageZoom
-							key={currentMedia.id}
-							src={source.src}
-							originalId={
-								controller.signedIn && !currentMedia.fullSize?.path
-									? currentMedia.fullSize?.id
-									: undefined
-							}
-							alt={`${displayTitle} — ${activeMediaIndex + 1}`}
-							className="size-full"
-						>
-							<img
-								{...source}
-								alt={`${displayTitle} — ${activeMediaIndex + 1}`}
-								decoding="async"
-								className="size-full object-contain"
-							/>
-						</ImageZoom>
-					)
-				) : (
-					<div className="flex size-full min-h-75 items-center justify-center px-6 text-center text-white/70">
-						<EmptyPage
-							title={t(
-								"components.portfolio.post.no_media",
-								"No media available",
-							)}
-						/>
-					</div>
-				)}
+				<CurrentMedia controller={controller} />
 
 				{images.length > 1 && (
 					<>
@@ -560,7 +455,7 @@ function PostMedia({
 						<div className="absolute left-1/2 top-0 z-10 flex w-3/4 -translate-x-1/2 gap-1">
 							{images.map((image, index) => (
 								<button
-									key={image.id || index}
+									key={image.id || image.fullSize?.id || image.thumbnail?.id}
 									type="button"
 									aria-current={index === activeMediaIndex ? "true" : undefined}
 									aria-label={t("ui.show_image_value0", {
@@ -701,7 +596,8 @@ function PostActions({ controller }: { controller: Controller }) {
 				className={cn(
 					"flex min-w-0 items-center",
 					value === 0 && "w-0",
-					value > 0 && (label.length > 5 ? "me-1 text-xs tracking-tight" : "me-3"),
+					value > 0 &&
+						(label.length > 5 ? "me-1 text-xs tracking-tight" : "me-3"),
 				)}
 			>
 				<AnimatedCount value={value} format={format} />
@@ -853,7 +749,11 @@ function DeletePostDialog({ controller }: { controller: Controller }) {
 	);
 }
 
-export function PortfolioPostModal({
+export function PortfolioPostModal(props: PortfolioPostModalProps) {
+	return <PortfolioPostModalContent key={props.postId} {...props} />;
+}
+
+function PortfolioPostModalContent({
 	bookmark,
 	postId,
 	username,
@@ -953,7 +853,147 @@ export function PortfolioPostModal({
 	);
 }
 
-export function PortfolioPostPage({
+function usePostGallery(post: PortfolioPostResponse | undefined) {
+	const [selectedIndex, setActiveMediaIndex] = useState(0);
+	const images = useMemo(
+		() =>
+			[...(post?.images ?? [])]
+				.filter((image) =>
+					Boolean(
+						postPreview(image) ||
+							(image.mediaType === "VIDEO" && image.fullSize?.path),
+					),
+				)
+				.sort((a, b) => (a.position ?? 0) - (b.position ?? 0)),
+		[post?.images],
+	);
+
+	const activeMediaIndex = selectedIndex < images.length ? selectedIndex : 0;
+
+	const currentMedia = images[activeMediaIndex] ?? images[0];
+
+	const currentMediaPath =
+		currentMedia?.mediaType === "VIDEO"
+			? currentMedia.fullSize?.path
+			: currentMedia?.fullSize?.path || postPreview(currentMedia, 2048);
+	const goToPreviousMedia = () => {
+		if (images.length <= 1) return;
+
+		setActiveMediaIndex((activeMediaIndex + images.length - 1) % images.length);
+	};
+
+	const goToNextMedia = () => {
+		if (images.length <= 1) return;
+
+		setActiveMediaIndex((activeMediaIndex + 1) % images.length);
+	};
+
+	return {
+		images,
+		currentMedia,
+		currentMediaPath,
+		activeMediaIndex,
+		setActiveMediaIndex,
+		goToPreviousMedia,
+		goToNextMedia,
+	};
+}
+
+function usePostSharing(
+	post: PortfolioPostResponse | undefined,
+	username?: string,
+) {
+	const { t, i18n } = useTranslation();
+	const displayTitle =
+		post?.title || t("components.portfolio.post.untitled", "Untitled");
+
+	const postPath =
+		username && post?.id && post.visibility !== "PRIVATE"
+			? localizePath(
+					`/user/${encodeURIComponent(username)}/portfolio/${encodeURIComponent(post.id)}`,
+					i18n.language,
+				)
+			: undefined;
+	async function sharePost(share = false) {
+		if (!postPath) return;
+		const url = new URL(postPath, window.location.origin).href;
+		try {
+			if (share && navigator.share) {
+				await navigator.share({ title: displayTitle, url });
+				return;
+			}
+			await navigator.clipboard.writeText(url);
+			toast.success(t("components.portfolio.post.manage.copy_link_success"));
+		} catch (error) {
+			if (error instanceof Error && error.name === "AbortError") return;
+			toast.error(t("community.failed"));
+		}
+	}
+
+	const createdAt =
+		post?.createdAt && !Number.isNaN(Date.parse(post.createdAt))
+			? dateFormatter(i18n.language, {
+					day: "numeric",
+					month: "long",
+					year: "numeric",
+				}).format(new Date(post.createdAt))
+			: null;
+	return { displayTitle, postPath, createdAt, sharePost };
+}
+
+function CurrentMedia({ controller }: { controller: Controller }) {
+	const { t, currentMedia, currentMediaPath, displayTitle, activeMediaIndex } =
+		controller;
+	const source = useImageSource(
+		currentMediaPath,
+		currentMedia?.mediaType === "IMAGE" && currentMedia.fullSize?.id
+			? postPreview(currentMedia, 2048)
+			: undefined,
+	);
+	if (!currentMedia || !currentMediaPath)
+		return (
+			<div className="flex size-full min-h-75 items-center justify-center px-6 text-center text-white/70">
+				<EmptyPage
+					title={t("components.portfolio.post.no_media", "No media available")}
+				/>
+			</div>
+		);
+	return currentMedia.mediaType === "VIDEO" ? (
+		<video
+			muted
+			key={currentMedia.id}
+			src={currentMediaPath}
+			controls
+			playsInline
+			className="size-full object-contain"
+		/>
+	) : (
+		<ImageZoom
+			key={currentMedia.id}
+			src={source.src}
+			originalId={
+				controller.signedIn && !currentMedia.fullSize?.path
+					? currentMedia.fullSize?.id
+					: undefined
+			}
+			alt={`${displayTitle} — ${activeMediaIndex + 1}`}
+			className="size-full"
+		>
+			<img
+				{...source}
+				alt={`${displayTitle} — ${activeMediaIndex + 1}`}
+				decoding="async"
+				className="size-full object-contain"
+			/>
+		</ImageZoom>
+	);
+}
+
+export function PortfolioPostPage(props: PortfolioPostPageProps) {
+	return <PortfolioPostPageContent key={props.postId} {...props} />;
+}
+
+function PortfolioPostPageContent({
 	postId,
 	username,
 	onBack,

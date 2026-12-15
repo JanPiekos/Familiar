@@ -1,3 +1,5 @@
+import { useMinuteClock } from "@/hooks/use-minute-clock";
+import { formatTimestamp } from "@/lib/formatters";
 import { IconSend } from "@central-icons-react/round-filled-radius-3-stroke-2/IconSend";
 import { IconDotGrid1x3Horizontal } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconDotGrid1x3Horizontal";
 import { IconPencil } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconPencil";
@@ -8,7 +10,7 @@ import {
 	useMutation,
 	useQueryClient,
 } from "@tanstack/react-query";
-import { Link } from "@tanstack/react-router";
+import { Link, useHydrated } from "@tanstack/react-router";
 import { type Ref, useImperativeHandle, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
@@ -37,6 +39,7 @@ import { useAuth } from "@/providers/auth";
 
 type Target = { action: "reply" | "edit" | "delete"; row: PostComment };
 type ListProps = {
+	now: Date | null;
 	postId: string;
 	parent?: string;
 	select: (target: Target) => void;
@@ -79,9 +82,11 @@ function CommentAuthor({ id }: { id?: string }) {
 
 function Row({
 	row,
+	now,
 	select,
 }: {
 	row: PostComment;
+	now: Date | null;
 	select: ListProps["select"];
 }) {
 	const { t, i18n } = useTranslation();
@@ -148,9 +153,11 @@ function Row({
 				{!row.deleted && (
 					<time
 						dateTime={row.createdAt}
-						title={new Date(row.createdAt).toLocaleString(i18n.language)}
+						title={formatTimestamp(row.createdAt, i18n.language)}
 					>
-						{activityTime(row.createdAt, new Date(), i18n.language)}
+						{now
+							? activityTime(row.createdAt, now, i18n.language)
+							: row.createdAt}
 						{row.editedAt && ` · ${t("community.edited")}`}
 					</time>
 				)}
@@ -183,13 +190,18 @@ function Row({
 			</div>
 			{expanded && hasReplies && (
 				<div className="ms-3.5 border-s-2 ps-4">
-					<CommentList postId={row.postId} parent={row.id} select={select} />
+					<CommentList
+						now={now}
+						postId={row.postId}
+						parent={row.id}
+						select={select}
+					/>
 				</div>
 			)}
 		</li>
 	);
 }
-function CommentList({ postId, parent, select }: ListProps) {
+function CommentList({ postId, parent, select, now }: ListProps) {
 	const { t } = useTranslation();
 	const { user } = useAuth();
 	const query = useInfiniteQuery({
@@ -208,7 +220,7 @@ function CommentList({ postId, parent, select }: ListProps) {
 		<>
 			<ul className="divide-y">
 				{rows.map((row) => (
-					<Row key={row.id} row={row} select={select} />
+					<Row now={now} key={row.id} row={row} select={select} />
 				))}
 			</ul>
 			{!rows.length && !query.error && (
@@ -257,10 +269,13 @@ type ComposerHandle = {
 // form so typing doesn't re-render the gallery or every comment.
 export function usePostComments(postId: string) {
 	const input = useRef<ComposerHandle>(null);
+	const now = useMinuteClock();
+	const hydrated = useHydrated();
 	return {
 		list: (
 			<CommentList
 				key={postId}
+				now={hydrated ? now : null}
 				postId={postId}
 				select={(target) => input.current?.select(target)}
 			/>
