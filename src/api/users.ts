@@ -10,12 +10,15 @@ import type {
 export async function getUsersByFilter({
 	page,
 	pageSize,
+	signal,
 }: {
 	page: number;
 	pageSize: number;
+	signal?: AbortSignal;
 }) {
 	return apiFetch<TPagination<TUserResponse>>("users", {
 		params: { page, size: pageSize },
+		signal,
 	});
 }
 
