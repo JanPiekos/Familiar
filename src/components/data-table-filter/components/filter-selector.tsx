@@ -330,16 +330,13 @@ function QuickSearchFiltersComponent<TData>({
 									}}
 									className="group"
 								>
-									<div className="icon-row-4 group flex items-center gap-1.5">
-										<OptionCheck checked={checked} />
-										<div className="row-icon flex w-4 items-center justify-center">
-											{v.icon &&
-												(isValidElement(v.icon) ? (
-													v.icon
-												) : (
-													<v.icon className="size-4 text-primary" />
-												))}
-										</div>
+									<div className="icon-row-4 group flex min-w-0 items-center gap-1.5">
+										{v.icon &&
+											(isValidElement(v.icon) ? (
+												v.icon
+											) : (
+												<v.icon className="size-4 text-primary" />
+											))}
 										<div className="icon-row-3.5 flex items-center gap-0.5">
 											<span className="text-muted-foreground">
 												{column.displayName}
@@ -359,6 +356,7 @@ function QuickSearchFiltersComponent<TData>({
 											</span>
 										</div>
 									</div>
+									<OptionCheck checked={checked} />
 								</CommandItem>
 							);
 						})}

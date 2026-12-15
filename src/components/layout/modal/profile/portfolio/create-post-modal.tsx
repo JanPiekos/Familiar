@@ -201,8 +201,8 @@ function MultiSelectPopover({
 										onSelect={() => toggleOption(option.value)}
 										className="cursor-pointer"
 									>
-										<OptionCheck checked={isSelected} />
 										<span>{option.label}</span>
+										<OptionCheck checked={isSelected} />
 									</CommandItem>
 								);
 							})}

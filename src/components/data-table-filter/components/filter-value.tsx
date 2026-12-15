@@ -485,8 +485,7 @@ const OptionItem = memo(function OptionItem({
 			aria-checked={isFolder ? undefined : selected}
 			className="group flex items-center justify-between gap-1.5 cursor-pointer"
 		>
-			<div className="icon-row-4 flex items-start gap-1.5">
-				{!isFolder && <OptionCheck checked={selected} />}
+			<div className="icon-row-4 flex min-w-0 items-start gap-1.5">
 				{Icon &&
 					(isValidElement(Icon) ? (
 						Icon
@@ -506,14 +505,18 @@ const OptionItem = memo(function OptionItem({
 					</sup>
 				</span>
 			</div>
-			<div className="row-icon flex items-center gap-1">
-				{isFolder && !!selectedChildrenCount && selectedChildrenCount > 0 && (
-					<span className="text-[10px] font-medium text-primary bg-primary/10 px-1.5 rounded-full">
-						{selectedChildrenCount}
-					</span>
-				)}
-				{isFolder && <IconChevronRight className="size-4 text-muted-foreground" />}
-			</div>
+			{isFolder ? (
+				<div className="row-icon flex shrink-0 items-center gap-1">
+					{!!selectedChildrenCount && (
+						<span className="rounded-full bg-primary/10 px-1.5 text-[10px] font-medium text-primary">
+							{selectedChildrenCount}
+						</span>
+					)}
+					<IconChevronRight className="size-4 text-muted-foreground" />
+				</div>
+			) : (
+				<OptionCheck checked={selected} />
+			)}
 		</CommandItem>
 	);
 });
