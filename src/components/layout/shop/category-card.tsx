@@ -137,7 +137,7 @@ export function CategoryCard({
 					>
 						{title}
 					</Typography.Heading>
-					{count && (
+					{Boolean(count) && (
 						<span
 							className="text-xs lg:text-sm font-medium"
 							style={{ color: inkSoft }}
