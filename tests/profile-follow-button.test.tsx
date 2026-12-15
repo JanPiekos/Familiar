@@ -1,7 +1,7 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { I18nextProvider } from "react-i18next";
-import { afterEach, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { ProfileFollowButton } from "@/components/layout/profile/follow-button";
 import i18n from "@/lib/i18n";
 
@@ -10,18 +10,67 @@ vi.mock("@/providers/auth", () => ({
 }));
 vi.mock("@/lib/supabase", () => ({ getAccessToken: async () => "local-test" }));
 
+let client: QueryClient;
+const request = vi.fn();
+
+beforeEach(async () => {
+	await i18n.changeLanguage("en");
+	client = new QueryClient();
+	request.mockReset();
+	vi.stubEnv("VITE_API_URL", "https://local.test/api/v1");
+	vi.stubGlobal("fetch", request);
+});
+
 afterEach(() => {
 	cleanup();
+	client.clear();
 	vi.unstubAllGlobals();
 	vi.unstubAllEnvs();
 });
 
+function showButton() {
+	return render(
+		<I18nextProvider i18n={i18n}>
+			<QueryClientProvider client={client}>
+				<ProfileFollowButton userId="artist" username="artist" />
+			</QueryClientProvider>
+		</I18nextProvider>,
+	);
+}
+
+it("reserves the follow action while loading and keeps Following during refresh", async () => {
+	const relationship = { userId: "artist", following: true };
+	request.mockImplementation(async () => Response.json(relationship));
+	const { container } = showButton();
+	expect(screen.queryByRole("button")).toBeNull();
+	expect(container.querySelector('[data-slot="skeleton"]')).toBeTruthy();
+	const button = await screen.findByRole("button", { name: "Unfollow" });
+	expect(within(button).getByText("Following")).toBeTruthy();
+
+	await act(async () => {
+		const refresh = client.refetchQueries({ queryKey: ["relationship"] });
+		expect(screen.getByRole("button", { name: "Unfollow" })).toBe(button);
+		await refresh;
+	});
+	expect(screen.getByRole("button", { name: "Unfollow" })).toBe(button);
+});
+
+it("retries a failed relationship lookup without offering to follow", async () => {
+	request
+		.mockResolvedValueOnce(Response.json({}, { status: 500 }))
+		.mockResolvedValueOnce(Response.json({ userId: "artist", following: true }));
+	showButton();
+	const retry = await screen.findByRole("button", { name: "Try again" });
+	expect(screen.queryByText("Follow")).toBeNull();
+	fireEvent.click(retry);
+	await screen.findByRole("button", { name: "Unfollow" });
+	expect(request.mock.calls.map(([url]) => url)).toEqual([
+		"https://local.test/api/v1/users/artist/relationship",
+		"https://local.test/api/v1/users/artist/relationship",
+	]);
+});
+
 it("shows an incoming follow, then mutuals until unfollow is confirmed", async () => {
-	await i18n.changeLanguage("en");
-	const client = new QueryClient();
-	const request = vi.fn();
-	vi.stubEnv("VITE_API_URL", "https://local.test/api/v1");
-	vi.stubGlobal("fetch", request);
 	client.setQueryData(["relationship", "me", "artist"], {
 		userId: "artist",
 		following: false,
