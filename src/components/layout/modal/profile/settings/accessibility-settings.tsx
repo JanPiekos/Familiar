@@ -48,8 +48,7 @@ export function AccessibilitySettings({
 		<form
 			id="accessibility-settings-form"
 			className="space-y-6 [overflow-wrap:anywhere]"
-			onSubmit={async (event) => {
-				event.preventDefault();
+			action={async () => {
 				const persisted = saveAccessibility(draft);
 				if (persisted) toast.success(t("accessibility.saved"));
 				else toast.info(t("accessibility.session_only"));

@@ -45,12 +45,6 @@ export function AccountNavigation({ className }: { className?: string }) {
 	const location = useLocation();
 	const pathname = stripLocaleFromPathname(location.pathname);
 	const isChat = pathname === "/chat" || pathname.startsWith("/chat/");
-	const isDashboard =
-		pathname === "/dashboard" || pathname.startsWith("/dashboard/");
-
-	const DashboardIcon = isDashboard
-		? FilledIconLayoutDashboard
-		: IconLayoutDashboard;
 	return (
 		<div
 			className={cn(
@@ -85,24 +79,7 @@ export function AccountNavigation({ className }: { className?: string }) {
 					</div>
 				) : user ? (
 					<>
-						{user.roles?.includes(TRoles.Artist) && (
-							<Button
-								variant={isDashboard ? "default" : "secondary"}
-								size="xl"
-								className="h-10 min-w-0 shrink"
-								asChild
-							>
-								<Link
-									to={localizePath("/dashboard", i18n.language)}
-									aria-current={isDashboard ? "page" : undefined}
-								>
-									<DashboardIcon aria-hidden="true" />
-									<span className="truncate max-[24rem]:sr-only">
-										{t("header.artist-dashboard", "Dashboard")}
-									</span>
-								</Link>
-							</Button>
-						)}
+						{user.roles?.includes(TRoles.Artist) && <DashboardLink pathname={pathname} />}
 						<User
 							user={user}
 							showInfo={false}
@@ -225,5 +202,33 @@ function GuestNavigationMenu() {
 				</nav>
 			</DrawerContent>
 		</Drawer>
+	);
+}
+
+function DashboardLink({pathname}: {pathname: string}) {
+	const {t, i18n} = useTranslation();
+	const isDashboard =
+		pathname === "/dashboard" || pathname.startsWith("/dashboard/");
+
+	const DashboardIcon = isDashboard
+		? FilledIconLayoutDashboard
+		: IconLayoutDashboard;
+	return (
+							<Button
+								variant={isDashboard ? "default" : "secondary"}
+								size="xl"
+								className="h-10 min-w-0 shrink"
+								asChild
+							>
+								<Link
+									to={localizePath("/dashboard", i18n.language)}
+									aria-current={isDashboard ? "page" : undefined}
+								>
+									<DashboardIcon aria-hidden="true" />
+									<span className="truncate max-[24rem]:sr-only">
+										{t("header.artist-dashboard", "Dashboard")}
+									</span>
+								</Link>
+							</Button>
 	);
 }

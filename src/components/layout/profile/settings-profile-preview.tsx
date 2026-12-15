@@ -1,5 +1,6 @@
+import { ProfileThoughtDraftContext } from "./thought-draft-context";
 import { IconEyeOpen } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconEyeOpen";
-import { createContext, lazy, Suspense, useContext } from "react";
+import { lazy, Suspense, useContext } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogTrigger } from "@/components/ui/dialog";
@@ -15,9 +16,6 @@ const ProfileCardBody = lazy(() =>
 	})),
 );
 
-export const ProfileThoughtDraftContext = createContext<string | undefined>(
-	undefined,
-);
 
 type PreviewProps = {
 	user: TUserProfile;
