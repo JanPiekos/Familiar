@@ -112,15 +112,15 @@ function ShopPage() {
 				: [filterObj.value];
 
 			if (selectedCategories.length > 0) {
-				const selectedStrs = selectedCategories.map(String);
+				const selectedStrs = new Set(selectedCategories.map(String));
 
 				if (operator === "is not" || operator === "is none of") {
 					result = result.filter(
-						(item) => !selectedStrs.includes(String(item.categoryId)),
+						(item) => !selectedStrs.has(String(item.categoryId)),
 					);
 				} else {
 					result = result.filter((item) =>
-						selectedStrs.includes(String(item.categoryId)),
+						selectedStrs.has(String(item.categoryId)),
 					);
 				}
 			}
