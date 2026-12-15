@@ -218,18 +218,12 @@ export function ChatSidebar({
 							value: "direct",
 							label: t("ui.dms", "DMs"),
 							title: t("ui.direct_messages", "Direct messages"),
-							count:
-								isPending && !directConversations.length
-									? undefined
-									: directConversations.length,
+							count: conversationCount(isPending, directConversations.length),
 						},
 						{
 							value: "requests",
 							label: t("ui.requests", "Requests"),
-							count:
-								isPending && !requestConversations.length
-									? undefined
-									: requestConversations.length,
+							count: conversationCount(isPending, requestConversations.length),
 						},
 					]}
 				/>
@@ -267,40 +261,64 @@ export function ChatSidebar({
 					/>
 				</TabsContent>
 			</Tabs>
-			{requestTab ? (
-				requests.error ? (
-					<Button variant="outline" onClick={() => void requests.refetch()}>
-						{t("community.retry")}
-					</Button>
-				) : (
-					requests.hasNextPage && (
-						<Button
-							variant="ghost"
-							disabled={requests.isFetchingNextPage}
-							onClick={() => void requests.fetchNextPage()}
-						>
-							{t("community.load")}
-						</Button>
-					)
-				)
-			) : error && onRetry ? (
-				<Button variant="outline" className="m-3" onClick={onRetry}>
-					<IconRotate360Left aria-hidden="true" />
-					{t("error_pages.retry")}
-				</Button>
-			) : (
-				onLoadMore && (
-					<Button
-						variant="ghost"
-						className="m-2"
-						disabled={isLoadingMore}
-						onClick={onLoadMore}
-					>
-						<IconArrowDown aria-hidden="true" />
-						{t("ui.chat_older")}
-					</Button>
-				)
-			)}
+			<InboxPagination
+				requests={requestTab || undefined}
+				error={error}
+				onRetry={onRetry}
+				onLoadMore={onLoadMore}
+				isLoadingMore={isLoadingMore}
+			/>
 		</aside>
+	);
+}
+
+function conversationCount(pending: boolean, count: number) {
+	return pending && !count ? undefined : count;
+}
+
+function InboxPagination({
+	requests,
+	error,
+	onRetry,
+	onLoadMore,
+	isLoadingMore,
+}: Pick<
+	ChatSidebarProps,
+	"requests" | "error" | "onRetry" | "onLoadMore" | "isLoadingMore"
+>) {
+	const { t } = useTranslation();
+	if (requests)
+		return requests.error ? (
+			<Button variant="outline" onClick={() => void requests.refetch()}>
+				{t("community.retry")}
+			</Button>
+		) : (
+			requests.hasNextPage && (
+				<Button
+					variant="ghost"
+					disabled={requests.isFetchingNextPage}
+					onClick={() => void requests.fetchNextPage()}
+				>
+					{t("community.load")}
+				</Button>
+			)
+		);
+	return error && onRetry ? (
+		<Button variant="outline" className="m-3" onClick={onRetry}>
+			<IconRotate360Left aria-hidden="true" />
+			{t("error_pages.retry")}
+		</Button>
+	) : (
+		onLoadMore && (
+			<Button
+				variant="ghost"
+				className="m-2"
+				disabled={isLoadingMore}
+				onClick={onLoadMore}
+			>
+				<IconArrowDown aria-hidden="true" />
+				{t("ui.chat_older")}
+			</Button>
+		)
 	);
 }

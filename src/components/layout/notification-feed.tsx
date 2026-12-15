@@ -1,3 +1,9 @@
+import { useMinuteClock } from "@/hooks/use-minute-clock";
+import {
+	dateFormatter,
+	formatTimestamp,
+	listFormatter,
+} from "@/lib/formatters";
 import { IconAt } from "@central-icons-react/round-filled-radius-3-stroke-2/IconAt";
 import { IconBell2 } from "@central-icons-react/round-filled-radius-3-stroke-2/IconBell2";
 import { IconBubble2 } from "@central-icons-react/round-filled-radius-3-stroke-2/IconBubble2";
@@ -6,7 +12,7 @@ import { IconUserAdd } from "@central-icons-react/round-filled-radius-3-stroke-2
 import { IconArrowRight } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconArrowRight";
 import { IconChevronTop } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconChevronTop";
 import { Link } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { postPreview } from "@/api/media/preview";
 import type { InboxNotification } from "@/api/notifications";
@@ -90,23 +96,12 @@ type RowProps = Omit<FeedProps, "notices" | "groupSimilar"> & {
 	openComments: (postId: string) => void;
 };
 
-function ActivityRow({
-	group,
-	now,
-	actors,
-	posts,
-	viewer,
-	close,
-	message,
-	openComments,
-}: RowProps) {
+function useActivitySummary({ group, actors, posts, viewer }: RowProps) {
 	const { t, i18n } = useTranslation();
-	const [expanded, setExpanded] = useState(false);
 	const { items, actorIds } = group;
 	const item = items[0];
 	const stacked = actorIds.length > 1;
 	const actor = actorIds.length === 1 ? actors.get(actorIds[0]) : undefined;
-	const [Icon, color] = icons[item.type] ?? icons.COMMISSION_ALERT;
 	const unread = items.some((event) => !event.readAt);
 	const follow = item.type === "FOLLOW";
 	const like = item.type === "LIKE";
@@ -125,120 +120,36 @@ function ActivityRow({
 				t("community.someone"),
 		);
 	const name = names.length
-		? new Intl.ListFormat(i18n.language).format(names)
+		? listFormatter(i18n.language).format(names)
 		: "Familiar";
 	const url = notificationPath(item, viewer, actor);
-	const time = (
-		<time
-			dateTime={item.createdAt}
-			title={new Date(item.createdAt).toLocaleString(i18n.language)}
-			className="mt-1 block text-xs text-foreground/75"
-		>
-			{activityTime(item.createdAt, now, i18n.language)}
-		</time>
-	);
+	return {
+		items,
+		actorIds,
+		item,
+		stacked,
+		actor,
+		unread,
+		follow,
+		like,
+		post,
+		multiplePosts,
+		details,
+		sentence,
+		name,
+		url,
+	};
+}
+type ActivitySummary = ReturnType<typeof useActivitySummary>;
+
+function ActivityRow(props: RowProps) {
+	const { close, openComments } = props;
+	const { i18n } = useTranslation();
+	const [expanded, setExpanded] = useState(false);
+	const summary = useActivitySummary(props);
+	const { item, unread, details, url } = summary;
 	const body = (
-		<>
-			<span
-				aria-hidden="true"
-				className="relative flex w-9 shrink-0 justify-center"
-			>
-				{stacked ? (
-					<Icon className={cn("mt-1 size-5", color)} />
-				) : (
-					<>
-						{actorIds.length === 0 ? (
-							<Avatar className="grid size-9 place-items-center bg-surface-2">
-								<SolidLogo size={22} />
-							</Avatar>
-						) : (
-							<UserAvatar user={actor} size="md" className="isolate size-9" />
-						)}
-						<span
-							data-slot="notification-badge"
-							className={cn(
-								"absolute -bottom-1 -end-1 grid size-5 place-items-center rounded-full bg-current ring-2 ring-popover",
-								color,
-							)}
-						>
-							<Icon className="size-3.5 text-background" />
-						</span>
-					</>
-				)}
-			</span>
-			<span className="min-w-0 flex-1">
-				{stacked && (
-					<span aria-hidden="true" className="mb-1.5 flex items-center gap-1.5">
-						<AvatarGroup className="-space-x-3 *:isolate *:rounded-full *:ring-2 *:ring-popover [&_[data-slot=premium-avatar-crown]]:-translate-0.5">
-							{actorIds.slice(0, 4).map((id) => {
-								const user = actors.get(id);
-								return user ? (
-									<UserAvatar
-										user={user}
-										key={id}
-										size="sm"
-										className="size-7"
-									/>
-								) : (
-									<span key={id} className="size-7 bg-surface-2" />
-								);
-							})}
-						</AvatarGroup>
-						{actorIds.length > 4 && (
-							<span className="text-xs text-foreground/75">
-								+{actorIds.length - 4}
-							</span>
-						)}
-					</span>
-				)}
-				<span className="block leading-5 [overflow-wrap:anywhere]">
-					<strong className="font-semibold">
-						{name}
-						{actorIds.length > 2 && ` +${actorIds.length - 2}`}
-					</strong>
-					{sentence ? (
-						<span>
-							{" "}
-							{follow
-								? t(
-										stacked
-											? "community.followsEvent"
-											: "community.followEvent",
-									)
-								: multiplePosts
-									? t("community.manyLikes", { count: items.length })
-									: t("community.likesEvent")}
-						</span>
-					) : (
-						<>
-							{actor && (
-								<span className="ms-1 text-foreground/75">
-									@{actor.username}
-								</span>
-							)}
-							<span className="block text-sm">{message(item)}</span>
-						</>
-					)}
-				</span>
-				{post?.title && !post.contentWarnings?.length && (
-					<span className="mt-0.5 block truncate text-xs text-foreground/75">
-						{post.title}
-					</span>
-				)}
-				{time}
-				{details && (
-					<span className="mt-1 inline-flex items-center gap-1 text-xs font-medium text-accent">
-						{expanded ? t("community.viewLess") : t("community.viewAll")}
-						{expanded ? (
-							<IconChevronTop className="size-3.5" />
-						) : (
-							<IconArrowRight className="size-3.5" />
-						)}
-					</span>
-				)}
-			</span>
-			<PostThumbnail post={post} />
-		</>
+		<ActivityBody {...props} summary={summary} expanded={expanded} />
 	);
 	const rowClass =
 		"flex w-full min-w-0 items-start gap-3 px-3 py-3.5 text-start text-sm outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring";
@@ -280,59 +191,205 @@ function ActivityRow({
 			) : (
 				<div className={rowClass}>{body}</div>
 			)}
-			{details && expanded && (
-				<div className="grid gap-1 pb-3 ps-12 pe-3">
-					{stacked &&
-						actorIds.map((id) => {
-							const user = actors.get(id);
-							return (
-								user && (
-									<Link
-										className="flex min-w-0 items-center gap-2 rounded-xl p-1.5 text-sm hover:bg-primary/5"
-										key={id}
-										to={localizePath(
-											`/user/${user.username}/portfolio`,
-											i18n.language,
-										)}
-										onClick={close}
-									>
-										<UserAvatar user={user} size="sm" />
-										<span className="truncate">
-											{user.displayName}{" "}
-											<span className="text-foreground/75">
-												@{user.username}
-											</span>
-										</span>
-									</Link>
-								)
-							);
-						})}
-					{like &&
-						items.map((event) => {
-							const target = posts.get(event.targetId);
-							return (
-								<Link
-									key={event.id}
-									className="flex min-w-0 items-center justify-between gap-2 rounded-xl p-2 text-sm hover:bg-primary/5"
-									to={localizePath(
-										`/user/${viewer}/portfolio/${event.targetId}`,
-										i18n.language,
-									)}
-									onClick={close}
-								>
-									<span className="truncate">
-										{(target &&
-											!target.contentWarnings?.length &&
-											target.title) ||
-											t("community.openPost")}
-									</span>
-									<PostThumbnail post={target} />
-								</Link>
-							);
-						})}
-				</div>
-			)}
+			{details && expanded && <ActivityDetails {...props} summary={summary} />}
 		</li>
+	);
+}
+
+function ActivityBody({
+	summary,
+	expanded,
+	now,
+	actors,
+	message,
+}: RowProps & { summary: ActivitySummary; expanded: boolean }) {
+	const { t, i18n } = useTranslation();
+	const { item, actorIds, stacked, details, name, post } = summary;
+	const time = (
+		<time
+			dateTime={item.createdAt}
+			title={formatTimestamp(item.createdAt, i18n.language)}
+			className="mt-1 block text-xs text-foreground/75"
+		>
+			{activityTime(item.createdAt, now, i18n.language)}
+		</time>
+	);
+	return (
+		<>
+			<ActivityIcon summary={summary} />
+			<span className="min-w-0 flex-1">
+				{stacked && (
+					<span aria-hidden="true" className="mb-1.5 flex items-center gap-1.5">
+						<AvatarGroup className="-space-x-3 *:isolate *:rounded-full *:ring-2 *:ring-popover [&_[data-slot=premium-avatar-crown]]:-translate-0.5">
+							{actorIds.slice(0, 4).map((id) => {
+								const user = actors.get(id);
+								return user ? (
+									<UserAvatar
+										user={user}
+										key={id}
+										size="sm"
+										className="size-7"
+									/>
+								) : (
+									<span key={id} className="size-7 bg-surface-2" />
+								);
+							})}
+						</AvatarGroup>
+						{actorIds.length > 4 && (
+							<span className="text-xs text-foreground/75">
+								+{actorIds.length - 4}
+							</span>
+						)}
+					</span>
+				)}
+				<span className="block leading-5 [overflow-wrap:anywhere]">
+					<strong className="font-semibold">
+						{name}
+						{actorIds.length > 2 && ` +${actorIds.length - 2}`}
+					</strong>
+					<ActivityText {...{ summary, message }} />
+				</span>
+				{post?.title && !post.contentWarnings?.length && (
+					<span className="mt-0.5 block truncate text-xs text-foreground/75">
+						{post.title}
+					</span>
+				)}
+				{time}
+				{details && (
+					<span className="mt-1 inline-flex items-center gap-1 text-xs font-medium text-accent">
+						{expanded ? t("community.viewLess") : t("community.viewAll")}
+						{expanded ? (
+							<IconChevronTop className="size-3.5" />
+						) : (
+							<IconArrowRight className="size-3.5" />
+						)}
+					</span>
+				)}
+			</span>
+			<PostThumbnail post={post} />
+		</>
+	);
+}
+
+function ActivityIcon({ summary }: { summary: ActivitySummary }) {
+	const { stacked, actorIds, actor, item } = summary;
+	const [Icon, color] = icons[item.type] ?? icons.COMMISSION_ALERT;
+	return (
+		<span
+			aria-hidden="true"
+			className="relative flex w-9 shrink-0 justify-center"
+		>
+			{stacked ? (
+				<Icon className={cn("mt-1 size-5", color)} />
+			) : (
+				<>
+					{actorIds.length === 0 ? (
+						<Avatar className="grid size-9 place-items-center bg-surface-2">
+							<SolidLogo size={22} />
+						</Avatar>
+					) : (
+						<UserAvatar user={actor} size="md" className="isolate size-9" />
+					)}
+					<span
+						data-slot="notification-badge"
+						className={cn(
+							"absolute -bottom-1 -end-1 grid size-5 place-items-center rounded-full bg-current ring-2 ring-popover",
+							color,
+						)}
+					>
+						<Icon className="size-3.5 text-background" />
+					</span>
+				</>
+			)}
+		</span>
+	);
+}
+
+function ActivityText({
+	summary,
+	message,
+}: {
+	summary: ActivitySummary;
+	message: RowProps["message"];
+}) {
+	const { t } = useTranslation();
+	const { sentence, follow, stacked, multiplePosts, items, actor, item } =
+		summary;
+	return sentence ? (
+		<span>
+			{" "}
+			{follow
+				? t(stacked ? "community.followsEvent" : "community.followEvent")
+				: multiplePosts
+					? t("community.manyLikes", { count: items.length })
+					: t("community.likesEvent")}
+		</span>
+	) : (
+		<>
+			{actor && (
+				<span className="ms-1 text-foreground/75">@{actor.username}</span>
+			)}
+			<span className="block text-sm">{message(item)}</span>
+		</>
+	);
+}
+
+function ActivityDetails({
+	actors,
+	posts,
+	viewer,
+	close,
+	summary,
+}: RowProps & { summary: ActivitySummary }) {
+	const { t, i18n } = useTranslation();
+	const { stacked, actorIds, like, items } = summary;
+	return (
+		<div className="grid gap-1 pb-3 ps-12 pe-3">
+			{stacked &&
+				actorIds.map((id) => {
+					const user = actors.get(id);
+					return (
+						user && (
+							<Link
+								className="flex min-w-0 items-center gap-2 rounded-xl p-1.5 text-sm hover:bg-primary/5"
+								key={id}
+								to={localizePath(
+									`/user/${user.username}/portfolio`,
+									i18n.language,
+								)}
+								onClick={close}
+							>
+								<UserAvatar user={user} size="sm" />
+								<span className="truncate">
+									{user.displayName}{" "}
+									<span className="text-foreground/75">@{user.username}</span>
+								</span>
+							</Link>
+						)
+					);
+				})}
+			{like &&
+				items.map((event) => {
+					const target = posts.get(event.targetId);
+					return (
+						<Link
+							key={event.id}
+							className="flex min-w-0 items-center justify-between gap-2 rounded-xl p-2 text-sm hover:bg-primary/5"
+							to={localizePath(
+								`/user/${viewer}/portfolio/${event.targetId}`,
+								i18n.language,
+							)}
+							onClick={close}
+						>
+							<span className="truncate">
+								{(target && !target.contentWarnings?.length && target.title) ||
+									t("community.openPost")}
+							</span>
+							<PostThumbnail post={target} />
+						</Link>
+					);
+				})}
+		</div>
 	);
 }
 
@@ -342,12 +399,8 @@ export function NotificationFeed({
 	...props
 }: FeedProps) {
 	const { t, i18n } = useTranslation();
-	const [now, setNow] = useState(() => new Date());
+	const now = useMinuteClock();
 	const [comments, setComments] = useState<string>();
-	useEffect(() => {
-		const timer = setInterval(() => setNow(new Date()), 60000);
-		return () => clearInterval(timer);
-	}, []);
 	const yesterday = new Date(now);
 	yesterday.setDate(yesterday.getDate() - 1);
 	return (
@@ -359,14 +412,14 @@ export function NotificationFeed({
 						? t("community.today")
 						: day === yesterday.toDateString()
 							? t("community.yesterday")
-							: date.toLocaleDateString(i18n.language, {
+							: dateFormatter(i18n.language, {
 									month: "long",
 									day: "numeric",
 									year:
 										date.getFullYear() === now.getFullYear()
 											? undefined
 											: "numeric",
-								});
+								}).format(date);
 				return (
 					<section key={day} aria-label={title}>
 						<h3 className="border-b px-4 py-2.5 text-sm font-semibold">

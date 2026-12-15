@@ -194,6 +194,7 @@ export function MessageComposer({
 
 						<input
 							ref={fileInputRef}
+						aria-label={t("ui.attach_media", "Attach media")}
 							type="file"
 							accept={ACCEPTED_MEDIA_TYPES.join(",")}
 							multiple
