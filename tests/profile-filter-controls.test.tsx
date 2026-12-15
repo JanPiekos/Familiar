@@ -177,6 +177,8 @@ describe("filter option picker", () => {
 		const fantasy = screen.getByRole("option", { name: /^Fantasy/ });
 		expect(horror.getAttribute("aria-checked")).toBe("true");
 		expect(fantasy.getAttribute("aria-checked")).toBe("false");
+		expect(horror.lastElementChild?.tagName).toBe("svg");
+		expect(fantasy.querySelector("svg")).toBeNull();
 
 		fireEvent.click(fantasy);
 		await waitFor(() =>
