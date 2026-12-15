@@ -1,14 +1,14 @@
+import {
+	DEFAULT_AUTH_ARTWORK,
+	REGISTER_ARTWORK_BY_STAGE,
+} from "@/components/layout/auth/artwork-config";
 import { AuthLegalFooter } from "./footer";
 import React from "react";
 import { useTranslation } from "react-i18next";
 import { SolidLogo } from "@/components/icons/assets/logo/logo";
 import { IconCrossMedium } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconCrossMedium";
 import { IconUser } from "@central-icons-react/round-filled-radius-3-stroke-2/IconUser";
-import {
-	AuthArtworkImage,
-	DEFAULT_AUTH_ARTWORK,
-	REGISTER_ARTWORK_BY_STAGE,
-} from "@/components/layout/auth/artwork";
+import { AuthArtworkImage } from "@/components/layout/auth/artwork";
 import { AnimateChangeInHeight } from "@/components/ui/animate-change-in-height";
 import { Button } from "@/components/ui/button";
 import {
@@ -42,7 +42,7 @@ import RegisterForm from "./form/register";
 
 function AuthModal({ defaultTab = "login" }: AuthModalProps) {
 	const { t } = useTranslation();
-	const [open, setOpen] = React.useState(false);
+	const [requestedOpen, setRequestedOpen] = React.useState(false);
 	const [selectedTab, setSelectedTab] = React.useState<AuthTab | null>(null);
 	const [forgotOpen, setForgotOpen] = React.useState(false);
 	const [registerStage, setRegisterStage] =
@@ -59,21 +59,21 @@ function AuthModal({ defaultTab = "login" }: AuthModalProps) {
 		setSelectedTab(nextTab);
 	}, []);
 
-	React.useEffect(() => {
-		// Keep the registration confirmation screen visible after Supabase signs in.
-		if (user && open && tab !== "register") setOpen(false);
-	}, [user, open, tab]);
-
-	React.useEffect(() => {
-		if (!open) setRegisterStage("account");
-	}, [open]);
+	// Keep the verification screen visible when registration signs the user in.
+	const open = requestedOpen && (!user || tab === "register");
+	const setOpen = React.useCallback((next: boolean) => {
+		setRequestedOpen(next);
+		if (!next) setRegisterStage("account");
+	}, []);
 
 	if (isMobile) {
 		return (
 			<>
 				<Drawer open={open} onOpenChange={setOpen}>
 					<DrawerTrigger asChild>
-						<Button><IconUser aria-hidden="true" /> {triggerLabel}</Button>
+						<Button>
+							<IconUser aria-hidden="true" /> {triggerLabel}
+						</Button>
 					</DrawerTrigger>
 					<DrawerContent className="max-h-[85vh]">
 						<DrawerHeader className="text-center">
@@ -299,6 +299,5 @@ function TabContent({
 		</AnimateChangeInHeight>
 	);
 }
-
 
 export default AuthModal;
