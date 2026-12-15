@@ -1,3 +1,4 @@
+import { useDialogSessionKey } from "@/hooks/use-dialog-session-key";
 import { ScrollShadow } from "@heroui/react";
 import { Dialog as DialogPrimitive } from "radix-ui";
 import {
@@ -37,7 +38,12 @@ interface PostViewerLayoutProps {
 }
 
 /** Sizes the frame around the first artwork, keeping gallery navigation stable. */
-export function PostViewerLayout({
+export function PostViewerLayout(props: PostViewerLayoutProps) {
+	const session = useDialogSessionKey(props.open);
+	return <PostViewerLayoutContent key={session} {...props} />;
+}
+
+function PostViewerLayoutContent({
 	open,
 	onOpenChange,
 	title,
@@ -61,12 +67,6 @@ export function PostViewerLayout({
 			mounted.current = false;
 		};
 	}, []);
-	useEffect(() => {
-		if (open) {
-			closeRequested.current = false;
-			setClosing(false);
-		}
-	}, [open]);
 	const handleOpenChange = (next: boolean) => {
 		if (next) return onOpenChange(true);
 		if (!open || closeRequested.current) return;
