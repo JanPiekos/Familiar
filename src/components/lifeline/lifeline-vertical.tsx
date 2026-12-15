@@ -1,3 +1,9 @@
+import {
+	getLifelineEventEffect,
+	getLifelineEventImage,
+	getLifelineEventKey,
+} from "@/components/lifeline/event-helpers";
+import { aggregateLifelinePeople } from "@/components/lifeline/people";
 import { IconImages1 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconImages1";
 import { IconVideoRoll } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconVideoRoll";
 import type React from "react";
@@ -14,18 +20,13 @@ import { cn } from "@/lib/utils";
 import { LifelineBadges } from "./lifeline-badges";
 import { useLifelineAxisLabels } from "./lifeline-labels";
 import { CompanyIcon } from "./company-icon";
-import {
-	getLifelineEventEffect,
-	getLifelineEventImage,
-	getLifelineEventKey,
-	LifelineEventText,
-} from "./lifeline-event";
+import { LifelineEventText } from "./lifeline-event";
 import { useLifelineFireworks } from "./lifeline-fireworks";
 import {
 	LifelineLightbox,
 	type LifelineLightboxStart,
 } from "./lifeline-lightbox";
-import { aggregateLifelinePeople, LifelinePeople } from "./lifeline-people";
+import { LifelinePeople } from "./lifeline-people";
 import { LifelinePhotoCard } from "./lifeline-photos";
 import { getMarkerHeight, hasMarkerContent } from "./lifeline-utils";
 import type { LifelineEvent, LifelineMarker, LifelineProps } from "./types";
@@ -196,24 +197,9 @@ const LifelineVerticalEntry = forwardRef<
 	ref,
 ) {
 	const age = marker.age ?? marker.year - birthYear;
-	const people = aggregateLifelinePeople(marker);
 	const photos = marker.photos ?? [];
 	const hasContent = hasMarkerContent(marker) || photos.length > 0;
 	// Fresh tilts per visit; stacked neighbors lean apart.
-	const [photoTilts] = useState(() =>
-		(marker.photos ?? []).map((_, index) => {
-			const sign =
-				(marker.photos?.length ?? 0) > 1
-					? index % 2 === 0
-						? -1
-						: 1
-					: Math.random() > 0.5
-						? 1
-						: -1;
-			return sign * (2 + Math.random() * 4);
-		}),
-	);
-
 	return (
 		<li
 			ref={ref}
@@ -248,61 +234,7 @@ const LifelineVerticalEntry = forwardRef<
 					</p>
 				</div>
 
-				{hasContent && (
-					<div className={`${GRID_CLASS} mt-6`}>
-						<div aria-hidden="true" />
-						<div aria-hidden="true" />
-						<div className="min-w-0 text-zinc-500 transition-colors duration-300 dark:text-zinc-400">
-							{marker.badges && marker.badges.length > 0 && (
-								<LifelineBadges badges={marker.badges} className="mb-3" />
-							)}
-
-							{marker.companies && marker.companies.length > 0 && (
-								<div className="mb-2 flex items-center justify-start gap-1.5">
-									{marker.companies.map((company) => (
-										<CompanyIcon
-											key={company.id}
-											id={company.id}
-											label={company.name}
-											className="opacity-70"
-										/>
-									))}
-								</div>
-							)}
-
-							{marker.events.length > 0 && (
-								<div className="space-y-4">
-									{marker.events.map((event, index) => (
-										<LifelineVerticalEvent
-											key={getLifelineEventKey(event, index)}
-											event={event}
-										/>
-									))}
-								</div>
-							)}
-
-							{photos.length > 0 && (
-								<div className="mt-6 flex flex-wrap items-start">
-									{photos.map((photo, index) => (
-										<LifelinePhotoCard
-											key={`${photo.src}`}
-											photo={photo}
-											rotate={photo.rotate ?? photoTilts[index] ?? 0}
-											width={160}
-											className={cn("relative", index > 0 && "-ml-8 mt-6")}
-										/>
-									))}
-								</div>
-							)}
-
-							{people.length > 0 && (
-								<div className="mt-6 border-t border-zinc-200/70 pt-5 transition-colors duration-300 dark:border-zinc-800/70">
-									<LifelinePeople people={people} allowWrap />
-								</div>
-							)}
-						</div>
-					</div>
-				)}
+				{hasContent && <LifelineEntryContent marker={marker} />}
 			</div>
 		</li>
 	);
@@ -494,5 +426,79 @@ export function LifelineVertical({
 				</ol>
 			</div>
 		</article>
+	);
+}
+
+function LifelineEntryContent({ marker }: { marker: LifelineMarker }) {
+	const people = aggregateLifelinePeople(marker);
+	const photos = marker.photos ?? [];
+	const [photoTilts] = useState(() =>
+		(marker.photos ?? []).map((_, index) => {
+			const sign =
+				(marker.photos?.length ?? 0) > 1
+					? index % 2 === 0
+						? -1
+						: 1
+					: Math.random() > 0.5
+						? 1
+						: -1;
+			return sign * (2 + Math.random() * 4);
+		}),
+	);
+
+	return (
+		<div className={`${GRID_CLASS} mt-6`}>
+			<div aria-hidden="true" />
+			<div aria-hidden="true" />
+			<div className="min-w-0 text-zinc-500 transition-colors duration-300 dark:text-zinc-400">
+				{marker.badges && marker.badges.length > 0 && (
+					<LifelineBadges badges={marker.badges} className="mb-3" />
+				)}
+
+				{marker.companies && marker.companies.length > 0 && (
+					<div className="mb-2 flex items-center justify-start gap-1.5">
+						{marker.companies.map((company) => (
+							<CompanyIcon
+								key={company.id}
+								id={company.id}
+								label={company.name}
+								className="opacity-70"
+							/>
+						))}
+					</div>
+				)}
+
+				{marker.events.length > 0 && (
+					<div className="space-y-4">
+						{marker.events.map((event, index) => (
+							<LifelineVerticalEvent
+								key={getLifelineEventKey(event, index)}
+								event={event}
+							/>
+						))}
+					</div>
+				)}
+
+				{photos.length > 0 && (
+					<div className="mt-6 flex flex-wrap items-start">
+						{photos.map((photo, index) => (
+							<LifelinePhotoCard
+								key={`${photo.src}`}
+								photo={photo}
+								rotate={photo.rotate ?? photoTilts[index] ?? 0}
+								width={160}
+								className={cn("relative", index > 0 && "-ml-8 mt-6")}
+							/>
+						))}
+					</div>
+				)}
+
+				{people.length > 0 && (
+					<div className="mt-6 border-t border-zinc-200/70 pt-5 transition-colors duration-300 dark:border-zinc-800/70">
+						<LifelinePeople people={people} allowWrap />
+					</div>
+				)}
+			</div>
+		</div>
 	);
 }
