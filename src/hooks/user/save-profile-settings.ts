@@ -36,11 +36,18 @@ export async function saveProfileSettings({
 		}
 	}
 	// Check both drafts before queuing either upload.
-	for (const field of ["avatar_url", "cover_url"] as const) {
+	const changes = (
+		[
+			["avatar_url", "avatarMultimediaId"],
+			["cover_url", "coverMultimediaId"],
+		] as const
+	).flatMap(([field, key]) => {
 		const src = parsed[field];
-		if (src && src !== initialValues[field])
-			await checkImageSize(src, field === "cover_url");
-	}
+		return src && src !== initialValues[field] ? [{ field, key, src }] : [];
+	});
+	await Promise.all(
+		changes.map(({ src, field }) => checkImageSize(src, field === "cover_url")),
+	);
 	const input: UpdateProfileRequest = {};
 	if (parsed.display_name !== initialValues.display_name.trim())
 		input.displayName = parsed.display_name;
@@ -63,14 +70,11 @@ export async function saveProfileSettings({
 	}
 	if ((parsed.bio ?? "") !== (initialValues.bio ?? ""))
 		input.bio = parsed.bio ?? "";
-	for (const [field, key] of [
-		["avatar_url", "avatarMultimediaId"],
-		["cover_url", "coverMultimediaId"],
-	] as const) {
-		if (parsed[field] && parsed[field] !== initialValues[field]) {
-			input[key] = await uploadProfileImage(parsed[field]);
-		}
-	}
+	await Promise.all(
+		changes.map(async ({ key, src }) => {
+			input[key] = await uploadProfileImage(src);
+		}),
+	);
 	// Validate and save the profile before spending a username change on a three-hour cooldown.
 	const response = Object.keys(input).length
 		? await updateMyProfile(input)

@@ -1,3 +1,4 @@
+import { dateFormatter } from "@/lib/formatters";
 import { IconCrossMedium } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconCrossMedium";
 import { IconDotGrid1x3Horizontal } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconDotGrid1x3Horizontal";
 import { useEffect, useState } from "react";
@@ -138,10 +139,10 @@ export function ProfileThought({
 								? "community.editedAt"
 								: "community.postedAt",
 							{
-								time: new Date(posted).toLocaleString(i18n.language, {
+								time: dateFormatter(i18n.language, {
 									dateStyle: "medium",
 									timeStyle: "short",
-								}),
+								}).format(new Date(posted)),
 							},
 						)}
 					</time>

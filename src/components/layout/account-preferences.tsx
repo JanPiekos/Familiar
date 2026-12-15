@@ -1,3 +1,4 @@
+import { languageNamesFor } from "@/lib/formatters";
 import { IconAppearanceLightMode } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconAppearanceLightMode";
 import { IconCheckmark1 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconCheckmark1";
 import { IconChevronRight } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconChevronRight";
@@ -84,7 +85,7 @@ function useLanguageSearch(preference: Preference) {
 			.normalize("NFD")
 			.replace(/\p{Diacritic}/gu, "")
 			.toLowerCase();
-	const names = new Intl.DisplayNames([i18n.language], { type: "language" });
+	const names = languageNamesFor(i18n.language);
 	const options =
 		preference.id === "language"
 			? preference.options.filter((option) =>

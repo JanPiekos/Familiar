@@ -1,4 +1,5 @@
-"use client";
+import { useDialogSessionKey } from "@/hooks/use-dialog-session-key";
+("use client");
 
 import { IconBell2 as FilledBell } from "@central-icons-react/round-filled-radius-3-stroke-2/IconBell2";
 import { IconChainLink2 as FilledIconChainLink2 } from "@central-icons-react/round-filled-radius-3-stroke-2/IconChainLink2";
@@ -49,13 +50,14 @@ import {
 } from "@/hooks/user/use-update-profile";
 import type { ProfileEditorValues } from "@/components/layout/profile/profile-editor";
 import { SettingsProfileEditor } from "@/components/layout/profile/settings-profile-editor";
-import { useLanguageSelection } from "@/components/layout/select/language";
+import {
+	LanguageOptions,
+	useLanguageSelection,
+} from "@/components/layout/select/language";
 import { Button } from "@/components/ui/button";
 import {
 	Command,
-	CommandEmpty,
 	CommandGroup,
-	CommandInput,
 	CommandItem,
 	CommandList,
 } from "@/components/ui/command";
@@ -107,7 +109,6 @@ import {
 	SidebarProvider,
 } from "@/components/ui/sidebar";
 import { Switch } from "@/components/ui/switch";
-import { getLanguageSearchKeywords, languages } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/providers/auth";
 import { useTheme } from "@/providers/theme";
@@ -257,7 +258,12 @@ function getProfileEditorValues(
 	};
 }
 
-export function UserSettingsModal({
+export function UserSettingsModal(props: UserSettingsModalProps) {
+	const session = useDialogSessionKey(props.open);
+	return <UserSettingsModalContent key={session} {...props} />;
+}
+
+function UserSettingsModalContent({
 	initialSection,
 	open,
 	onOpenChange,
@@ -275,12 +281,6 @@ export function UserSettingsModal({
 			mounted.current = false;
 		};
 	}, []);
-	useLayoutEffect(() => {
-		if (open) {
-			afterClose.current = null;
-			setClosing(false);
-		}
-	}, [open]);
 	const close = (done = () => onOpenChange(false)) => {
 		if (afterClose.current) return;
 		afterClose.current = done;
@@ -376,7 +376,9 @@ interface UserSettingsPanelProps {
 }
 
 function profileSectionMarkers(pane: HTMLElement) {
-	return Array.from(pane.querySelectorAll<HTMLElement>("[data-profile-section]"));
+	return Array.from(
+		pane.querySelectorAll<HTMLElement>("[data-profile-section]"),
+	);
 }
 
 // Both the menu and scroll tracking need the same reachable positions. Short
@@ -427,7 +429,9 @@ function useProfileSections(isPage: boolean, enabled: boolean) {
 			const section = profileSectionMarkers(pane).findLast(
 				(marker) =>
 					marker === target ||
-					(marker.compareDocumentPosition(target) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0,
+					(marker.compareDocumentPosition(target) &
+						Node.DOCUMENT_POSITION_FOLLOWING) !==
+						0,
 			);
 			if (section?.dataset.profileSection)
 				setActive(section.dataset.profileSection);
@@ -489,7 +493,9 @@ function ProfileSectionMenu({
 						<SidebarMenuSubItem key={id}>
 							<button
 								type="button"
-								aria-current={expanded && active === id ? "location" : undefined}
+								aria-current={
+									expanded && active === id ? "location" : undefined
+								}
 								className="flex h-full min-h-9 w-full cursor-pointer items-center ps-4 pe-1 text-start text-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-ring aria-[current=location]:font-medium aria-[current=location]:text-foreground motion-reduce:transition-none"
 								onClick={() => onSelect(id)}
 							>
@@ -503,13 +509,9 @@ function ProfileSectionMenu({
 	);
 }
 
-export function UserSettingsPanel({
+function useSettingsPanel({
 	initialSection = "profile",
 	layout = "dialog",
-	className,
-	headerAction,
-	onCancel,
-	onSave,
 }: UserSettingsPanelProps) {
 	const { t } = useTranslation();
 	const { user, authEmail } = useAuth();
@@ -580,9 +582,6 @@ export function UserSettingsPanel({
 	const showNotificationStatus =
 		activeSection === "notifications" && !!user?.userId;
 	const actionsInSidebar = isPage && !isTablet && !showNotificationStatus;
-	const Title = isPage ? "h1" : "p";
-	const SectionTitle = isPage ? "h2" : "p";
-	const activeNavVariant = isPage ? "default" : "secondary";
 
 	function selectSection(section: SettingsSection) {
 		if (section === activeSection) {
@@ -591,64 +590,54 @@ export function UserSettingsPanel({
 		}
 		setNotificationResult(undefined);
 		setActiveSection(section);
-		if (!isPage && profile.viewport.current) profile.viewport.current.scrollTop = 0;
+		if (!isPage && profile.viewport.current)
+			profile.viewport.current.scrollTop = 0;
 		if (isPage && window.scrollY > 0)
 			window.scrollTo({ top: 0, behavior: "instant" });
 	}
 
-	const actions = (
-		<footer
-			data-slot="dialog-footer"
-			className={cn(
-				"flex shrink-0 items-center justify-end gap-2 bg-inherit py-3 sm:py-4",
-				isPage ? "empty:hidden" : "border-t",
-				!actionsInSidebar && (isPage ? "px-4 sm:px-6" : "px-3 sm:px-4"),
-				isPage &&
-					showNotificationStatus &&
-					"sticky bottom-(--mobile-dock-space) z-20 border-t bg-background after:absolute after:inset-x-0 after:top-full after:h-(--mobile-dock-space) after:bg-background lg:px-1",
-			)}
-		>
-			{showNotificationStatus && (
-				<NotificationSaveStatus
-					userId={user.userId}
-					result={notificationResult}
-				/>
-			)}
-			{onCancel && (
-				<Button
-					size="responsive-xl"
-					type="button"
-					variant="outline"
-					className={
-						showNotificationStatus ? "shrink-0" : "min-w-0 flex-1 sm:flex-none"
-					}
-					disabled={savingProfile}
-					onClick={onCancel}
-				>
-					<IconCrossMedium aria-hidden="true" />
-					{activeSection === "notifications"
-						? t("ui.close", "Close")
-						: t("common.cancel", "Cancel")}
-				</Button>
-			)}
+	return {
+		t,
+		user,
+		navigation,
+		activeSection,
+		notificationResult,
+		setNotificationResult,
+		profileInitialValues,
+		accountEmail,
+		savingProfile,
+		saveProfile,
+		activeItem,
+		isPage,
+		profile,
+		profileSections,
+		showNotificationStatus,
+		actionsInSidebar,
+		selectSection,
+	};
+}
 
-			{activeSection === "profile" && (
-				<Button
-					size="responsive-xl"
-					type="submit"
-					form={`${activeSection}-settings-form`}
-					disabled={savingProfile}
-					aria-busy={savingProfile}
-					className={cn("min-w-0 flex-1", !actionsInSidebar && "sm:flex-none")}
-				>
-					<IconFloppyDisk1 aria-hidden="true" />
-					{savingProfile
-						? t("settings.profile.saving", "Saving profile…")
-						: t("common.save_changes", "Save changes")}
-				</Button>
-			)}
-		</footer>
-	);
+type PanelState = ReturnType<typeof useSettingsPanel>;
+
+export function UserSettingsPanel(props: UserSettingsPanelProps) {
+	const { className, onCancel, onSave, headerAction } = props;
+	const state = useSettingsPanel(props);
+	const {
+		t,
+		user,
+		activeSection,
+		setNotificationResult,
+		profileInitialValues,
+		accountEmail,
+		saveProfile,
+		activeItem,
+		isPage,
+		profile,
+		actionsInSidebar,
+	} = state;
+	const Title = isPage ? "h1" : "p";
+	const SectionTitle = isPage ? "h2" : "p";
+	const actions = <SettingsActions state={state} onCancel={onCancel} />;
 
 	return (
 		<SidebarProvider
@@ -665,104 +654,9 @@ export function UserSettingsPanel({
 				} as CSSProperties
 			}
 		>
-			<Sidebar
-				collapsible="none"
-				className={cn(
-					"hidden shrink-0 bg-background lg:flex",
-					isPage
-						? "sticky top-16 h-[calc(100dvh-4rem)] self-start"
-						: "border-r",
-				)}
-			>
-				<SidebarContent className="gap-0">
-					<div
-						className={cn(
-							"flex shrink-0 items-center",
-							isPage ? "h-22" : "h-18 border-b px-5",
-						)}
-					>
-						<div>
-							<Title
-								className={cn(
-									"font-semibold",
-									isPage && "text-2xl tracking-tight",
-								)}
-							>
-								{t("settings.sidebar.title", "Settings")}
-							</Title>
-
-							<p
-								className={cn(
-									"text-xs text-muted-foreground",
-									isPage && "mt-1 text-sm",
-								)}
-							>
-								{t("settings.sidebar.description", "Manage your account")}
-							</p>
-						</div>
-					</div>
-
-					<SidebarGroup className={isPage ? "px-0 pt-3" : "gap-1 px-3 py-4"}>
-						{!isPage && (
-							<SidebarGroupLabel>
-								{t("settings.sidebar.group", "User settings")}
-							</SidebarGroupLabel>
-						)}
-
-						<nav
-							aria-label={t("settings.sidebar.group", "User settings")}
-							data-slot="button-group"
-							className={isPage ? "workspace-navigation" : undefined}
-						>
-							<SidebarMenu>
-								{navigation.map((item) => {
-									const isActive = activeSection === item.id;
-									const Icon =
-										isPage && isActive
-											? (item.activeIcon ?? item.icon)
-											: item.icon;
-
-									return (
-										<SidebarMenuItem key={item.id} className="grid">
-											<Button
-												type="button"
-												disabled={
-													updateProfile.isPending ||
-													!SUPPORTED_SETTINGS_SECTIONS.has(item.id)
-												}
-												variant={isActive ? activeNavVariant : "ghost"}
-												aria-current={isActive ? "page" : undefined}
-												size="xl"
-												className={cn(
-													"w-full justify-start gap-3 px-3",
-													isPage &&
-														"min-h-11 rounded-(--workspace-nav-item-radius)",
-												)}
-												onClick={() => selectSection(item.id)}
-											>
-												<Icon aria-hidden="true" />
-
-												<span className="min-w-0 truncate text-start text-sm font-medium">
-													{item.name}
-												</span>
-											</Button>
-											{item.id === "profile" && (
-												<ProfileSectionMenu
-													expanded={isActive}
-													sections={profileSections}
-													active={profile.active}
-													onSelect={profile.jump}
-												/>
-											)}
-										</SidebarMenuItem>
-									);
-								})}
-							</SidebarMenu>
-						</nav>
-					</SidebarGroup>
-				</SidebarContent>
+			<SettingsSidebar state={state}>
 				{actionsInSidebar && actions}
-			</Sidebar>
+			</SettingsSidebar>
 
 			<section
 				aria-label={activeItem.name}
@@ -808,71 +702,7 @@ export function UserSettingsPanel({
 					{headerAction}
 				</header>
 
-				<div
-					className={cn(
-						"shrink-0 px-4 pb-4 pt-2 sm:px-6 lg:hidden",
-						isPage ? "sticky top-0 z-30 bg-background" : "border-b",
-					)}
-				>
-					<label htmlFor="mobile-settings-section" className="sr-only">
-						{t("settings.mobile.section_label", "Settings section")}
-					</label>
-
-					<Select
-						value={activeSection === "profile" ? profile.active : activeSection}
-						disabled={savingProfile}
-						onValueChange={(value) => {
-							if (
-								activeSection === "profile" &&
-								profileSections.some(({ id }) => id === value)
-							)
-								profile.jump(value);
-							else selectSection(value as SettingsSection);
-						}}
-					>
-						<SelectTrigger
-							id="mobile-settings-section"
-							className="h-11! w-full rounded-full bg-surface-2"
-						>
-							<SelectValue
-								placeholder={t(
-									"settings.mobile.select_section",
-									"Select a settings section",
-								)}
-							/>
-						</SelectTrigger>
-
-						<SelectContent position="popper" collisionPadding={10}>
-							{activeSection === "profile" && (
-								<>
-									<SelectGroup>
-										<SelectLabel>{activeItem.name}</SelectLabel>
-										{profileSections.map(({ id, label }) => (
-											<SelectItem key={id} value={id}>
-												{label}
-											</SelectItem>
-										))}
-									</SelectGroup>
-									<SelectSeparator />
-								</>
-							)}
-							{navigation
-								.filter(
-									(item) =>
-										item.id !== "profile" || activeSection !== "profile",
-								)
-								.map((item) => (
-									<SelectItem
-										key={item.id}
-										value={item.id}
-										disabled={!SUPPORTED_SETTINGS_SECTIONS.has(item.id)}
-									>
-										{item.name}
-									</SelectItem>
-								))}
-						</SelectContent>
-					</Select>
-				</div>
+				<CompactSettingsNavigation state={state} />
 
 				<div
 					ref={profile.viewport}
@@ -1010,13 +840,7 @@ function AppearanceSettings({
 	});
 
 	return (
-		<form
-			id="appearance-settings-form"
-			onSubmit={(event) => {
-				event.preventDefault();
-				void form.handleSubmit();
-			}}
-		>
+		<form id="appearance-settings-form" action={() => form.handleSubmit()}>
 			<div className="flex flex-col gap-6">
 				<SettingsCard
 					title={t("settings.appearance.theme.title", "Theme")}
@@ -1258,42 +1082,10 @@ function SettingsLanguageSelect() {
 				align="end"
 				className="w-56 overflow-hidden rounded-(--command-content-radius) p-0"
 			>
-				<Command>
-					<CommandInput
-						placeholder={t(
-							"components.language_select.search",
-							"Search language",
-						)}
-					/>
-					<CommandList>
-						<CommandEmpty>
-							{t("components.language_select.no_results", "No language found")}
-						</CommandEmpty>
-						<CommandGroup>
-							{languages.map((language) => (
-								<CommandItem
-									key={language.value}
-									value={language.label}
-									keywords={getLanguageSearchKeywords(language.value)}
-									onSelect={() => {
-										void handleLanguageChange(language.value);
-									}}
-								>
-									<LanguageFlag flag={language.flag} />
-									{language.label}
-									<IconCheckmark1
-										className={cn(
-											"ml-auto",
-											selectedLanguage?.value === language.value
-												? "opacity-100"
-												: "opacity-0",
-										)}
-									/>
-								</CommandItem>
-							))}
-						</CommandGroup>
-					</CommandList>
-				</Command>
+				<LanguageOptions
+					selectedLanguage={selectedLanguage}
+					handleLanguageChange={handleLanguageChange}
+				/>
 			</PopoverContent>
 		</Popover>
 	);
@@ -1424,13 +1216,7 @@ function ConnectedAccountsSettings({
 	] as const;
 
 	return (
-		<form
-			id="connections-settings-form"
-			onSubmit={(event) => {
-				event.preventDefault();
-				void form.handleSubmit();
-			}}
-		>
+		<form id="connections-settings-form" action={() => form.handleSubmit()}>
 			<SettingsCard
 				title={t("settings.connections.title", "Connected accounts")}
 				description={t(
@@ -1561,5 +1347,276 @@ function ConnectionRow({
 					: t("settings.connections.connect", "Connect")}
 			</Button>
 		</Field>
+	);
+}
+
+function SettingsActions({
+	state,
+	onCancel,
+}: {
+	state: PanelState;
+	onCancel: UserSettingsPanelProps["onCancel"];
+}) {
+	const {
+		t,
+		isPage,
+		actionsInSidebar,
+		showNotificationStatus,
+		user,
+		notificationResult,
+		savingProfile,
+		activeSection,
+	} = state;
+	return (
+		<footer
+			data-slot="dialog-footer"
+			className={cn(
+				"flex shrink-0 items-center justify-end gap-2 bg-inherit py-3 sm:py-4",
+				isPage ? "empty:hidden" : "border-t",
+				!actionsInSidebar && (isPage ? "px-4 sm:px-6" : "px-3 sm:px-4"),
+				isPage &&
+					showNotificationStatus &&
+					"sticky bottom-(--mobile-dock-space) z-20 border-t bg-background after:absolute after:inset-x-0 after:top-full after:h-(--mobile-dock-space) after:bg-background lg:px-1",
+			)}
+		>
+			{showNotificationStatus && user && (
+				<NotificationSaveStatus
+					userId={user.userId}
+					result={notificationResult}
+				/>
+			)}
+			{onCancel && (
+				<Button
+					size="responsive-xl"
+					type="button"
+					variant="outline"
+					className={
+						showNotificationStatus ? "shrink-0" : "min-w-0 flex-1 sm:flex-none"
+					}
+					disabled={savingProfile}
+					onClick={onCancel}
+				>
+					<IconCrossMedium aria-hidden="true" />
+					{activeSection === "notifications"
+						? t("ui.close", "Close")
+						: t("common.cancel", "Cancel")}
+				</Button>
+			)}
+
+			{activeSection === "profile" && (
+				<Button
+					size="responsive-xl"
+					type="submit"
+					form={`${activeSection}-settings-form`}
+					disabled={savingProfile}
+					aria-busy={savingProfile}
+					className={cn("min-w-0 flex-1", !actionsInSidebar && "sm:flex-none")}
+				>
+					<IconFloppyDisk1 aria-hidden="true" />
+					{savingProfile
+						? t("settings.profile.saving", "Saving profile…")
+						: t("common.save_changes", "Save changes")}
+				</Button>
+			)}
+		</footer>
+	);
+}
+
+function SettingsSidebar({
+	state,
+	children,
+}: {
+	state: PanelState;
+	children: React.ReactNode;
+}) {
+	const {
+		t,
+		isPage,
+		navigation,
+		activeSection,
+		savingProfile,
+		selectSection,
+		profileSections,
+		profile,
+	} = state;
+	const Title = isPage ? "h1" : "p";
+	const activeNavVariant = isPage ? "default" : "secondary";
+	return (
+		<Sidebar
+			collapsible="none"
+			className={cn(
+				"hidden shrink-0 bg-background lg:flex",
+				isPage ? "sticky top-16 h-[calc(100dvh-4rem)] self-start" : "border-r",
+			)}
+		>
+			<SidebarContent className="gap-0">
+				<div
+					className={cn(
+						"flex shrink-0 items-center",
+						isPage ? "h-22" : "h-18 border-b px-5",
+					)}
+				>
+					<div>
+						<Title
+							className={cn(
+								"font-semibold",
+								isPage && "text-2xl tracking-tight",
+							)}
+						>
+							{t("settings.sidebar.title", "Settings")}
+						</Title>
+
+						<p
+							className={cn(
+								"text-xs text-muted-foreground",
+								isPage && "mt-1 text-sm",
+							)}
+						>
+							{t("settings.sidebar.description", "Manage your account")}
+						</p>
+					</div>
+				</div>
+
+				<SidebarGroup className={isPage ? "px-0 pt-3" : "gap-1 px-3 py-4"}>
+					{!isPage && (
+						<SidebarGroupLabel>
+							{t("settings.sidebar.group", "User settings")}
+						</SidebarGroupLabel>
+					)}
+
+					<nav
+						aria-label={t("settings.sidebar.group", "User settings")}
+						data-slot="button-group"
+						className={isPage ? "workspace-navigation" : undefined}
+					>
+						<SidebarMenu>
+							{navigation.map((item) => {
+								const isActive = activeSection === item.id;
+								const Icon =
+									isPage && isActive
+										? (item.activeIcon ?? item.icon)
+										: item.icon;
+
+								return (
+									<SidebarMenuItem key={item.id} className="grid">
+										<Button
+											type="button"
+											disabled={
+												savingProfile ||
+												!SUPPORTED_SETTINGS_SECTIONS.has(item.id)
+											}
+											variant={isActive ? activeNavVariant : "ghost"}
+											aria-current={isActive ? "page" : undefined}
+											size="xl"
+											className={cn(
+												"w-full justify-start gap-3 px-3",
+												isPage &&
+													"min-h-11 rounded-(--workspace-nav-item-radius)",
+											)}
+											onClick={() => selectSection(item.id)}
+										>
+											<Icon aria-hidden="true" />
+
+											<span className="min-w-0 truncate text-start text-sm font-medium">
+												{item.name}
+											</span>
+										</Button>
+										{item.id === "profile" && (
+											<ProfileSectionMenu
+												expanded={isActive}
+												sections={profileSections}
+												active={profile.active}
+												onSelect={profile.jump}
+											/>
+										)}
+									</SidebarMenuItem>
+								);
+							})}
+						</SidebarMenu>
+					</nav>
+				</SidebarGroup>
+			</SidebarContent>
+			{children}
+		</Sidebar>
+	);
+}
+
+function CompactSettingsNavigation({ state }: { state: PanelState }) {
+	const {
+		t,
+		isPage,
+		activeSection,
+		profile,
+		savingProfile,
+		profileSections,
+		selectSection,
+		activeItem,
+		navigation,
+	} = state;
+	return (
+		<div
+			className={cn(
+				"shrink-0 px-4 pb-4 pt-2 sm:px-6 lg:hidden",
+				isPage ? "sticky top-0 z-30 bg-background" : "border-b",
+			)}
+		>
+			<label htmlFor="mobile-settings-section" className="sr-only">
+				{t("settings.mobile.section_label", "Settings section")}
+			</label>
+
+			<Select
+				value={activeSection === "profile" ? profile.active : activeSection}
+				disabled={savingProfile}
+				onValueChange={(value) => {
+					if (
+						activeSection === "profile" &&
+						profileSections.some(({ id }) => id === value)
+					)
+						profile.jump(value);
+					else selectSection(value as SettingsSection);
+				}}
+			>
+				<SelectTrigger
+					id="mobile-settings-section"
+					className="h-11! w-full rounded-full bg-surface-2"
+				>
+					<SelectValue
+						placeholder={t(
+							"settings.mobile.select_section",
+							"Select a settings section",
+						)}
+					/>
+				</SelectTrigger>
+
+				<SelectContent position="popper" collisionPadding={10}>
+					{activeSection === "profile" && (
+						<>
+							<SelectGroup>
+								<SelectLabel>{activeItem.name}</SelectLabel>
+								{profileSections.map(({ id, label }) => (
+									<SelectItem key={id} value={id}>
+										{label}
+									</SelectItem>
+								))}
+							</SelectGroup>
+							<SelectSeparator />
+						</>
+					)}
+					{navigation
+						.filter(
+							(item) => item.id !== "profile" || activeSection !== "profile",
+						)
+						.map((item) => (
+							<SelectItem
+								key={item.id}
+								value={item.id}
+								disabled={!SUPPORTED_SETTINGS_SECTIONS.has(item.id)}
+							>
+								{item.name}
+							</SelectItem>
+						))}
+				</SelectContent>
+			</Select>
+		</div>
 	);
 }
