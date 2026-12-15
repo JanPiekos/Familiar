@@ -1,3 +1,5 @@
+import { useDialogSessionKey } from "@/hooks/use-dialog-session-key";
+import { copyInvitationKeys } from "@/components/layout/admin/invitation-key-utils";
 import { IconKey1 as KeyFilled } from "@central-icons-react/round-filled-radius-3-stroke-2/IconKey1";
 import { IconKey1 as KeyOutline } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconKey1";
 import { IconCrossMedium } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconCrossMedium";
@@ -6,7 +8,7 @@ import { Surface } from "@heroui/react";
 import { IconClipboard } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconClipboard";
 import { IconKey1 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconKey1";
 import { IconPlusLarge } from "@central-icons-react/round-filled-radius-3-stroke-2/IconPlusLarge";
-import { useEffect, useId, useRef, useState } from "react";
+import { useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
 	type InvitationKey,
@@ -16,17 +18,25 @@ import { CreationDialogLayout } from "@/components/layout/creation-dialog-layout
 import { Button } from "@/components/ui/button";
 import { InputGroup, InputGroupNumberInput } from "@/components/ui/input-group";
 import { ApiFetchError } from "@/lib/fetch";
-import { copyInvitationKeys } from "./invitation-key-list";
 
-export function GenerateInvitationKeysDialog({
-	open,
-	onGenerate,
-	onClose,
-}: {
+interface GenerateInvitationKeysDialogProps {
 	open: boolean;
 	onGenerate: (count: number) => Promise<InvitationKey[]>;
 	onClose: () => void;
-}) {
+}
+
+export function GenerateInvitationKeysDialog(
+	props: GenerateInvitationKeysDialogProps,
+) {
+	const session = useDialogSessionKey(props.open);
+	return <GenerateInvitationKeysDialogContent key={session} {...props} />;
+}
+
+function GenerateInvitationKeysDialogContent({
+	open,
+	onGenerate,
+	onClose,
+}: GenerateInvitationKeysDialogProps) {
 	const { t } = useTranslation();
 	const id = useId();
 	const [count, setCount] = useState<number | undefined>(10);
@@ -34,13 +44,6 @@ export function GenerateInvitationKeysDialog({
 	const [error, setError] = useState("");
 	const [generated, setGenerated] = useState<InvitationKey[] | null>(null);
 	const lock = useRef(false);
-	useEffect(() => {
-		if (open) {
-			setCount(10);
-			setError("");
-			setGenerated(null);
-		}
-	}, [open]);
 	const valid = count !== undefined && isInvitationKeyCount(count);
 	const generate = async () => {
 		if (lock.current || !valid || generated) return;
@@ -166,8 +169,7 @@ export function GenerateInvitationKeysDialog({
 				<form
 					id={id}
 					className="space-y-5 p-5 sm:p-6"
-					onSubmit={(event) => {
-						event.preventDefault();
+					action={() => {
 						void generate();
 					}}
 				>
@@ -207,7 +209,11 @@ export function GenerateInvitationKeysDialog({
 									className="flex-1"
 									onClick={() => setCount(value)}
 								>
-									{count === value ? <KeyFilled aria-hidden="true" /> : <KeyOutline aria-hidden="true" />}
+									{count === value ? (
+										<KeyFilled aria-hidden="true" />
+									) : (
+										<KeyOutline aria-hidden="true" />
+									)}
 									{value}
 								</Button>
 							))}
