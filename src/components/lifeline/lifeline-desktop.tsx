@@ -1,6 +1,7 @@
+import { getLifelineEventImage } from "@/components/lifeline/event-helpers";
 import { type CSSProperties, useMemo } from "react";
 import { cn } from "@/lib/utils";
-import { getLifelineEventImage } from "./lifeline-event";
+
 import { LifelineHoverImageProvider } from "./lifeline-hover-image";
 import {
 	LIFELINE_STICKY_SHIELD_WIDTH,
@@ -132,7 +133,7 @@ export function LifelineDesktop({
 				>
 					<div
 						ref={trackRef}
-						className="relative flex w-max items-start will-change-transform [--lifeline-people-top:calc(14.5rem+40px)] [--lifeline-rail:5rem]"
+						className="relative flex w-max items-start [--lifeline-people-top:calc(14.5rem+40px)] [--lifeline-rail:5rem]"
 						style={{ width: trackWidth }}
 					>
 						{/*
@@ -151,7 +152,7 @@ export function LifelineDesktop({
           */}
 						<div
 							ref={labelsRef}
-							className="lifeline-labels shrink-0 transition-colors duration-300 will-change-transform"
+							className="lifeline-labels shrink-0 transition-colors duration-300"
 							style={{ width: LIFELINE_STICKY_SHIELD_WIDTH }}
 						>
 							<div className={cn(showIntro && "lifeline-labels-intro")}>
