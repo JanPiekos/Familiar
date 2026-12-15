@@ -1270,7 +1270,7 @@ function FormTemplateModalContent({
 					showCloseButton={false}
 					className="flex max-h-[70vh] min-w-5xl w-[95vw] flex-col overflow-hidden p-0"
 				>
-					<Form {...form}>
+					<Form {...form.formContext}>
 						<form
 							onSubmit={handleFormSubmit}
 							className="flex h-full min-h-[600px] overflow-hidden"

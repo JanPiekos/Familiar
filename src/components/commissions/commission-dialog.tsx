@@ -730,9 +730,14 @@ function getInfoSelectionSelectedId(
 	type: InfoModalType,
 	commission?: CommissionLike,
 ) {
-	if (type === "service") return commission?.service_type || "";
-	if (type === "communication") return commission?.communication_type || "";
-	return commission?.requesting_process || "";
+	if (!commission) return "";
+	const value =
+		type === "service"
+			? "service_type" in commission && commission.service_type
+			: type === "communication"
+				? "communication_type" in commission && commission.communication_type
+				: "requesting_process" in commission && commission.requesting_process;
+	return typeof value === "string" ? value : "";
 }
 
 function CommissionInfoModal({

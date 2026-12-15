@@ -721,9 +721,7 @@ function DashboardCommissionsRequestsPage({
 						<div className="flex flex-wrap items-center gap-2">
 							<Button
 								size="xl"
-								onClick={() =>
-									dispatch({ type: "setCreateModalOpen", open: true })
-								}
+								onClick={() => actions.setCreateModalOpen(true)}
 							>
 								<IconPlusLarge className="size-4" />
 								<span className="max-sm:sr-only">

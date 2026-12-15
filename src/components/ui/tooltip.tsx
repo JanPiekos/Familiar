@@ -200,7 +200,7 @@ function TooltipPosition() {
 		}
 		if (
 			previous &&
-			surface.animate &&
+			typeof surface.animate === "function" &&
 			!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches &&
 			document.documentElement.dataset.a11yReduceMotion !== "true"
 		) {

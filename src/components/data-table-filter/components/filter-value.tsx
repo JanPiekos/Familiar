@@ -526,10 +526,10 @@ function getInitialOptions<TData, TType extends "option" | "multiOption">(
 	filter: FilterModel<TType>,
 ): FilterOptionState[] {
 	const counts = column.getFacetedUniqueValues();
-	const selectedValues = filter?.values ?? [];
+	const selectedValues = new Set<string>(filter?.values);
 
 	return column.getOptions().map((option) => {
-		const selected = selectedValues.includes(option.value);
+		const selected = selectedValues.has(option.value);
 
 		return {
 			...option,
@@ -600,7 +600,8 @@ function getVisibleOptions(
 
 	// Prevent duplicating top-level items that are also rendered as folders
 	const dedupedVisibleOptions = visibleOptions.filter(
-		(opt) => !(!activeFolder && !opt.parentId && foldersMap.has(opt.id)),
+		(opt) =>
+			!(!activeFolder && !opt.parentId && opt.id && foldersMap.has(opt.id)),
 	);
 
 	return {
@@ -628,37 +629,7 @@ function useFilterOptionsState<TData, TType extends "option" | "multiOption">(
 	column: Column<TData, TType>,
 	filter: FilterModel<TType>,
 ) {
-	const initialOptions = useMemo(
-		() => getInitialOptions(column, filter),
-		[column, filter],
-	);
-	const [options, setOptions] = useState(initialOptions);
-
-	useEffect(() => {
-		const selectedValues = filter?.values ?? [];
-
-		setOptions((previous) => {
-			let hasChanges = false;
-			const next = previous.map((option) => {
-				const isSelected = selectedValues.includes(option.value);
-				if (
-					option.selected !== isSelected ||
-					option.initialSelected !== isSelected
-				) {
-					hasChanges = true;
-					return {
-						...option,
-						initialSelected: isSelected,
-						selected: isSelected,
-					};
-				}
-				return option;
-			});
-			return hasChanges ? next : previous;
-		});
-	}, [filter?.values]);
-
-	return options;
+	return useMemo(() => getInitialOptions(column, filter), [column, filter]);
 }
 
 export function FloatingBackButton({ onClick, locale }: { onClick: () => void; locale: Locale }) {

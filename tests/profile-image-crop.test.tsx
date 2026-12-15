@@ -199,7 +199,7 @@ describe("profile image cropping", () => {
 		);
 		expect(submit).not.toHaveBeenCalled();
 		fireEvent.click(
-			screen.getByRole("button", { name: "Cancel", exact: true }),
+			screen.getByRole("button", { name: "Cancel" }),
 		);
 		expect(screen.queryByRole("dialog")).toBeNull();
 		expect(screen.getByRole("textbox", { name: "Bio" })).toHaveProperty(
@@ -290,7 +290,7 @@ describe("profile image cropping", () => {
 		fireEvent.click(await screen.findByRole("button", { name: "Apply crop" }));
 		await waitFor(() => expect(toBlob).toHaveBeenCalledTimes(1));
 		expect(
-			screen.getByRole("button", { name: "Cancel", exact: true }),
+			screen.getByRole("button", { name: "Cancel" }),
 		).toHaveProperty("disabled", true);
 		fireEvent.keyDown(screen.getByRole("dialog"), { key: "Escape" });
 		fireEvent.click(screen.getByRole("button", { name: "Apply crop" }));

@@ -128,7 +128,7 @@ export function RequestSectionCard({
 						{t("ui.licence", "Licence")}
 					</p>
 					<p className="text-sm font-medium text-foreground">
-						{commission?.usageLabel ||
+						{(commission && "usageLabel" in commission && typeof commission.usageLabel === "string" && commission.usageLabel) ||
 							t("ui.no_usage_label_provided", "No usage label provided.")}
 						{/* TODO: here's go licences */}
 					</p>
