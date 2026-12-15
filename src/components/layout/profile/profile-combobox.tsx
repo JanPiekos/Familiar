@@ -1,3 +1,4 @@
+import { languageFlag } from "@/lib/language-flag";
 import { IconCheckmark1 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconCheckmark1";
 import { IconChevronBottom } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconChevronBottom";
 import { IconChevronLeft } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconChevronLeft";
@@ -13,7 +14,7 @@ import {
 	CommandItem,
 	CommandList,
 } from "@/components/ui/command";
-import { LanguageFlag, languageFlag } from "@/components/ui/language-flag";
+import { LanguageFlag } from "@/components/ui/language-flag";
 import {
 	Popover,
 	PopoverContent,
@@ -58,23 +59,24 @@ function normalize(text: string) {
 
 const PAGE_SIZE = 40;
 
-export function ProfileCombobox({
-	id,
-	disabled,
-	"aria-describedby": describedBy,
-	className,
-	label,
-	value,
-	options,
-	folders,
-	sectionLabel = label,
-	suggested = [],
-	placeholder = label,
-	searchLabel,
-	clearLabel,
-	customOption,
-	onChange,
-}: PickerProps) {
+export function ProfileCombobox(props: PickerProps) {
+	const {
+		id,
+		disabled,
+		"aria-describedby": describedBy,
+		className,
+		label,
+		value,
+		options,
+		folders,
+		sectionLabel = label,
+		suggested = [],
+		placeholder = label,
+		searchLabel,
+		clearLabel,
+		customOption,
+		onChange,
+	} = props;
 	const { t } = useTranslation();
 	// Radix keeps the popover mounted during its exit. Keep the list and its
 	// selection intact so a shorter menu can't flip to the other side mid-fade.
@@ -91,69 +93,14 @@ export function ProfileCombobox({
 	const typeahead = useRef({ text: "", time: 0 });
 	const menuId = useId();
 	const current = options.find((option) => option.value === value);
-	const query = normalize(search);
-	const browsingFolders = !!folders && !activeFolder && !query;
-	const matches = !menu
-		? []
-		: options.filter((option) => {
-				if (activeFolder && option.folder !== activeFolder) return false;
-				if (
-					browsingFolders &&
-					option.folder &&
-					!suggested.includes(option.value)
-				)
-					return false;
-				return (
-					!query ||
-					normalize(
-						[option.label, option.value, option.keywords].join(" "),
-					).includes(query)
-				);
-			});
-	const first = query
-		? (matches.find((option) => normalize(option.value) === query) ??
-			customOption?.(search.trim()))
-		: menu && options.find((option) => option.value === menu.value);
-	const pinned =
-		!activeFolder || first?.folder === activeFolder ? first : undefined;
-	const sections = new Map<string, Choice[]>();
-	const append = (section: string, choice: Choice) => {
-		const existing = sections.get(section);
-		if (existing) existing.push(choice);
-		else sections.set(section, [choice]);
-	};
-	const searchHeading = t("community.matches");
-	const suggestedHeading = t("community.suggested");
-	if (!searchLabel) {
-		sections.set(sectionLabel, matches);
-	} else if (folders) {
-		const heading = activeFolder ?? sectionLabel;
-		if (pinned) append(heading, pinned);
-		for (const option of matches)
-			if (option.value !== pinned?.value) append(heading, option);
-	} else {
-		if (pinned) append(query ? searchHeading : t("community.selected"), pinned);
-		if (!query) sections.set(suggestedHeading, []);
-		for (const option of matches) {
-			if (option.value === pinned?.value) continue;
-			append(
-				query
-					? searchHeading
-					: suggested.includes(option.value)
-						? suggestedHeading
-						: sectionLabel,
-				option,
-			);
-		}
-	}
-	let remaining = visibleCount;
-	const visible = Array.from(sections).flatMap(([heading, choices]) => {
-		if (!choices.length || remaining <= 0) return [];
-		const items = choices.slice(0, remaining);
-		remaining -= items.length;
-		return [{ heading, items }];
-	});
-	const total = matches.length + (pinned && !matches.includes(pinned) ? 1 : 0);
+	const { visible, total, browsingFolders } = getVisibleChoices(
+		{ options, folders, suggested, searchLabel, sectionLabel, customOption },
+		menu,
+		activeFolder,
+		search,
+		visibleCount,
+		t,
+	);
 
 	function browse(folder?: string) {
 		setActiveFolder(folder);
@@ -231,12 +178,7 @@ export function ProfileCombobox({
 						className,
 					)}
 				>
-					<span className="flex items-center min-w-0 gap-2">
-						{current?.flag && <LanguageFlag flag={current.flag} />}
-						<span className={cn("truncate", !value && "text-muted-foreground")}>
-							{current?.label || value || placeholder}
-						</span>
-					</span>
+					<SelectedChoice {...{ current, value, placeholder }} />
 					<IconChevronBottom
 						aria-hidden="true"
 						className="size-4 text-muted-foreground transition-transform group-aria-expanded/button:rotate-180"
@@ -317,89 +259,19 @@ export function ProfileCombobox({
 						}}
 						className="min-h-0 max-h-72 overscroll-contain outline-none"
 					>
-						{visible.length || browsingFolders ? (
-							visible.map(({ heading, items }, index) => (
-								<CommandGroup
-									key={heading}
-									value={heading}
-									heading={searchLabel && !folders ? heading : activeFolder}
-									className={cn(
-										"[&_[cmdk-group-heading]]:px-3 [&_[cmdk-group-heading]]:py-2 [&_[cmdk-group-heading]]:text-xs [&_[cmdk-group-heading]]:font-semibold",
-										index > 0 && "border-t mt-1 pt-1",
-									)}
-								>
-									{items.map((option) => (
-										<CommandItem
-											key={option.value}
-											aria-label={
-												option.detail
-													? option.label + " " + option.detail
-													: option.label
-											}
-											value={option.value}
-											className="cursor-pointer gap-2"
-											aria-current={option.value === menu?.value || undefined}
-											onSelect={() => choose(option.value)}
-										>
-											<span className="flex min-w-0 flex-1 items-center gap-2 self-center">
-												{option.flag && <LanguageFlag flag={option.flag} />}
-												<span className="min-w-0 flex-1 truncate">
-													{activeFolder
-														? option.label.slice(activeFolder.length + 1)
-														: option.label}
-												</span>
-												{option.detail && (
-													<span
-														className={cn(
-															"max-w-1/2 truncate text-xs leading-5 text-muted-foreground",
-															option.value !== menu?.value && "me-6",
-														)}
-													>
-														{option.detail}
-													</span>
-												)}
-											</span>
-											{option.value === menu?.value && (
-												<IconCheckmark1
-													aria-hidden="true"
-													className="ml-auto size-4"
-												/>
-											)}
-										</CommandItem>
-									))}
-								</CommandGroup>
-							))
-						) : (
-							<p
-								role="status"
-								className="px-3 py-5 text-center text-sm text-muted-foreground"
-							>
-								{t("ui.no_results_found")}
-							</p>
-						)}
-						{browsingFolders && (
-							<CommandGroup
-								value="folders"
-								aria-label={sectionLabel}
-								className="mt-1 border-t pt-1"
-							>
-								{folders.map((folder) => (
-									<CommandItem
-										key={folder}
-										value={"folder:" + folder}
-										className="cursor-pointer gap-2"
-										aria-label={folder}
-										onSelect={() => browse(folder)}
-									>
-										<span className="flex-1">{folder}</span>
-										<IconChevronRight
-											className="size-4 text-muted-foreground"
-											aria-hidden="true"
-										/>
-									</CommandItem>
-								))}
-							</CommandGroup>
-						)}
+						<ChoiceGroups
+							{...{
+								visible,
+								browsingFolders,
+								activeFolder,
+								menu,
+								folders,
+								searchLabel,
+								sectionLabel,
+								choose,
+								browse,
+							}}
+						/>
 					</CommandList>
 				</Command>
 				{clearLabel && menu?.value && (
@@ -553,5 +425,237 @@ export function LanguageCombobox({
 			placeholder={t("components.language_select.select")}
 			searchLabel={t("components.language_select.search")}
 		/>
+	);
+}
+
+type OpenMenu = { open: boolean; value: string } | null;
+type ChoiceGroup = { heading: string; items: Choice[] };
+
+function getVisibleChoices(
+	{
+		options,
+		folders,
+		suggested,
+		searchLabel,
+		sectionLabel,
+		customOption,
+	}: Pick<
+		PickerProps,
+		"options" | "folders" | "searchLabel" | "customOption"
+	> & { suggested: string[]; sectionLabel: string },
+	menu: OpenMenu,
+	activeFolder: string | undefined,
+	search: string,
+	visibleCount: number,
+	t: ReturnType<typeof useTranslation>["t"],
+) {
+	const query = normalize(search);
+	const suggestedValues = new Set(suggested);
+	const browsingFolders = !!folders && !activeFolder && !query;
+	const matches = !menu
+		? []
+		: options.filter((option) => {
+				if (activeFolder && option.folder !== activeFolder) return false;
+				if (
+					browsingFolders &&
+					option.folder &&
+					!suggestedValues.has(option.value)
+				)
+					return false;
+				return (
+					!query ||
+					normalize(
+						[option.label, option.value, option.keywords].join(" "),
+					).includes(query)
+				);
+			});
+	const first = query
+		? (matches.find((option) => normalize(option.value) === query) ??
+			customOption?.(search.trim()))
+		: menu && options.find((option) => option.value === menu.value);
+	const pinned =
+		!activeFolder || first?.folder === activeFolder ? first : undefined;
+	const sections = new Map<string, Choice[]>();
+	const append = (section: string, choice: Choice) => {
+		const existing = sections.get(section);
+		if (existing) existing.push(choice);
+		else sections.set(section, [choice]);
+	};
+	const searchHeading = t("community.matches");
+	const suggestedHeading = t("community.suggested");
+	if (!searchLabel) {
+		sections.set(sectionLabel, matches);
+	} else if (folders) {
+		const heading = activeFolder ?? sectionLabel;
+		if (pinned) append(heading, pinned);
+		for (const option of matches)
+			if (option.value !== pinned?.value) append(heading, option);
+	} else {
+		if (pinned) append(query ? searchHeading : t("community.selected"), pinned);
+		if (!query) sections.set(suggestedHeading, []);
+		for (const option of matches) {
+			if (option.value === pinned?.value) continue;
+			append(
+				query
+					? searchHeading
+					: suggestedValues.has(option.value)
+						? suggestedHeading
+						: sectionLabel,
+				option,
+			);
+		}
+	}
+	let remaining = visibleCount;
+	const visible = Array.from(sections).flatMap(([heading, choices]) => {
+		if (!choices.length || remaining <= 0) return [];
+		const items = choices.slice(0, remaining);
+		remaining -= items.length;
+		return [{ heading, items }];
+	});
+	const total = matches.length + (pinned && !matches.includes(pinned) ? 1 : 0);
+	return { visible, total, browsingFolders };
+}
+
+function ChoiceGroups({
+	visible,
+	browsingFolders,
+	activeFolder,
+	menu,
+	folders,
+	searchLabel,
+	sectionLabel,
+	choose,
+	browse,
+}: {
+	visible: ChoiceGroup[];
+	browsingFolders: boolean;
+	activeFolder?: string;
+	menu: OpenMenu;
+	folders?: string[];
+	searchLabel?: string;
+	sectionLabel: string;
+	choose: (value: string) => void;
+	browse: (folder?: string) => void;
+}) {
+	const { t } = useTranslation();
+	return (
+		<>
+			{visible.length || browsingFolders ? (
+				visible.map(({ heading, items }, index) => (
+					<CommandGroup
+						key={heading}
+						value={heading}
+						heading={searchLabel && !folders ? heading : activeFolder}
+						className={cn(
+							"[&_[cmdk-group-heading]]:px-3 [&_[cmdk-group-heading]]:py-2 [&_[cmdk-group-heading]]:text-xs [&_[cmdk-group-heading]]:font-semibold",
+							index > 0 && "border-t mt-1 pt-1",
+						)}
+					>
+						{items.map((option) => (
+							<ChoiceRow
+								key={option.value}
+								{...{ activeFolder, option, choose }}
+								selected={option.value === menu?.value}
+							/>
+						))}
+					</CommandGroup>
+				))
+			) : (
+				<p
+					role="status"
+					className="px-3 py-5 text-center text-sm text-muted-foreground"
+				>
+					{t("ui.no_results_found")}
+				</p>
+			)}
+			{browsingFolders && folders && (
+				<CommandGroup
+					value="folders"
+					aria-label={sectionLabel}
+					className="mt-1 border-t pt-1"
+				>
+					{folders.map((folder) => (
+						<CommandItem
+							key={folder}
+							value={"folder:" + folder}
+							className="cursor-pointer gap-2"
+							aria-label={folder}
+							onSelect={() => browse(folder)}
+						>
+							<span className="flex-1">{folder}</span>
+							<IconChevronRight
+								className="size-4 text-muted-foreground"
+								aria-hidden="true"
+							/>
+						</CommandItem>
+					))}
+				</CommandGroup>
+			)}
+		</>
+	);
+}
+
+function ChoiceRow({
+	option,
+	activeFolder,
+	selected,
+	choose,
+}: {
+	option: Choice;
+	activeFolder?: string;
+	selected: boolean;
+	choose: (value: string) => void;
+}) {
+	return (
+		<CommandItem
+			key={option.value}
+			aria-label={
+				option.detail ? option.label + " " + option.detail : option.label
+			}
+			value={option.value}
+			className="cursor-pointer gap-2"
+			aria-current={selected || undefined}
+			onSelect={() => choose(option.value)}
+		>
+			<span className="flex min-w-0 flex-1 items-center gap-2 self-center">
+				{option.flag && <LanguageFlag flag={option.flag} />}
+				<span className="min-w-0 flex-1 truncate">
+					{activeFolder
+						? option.label.slice(activeFolder.length + 1)
+						: option.label}
+				</span>
+				{option.detail && (
+					<span
+						className={cn(
+							"max-w-1/2 truncate text-xs leading-5 text-muted-foreground",
+							!selected && "me-6",
+						)}
+					>
+						{option.detail}
+					</span>
+				)}
+			</span>
+			{selected && (
+				<IconCheckmark1 aria-hidden="true" className="ml-auto size-4" />
+			)}
+		</CommandItem>
+	);
+}
+function SelectedChoice({
+	current,
+	value,
+	placeholder,
+}: {
+	current?: Choice;
+	value: string;
+	placeholder: string;
+}) {
+	return (
+		<span className="flex items-center min-w-0 gap-2">
+			{current?.flag && <LanguageFlag flag={current.flag} />}
+			<span className={cn("truncate", !value && "text-muted-foreground")}>
+				{current?.label || value || placeholder}
+			</span>
+		</span>
 	);
 }

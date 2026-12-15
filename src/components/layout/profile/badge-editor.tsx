@@ -288,7 +288,10 @@ export function ProfileBadgePicker({
 														})}
 														className="text-muted-foreground hover:text-foreground aria-expanded:text-foreground pointer-coarse:size-11"
 													>
-														<IconDotGrid1x3HorizontalTight mode="raw" className="size-5" />
+														<IconDotGrid1x3HorizontalTight
+															mode="raw"
+															className="size-5"
+														/>
 													</Button>
 												</DropdownMenuTrigger>
 												<DropdownMenuContent align="end">
@@ -338,13 +341,11 @@ export function ProfileBadgePicker({
 			<div className="space-y-3">
 				<div className="flex items-baseline justify-between gap-3">
 					<p className="text-sm font-medium text-foreground" aria-live="polite">
-						{pending && candidate
-							? t("profile_badges.replace_with", { name: label(candidate) })
-							: replacing && replaceSlot
-								? t("profile_badges.replacing", { name: label(replaceSlot) })
-								: full
-									? t("profile_badges.full")
-									: t("profile_badges.available")}
+						<BadgePickerStatus
+							candidate={pending ? candidate : null}
+							replaceSlot={replacing ? replaceSlot : null}
+							full={full}
+						/>
 					</p>
 					{(pending || replacing) && (
 						<button
@@ -414,4 +415,22 @@ export function ProfileBadgePicker({
 			</p>
 		</section>
 	);
+}
+
+function BadgePickerStatus({
+	candidate,
+	replaceSlot,
+	full,
+}: {
+	candidate: ProfileBadgeId | null;
+	replaceSlot: ProfileBadgeId | null;
+	full: boolean;
+}) {
+	const { t } = useTranslation();
+	const label = (id: ProfileBadgeId) => t(`profile_badges.catalog.${id}.label`);
+	if (candidate)
+		return t("profile_badges.replace_with", { name: label(candidate) });
+	if (replaceSlot)
+		return t("profile_badges.replacing", { name: label(replaceSlot) });
+	return t(full ? "profile_badges.full" : "profile_badges.available");
 }

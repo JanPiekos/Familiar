@@ -1,3 +1,4 @@
+import { languageNamesFor } from "@/lib/formatters";
 import { IconPlusLarge } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconPlusLarge";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
@@ -17,9 +18,7 @@ export function SpokenLanguagesEditor({
 	invalid: boolean;
 }) {
 	const { t, i18n } = useTranslation();
-	const names = new Intl.DisplayNames(i18n.resolvedLanguage || i18n.language, {
-		type: "language",
-	});
+	const names = languageNamesFor(i18n.resolvedLanguage || i18n.language);
 	function dragLabel({ locale }: SpokenLanguage, index: number) {
 		const fallback = t("community.language") + " " + (index + 1);
 		if (!locale) return fallback;
