@@ -1,5 +1,5 @@
 import { postPreview } from "@/api/media/preview";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useMemo, useState } from "react";
 import type { PortfolioPostResponse } from "@/api/portfolio/posts/post-types";
 import {
 	bucketFromDimensions,
@@ -149,9 +149,7 @@ export function usePortfolioImageBuckets(posts: PortfolioPostResponse[]): {
 		[imageSources],
 	);
 
-	const imageSourcesRef = useRef(imageSources);
-
-	imageSourcesRef.current = imageSources;
+	const readSources = useEffectEvent(() => imageSources);
 
 	const [buckets, setBuckets] = useState<ReadonlyMap<string, TileBucket>>(
 		() => new Map(),
@@ -162,9 +160,7 @@ export function usePortfolioImageBuckets(posts: PortfolioPostResponse[]): {
 	useEffect(() => {
 		let cancelled = false;
 
-		const sources = imageSourcesRef.current;
-
-		if (sources.length === 0) {
+		if (!sourceSignature) {
 			setBuckets(new Map());
 			setIsMeasuring(false);
 
@@ -176,7 +172,7 @@ export function usePortfolioImageBuckets(posts: PortfolioPostResponse[]): {
 		setIsMeasuring(true);
 
 		void Promise.all(
-			sources.map(async ({ postId, path, measured }) => {
+			readSources().map(async ({ postId, path, measured }) => {
 				const bucket =
 					measured ?? (path ? await measureImageBucket(path) : FALLBACK_BUCKET);
 

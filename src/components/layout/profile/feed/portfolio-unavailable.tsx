@@ -3,12 +3,6 @@ import { useTranslation } from "react-i18next";
 
 import { IconImages1 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconImages1";
 import { EmptyPage } from "@/components/layout/empty-page";
-import type { TUserProfile } from "@/types/user";
-import { TRoles } from "@/types/user/roles";
-
-export function hasArtistPortfolio(user: Pick<TUserProfile, "roles">) {
-	return user.roles.includes(TRoles.Artist);
-}
 
 export function PortfolioUnavailable({
 	isArtist = false,
