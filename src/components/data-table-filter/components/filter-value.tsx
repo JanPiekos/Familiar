@@ -1,5 +1,7 @@
 import { IconChevronBottom } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconChevronBottom";
-import { format, isEqual } from "date-fns";
+import { isEqual } from "date-fns";
+import { pl } from "date-fns/locale/pl";
+import { useIsMobile } from "@/hooks/ui/use-mobile";
 import { IconChevronLeft } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconChevronLeft";
 import { IconChevronRight } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconChevronRight";
 import { IconDotGrid1x3Horizontal } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconDotGrid1x3Horizontal";
@@ -31,6 +33,7 @@ import {
 	InputGroup,
 	InputGroupNumberInput,
 } from "src/components/ui/input-group";
+import { MENU_OPTION_LIST_CLASS_NAME } from "src/components/ui/menu-styles";
 import {
 	Popover,
 	PopoverContent,
@@ -54,7 +57,10 @@ import type {
 } from "../core/types";
 import { useDebounceCallback } from "../hooks/use-debounce-callback";
 import { take } from "../lib/array";
-import { type FilterOptionState, getInitialOptions } from "../lib/filter-options";
+import {
+	type FilterOptionState,
+	getInitialOptions,
+} from "../lib/filter-options";
 import { createNumberRange } from "../lib/helpers";
 import { type Locale, t } from "../lib/i18n";
 import { DebouncedInput } from "../ui/debounced-input";
@@ -101,9 +107,7 @@ function __FilterValue<TData, TType extends ColumnDataType>({
 				align="start"
 				className={cn(
 					"p-0 origin-(--radix-popover-content-transform-origin)",
-					column.type === "date"
-						? "w-auto min-w-[18rem] max-w-none overflow-visible"
-						: "w-fit",
+					column.type === "date" ? "w-auto min-w-0 overflow-visible" : "w-fit",
 				)}
 			>
 				<FilterValueController
@@ -285,38 +289,24 @@ export function FilterValueMultiOptionDisplay<TData>({
 	);
 }
 
-function formatDateRange(start: Date, end: Date) {
-	const sameMonth = start.getMonth() === end.getMonth();
-	const sameYear = start.getFullYear() === end.getFullYear();
-
-	if (sameMonth && sameYear) {
-		return `${format(start, "MMM d")} - ${format(end, "d, yyyy")}`;
-	}
-
-	if (sameYear) {
-		return `${format(start, "MMM d")} - ${format(end, "MMM d, yyyy")}`;
-	}
-
-	return `${format(start, "MMM d, yyyy")} - ${format(end, "MMM d, yyyy")}`;
-}
-
 export function FilterValueDateDisplay<TData>({
 	filter,
+	locale = "en",
 }: FilterValueDisplayProps<TData, "date">) {
 	if (!filter?.values) return null;
-	if (filter.values.length === 0)
-		return <IconDotGrid1x3Horizontal className="size-4" />;
+	const [start, end] = filter.values;
+	if (!start) return <IconDotGrid1x3Horizontal className="size-4" />;
 
-	if (filter.values.length === 1) {
-		const value = filter.values[0];
-		const formattedDateStr = format(value, "MMM d, yyyy");
-
-		return <span>{formattedDateStr}</span>;
-	}
-
-	const formattedRangeStr = formatDateRange(filter.values[0], filter.values[1]);
-
-	return <span>{formattedRangeStr}</span>;
+	const formatter = new Intl.DateTimeFormat(locale, {
+		year: "numeric",
+		month: "short",
+		day: "numeric",
+	});
+	return (
+		<span>
+			{end ? formatter.formatRange(start, end) : formatter.format(start)}
+		</span>
+	);
 }
 
 export function FilterValueTextDisplay<TData>({
@@ -785,7 +775,6 @@ export function FilterValueOptionController<TData>({
 			{...props}
 			options={options}
 			handleToggle={handleToggle}
-			listClassName="max-h-fit"
 		/>
 	);
 }
@@ -808,7 +797,6 @@ export function FilterValueMultiOptionController<TData>({
 			{...props}
 			options={options}
 			handleToggle={handleToggle}
-			listClassName="max-h-[300px]"
 		/>
 	);
 }
@@ -819,14 +807,12 @@ function OptionController({
 	locale = "en",
 	backButtonMode = "inside",
 	onBack,
-	listClassName,
 }: {
 	options: ReturnType<typeof useFilterOptionsState>;
 	handleToggle: (value: string, checked: boolean) => void;
 	locale?: Locale;
 	backButtonMode?: "inside" | "floating";
 	onBack?: () => void;
-	listClassName: string;
 }) {
 	const [activeFolder, setActiveFolder] = useState<string | null>(null);
 
@@ -848,7 +834,7 @@ function OptionController({
 					focusOnMount={!!onBack}
 				/>
 				<CommandEmpty>{t("noresults", locale)}</CommandEmpty>
-				<CommandList className={listClassName}>
+				<CommandList className={MENU_OPTION_LIST_CLASS_NAME}>
 					<CommandGroup className={cn(folders.length === 0 && "hidden")}>
 						{folders.map((folder) => (
 							<OptionItem
@@ -972,6 +958,7 @@ export function FilterValueDateController<TData>({
 	onBack,
 }: FilterValueControllerProps<TData, "date"> & { onBack?: () => void }) {
 	const clientCurrentDate = useClientCurrentDate();
+	const compact = useIsMobile();
 	const date: DateRange = {
 		from: filter?.values[0],
 		to: filter?.values[1],
@@ -995,7 +982,7 @@ export function FilterValueDateController<TData>({
 			{backButtonMode === "floating" && onBack && (
 				<FloatingBackButton onClick={onBack} locale={locale} />
 			)}
-			<div className="flex flex-col">
+			<div className="flex max-h-[calc(var(--radix-popover-content-available-height,100dvh)-0.75rem)] flex-col overflow-y-auto overscroll-contain [scrollbar-width:thin]">
 				{backButtonMode === "inside" && onBack && (
 					<div className="p-2 pb-0 border-b">
 						<Button
@@ -1013,7 +1000,8 @@ export function FilterValueDateController<TData>({
 					{...(defaultMonth ? { defaultMonth } : {})}
 					selected={date}
 					onSelect={changeDateRange}
-					numberOfMonths={2}
+					locale={locale === "pl" ? pl : undefined}
+					numberOfMonths={compact ? 1 : 2}
 				/>
 			</div>
 		</>
