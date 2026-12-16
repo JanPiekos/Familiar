@@ -6,22 +6,30 @@ type Gesture = {
 	id: number;
 	x: number;
 	y: number;
-	scrollLeft: number;
+	offset: number;
 	active: boolean;
 };
 
-/** Adds mouse dragging to a horizontal viewport. Touch uses native scrolling. */
+/** Adds mouse dragging along the scroll axis. Touch uses native scrolling. */
 export function DragScroll({
 	asChild,
+	orientation = "horizontal",
 	...props
-}: ComponentProps<"div"> & { asChild?: boolean }) {
+}: ComponentProps<"div"> & {
+	asChild?: boolean;
+	orientation?: "horizontal" | "vertical";
+}) {
 	const gesture = useRef<Gesture | null>(null);
 	const suppressClick = useRef(false);
 	const Viewport = asChild ? Slot.Root : "div";
+	const vertical = orientation === "vertical";
+	const scrollOffset = vertical ? "scrollTop" : "scrollLeft";
 
-	function checkOverflow(row: HTMLElement) {
-		const overflows = row.scrollWidth > row.clientWidth + 1;
-		row.toggleAttribute("data-can-drag", overflows);
+	function checkOverflow(viewport: HTMLElement) {
+		const overflows = vertical
+			? viewport.scrollHeight > viewport.clientHeight + 1
+			: viewport.scrollWidth > viewport.clientWidth + 1;
+		viewport.toggleAttribute("data-can-drag", overflows);
 		return overflows;
 	}
 
@@ -59,7 +67,7 @@ export function DragScroll({
 					id: event.pointerId,
 					x: event.clientX,
 					y: event.clientY,
-					scrollLeft: event.currentTarget.scrollLeft,
+					offset: event.currentTarget[scrollOffset],
 					active: false,
 				};
 			}}
@@ -67,18 +75,18 @@ export function DragScroll({
 				const current = gesture.current;
 				if (!current || current.id !== event.pointerId) return;
 				const dx = event.clientX - current.x;
+				const dy = event.clientY - current.y;
+				const distance = vertical ? dy : dx;
 				if (!current.active) {
-					if (
-						Math.abs(dx) < 6 ||
-						Math.abs(dx) < Math.abs(event.clientY - current.y)
-					)
+					const cross = vertical ? dx : dy;
+					if (Math.abs(distance) < 6 || Math.abs(distance) < Math.abs(cross))
 						return;
 					current.active = true;
 					event.currentTarget.dataset.dragging = "true";
 					event.currentTarget.setPointerCapture(event.pointerId);
 				}
 				event.preventDefault();
-				event.currentTarget.scrollLeft = current.scrollLeft - dx;
+				event.currentTarget[scrollOffset] = current.offset - distance;
 			}}
 			onPointerUp={finish}
 			onPointerCancel={finish}
@@ -100,12 +108,19 @@ export function DragScroll({
 	);
 }
 
+export function DragScrollShadow({
+	orientation = "horizontal",
+	...props
+}: ComponentProps<typeof ScrollShadow>) {
+	return (
+		<DragScroll asChild orientation={orientation}>
+			<ScrollShadow {...props} orientation={orientation} />
+		</DragScroll>
+	);
+}
+
 export function HorizontalScrollShadow(
 	props: Omit<ComponentProps<typeof ScrollShadow>, "orientation">,
 ) {
-	return (
-		<DragScroll asChild>
-			<ScrollShadow {...props} orientation="horizontal" />
-		</DragScroll>
-	);
+	return <DragScrollShadow {...props} orientation="horizontal" />;
 }
