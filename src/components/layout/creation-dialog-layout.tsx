@@ -21,6 +21,7 @@ export function CreationDialogLayout({
 	footer,
 	className,
 	bodyClassName,
+	compact = false,
 }: {
 	open: boolean;
 	onOpenChange: (open: boolean) => void;
@@ -32,6 +33,7 @@ export function CreationDialogLayout({
 	footer: ReactNode;
 	className?: string;
 	bodyClassName?: string;
+	compact?: boolean;
 }) {
 	const { t } = useTranslation();
 	const content = useRef<HTMLDivElement>(null);
@@ -57,13 +59,32 @@ export function CreationDialogLayout({
 				}}
 				className={cn(
 					"flex max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-3xl flex-col gap-0 overflow-hidden rounded-[1.75rem] bg-background p-0 sm:max-w-3xl",
+					compact && "max-w-md rounded-3xl sm:max-w-md",
 					className,
 				)}
 			>
-				<header className="flex shrink-0 items-center gap-4 border-b px-5 py-4 sm:px-6">
+				<header
+					className={
+						compact
+							? "relative shrink-0 px-5 pt-4"
+							: "flex shrink-0 items-center gap-4 border-b px-5 py-4 sm:px-6"
+					}
+				>
 					<div className="min-w-0 flex-1 space-y-1">
-						<DialogTitle className="text-xl leading-tight tracking-tight">{title}</DialogTitle>
-						<DialogDescription className="text-pretty leading-relaxed">
+						<DialogTitle
+							className={cn(
+								"text-xl leading-tight tracking-tight",
+								compact && "flex min-h-10 items-center pe-11",
+							)}
+						>
+							{title}
+						</DialogTitle>
+						<DialogDescription
+							className={cn(
+								"text-pretty leading-relaxed",
+								compact && "text-foreground/75",
+							)}
+						>
 							{description}
 						</DialogDescription>
 					</div>
@@ -71,7 +92,11 @@ export function CreationDialogLayout({
 						type="button"
 						variant="ghost"
 						size="icon-xl"
-						className="shrink-0"
+						className={
+							compact
+								? "absolute end-4 top-4 text-muted-foreground"
+								: "shrink-0"
+						}
 						disabled={isBusy}
 						aria-label={t("ui.close", "Close")}
 						onClick={() => changeOpen(false)}
@@ -87,7 +112,12 @@ export function CreationDialogLayout({
 				>
 					{children}
 				</div>
-				<footer data-slot="dialog-footer" className="shrink-0 border-t bg-background">{footer}</footer>
+				<footer
+					data-slot="dialog-footer"
+					className={cn("shrink-0 bg-background", !compact && "border-t")}
+				>
+					{footer}
+				</footer>
 			</DialogContent>
 		</Dialog>
 	);

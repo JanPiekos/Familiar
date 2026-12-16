@@ -4,7 +4,14 @@ import { IconChevronBottom } from "@central-icons-react/round-outlined-radius-3-
 import { IconChevronLeft } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconChevronLeft";
 import { IconChevronRight } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconChevronRight";
 import { IconCrossMedium } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconCrossMedium";
-import { type KeyboardEvent, useId, useMemo, useRef, useState } from "react";
+import {
+	type KeyboardEvent,
+	type ReactNode,
+	useId,
+	useMemo,
+	useRef,
+	useState,
+} from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import {
@@ -26,6 +33,7 @@ import { validZone } from "@/schemas/user/profile";
 type Choice = {
 	value: string;
 	label: string;
+	icon?: ReactNode;
 	detail?: string;
 	keywords?: string;
 	flag?: string;
@@ -39,6 +47,7 @@ type PickerProps = Selection & {
 	label: string;
 	className?: string;
 	placeholder?: string;
+	placeholderIcon?: ReactNode;
 	searchLabel?: string;
 	clearLabel?: string;
 	options: Choice[];
@@ -72,6 +81,7 @@ export function ProfileCombobox(props: PickerProps) {
 		sectionLabel = label,
 		suggested = [],
 		placeholder = label,
+		placeholderIcon,
 		searchLabel,
 		clearLabel,
 		customOption,
@@ -178,7 +188,9 @@ export function ProfileCombobox(props: PickerProps) {
 						className,
 					)}
 				>
-					<SelectedChoice {...{ current, value, placeholder }} />
+					<SelectedChoice
+						{...{ current, value, placeholder, placeholderIcon }}
+					/>
 					<IconChevronBottom
 						aria-hidden="true"
 						className="size-4 text-muted-foreground transition-transform group-aria-expanded/button:rotate-180"
@@ -618,6 +630,7 @@ function ChoiceRow({
 			onSelect={() => choose(option.value)}
 		>
 			<span className="flex min-w-0 flex-1 items-center gap-2 self-center">
+				{option.icon}
 				{option.flag && <LanguageFlag flag={option.flag} />}
 				<span className="min-w-0 flex-1 truncate">
 					{activeFolder
@@ -645,13 +658,16 @@ function SelectedChoice({
 	current,
 	value,
 	placeholder,
+	placeholderIcon,
 }: {
 	current?: Choice;
 	value: string;
 	placeholder: string;
+	placeholderIcon?: ReactNode;
 }) {
 	return (
 		<span className="flex items-center min-w-0 gap-2">
+			{current ? current.icon : placeholderIcon}
 			{current?.flag && <LanguageFlag flag={current.flag} />}
 			<span className={cn("truncate", !value && "text-muted-foreground")}>
 				{current?.label || value || placeholder}
