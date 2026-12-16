@@ -5,6 +5,7 @@ import {
 	fireEvent,
 	render,
 	screen,
+	waitFor,
 } from "@testing-library/react";
 import { createInstance } from "i18next";
 import { I18nextProvider } from "react-i18next";
@@ -45,6 +46,55 @@ async function show(socials: UserSocials, locale = "en") {
 }
 
 describe("profile social links", () => {
+	it("shows arrows only at scrollable edges and reveals the nearest obscured link", async () => {
+		const { container } = await show([
+			{ platform: "TWITTER", value: "artist" },
+			{ platform: "INSTAGRAM", value: "artist" },
+			{ platform: "TELEGRAM", value: "artist" },
+		]);
+		const row = container.querySelector<HTMLElement>("[data-drag-scroll]")!;
+		const links = screen.getAllByRole("link");
+		expect(screen.queryAllByRole("button")).toHaveLength(0);
+		Object.defineProperties(row, {
+			clientWidth: { value: 260 },
+			scrollWidth: { value: 340, configurable: true },
+		});
+		row.getBoundingClientRect = () => new DOMRect(0, 0, 260, 32);
+		for (const [index, start, width] of [[0, 0, 90], [1, 96, 142], [2, 244, 96]]) {
+			links[index].getBoundingClientRect = () =>
+				new DOMRect(start - row.scrollLeft, 0, width, 32);
+			links[index].scrollIntoView = vi.fn();
+		}
+		fireEvent.scroll(row);
+		const next = await screen.findByRole("button", { name: "Scroll links right" });
+		expect(next.getAttribute("aria-controls")).toBe(row.id);
+		expect(screen.queryByRole("button", { name: "Scroll links left" })).toBeNull();
+		fireEvent.click(next);
+		expect(links[1].scrollIntoView).toHaveBeenCalledWith({
+			block: "nearest", inline: "center", behavior: "smooth",
+		});
+
+		row.scrollLeft = 40;
+		fireEvent.scroll(row);
+		const previous = await screen.findByRole("button", { name: "Scroll links left" });
+		expect(screen.getAllByRole("button")).toHaveLength(2);
+		vi.stubGlobal("matchMedia", () => ({ matches: true }));
+		fireEvent.click(previous);
+		expect(links[0].scrollIntoView).toHaveBeenCalledWith(
+			expect.objectContaining({ behavior: "instant" }),
+		);
+
+		act(() => next.focus());
+		row.scrollLeft = 80;
+		fireEvent.scroll(row);
+		await waitFor(() => expect(document.activeElement).toBe(links[2]));
+		expect(screen.queryByRole("button", { name: "Scroll links right" })).toBeNull();
+		row.scrollLeft = 0;
+		Object.defineProperty(row, "scrollWidth", { value: 260 });
+		fireEvent.scroll(row);
+		await waitFor(() => expect(screen.queryAllByRole("button")).toHaveLength(0));
+	});
+
 	it("preserves handles, full URLs, and website paths as external links", async () => {
 		await show([
 			{ platform: "TWITTER", value: "@artist" },

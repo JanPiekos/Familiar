@@ -1565,6 +1565,8 @@ const pl = {
 				languages: "Znajomość języków",
 				description: "Więcej o {{name}}.",
 				links: "Linki",
+				scroll_links_left: "Przewiń linki w lewo",
+				scroll_links_right: "Przewiń linki w prawo",
 			},
 			languages: {
 				levels: {
