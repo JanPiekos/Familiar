@@ -162,7 +162,7 @@ function DeliveryGroup({
 	const enable = t("settings.notifications.enableAll");
 	const disable = t("settings.notifications.disableAll");
 	return (
-		<section aria-label={title} className="py-4 first:pt-1 last:pb-0">
+		<section aria-label={title} className="py-4 ps-(--settings-text-inset) first:pt-1 last:pb-0">
 			<div className="mb-1 flex min-h-8 flex-wrap items-center justify-between gap-2">
 				<h4 className="font-semibold">{title}</h4>
 				{items.length > 1 && items.length === events.length && (
@@ -292,7 +292,7 @@ function DeliveryPreferences({ userId, onSaveResult }: PreferenceSectionProps) {
 				return (
 					<TabsContent key={channel} value={channel} className="min-w-0">
 						{incomplete && (
-							<div className="flex flex-wrap items-center justify-between gap-3 py-3">
+							<div className="flex flex-wrap items-center justify-between gap-3 py-3 ps-(--settings-text-inset)">
 								<p role="alert" className="text-sm">
 									{t("settings.notifications.loadError")}
 								</p>
@@ -335,7 +335,7 @@ function InboxPreferences({ userId, onSaveResult }: PreferenceSectionProps) {
 			onSaveResult?.(persisted ? "device" : "session");
 		};
 	return (
-		<section className="border-t pt-6">
+		<section className="border-t ps-(--settings-text-inset) pt-6">
 			<h3 className="text-lg font-semibold">
 				{t("settings.notifications.inboxTitle")}
 			</h3>
@@ -373,7 +373,7 @@ export function NotificationSettings({
 	return (
 		<div className="@container grid min-w-0 gap-6 max-lg:[&_button]:scroll-mb-32">
 			<section className="grid min-w-0 gap-4">
-				<div>
+				<div className="settings-copy">
 					<h3 className="text-lg font-semibold">
 						{t("settings.notifications.delivery")}
 					</h3>
