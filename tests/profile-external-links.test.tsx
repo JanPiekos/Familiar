@@ -110,7 +110,7 @@ it("only opens the reviewed destination after confirmation, without an opener or
 	await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull());
 });
 
-it.each(["cancel", "Escape"])(
+it.each(["cancel", "close", "Escape"])(
 	"stays in the app and restores the source link on %s",
 	async (action) => {
 		await mount();
@@ -118,6 +118,8 @@ it.each(["cancel", "Escape"])(
 		fireEvent.click(link);
 		if (action === "cancel")
 			fireEvent.click(screen.getByRole("button", { name: "Stay on Familiar" }));
+		else if (action === "close")
+			fireEvent.click(screen.getByRole("button", { name: "Close" }));
 		else fireEvent.keyDown(document, { key: "Escape" });
 		await waitFor(() => expect(document.activeElement).toBe(link));
 		expect(screen.queryByRole("alertdialog")).toBeNull();
