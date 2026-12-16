@@ -21,6 +21,7 @@ import {
 	CommandItem,
 	CommandList,
 } from "src/components/ui/command";
+import { MENU_OPTION_LIST_CLASS_NAME } from "src/components/ui/menu-styles";
 import {
 	Popover,
 	PopoverContent,
@@ -155,7 +156,7 @@ function FilterSelectorInner<TData>({
 							placeholder={t("search", locale)}
 						/>
 						<CommandEmpty>{t("noresults", locale)}</CommandEmpty>
-						<CommandList className="max-h-fit">
+						<CommandList className={MENU_OPTION_LIST_CLASS_NAME}>
 							<CommandGroup>
 								{backButtonMode === "inside" && property && (
 									<CommandItem
@@ -227,7 +228,7 @@ function FilterSelectorInner<TData>({
 				side="bottom"
 				className={cn(
 					"p-0 origin-(--radix-popover-content-transform-origin) overflow-visible",
-					isDateProperty ? "w-auto min-w-[20rem] max-w-none" : "w-fit",
+					isDateProperty ? "w-auto min-w-0" : "w-fit",
 				)}
 			>
 				{content}
