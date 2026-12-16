@@ -125,6 +125,7 @@ export type ColumnConfig<
 		: never;
 	min?: TType extends "number" ? number : never;
 	max?: TType extends "number" ? number : never;
+	disableFutureDates?: TType extends "date" ? boolean : never;
 	transformOptionFn?: TType extends OptionBasedColumnDataType
 		? TTransformOptionFn<TVal>
 		: never;

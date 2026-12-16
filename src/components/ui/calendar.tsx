@@ -12,6 +12,16 @@ import {
 import { Button } from "src/components/ui/button";
 import { cn } from "src/lib/utils";
 
+function CalendarMonthButton(props: React.ComponentProps<"button">) {
+	const unavailable = props["aria-disabled"];
+	return (
+		<button
+			{...props}
+			disabled={props.disabled || unavailable === true || unavailable === "true"}
+		/>
+	);
+}
+
 function Calendar({
 	className,
 	classNames,
@@ -26,6 +36,11 @@ function Calendar({
 	buttonVariant?: React.ComponentProps<typeof Button>["variant"];
 }) {
 	const defaultClassNames = getDefaultClassNames();
+	const monthButton = cn(
+		buttonVariants({ variant: buttonVariant }),
+		"size-(--cell-size) p-0 select-none disabled:cursor-not-allowed",
+		buttonVariant === "ghost" && "disabled:hover:bg-transparent",
+	);
 
 	return (
 		<DayPicker
@@ -54,16 +69,8 @@ function Calendar({
 					"absolute inset-x-0 top-0 flex w-full items-center justify-between gap-1",
 					defaultClassNames.nav,
 				),
-				button_previous: cn(
-					buttonVariants({ variant: buttonVariant }),
-					"size-(--cell-size) p-0 select-none aria-disabled:opacity-50",
-					defaultClassNames.button_previous,
-				),
-				button_next: cn(
-					buttonVariants({ variant: buttonVariant }),
-					"size-(--cell-size) p-0 select-none aria-disabled:opacity-50",
-					defaultClassNames.button_next,
-				),
+				button_previous: cn(monthButton, defaultClassNames.button_previous),
+				button_next: cn(monthButton, defaultClassNames.button_next),
 				month_caption: cn(
 					"flex h-(--cell-size) w-full items-center justify-center px-(--cell-size)",
 					defaultClassNames.month_caption,
@@ -134,6 +141,8 @@ function Calendar({
 				...classNames,
 			}}
 			components={{
+				PreviousMonthButton: CalendarMonthButton,
+				NextMonthButton: CalendarMonthButton,
 				Root: ({ className, rootRef, ...props }) => {
 					return (
 						<div
