@@ -1,3 +1,4 @@
+import { IconArrowLeft } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconArrowLeft";
 import { IconChevronBottom } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconChevronBottom";
 import { isEqual } from "date-fns";
 import { pl } from "date-fns/locale/pl";
@@ -289,6 +290,12 @@ export function FilterValueMultiOptionDisplay<TData>({
 	);
 }
 
+const dateStyle = { year: "numeric", month: "short", day: "numeric" } as const;
+const dateFormatters = {
+	en: new Intl.DateTimeFormat("en", dateStyle),
+	pl: new Intl.DateTimeFormat("pl", dateStyle),
+} satisfies Record<Locale, Intl.DateTimeFormat>;
+
 export function FilterValueDateDisplay<TData>({
 	filter,
 	locale = "en",
@@ -297,11 +304,7 @@ export function FilterValueDateDisplay<TData>({
 	const [start, end] = filter.values;
 	if (!start) return <IconDotGrid1x3Horizontal className="size-4" />;
 
-	const formatter = new Intl.DateTimeFormat(locale, {
-		year: "numeric",
-		month: "short",
-		day: "numeric",
-	});
+	const formatter = dateFormatters[locale];
 	return (
 		<span>
 			{end ? formatter.formatRange(start, end) : formatter.format(start)}
@@ -982,27 +985,50 @@ export function FilterValueDateController<TData>({
 			{backButtonMode === "floating" && onBack && (
 				<FloatingBackButton onClick={onBack} locale={locale} />
 			)}
-			<div className="flex max-h-[calc(var(--radix-popover-content-available-height,100dvh)-0.75rem)] flex-col overflow-y-auto overscroll-contain [scrollbar-width:thin]">
+			<div className="flex max-h-[calc(var(--radix-popover-content-available-height,100dvh)-0.75rem)] flex-col overflow-hidden rounded-(--popover-content-radius)">
 				{backButtonMode === "inside" && onBack && (
-					<div className="p-2 pb-0 border-b">
+					<div className="flex shrink-0 items-center gap-1.5 border-b border-border p-1.5 pe-4">
 						<Button
+							type="button"
+							size="icon"
 							variant="ghost"
-							className="w-full justify-start text-muted-foreground h-8"
+							aria-label={t("back", locale)}
 							onClick={onBack}
 						>
-							<IconChevronLeft className="size-4 mr-2" />
-							{t("back", locale) || "Back"}
+							<IconArrowLeft className="size-4" aria-hidden="true" />
 						</Button>
+						<span className="truncate text-sm font-semibold">
+							{column.displayName}
+						</span>
+						{date.from && (
+							<span className="ms-auto shrink-0 text-xs text-muted-foreground">
+								<FilterValueDateDisplay
+									filter={filter}
+									column={column}
+									actions={actions}
+									locale={locale}
+								/>
+							</span>
+						)}
 					</div>
 				)}
-				<Calendar
-					mode="range"
-					{...(defaultMonth ? { defaultMonth } : {})}
-					selected={date}
-					onSelect={changeDateRange}
-					locale={locale === "pl" ? pl : undefined}
-					numberOfMonths={compact ? 1 : 2}
-				/>
+				<div className="min-h-0 overflow-y-auto overscroll-contain [scrollbar-width:thin]">
+					<Calendar
+						className="p-3 [--cell-radius:9999px] [--cell-size:--spacing(9)] md:[--cell-size:--spacing(8)]"
+						classNames={{
+							months: "relative flex gap-6",
+							month: "flex w-full flex-col gap-3",
+							week: "mt-1 flex w-full",
+						}}
+						mode="range"
+						{...(defaultMonth ? { defaultMonth } : {})}
+						selected={date}
+						onSelect={changeDateRange}
+						showOutsideDays={false}
+						locale={locale === "pl" ? pl : undefined}
+						numberOfMonths={compact ? 1 : 2}
+					/>
+				</div>
 			</div>
 		</>
 	);
