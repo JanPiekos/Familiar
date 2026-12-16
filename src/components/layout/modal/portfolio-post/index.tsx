@@ -28,7 +28,6 @@ import { postPreview } from "@/api/media/preview";
 import type { PortfolioPostResponse } from "@/api/portfolio/posts/post-types";
 import { getBookmarkActionIcon } from "@/components/icons/bookmark-action-icon";
 import { EmptyPage } from "@/components/layout/empty-page";
-import { AlertDialog } from "@/components/ui/alert-dialog";
 import { AnimatedCount } from "@/components/ui/animated-count";
 import { Button } from "@/components/ui/button";
 import {
@@ -64,7 +63,7 @@ import { ContentWarningOverlay } from "../../content-warning-overlay";
 import { BadgeNameMarks } from "../../profile/badge-showcase";
 import { UserIdentityContent } from "../../profile/user";
 import { usePostComments } from "./post-comments";
-import { PostConfirmationContent } from "./post-confirmation-content";
+import { PostConfirmation } from "./post-confirmation-content";
 import { PostManagementDialog } from "./post-management-dialog";
 import { PostViewerLayout } from "./post-viewer-layout";
 import { PostWarningsDialog } from "./post-warnings-dialog";
@@ -720,32 +719,21 @@ function DeletePostDialog({ controller }: { controller: Controller }) {
 	} = controller;
 
 	return (
-		<AlertDialog
+		<PostConfirmation
 			open={deleteDialogOpen}
-			onOpenChange={(open) => {
-				if (!deletePostMutation.isPending) setDeleteDialogOpen(open);
-			}}
-		>
-			<PostConfirmationContent
-				title={t("components.portfolio.post.delete.title", "Delete post?")}
-				description={t(
-					"components.portfolio.post.delete.description",
-					"Are you sure you want to delete this post? This action cannot be undone.",
-				)}
-				postTitle={post?.title}
-				icon={<IconTrashCan className="size-5" />}
-				disabled={deletePostMutation.isPending || !deleteDialogOpen}
-				confirmText={
-					deletePostMutation.isPending
-						? t("components.portfolio.post.delete.deleting", "Deleting...")
-						: t("components.portfolio.post.delete.confirm", "Delete")
-				}
-				onConfirm={() => {
-					void handleDelete();
-				}}
-				onCloseAutoFocus={finishDeleteExit}
-			/>
-		</AlertDialog>
+			onOpenChange={setDeleteDialogOpen}
+			title={t("components.portfolio.post.delete.title")}
+			description={t("components.portfolio.post.delete.description")}
+			post={post}
+			isPending={deletePostMutation.isPending}
+			confirmText={
+				deletePostMutation.isPending
+					? t("components.portfolio.post.delete.deleting", "Deleting...")
+					: t("components.portfolio.post.delete.confirm", "Delete")
+			}
+			onConfirm={() => void handleDelete()}
+			onCloseAutoFocus={finishDeleteExit}
+		/>
 	);
 }
 

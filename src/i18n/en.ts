@@ -1288,7 +1288,7 @@ const en = {
 				delete: {
 					title: "Delete folder?",
 					description:
-						"Are you sure you want to delete this folder? Posts inside it will not be deleted.",
+						"Only the folder will be deleted. Its posts will stay in your portfolio.",
 					cancel: "Cancel",
 					deleting: "Deleting...",
 					error: "The folder could not be deleted. Please try again.",
@@ -1358,7 +1358,7 @@ const en = {
 					error: "Failed to delete post",
 					title: "Delete post?",
 					description:
-						"Are you sure you want to delete this post? This action cannot be undone.",
+						"This will permanently delete the post from your portfolio and all folders.",
 					cancel: "Cancel",
 					deleting: "Deleting...",
 					confirm: "Delete",
