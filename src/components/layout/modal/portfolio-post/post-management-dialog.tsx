@@ -1,6 +1,8 @@
 import { forEachInOrder } from "@/lib/for-each-in-order";
 import { IconFloppyDisk1 } from "@central-icons-react/round-filled-radius-3-stroke-2/IconFloppyDisk1";
+import { IconMoveFolderInside } from "@central-icons-react/round-filled-radius-3-stroke-2/IconMoveFolderInside";
 import { IconCrossMedium } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconCrossMedium";
+import { IconFolder1 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconFolder1";
 import { useEffect, useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
@@ -11,7 +13,10 @@ import type {
 	UpdatePortfolioPostRequest,
 } from "@/api/portfolio/posts/post-types";
 import { CreationDialogLayout } from "@/components/layout/creation-dialog-layout";
+import { ProfileCombobox } from "@/components/layout/profile/profile-combobox";
 import { Button } from "@/components/ui/button";
+import { Field, FieldLabel } from "@/components/ui/field";
+import { Spinner } from "@/components/ui/spinner";
 import {
 	InputGroup,
 	InputGroupInput,
@@ -30,7 +35,8 @@ import {
 	useRemovePortfolioPostFromCatalog,
 	useUpdatePortfolioPost,
 } from "@/hooks/portfolio/use-portfolio";
-import { PostConfirmation } from "./post-confirmation-content";
+import { folderIcons, useFolderAppearance } from "@/lib/folder-icons";
+import { PostConfirmation, PostTarget } from "./post-confirmation-content";
 
 export type PostManagementAction = "edit" | "move" | "delete" | "remove";
 
@@ -42,7 +48,7 @@ interface ManagementProps {
 	onClose: () => void;
 }
 
-function usePostManagement({ post, action, folder }: ManagementProps) {
+function usePostManagement({ post, action, folder, folders }: ManagementProps) {
 	const { t } = useTranslation();
 	const id = useId();
 	const [title, setTitle] = useState(post.title ?? "");
@@ -50,7 +56,8 @@ function usePostManagement({ post, action, folder }: ManagementProps) {
 	const [visibility, setVisibility] = useState<PortfolioVisibility>(
 		post.visibility ?? "PUBLIC",
 	);
-	const [destination, setDestination] = useState("");
+	const [selectedFolder, setDestination] = useState("");
+	const destination = folders.find(({ id }) => id === selectedFolder)?.id ?? "";
 	const [busy, setBusy] = useState(false);
 	const [error, setError] = useState("");
 	const [open, setOpen] = useState(true);
@@ -209,6 +216,57 @@ function hasPostChanges({
 	return changed;
 }
 
+function DestinationIcon({ id }: { id: string }) {
+	const { icon } = useFolderAppearance(id);
+	const Icon = folderIcons[icon];
+	return <Icon aria-hidden="true" className="size-4 shrink-0" />;
+}
+
+function MovePostFields({
+	post,
+	folders,
+	state,
+}: Pick<ManagementProps, "post" | "folders"> & {
+	state: ReturnType<typeof usePostManagement>;
+}) {
+	const { t } = useTranslation();
+	const { id, destination, setDestination, busy } = state;
+	const label = t("components.portfolio.post.manage.destination");
+	return (
+		<>
+			<PostTarget post={post} />
+			<Field className="min-w-0 gap-2">
+				<FieldLabel htmlFor={`${id}-folder`}>{label}</FieldLabel>
+				<ProfileCombobox
+					id={`${id}-folder`}
+					label={label}
+					disabled={busy}
+					value={destination}
+					onChange={setDestination}
+					placeholder={t("components.portfolio.post.manage.choose_folder")}
+					placeholderIcon={
+						<IconFolder1
+							aria-hidden="true"
+							className="size-4 text-muted-foreground"
+						/>
+					}
+					searchLabel={
+						folders.length > 6
+							? t("components.portfolio.search_placeholder")
+							: undefined
+					}
+					sectionLabel={t("components.portfolio.folder.catalogs")}
+					options={folders.map((folder) => ({
+						value: folder.id,
+						label: folder.name,
+						icon: <DestinationIcon id={folder.id} />,
+					}))}
+				/>
+			</Field>
+		</>
+	);
+}
+
 export function PostManagementDialog(props: ManagementProps) {
 	const { post, action, folders, onClose } = props;
 	const { t } = useTranslation();
@@ -229,10 +287,11 @@ export function PostManagementDialog(props: ManagementProps) {
 		setDescription,
 		visibility,
 		setVisibility,
-		destination,
-		setDestination,
 		error,
 	} = state;
+	const moving = action === "move";
+	const noFolders = moving && !folders.length;
+	const buttonSize = moving ? "xl" : "2xl";
 	const errorMessage = error ? (
 		<p role="alert" className="text-sm text-destructive">
 			{error}
@@ -248,19 +307,40 @@ export function PostManagementDialog(props: ManagementProps) {
 				if (!open) close();
 			}}
 			title={t(`components.portfolio.post.manage.${action}`)}
-			description={t(`components.portfolio.post.manage.${action}_description`)}
+			description={
+				noFolders
+					? t("components.portfolio.post.manage.no_folders")
+					: t(`components.portfolio.post.manage.${action}_description`)
+			}
 			isBusy={busy}
-			className="max-w-lg sm:max-w-lg"
+			compact={moving}
+			className={moving ? undefined : "max-w-lg sm:max-w-lg"}
 			footer={
-				<div className="flex justify-end gap-2 p-4 sm:px-6">
-					<Button size="2xl" variant="outline" disabled={busy} onClick={close}>
+				<div
+					className={
+						moving
+							? "flex flex-wrap justify-end gap-2 px-5 pt-4 pb-5 max-sm:[&_button]:grow [@media(max-height:24rem)]:py-2"
+							: "flex justify-end gap-2 p-4 sm:px-6"
+					}
+				>
+					<Button
+						size={buttonSize}
+						variant="outline"
+						disabled={busy}
+						onClick={close}
+					>
 						<IconCrossMedium aria-hidden="true" />
 						{t("ui.cancel")}
 					</Button>
 					<Button
-						size="2xl"
+						size={buttonSize}
 						type="submit"
 						form={id}
+						aria-label={
+							moving && !busy
+								? t("components.portfolio.post.manage.move")
+								: undefined
+						}
 						disabled={
 							busy ||
 							!changed ||
@@ -268,13 +348,24 @@ export function PostManagementDialog(props: ManagementProps) {
 							(action === "edit" && !title.trim())
 						}
 					>
-						<IconFloppyDisk1 aria-hidden="true" />
-						{t(
-							busy
-								? "ui.saving"
-								: action === "move"
-									? "components.portfolio.post.manage.move"
-									: "ui.save_changes",
+						{moving ? (
+							<>
+								{busy ? (
+									<Spinner aria-hidden="true" />
+								) : (
+									<IconMoveFolderInside aria-hidden="true" />
+								)}
+								{t(
+									busy
+										? "components.portfolio.post.manage.moving"
+										: "components.portfolio.post.manage.move_confirm",
+								)}
+							</>
+						) : (
+							<>
+								<IconFloppyDisk1 aria-hidden="true" />
+								{t(busy ? "ui.saving" : "ui.save_changes")}
+							</>
 						)}
 					</Button>
 				</div>
@@ -282,13 +373,25 @@ export function PostManagementDialog(props: ManagementProps) {
 		>
 			<form
 				id={id}
-				className="space-y-5 p-5 sm:p-6"
+				className={
+					moving
+						? "space-y-3 px-5 pt-4 pb-1 [@media(max-height:24rem)]:pt-2"
+						: "space-y-5 p-5 sm:p-6"
+				}
+				hidden={noFolders}
 				onSubmit={(event) => {
 					event.preventDefault();
 					void save();
 				}}
 			>
-				<fieldset disabled={busy} className="space-y-5">
+				<fieldset
+					disabled={busy}
+					className={
+						moving
+							? "grid min-w-0 grid-cols-1 gap-4 [@media(max-height:24rem)]:gap-2"
+							: "space-y-5"
+					}
+				>
 					<legend className="sr-only">
 						{t(`components.portfolio.post.manage.${action}`)}
 					</legend>
@@ -353,32 +456,8 @@ export function PostManagementDialog(props: ManagementProps) {
 								</Select>
 							</div>
 						</>
-					) : folders.length ? (
-						<div className="space-y-2">
-							<label htmlFor={`${id}-folder`} className="text-sm font-medium">
-								{t("components.portfolio.post.manage.destination")}
-							</label>
-							<Select value={destination} onValueChange={setDestination}>
-								<SelectTrigger id={`${id}-folder`} className="w-full">
-									<SelectValue
-										placeholder={t(
-											"components.portfolio.post.manage.choose_folder",
-										)}
-									/>
-								</SelectTrigger>
-								<SelectContent>
-									{folders.map((folder) => (
-										<SelectItem key={folder.id} value={folder.id}>
-											{folder.name}
-										</SelectItem>
-									))}
-								</SelectContent>
-							</Select>
-						</div>
-					) : (
-						<p className="text-sm text-muted-foreground">
-							{t("components.portfolio.post.manage.no_folders")}
-						</p>
+					) : noFolders ? null : (
+						<MovePostFields post={post} folders={folders} state={state} />
 					)}
 				</fieldset>
 				{errorMessage}
