@@ -1609,6 +1609,21 @@ const pl = {
 			Breaking: "Zmiany niezgodne wstecznie",
 		},
 		releases: {
+			v0_11_0: {
+				Added: [
+					"Po aktualizacji otwórz **Co nowego**, aby poznać zmiany. W sekcji **Historia zmian** możesz przejść do dowolnej wersji z listy.",
+					"Możesz zdecydować, czy zezwalasz na analitykę. Swój wybór zmienisz w każdej chwili w sekcji **Ustawienia plików cookie** w stopce.",
+					"W **Zakładkach** możesz wyszukać twórcę po nazwie lub nazwie użytkownika z @. Awatar i nazwa użytkownika w filtrze ułatwią Ci rozpoznanie właściwej osoby.",
+					"Ustaw filtr **Polubione przeze mnie** na **Nie**, aby znaleźć zapisane posty bez Twojego polubienia. Czerwone serce w siatce oznacza polubiony post.",
+				],
+				Improved: [
+					"W podglądzie linków do publicznych portfolio, folderów i postów widać teraz nazwę twórcy. Link do **Zakładek** nie ujawnia zapisanych postów.",
+					"Przed usunięciem posta lub folderu zobaczysz jego nazwę i dowiesz się, co zniknie. Po usunięciu folderu posty zostaną w portfolio.",
+				],
+				Fixed: [
+					"Wybrane tagi pozostają na środku po dodaniu kolejnego tagu. Linki w opisie profilu nie przesuwają się po kliknięciu.",
+				],
+			},
 			v0_10_0: {
 				Added: [
 					"Zapisane posty znajdziesz na swoim profilu w sekcji **Zakładki**. Tylko Ty ją widzisz. Możesz tam wyszukiwać posty i filtrować je według twórcy, tagu lub rodzaju multimediów.",
