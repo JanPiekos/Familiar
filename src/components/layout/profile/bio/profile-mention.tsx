@@ -173,8 +173,6 @@ export function ProfileMention({
 	const panel = useRef<HTMLDivElement>(null);
 	const touch = useRef(false);
 	const confirming = useRef(false);
-	const restoreFocus = useRef(false);
-	const keyboardEntry = useRef(false);
 	useEffect(
 		() => () => {
 			clearTimeout(timer.current);
@@ -214,6 +212,7 @@ export function ProfileMention({
 					className={className}
 					aria-haspopup="dialog"
 					aria-expanded={open}
+					aria-keyshortcuts="ArrowDown"
 					onPointerEnter={(event) => {
 						if (event.pointerType === "mouse") schedule(true);
 					}}
@@ -222,11 +221,7 @@ export function ProfileMention({
 						touch.current = event.pointerType === "touch";
 					}}
 					onFocus={(event) => {
-						if (
-							!touch.current &&
-							!restoreFocus.current &&
-							event.currentTarget.matches(":focus-visible")
-						)
+						if (!touch.current && event.currentTarget.matches(":focus-visible"))
 							change(true);
 					}}
 					onBlur={() => schedule(false)}
@@ -238,17 +233,22 @@ export function ProfileMention({
 						touch.current = false;
 					}}
 					onKeyDown={(event) => {
-						if (event.key === "Escape") change(false);
-						if (
-							event.key === "ArrowDown" ||
-							(open && event.key === "Tab" && !event.shiftKey)
-						) {
+						if (event.key === "Escape" || event.key === "Tab") change(false);
+						if (event.key === "ArrowDown") {
 							event.preventDefault();
-							if (panel.current) panel.current.querySelector("a")?.focus();
-							else {
-								keyboardEntry.current = true;
-								change(true);
-							}
+							const enterPreview = () => {
+								if (
+									activeMention === id &&
+									document.activeElement === trigger.current
+								)
+									panel.current
+										?.querySelector("a")
+										?.focus({ preventScroll: true });
+							};
+							if (open && panel.current) return enterPreview();
+							change(true);
+							// The panel may still be inert from a previous close animation.
+							requestAnimationFrame(enterPreview);
 						}
 					}}
 				>
@@ -263,27 +263,41 @@ export function ProfileMention({
 					sideOffset={7}
 					collisionPadding={12}
 					aria-label={`@${username}`}
+					inert={!open}
 					className="w-80 max-w-[calc(100vw-1.5rem)] overflow-hidden p-0 shadow-lg"
+					onKeyDown={(event) => {
+						if (
+							event.key !== "Tab" ||
+							event.defaultPrevented ||
+							event.altKey ||
+							event.ctrlKey ||
+							event.metaKey ||
+							confirming.current
+						)
+							return;
+						const stops = event.currentTarget.querySelectorAll(
+							':is(a[href], button:enabled, [tabindex="0"])',
+						);
+						if (event.target !== stops[event.shiftKey ? 0 : stops.length - 1])
+							return;
+
+						// Resume the page's tab order at the mention before the popover loops.
+						// Shift+Tab stops on the mention. Tab continues to the next control.
+						if (event.shiftKey) event.preventDefault();
+						trigger.current?.focus({ preventScroll: true });
+						change(false);
+					}}
 					onPointerEnter={() => clearTimeout(timer.current)}
 					onPointerLeave={() => schedule(false)}
 					onInteractOutside={(event) => {
 						if (trigger.current?.contains(event.target as Node))
 							event.preventDefault();
 					}}
-					onOpenAutoFocus={(event) => {
-						event.preventDefault();
-						if (keyboardEntry.current)
-							panel.current?.querySelector("a")?.focus();
-						keyboardEntry.current = false;
-					}}
+					onOpenAutoFocus={(event) => event.preventDefault()}
+					onCloseAutoFocus={(event) => event.preventDefault()}
 					onEscapeKeyDown={() => {
-						restoreFocus.current = true;
-					}}
-					onCloseAutoFocus={(event) => {
-						event.preventDefault();
-						if (restoreFocus.current && activeMention === null)
+						if (panel.current?.contains(document.activeElement))
 							trigger.current?.focus({ preventScroll: true });
-						restoreFocus.current = false;
 					}}
 				>
 					<PreviewBody

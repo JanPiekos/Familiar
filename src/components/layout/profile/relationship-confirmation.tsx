@@ -32,7 +32,6 @@ export function useRelationshipActions(
 	const Icon = action && icons[action];
 	const close = () => {
 		setPrompt((current) => current && { ...current, open: false });
-		onDialogChange?.(false);
 	};
 	const onError = () => toast.error(t("community.failed"));
 
@@ -47,7 +46,11 @@ export function useRelationshipActions(
 		dialog: prompt && action && Icon && prompt.id === userId && (
 			<ConfirmDialog
 				open={prompt.open}
-				restoreFocus={() => triggerRef.current?.focus({ preventScroll: true })}
+				restoreFocus={() => {
+					// Keep the preview mounted until the closing dialog hands focus back.
+					triggerRef.current?.focus({ preventScroll: true });
+					onDialogChange?.(false);
+				}}
 				onOpenChange={(open) => {
 					if (!open) close();
 				}}
