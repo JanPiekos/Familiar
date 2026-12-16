@@ -22,6 +22,23 @@ export function getProfileShareImageUrl(username: string, origin = siteUrl) {
 	return url.href;
 }
 
+// Media previews can be root-relative when the frontend proxies the API.
+export function getShareImageUrl(image?: string, origin = siteUrl) {
+	if (!image) return undefined;
+	try {
+		const url = new URL(image, origin);
+		if (
+			!["https:", "http:"].includes(url.protocol) ||
+			url.username ||
+			url.password
+		)
+			return undefined;
+		return url.href;
+	} catch {
+		return undefined;
+	}
+}
+
 export const getMetaDefaults = (locale?: string): Meta => {
 	const t = i18n.getFixedT(resolveLocale(locale ?? getCurrentLocale()));
 	return {
@@ -67,7 +84,11 @@ export function seo({
 	locale,
 	type = "website",
 	noIndex,
-}: Meta & { isProfileCard?: boolean }) {
+	structuredData,
+}: Meta & {
+	isProfileCard?: boolean;
+	structuredData?: Record<string, unknown>;
+}) {
 	const currentLang = resolveLocale(locale ?? getCurrentLocale());
 	const defaults = getMetaDefaults(currentLang);
 	const pageTitle = title.trim() || defaults.title;
@@ -120,6 +141,9 @@ export function seo({
 					{ property: "og:url", content: resolvedUrl },
 					{ name: "twitter:url", content: resolvedUrl },
 				]
+			: []),
+		...(structuredData && !noIndex
+			? [{ "script:ld+json": structuredData }]
 			: []),
 		...(noIndex ? [{ name: "robots", content: "noindex, nofollow" }] : []),
 	];

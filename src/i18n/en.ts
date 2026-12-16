@@ -871,9 +871,13 @@ const en = {
 				"Explore an art commission offer, its gallery, and available options on Familiar.",
 		},
 		portfolio: {
-			title: "Portfolio by @{{username}}",
+			title: "Portfolio — {{creator}}",
 			description:
-				"Explore artwork and portfolio posts shared by @{{username}} on Familiar.",
+				"Explore artwork by {{creator}} and browse their portfolio collections on Familiar.",
+		},
+		bookmarks: {
+			title: "Bookmarks",
+			description: "Find the artwork you saved on Familiar. Only you can see your bookmarks.",
 		},
 		commissions: {
 			title: "Commissions by @{{username}}",
@@ -900,14 +904,16 @@ const en = {
 				"Discover artwork and portfolio posts shared by independent artists on Familiar.",
 		},
 		artist_post: {
-			title: "Artwork by @{{username}}",
+			title: "Artwork by {{creator}}",
 			description:
-				"View artwork shared by @{{username}} and explore their Familiar portfolio.",
+				"View artwork by {{creator}} and explore more of their portfolio on Familiar.",
+			named: "View “{{work}}” by {{creator}} and explore more of their artwork on Familiar.",
 		},
 		folder: {
-			title: "Portfolio folder by @{{username}}",
+			title: "Portfolio collection",
 			description:
-				"Explore a collection of artwork and portfolio posts by @{{username}} on Familiar.",
+				"Browse a collection of artwork on Familiar.",
+			named: "Explore “{{work}}”, a collection of artwork by {{creator}} on Familiar.",
 		},
 		commission: {
 			title: "Commission details",

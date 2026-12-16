@@ -1,10 +1,11 @@
-import { postPreview } from "@/api/media/preview";
 import type { QueryClient } from "@tanstack/react-query";
+import { postPreview } from "@/api/media/preview";
 import {
 	artistCatalogsQueryOptions,
 	artistPortfolioPostQueryOptions,
 	portfolioPostQueryOptions,
 } from "@/hooks/portfolio/use-portfolio";
+import { userByIdQueryOptions } from "@/hooks/user/use-user";
 import i18n, { resolveLocale } from "@/lib/i18n";
 import { type PageSeoData, seoText } from "@/lib/route-seo";
 
@@ -15,6 +16,20 @@ type ContentParams = {
 	folderSlug?: string;
 	tab?: string;
 };
+
+// Standalone links have no parent profile loader. Use the public author's ID
+// only after checking visibility, and keep the post usable if lookup fails.
+async function loadCreator(queryClient: QueryClient, authorId: string) {
+	const user = await queryClient
+		.ensureQueryData({
+			...userByIdQueryOptions(authorId),
+			retry: false,
+		})
+		.catch(() => undefined);
+	if (user?.userId === authorId && user.username) {
+		return { username: user.username, displayName: user.displayName };
+	}
+}
 
 export async function loadPostSeo(
 	queryClient: QueryClient,
@@ -36,20 +51,41 @@ export async function loadPostSeo(
 			retry: false,
 		});
 		// Do not put private or content-warned titles, descriptions or images into previews.
-		if (post.visibility !== "PUBLIC" || post.contentWarnings?.length)
+		if (
+			post.visibility !== "PUBLIC" ||
+			post.contentWarnings?.length ||
+			post.tagDetails?.some(
+				(tag) => tag.hasContentWarning || tag.isAdultOnly,
+			) ||
+			(post.id && post.id !== params.postId)
+		)
 			return { seoMeta: fallback };
-		const canonicalPath = params.username
-			? `/user/${encodeURIComponent(params.username)}/portfolio/${encodeURIComponent(params.postId)}`
+		const creator =
+			!params.tab && post.authorId
+				? await loadCreator(queryClient, post.authorId)
+				: undefined;
+		const username = creator?.username || params.username;
+		const canonicalPath = username
+			? `/user/${encodeURIComponent(username)}/portfolio/${encodeURIComponent(params.postId)}`
 			: `/post/${encodeURIComponent(params.postId)}`;
-		const image = postPreview(post.images?.[0], 1024);
+		const image = [...(post.images ?? [])]
+			.sort((a, b) => (a.position ?? Infinity) - (b.position ?? Infinity))
+			.map((media) => postPreview(media, 1024))
+			.find(Boolean);
+		const title = seoText(post.title, 90);
 		return {
 			seoMeta: {
-				title: seoText(post.title, 90) || fallback.title,
-				description: seoText(post.description) || fallback.description,
+				title: title || undefined,
+				work: title,
+				description: seoText(post.description) || undefined,
+				creator:
+					creator ?? (!params.tab && username ? { username } : undefined),
+				keywords: post.tags
+					?.map((tag) => seoText(tag, 50))
+					.filter(Boolean)
+					.slice(0, 10)
+					.join(", "),
 				image,
-				imageAlt: image
-					? seoText(post.title, 120) || fallback.title
-					: undefined,
 				canonicalPath,
 				type: "article",
 			},
@@ -72,10 +108,13 @@ export async function loadFolderSeo(
 		});
 		const folder = folders.find((item) => item.id === params.folderSlug);
 		if (!folder) return { seoMeta: { noIndex: true } };
+		const name = seoText(folder.name, 70);
 		return {
 			seoMeta: {
-				title: `${seoText(folder.name, 70)} — @${params.username}`,
+				title: name ? `${name} — @${params.username}` : undefined,
+				work: name,
 				description: seoText(folder.description) || undefined,
+				canonicalPath: `/user/${encodeURIComponent(params.username)}/portfolio/folder/${encodeURIComponent(folder.id)}`,
 			},
 		};
 	} catch {
