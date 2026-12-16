@@ -35,13 +35,13 @@ import type {
 	FiltersState,
 } from "../core/types";
 import { isAnyOf } from "../lib/array";
+import { getInitialOptions } from "../lib/filter-options";
 import { getColumn } from "../lib/helpers";
 import { type Locale, t } from "../lib/i18n";
 import {
 	BooleanChoices,
 	FilterValueController,
 	FloatingBackButton,
-	getInitialOptions,
 	OptionCount,
 } from "./filter-value";
 
