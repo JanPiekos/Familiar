@@ -118,15 +118,17 @@
 
 .chat-surface {
   --chat-inset: 0.75rem;
+  --chat-row-inset: 0.375rem;
   --chat-radius: 1.75rem;
 }
 
-[data-quick-inbox] [data-slot="conversation-row"] {
+[data-quick-inbox] :is([data-slot="conversation-row"], [data-slot="notification-row"]) {
   border-radius: var(--radius-xl);
 }
 
 /* Only nest the last row into the panel corners when there is no footer. */
-[data-quick-inbox] > [data-slot="tabs"]:last-child [data-slot="conversation-row"]:last-child {
+[data-quick-inbox] > [data-slot="tabs"]:last-child [data-slot="conversation-row"]:last-child,
+[data-quick-inbox] > [data-slot="notification-list"]:last-child section:last-child [data-slot="notification-row"]:last-child {
   --inner-radius: calc(var(--chat-radius) - var(--chat-row-inset) - 1px);
   border-bottom-left-radius: var(--inner-radius);
   border-bottom-right-radius: var(--inner-radius);
