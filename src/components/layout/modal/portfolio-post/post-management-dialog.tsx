@@ -1,8 +1,6 @@
 import { forEachInOrder } from "@/lib/for-each-in-order";
 import { IconFloppyDisk1 } from "@central-icons-react/round-filled-radius-3-stroke-2/IconFloppyDisk1";
 import { IconCrossMedium } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconCrossMedium";
-import { IconFolderDelete } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconFolderDelete";
-import { IconTrashCan } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconTrashCan";
 import { useEffect, useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
@@ -13,7 +11,6 @@ import type {
 	UpdatePortfolioPostRequest,
 } from "@/api/portfolio/posts/post-types";
 import { CreationDialogLayout } from "@/components/layout/creation-dialog-layout";
-import { AlertDialog } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import {
 	InputGroup,
@@ -33,7 +30,7 @@ import {
 	useRemovePortfolioPostFromCatalog,
 	useUpdatePortfolioPost,
 } from "@/hooks/portfolio/use-portfolio";
-import { PostConfirmationContent } from "./post-confirmation-content";
+import { PostConfirmation } from "./post-confirmation-content";
 
 export type PostManagementAction = "edit" | "move" | "delete" | "remove";
 
@@ -408,53 +405,48 @@ function PostConfirmationDialog({
 		error,
 		confirmationPrefix,
 	} = state;
-	const ConfirmationIcon =
-		action === "remove" ? IconFolderDelete : IconTrashCan;
 	const errorMessage = error ? (
 		<p role="alert" className="text-sm text-destructive">
 			{error}
 		</p>
 	) : null;
 	return (
-		<AlertDialog
+		<PostConfirmation
 			open={open}
 			onOpenChange={(open) => {
 				if (!open) close();
 			}}
-		>
-			<PostConfirmationContent
-				title={t(`${confirmationPrefix}.title`)}
-				description={t(`${confirmationPrefix}.description`, {
-					folder: folder?.name,
-				})}
-				postTitle={post.title}
-				icon={<ConfirmationIcon className="size-5" />}
-				error={errorMessage}
-				disabled={busy || !open}
-				confirmDisabled={!post.id || (action === "remove" && !folder?.id)}
-				confirmText={t(
-					busy
-						? `${confirmationPrefix}.${action === "remove" ? "removing" : "deleting"}`
-						: `${confirmationPrefix}.confirm`,
-				)}
-				onConfirm={() => {
-					void save();
-				}}
-				onOpenAutoFocus={() => {
-					returnFocus.current =
-						document.activeElement instanceof HTMLElement
-							? document.activeElement
-							: null;
-				}}
-				onCloseAutoFocus={(event) => {
-					if (open || !mounted.current) return;
-					event.preventDefault();
-					if (returnFocus.current?.isConnected)
-						returnFocus.current.focus({ preventScroll: true });
-					// Radix removes the content only after its exit animation ends.
-					onClose();
-				}}
-			/>
-		</AlertDialog>
+			title={t(`${confirmationPrefix}.title`)}
+			description={t(`${confirmationPrefix}.description`, {
+				folder: folder?.name,
+			})}
+			post={post}
+			removeFromFolder={action === "remove"}
+			error={errorMessage}
+			isPending={busy}
+			confirmDisabled={!post.id || (action === "remove" && !folder?.id)}
+			confirmText={t(
+				busy
+					? `${confirmationPrefix}.${action === "remove" ? "removing" : "deleting"}`
+					: `${confirmationPrefix}.confirm`,
+			)}
+			onConfirm={() => {
+				void save();
+			}}
+			onOpenAutoFocus={() => {
+				returnFocus.current =
+					document.activeElement instanceof HTMLElement
+						? document.activeElement
+						: null;
+			}}
+			onCloseAutoFocus={(event) => {
+				if (open || !mounted.current) return;
+				event.preventDefault();
+				if (returnFocus.current?.isConnected)
+					returnFocus.current.focus({ preventScroll: true });
+				// Radix removes the content only after its exit animation ends.
+				onClose();
+			}}
+		/>
 	);
 }
