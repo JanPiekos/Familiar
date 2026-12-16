@@ -25,6 +25,13 @@ const change = vi.fn();
 const rows = [{ tags: ["horror"] }];
 const groups: FilterGroup<(typeof rows)[number]>[] = [
 	{
+		id: "date",
+		label: "Date",
+		type: "date",
+		icon: IconTag,
+		getItemValue: () => new Date(2026, 1, 13),
+	},
+	{
 		id: "liked",
 		label: "Liked",
 		type: "boolean",
@@ -92,6 +99,29 @@ async function app(locale: string) {
 	return i18n;
 }
 describe("filter control translations", () => {
+	it.each([
+		["en", "Filter", "Back"],
+		["pl", "Filtr", "Wstecz"],
+	])("keeps the date selection when returning to the %s filter menu", async (locale, filter, back) => {
+		await app(locale);
+		fireEvent.click(screen.getByRole("button", { name: filter }));
+		fireEvent.click(await screen.findByRole("option", { name: "Date" }));
+		const calendars = await screen.findAllByRole("grid");
+		expect(calendars).toHaveLength(2);
+		const button = screen.getByRole("button", { name: back });
+		expect(button.textContent).toBe("");
+		fireEvent.click(within(calendars[0]).getByText("13"));
+		expect(change).toHaveBeenLastCalledWith(
+			"date",
+			expect.objectContaining({ from: expect.any(Date) }),
+			"is",
+		);
+		fireEvent.click(button);
+		expect(await screen.findByRole("option", { name: "Date" })).toBeTruthy();
+		expect(screen.queryByRole("grid")).toBeNull();
+		expect(screen.getByRole("button", { name: /^Date: / })).toBeTruthy();
+	});
+
 	it("keeps a boolean exclusive when selected from quick search or changed inline", async () => {
 		await app("pl");
 		expect(screen.queryByRole("button", { name: "Tags" })).toBeNull();
