@@ -96,7 +96,7 @@ export default function UserAvatar({
 					role="img"
 					aria-label={t("profile_badges.catalog.premium.label", "Familiar +")}
 					title={t("profile_badges.catalog.premium.label", "Familiar +")}
-					className="pointer-events-none absolute -top-[12%] -left-[3%] z-20 flex aspect-square w-[34%] min-w-3.5 -rotate-[24deg] items-center justify-center text-amber-500"
+					className="pointer-events-none absolute -top-[12%] -left-[3%] z-20 flex aspect-square w-[34%] min-w-[min(44%,0.875rem)] -rotate-[24deg] items-center justify-center text-amber-500"
 				>
 					<IconCrown
 						mode="raw"
@@ -104,7 +104,7 @@ export default function UserAvatar({
 						strokeWidth={3}
 						strokeLinejoin="round"
 						paintOrder="stroke fill"
-						className="size-full overflow-visible"
+						className="size-full overflow-visible text-inherit"
 					/>
 				</span>
 			)}
