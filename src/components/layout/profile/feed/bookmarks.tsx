@@ -253,10 +253,6 @@ function useBookmarkFilters(
 			type: "boolean",
 			icon: IconHeart,
 			getItemValue: (post) => Boolean(post.likedByCurrentUser),
-			options: [
-				{ id: "true", label: t("ui.yes") },
-				{ id: "false", label: t("ui.no") },
-			],
 		},
 	);
 	return groups;
@@ -271,7 +267,10 @@ function filterBookmarks(
 	const queryText = search.trim().toLowerCase();
 	const activeFilters = groups.flatMap(({ id, getItemValue }) => {
 		const filter = filters[id];
-		const values = getStringFilterValues(filter?.value);
+		const values =
+			typeof filter?.value === "boolean"
+				? [String(filter.value)]
+				: getStringFilterValues(filter?.value);
 		return values.length
 			? [{ getItemValue, values, operator: filter.operator }]
 			: [];

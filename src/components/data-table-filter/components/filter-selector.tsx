@@ -38,8 +38,11 @@ import { isAnyOf } from "../lib/array";
 import { getColumn } from "../lib/helpers";
 import { type Locale, t } from "../lib/i18n";
 import {
+	BooleanChoices,
 	FilterValueController,
 	FloatingBackButton,
+	getInitialOptions,
+	OptionCount,
 } from "./filter-value";
 
 interface FilterSelectorProps<TData> {
@@ -76,6 +79,13 @@ function FilterSelectorInner<TData>({
 		: undefined;
 
 	const isDateProperty = column?.type === "date";
+	const selectBoolean = useCallback(
+		(target: Column<TData>, value: string) => {
+			actions.setFilterValue(target, [value]);
+			setOpen(false);
+		},
+		[actions],
+	);
 
 	useEffect(() => {
 		if (!open) return;
@@ -106,7 +116,15 @@ function FilterSelectorInner<TData>({
 	// biome-ignore lint/correctness/useExhaustiveDependencies: need filters to be updated
 	const content = useMemo(
 		() =>
-			property && column ? (
+			column?.isBoolean ? (
+				<BooleanChoices
+					column={column}
+					filter={filter}
+					locale={locale}
+					onBack={() => setProperty(undefined)}
+					onSelect={(value) => selectBoolean(column, value)}
+				/>
+			) : property && column ? (
 				<FilterValueController
 					filter={filter!}
 					column={column as Column<TData, ColumnDataType>}
@@ -157,6 +175,7 @@ function FilterSelectorInner<TData>({
 								))}
 								<QuickSearchFilters
 									search={value}
+									selectBoolean={selectBoolean}
 									filters={filters}
 									columns={columns}
 									actions={actions}
@@ -177,6 +196,7 @@ function FilterSelectorInner<TData>({
 			strategy,
 			locale,
 			backButtonMode,
+			selectBoolean,
 		],
 	);
 
@@ -275,6 +295,7 @@ export function FilterableColumn<TData, TType extends ColumnDataType, TVal>({
 }
 
 interface QuickSearchFiltersProps<TData> {
+	selectBoolean: (column: Column<TData>, value: string) => void;
 	search?: string;
 	filters: FiltersState;
 	columns: Column<TData>[];
@@ -287,6 +308,7 @@ export const QuickSearchFilters = memo(
 
 function QuickSearchFiltersComponent<TData>({
 	search,
+	selectBoolean,
 	filters,
 	columns,
 	actions,
@@ -305,11 +327,10 @@ function QuickSearchFiltersComponent<TData>({
 		<>
 			{cols.map((column) => {
 				const filter = filters.find((f) => f.columnId === column.id);
-				const options = column.getOptions();
-				const selected = new Set<string>(filter?.values);
-				const optionsCount = column.getFacetedUniqueValues();
+				const options = getInitialOptions(column, filter);
 
 				function handleOptionSelect(value: string, check: boolean) {
+					if (column.isBoolean) return selectBoolean(column, value);
 					if (check) actions.addFilterValue(column, [value]);
 					else actions.removeFilterValue(column, [value]);
 				}
@@ -317,8 +338,7 @@ function QuickSearchFiltersComponent<TData>({
 				return (
 					<React.Fragment key={column.id}>
 						{options.map((v) => {
-							const checked = selected.has(v.value);
-							const count = optionsCount?.get(v.value) ?? 0;
+							const checked = v.selected ?? false;
 
 							return (
 								<CommandItem
@@ -345,15 +365,7 @@ function QuickSearchFiltersComponent<TData>({
 											<IconChevronRight className="size-3.5 text-muted-foreground/75" />
 											<span>
 												{v.label}
-												<sup
-													className={cn(
-														!optionsCount && "hidden",
-														"ml-0.5 tabular-nums tracking-tight text-muted-foreground",
-														count === 0 && "slashed-zero",
-													)}
-												>
-													{count < 100 ? count : "100+"}
-												</sup>
+												<OptionCount count={v.count} />
 											</span>
 										</div>
 									</div>

@@ -2,6 +2,7 @@ import type { ManagedFilterValue } from "@/components/layout/filter-bar";
 import { toast } from "sonner";
 
 export function invitationUsedFilter(filter?: ManagedFilterValue) {
+	if (typeof filter?.value === "boolean") return filter.value;
 	const selected = Array.isArray(filter?.value) ? filter.value.map(String) : [];
 	const negated =
 		filter?.operator === "is not" || filter?.operator === "is none of";

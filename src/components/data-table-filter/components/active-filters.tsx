@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { Button } from "src/components/ui/button";
 import { Separator } from "src/components/ui/separator";
 import { IconCrossLarge } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconCrossLarge";
@@ -72,25 +72,60 @@ export function ActiveFilter<TData, TType extends ColumnDataType>({
 	strategy,
 	locale = "en",
 }: ActiveFilterProps<TData, TType>) {
+	const groupId = useId();
 	return (
-		// TODO: try make h based on prop size (xs, sm, lg)
-		<div className="flex h-11 items-center rounded-full border border-border bg-background text-sm lg:h-10">
+		<div
+			data-slot="button-group"
+			data-boolean={column.isBoolean || undefined}
+			className="flex h-11 items-center rounded-full border border-border bg-background text-sm data-boolean:max-w-[100cqw] lg:h-10"
+		>
 			<FilterSubject column={column} />
 			<Separator orientation="vertical" />
-			<FilterOperator
-				filter={filter}
-				column={column}
-				actions={actions}
-				locale={locale}
-			/>
-			<Separator orientation="vertical" />
-			<FilterValue
-				filter={filter}
-				column={column}
-				actions={actions}
-				strategy={strategy}
-				locale={locale}
-			/>
+			{column.isBoolean ? (
+				<div
+					role="radiogroup"
+					aria-label={column.displayName}
+					className="grid h-full shrink-0 auto-cols-fr grid-flow-col"
+				>
+					{column.getOptions().map(({ value, label }) => (
+						<label
+							key={value}
+							className="relative grid min-w-12 place-items-center px-3 text-sm font-medium whitespace-nowrap text-muted-foreground transition-colors select-none hover:bg-muted hover:text-foreground has-checked:bg-primary has-checked:text-primary-foreground has-focus-visible:outline-2 has-focus-visible:-outline-offset-4 has-focus-visible:outline-current @max-[22rem]:min-w-11 @max-[22rem]:px-2 @max-[22rem]:text-xs"
+						>
+							<input
+								type="radio"
+								name={groupId}
+								value={value}
+								checked={filter.values[0] === value}
+								onChange={() =>
+									actions.setFilterValue(column as Column<TData, "option">, [
+										value,
+									])
+								}
+								className="absolute inset-0 size-full cursor-pointer opacity-0"
+							/>
+							{label}
+						</label>
+					))}
+				</div>
+			) : (
+				<>
+					<FilterOperator
+						filter={filter}
+						column={column}
+						actions={actions}
+						locale={locale}
+					/>
+					<Separator orientation="vertical" />
+					<FilterValue
+						filter={filter}
+						column={column}
+						actions={actions}
+						strategy={strategy}
+						locale={locale}
+					/>
+				</>
+			)}
 			<Separator orientation="vertical" />
 			<Button
 				variant="ghost"

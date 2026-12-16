@@ -498,15 +498,7 @@ const OptionItem = memo(function OptionItem({
 					))}
 				<span>
 					{label}
-					<sup
-						className={cn(
-							count == null && "hidden",
-							"ml-0.5 tabular-nums tracking-tight text-muted-foreground",
-							count === 0 && "slashed-zero",
-						)}
-					>
-						{typeof count === "number" ? (count < 100 ? count : "100+") : ""}
-					</sup>
+					<OptionCount count={count} />
 				</span>
 			</div>
 			{isFolder ? (
@@ -525,23 +517,90 @@ const OptionItem = memo(function OptionItem({
 	);
 });
 
-function getInitialOptions<TData, TType extends "option" | "multiOption">(
+export function OptionCount({ count }: { count?: number }) {
+	if (count == null) return null;
+	return (
+		<sup
+			className={cn(
+				"ml-0.5 tabular-nums tracking-tight text-muted-foreground",
+				count === 0 && "slashed-zero",
+			)}
+		>
+			{count < 100 ? count : "100+"}
+		</sup>
+	);
+}
+
+export function getInitialOptions<TData, TType extends "option" | "multiOption">(
 	column: Column<TData, TType>,
-	filter: FilterModel<TType>,
+	filter?: FilterModel<TType>,
 ): FilterOptionState[] {
 	const counts = column.getFacetedUniqueValues();
 	const selectedValues = new Set<string>(filter?.values);
 
-	return column.getOptions().map((option) => {
+	const options = column.getOptions();
+	// Folder totals are calculated from the child counts below.
+	const allSingles = options.every(
+		(option) => !option.parentId && counts?.get(option.value) === 1,
+	);
+
+	return options.map((option) => {
 		const selected = selectedValues.has(option.value);
 
 		return {
 			...option,
 			selected,
 			initialSelected: selected,
-			count: counts?.get(option.value) ?? 0,
+			count: !counts || allSingles ? undefined : (counts.get(option.value) ?? 0),
 		};
 	});
+}
+
+export function BooleanChoices<TData>({
+	column,
+	filter,
+	locale,
+	onBack,
+	onSelect,
+}: {
+	column: Column<TData>;
+	filter?: FilterModel;
+	locale: Locale;
+	onBack: () => void;
+	onSelect: (value: string) => void;
+}) {
+	const list = useRef<HTMLDivElement>(null);
+	useEffect(() => {
+		list.current?.focus({ preventScroll: true });
+	}, []);
+
+	return (
+		<Command loop label={column.displayName} className="min-w-48">
+			<div className="flex items-center gap-1 border-b p-1 pe-3 text-sm font-medium">
+				<Button
+					type="button"
+					variant="ghost"
+					size="icon"
+					aria-label={t("back", locale)}
+					onClick={onBack}
+				>
+					<IconChevronLeft aria-hidden="true" />
+				</Button>
+				{column.displayName}
+			</div>
+			<CommandList ref={list} tabIndex={0} className="outline-none">
+				<CommandGroup>
+					{getInitialOptions(column, filter).map((option) => (
+						<OptionItem
+							key={option.value}
+							option={option}
+							onToggle={onSelect}
+						/>
+					))}
+				</CommandGroup>
+			</CommandList>
+		</Command>
+	);
 }
 
 function getVisibleOptions(
