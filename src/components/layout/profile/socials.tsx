@@ -178,7 +178,7 @@ export function ProfileSocials({
 								aria-label={`${label}: ${url.href}`}
 								className={cn(
 									buttonVariants({ variant: "secondary", size: "sm" }),
-									"h-8 min-w-0 max-w-[85%] shrink-0 gap-1.5 rounded-full bg-primary/6 px-2.5 text-xs font-medium text-foreground hover:bg-primary/10 focus-visible:ring-inset",
+									"h-8 min-w-0 max-w-[85%] shrink-0 gap-1.5 rounded-full bg-primary/6 px-2.5 text-xs font-medium text-foreground hover:bg-primary/10 focus-visible:ring-inset active:translate-y-0!",
 									donationPlatform &&
 										"bg-emerald-700 font-semibold text-white hover:bg-emerald-800",
 								)}
