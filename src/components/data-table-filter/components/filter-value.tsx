@@ -15,7 +15,6 @@ import {
 	useMemo,
 	useRef,
 	useState,
-	useSyncExternalStore,
 } from "react";
 import type { DateRange } from "react-day-picker";
 import { Button } from "src/components/ui/button";
@@ -929,29 +928,6 @@ function OptionGroups({
 	);
 }
 
-let currentDateSnapshot: Date | undefined;
-
-function subscribeToCurrentDateStore() {
-	return () => {};
-}
-
-function getClientCurrentDateSnapshot() {
-	currentDateSnapshot ??= new Date();
-	return currentDateSnapshot;
-}
-
-function getServerCurrentDateSnapshot() {
-	return undefined;
-}
-
-function useClientCurrentDate() {
-	return useSyncExternalStore(
-		subscribeToCurrentDateStore,
-		getClientCurrentDateSnapshot,
-		getServerCurrentDateSnapshot,
-	);
-}
-
 export function FilterValueDateController<TData>({
 	filter,
 	column,
@@ -960,8 +936,9 @@ export function FilterValueDateController<TData>({
 	backButtonMode = "inside",
 	onBack,
 }: FilterValueControllerProps<TData, "date"> & { onBack?: () => void }) {
-	const clientCurrentDate = useClientCurrentDate();
-	const compact = useIsMobile();
+	const [today] = useState(() => new Date());
+	const numberOfMonths = useIsMobile() ? 1 : 2;
+	const lastDay = column.disableFutureDates ? today : undefined;
 	const date: DateRange = {
 		from: filter?.values[0],
 		to: filter?.values[1],
@@ -977,8 +954,6 @@ export function FilterValueDateController<TData>({
 
 		actions.setFilterValue(column, newValues);
 	}
-
-	const defaultMonth = date?.from ?? clientCurrentDate;
 
 	return (
 		<>
@@ -1014,6 +989,7 @@ export function FilterValueDateController<TData>({
 				)}
 				<div className="min-h-0 overflow-y-auto overscroll-contain [scrollbar-width:thin]">
 					<Calendar
+						key={numberOfMonths}
 						className="p-3 [--cell-radius:9999px] [--cell-size:--spacing(9)] md:[--cell-size:--spacing(8)]"
 						classNames={{
 							months: "relative flex gap-6",
@@ -1021,12 +997,14 @@ export function FilterValueDateController<TData>({
 							week: "mt-1 flex w-full",
 						}}
 						mode="range"
-						{...(defaultMonth ? { defaultMonth } : {})}
+						defaultMonth={date.from ?? today}
+						endMonth={lastDay}
+						disabled={lastDay && { after: lastDay }}
 						selected={date}
 						onSelect={changeDateRange}
 						showOutsideDays={false}
 						locale={locale === "pl" ? pl : undefined}
-						numberOfMonths={compact ? 1 : 2}
+						numberOfMonths={numberOfMonths}
 					/>
 				</div>
 			</div>

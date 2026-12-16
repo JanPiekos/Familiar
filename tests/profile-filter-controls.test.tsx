@@ -64,6 +64,7 @@ beforeEach(() => {
 });
 afterEach(() => {
 	cleanup();
+	vi.useRealTimers();
 	vi.unstubAllGlobals();
 });
 function Controls() {
@@ -99,6 +100,19 @@ async function app(locale: string) {
 	return i18n;
 }
 describe("filter control translations", () => {
+	it("keeps the next month available for unrestricted dates", async () => {
+		vi.useFakeTimers({ toFake: ["Date"] });
+		vi.setSystemTime(new Date(2026, 11, 31, 12));
+		await app("en");
+		fireEvent.click(screen.getByRole("button", { name: "Filter" }));
+		fireEvent.click(await screen.findByRole("option", { name: "Date" }));
+		const months = await screen.findAllByRole("grid");
+		expect(months.map((month) => month.getAttribute("aria-label"))).toEqual([
+			"December 2026",
+			"January 2027",
+		]);
+	});
+
 	it.each([
 		["en", "Filter", "Back"],
 		["pl", "Filtr", "Wstecz"],
