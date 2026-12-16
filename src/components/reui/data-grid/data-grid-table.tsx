@@ -27,6 +27,7 @@ import {
 } from "react";
 import { useDataGrid } from "src/components/reui/data-grid/data-grid";
 import { Checkbox } from "src/components/ui/checkbox";
+import { Skeleton } from "src/components/ui/skeleton";
 import { Spinner } from "src/components/ui/spinner";
 import { cn, createStaticList } from "src/lib/utils";
 import { useTranslation } from "react-i18next";
@@ -830,10 +831,9 @@ function DataGridTableBodyRowSkeleton({ children }: { children: ReactNode }) {
 
 	return (
 		<tr
+			aria-hidden="true"
 			className={cn(
-				"group",
-				"hover:bg-muted/40 data-[state=selected]:bg-muted/50",
-				props.onRowClick && "cursor-pointer",
+				"group pointer-events-none",
 				!props.tableLayout?.stripped &&
 					props.tableLayout?.rowBorder &&
 					"border-border border-b [&:not(:last-child)>td]:border-b",
@@ -1204,7 +1204,9 @@ function DataGridTableBodyRows<TData>({ table }: { table: Table<TData> }) {
 									`skeleton-column-${column.id}`
 								}
 							>
-								{column.columnDef.meta?.skeleton}
+								{column.columnDef.meta?.skeleton ?? (
+									<Skeleton className="h-4 w-3/4 max-w-36" />
+								)}
 							</DataGridTableBodyRowSkeletonCell>
 						))}
 					</DataGridTableBodyRowSkeleton>

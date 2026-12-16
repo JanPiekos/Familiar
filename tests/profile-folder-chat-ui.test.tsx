@@ -22,9 +22,6 @@ vi.mock("@/components/layout/content-warning-overlay", () => ({
 		<>{children}</>
 	),
 }));
-vi.mock("boneyard-js/react", () => ({
-	Skeleton: ({ children }: { children: ReactNode }) => <>{children}</>,
-}));
 import {
 	CreateCatalogModal,
 	RenameCatalogModal,

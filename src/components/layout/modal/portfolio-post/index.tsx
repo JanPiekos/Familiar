@@ -30,6 +30,7 @@ import { getBookmarkActionIcon } from "@/components/icons/bookmark-action-icon";
 import { EmptyPage } from "@/components/layout/empty-page";
 import { AlertDialog } from "@/components/ui/alert-dialog";
 import { AnimatedCount } from "@/components/ui/animated-count";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
 import {
 	DropdownMenu,
@@ -784,10 +785,10 @@ function PortfolioPostModalContent({
 					}
 					detailsHeaderContent={
 						<div className="flex items-center gap-3">
-							<div className="size-10 animate-pulse rounded-full bg-muted" />
+							<Skeleton className="size-10 rounded-full" />
 							<div className="space-y-2">
-								<div className="h-3 w-28 animate-pulse rounded bg-muted" />
-								<div className="h-2.5 w-20 animate-pulse rounded bg-muted" />
+								<Skeleton className="h-3 w-28 rounded" />
+								<Skeleton className="h-2.5 w-20 rounded" />
 							</div>
 						</div>
 					}

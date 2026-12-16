@@ -1,5 +1,4 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { Skeleton } from "boneyard-js/react";
 import { useMemo, useReducer } from "react";
 import {
 	FilterBar,
@@ -123,11 +122,7 @@ function RouteComponent() {
 	}
 
 	return (
-		<Skeleton
-			name="my-requests"
-			loading={showSkeleton}
-			// initialBones={desktopBones}
-		>
+		<>
 			<div className="space-y-6">
 				<FilterBar
 					data={requests}
@@ -143,7 +138,7 @@ function RouteComponent() {
 				<RequestList
 					requests={filteredRequests}
 					onRequestClick={openDetails}
-					isPending={isFetching}
+					isPending={showSkeleton}
 					totalCount={totalItems}
 					currentPage={currentPage}
 					totalPages={totalPages}
@@ -160,6 +155,6 @@ function RouteComponent() {
 				onOpenChange={setDetailsOpen}
 				viewType="client"
 			/>
-		</Skeleton>
+		</>
 	);
 }
