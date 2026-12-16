@@ -709,6 +709,44 @@ code {
 		opacity: 1;
 	}
 
+	.portfolio-folder-link:focus-visible {
+		outline: 3px solid var(--primary);
+		outline-offset: 5px;
+	}
+
+	.portfolio-post-trigger {
+		scroll-margin-block: 6rem;
+	}
+
+	/* Paint above the artwork, warning and creator overlays, inside the clipped grid. */
+	.portfolio-feed-item:has(.portfolio-post-trigger:focus-visible) .portfolio-post-trigger {
+		outline: none;
+	}
+
+	.portfolio-feed-item:has(.portfolio-post-trigger:focus-visible)::after {
+		content: "";
+		position: absolute;
+		inset: 5px;
+		z-index: 40;
+		pointer-events: none;
+		border-radius: calc(var(--radius-3xl) - 5px);
+		box-shadow:
+			0 0 0 2px var(--background),
+			inset 0 0 0 3px var(--post-focus, var(--primary)),
+			inset 0 0 0 5px var(--background);
+	}
+
+	:root[data-a11y-high-contrast="true"] .portfolio-feed-item {
+		--post-focus: var(--ring);
+	}
+
+	@media (forced-colors: active) {
+		.portfolio-feed-item:has(.portfolio-post-trigger:focus-visible)::after {
+			outline: 3px solid Highlight;
+			outline-offset: -3px;
+		}
+	}
+
 	@media (min-width: 64rem) and (hover: hover) and (pointer: fine) {
 		.portfolio-folder-options,
 		.portfolio-post-options {

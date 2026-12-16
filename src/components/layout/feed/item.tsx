@@ -207,10 +207,7 @@ export const PortfolioFeedItem = memo(function PortfolioFeedItem({
 			{!hasContentWarnings ? (
 				<button
 					type="button"
-					className={cn(
-						"absolute inset-0 z-10 cursor-pointer",
-						"focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring",
-					)}
+					className="portfolio-post-trigger absolute inset-0 z-10 cursor-pointer"
 					aria-label={
 						post.title
 							? t("ui.view_post_value0", {
