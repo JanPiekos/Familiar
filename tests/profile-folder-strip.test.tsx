@@ -53,7 +53,12 @@ function setup() {
 	const open = vi.fn((event: MouseEvent) => event.preventDefault());
 	const { container, rerender } = render(
 		<PortfolioFolderStrip>
-			<div role="group" aria-label="Folder 1" tabIndex={-1}>
+			<div
+				className="portfolio-folder-item"
+				role="group"
+				aria-label="Folder 1"
+				tabIndex={-1}
+			>
 				<a href="/folder/1" onClick={open}>
 					Folder 1
 				</a>
@@ -107,6 +112,25 @@ function setup() {
 		rerender,
 	};
 }
+
+it("brings the whole folder into view for keyboard focus on either control", () => {
+	const { link } = setup();
+	const card = screen.getByRole("group", { name: "Folder 1" });
+	const options = screen.getByRole("button", { name: "Manage folder" });
+	card.scrollIntoView = vi.fn();
+	fireEvent.keyDown(document, { key: "Tab" });
+	link.focus();
+	options.focus();
+	expect(card.scrollIntoView).toHaveBeenCalledTimes(2);
+	expect(card.scrollIntoView).toHaveBeenCalledWith({
+		block: "nearest",
+		inline: "nearest",
+		behavior: "instant",
+	});
+	fireEvent.pointerDown(link);
+	link.focus();
+	expect(card.scrollIntoView).toHaveBeenCalledTimes(2);
+});
 
 it("grows each fade only as far as the hidden content and clears it at the reached edge", async () => {
 	const { row, viewport, scroll, fades } = setup();

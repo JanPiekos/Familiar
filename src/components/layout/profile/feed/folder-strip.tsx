@@ -111,6 +111,15 @@ export function PortfolioFolderStrip({
 				role="group"
 				data-slot="portfolio-folder-strip"
 				className="relative w-full min-w-0 scroll-px-10 overflow-x-auto overscroll-x-contain scrollbar-none select-none lg:scroll-px-14"
+				onFocusCapture={(event) => {
+					if (viewportRef.current?.dataset.cardInput !== "keyboard") return;
+					// Keep the whole card clear of the edge fades and scroll arrows.
+					event.target.closest(".portfolio-folder-item")?.scrollIntoView({
+						block: "nearest",
+						inline: "nearest",
+						behavior: "instant",
+					});
+				}}
 			>
 				{/* Match the viewport's negative margin so focus rings fit without indenting the cards. */}
 				<div

@@ -295,7 +295,7 @@ function WarningCover({
 					"text-center text-white transition-colors",
 					warningBackdropClassName,
 					hasMedia && "hover:bg-black/50",
-					"focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-white",
+					"portfolio-post-trigger",
 				)}
 				onClick={(event) => {
 					event.stopPropagation();
