@@ -90,9 +90,9 @@ const inputGroupAddonVariants = cva(
 		variants: {
 			align: {
 				"inline-start":
-					"order-first pl-3 has-[>button]:ml-[-0.5rem] has-[>kbd]:ml-[-0.35rem]",
+					"order-first pl-4 has-[>button]:pl-1 has-[>kbd]:pl-1.5",
 				"inline-end":
-					"order-last pr-3 has-[>button]:mr-[-0.5rem] has-[>kbd]:mr-[-0.35rem]",
+					"order-last pr-4 has-[>button]:pr-1 has-[>kbd]:pr-1.5",
 				"block-start":
 					"order-first w-full justify-start px-3 pt-3 [.border-b]:pb-3 group-has-[>input]/input-group:pt-2.5",
 				"block-end":
@@ -208,6 +208,8 @@ function InputGroupInput({
 			data-slot="input-group-control"
 			className={cn(
 				"peer min-h-full flex-1 rounded-none border-0 bg-transparent text-primary shadow-none transition-colors placeholder:text-muted-foreground focus-visible:ring-0 dark:bg-transparent",
+				"px-4 group-data-[variant=floating]/input-group:px-3",
+				"group-has-[[data-align=inline-start]>svg]/input-group:pl-2 group-has-[[data-align=inline-end]]/input-group:pr-2",
 				"group-has-[[data-slot=input-group-addon][data-align=inline-start]_[data-slot=input-group-text]]/input-group:pl-1",
 				"aria-invalid:text-destructive aria-invalid:caret-destructive aria-invalid:placeholder:text-destructive/60",
 				"group-data-[variant=floating]/input-group:h-10 group-data-[variant=floating]/input-group:pt-4 group-data-[variant=floating]/input-group:pb-1",
@@ -1081,7 +1083,7 @@ function InputGroupDateInput({
 			{...props}
 			aria-invalid={isDateInvalid}
 			className={cn(
-				"flex min-h-9 flex-1 cursor-text select-none items-center bg-transparent px-3 text-sm text-primary",
+				"flex min-h-9 flex-1 cursor-text select-none items-center bg-transparent px-4 text-sm text-primary",
 				disabled && "cursor-not-allowed opacity-50",
 				className,
 			)}
