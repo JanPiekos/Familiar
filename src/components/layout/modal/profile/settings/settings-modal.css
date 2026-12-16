@@ -89,6 +89,29 @@
 	}
 }
 
+/* Align labels with the first icon or text inside the input's border. */
+.settings-panel {
+	--settings-text-inset: calc(1rem + 1px);
+}
+
+.settings-panel .settings-copy,
+.settings-panel .auth-form fieldset :is(label, p),
+.settings-panel [data-slot="field"][data-orientation="vertical"] > :is(
+	[data-slot="field-label"],
+	[data-slot="field-description"],
+	[role="alert"]
+) {
+	padding-inline: var(--settings-text-inset);
+}
+
+.settings-panel #profile-settings-form :is(h4, [data-slot="field-group"] > h3) {
+	padding-inline-start: var(--settings-text-inset);
+}
+
+.settings-panel [role="combobox"] {
+	padding-inline: 1rem;
+}
+
 /* One control size, including grouped fields and popover/select triggers. */
 .settings-panel [data-slot="input-group"]:has(> input),
 .settings-panel [data-slot="select-trigger"],

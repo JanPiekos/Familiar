@@ -68,7 +68,7 @@ function ProfileThoughtEditor({
 			aria-labelledby={`${id}-title`}
 			className="@container grid min-w-0 gap-4 border-t pt-6"
 		>
-			<div className="flex items-center justify-between gap-3">
+			<div className="settings-copy flex items-center justify-between gap-3">
 				<h3 id={`${id}-title`} className="text-lg font-semibold">
 					<label htmlFor={id}>{t("community.thought")}</label>
 				</h3>
@@ -94,7 +94,7 @@ function ProfileThoughtEditor({
 			<div className="grid items-center gap-3 @md:grid-cols-[minmax(0,1fr)_auto]">
 				<p
 					id={`${id}-hint`}
-					className="icon-row-4 flex gap-2 text-sm text-muted-foreground"
+					className="icon-row-4 flex gap-2 ps-(--settings-text-inset) text-sm text-muted-foreground"
 				>
 					<IconGlobe aria-hidden="true" className="size-4" />
 					{t("community.thoughtHint")}
@@ -181,10 +181,10 @@ export function ProfileAccountSections({
 				aria-labelledby={id}
 				className="@container grid min-w-0 gap-4 border-t pt-6"
 			>
-				<h3 id={id} className="text-lg font-semibold">
+				<h3 id={id} className="ps-(--settings-text-inset) text-lg font-semibold">
 					{t("settings.profile.security", "Sign-in & security")}
 				</h3>
-				<div className="min-w-0 divide-y rounded-3xl border px-4 @md:px-5">
+				<div className="min-w-0 divide-y rounded-3xl border px-4">
 					{email && (
 						<div className="grid items-center gap-3 py-4 @md:grid-cols-[minmax(0,1fr)_auto]">
 							<div className="icon-row-5 flex min-w-0 gap-3 text-sm leading-5">

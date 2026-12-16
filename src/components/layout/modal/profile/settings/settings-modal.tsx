@@ -481,7 +481,7 @@ function ProfileSectionMenu({
 		>
 			<div className="min-h-0 overflow-hidden">
 				<SidebarMenuSub
-					className="relative ms-5 me-0 my-1 grid auto-rows-fr gap-0 border-border p-0"
+					className="relative ms-5.5 me-0 my-1 grid translate-x-0 auto-rows-fr gap-0 border-border p-0"
 					style={
 						{
 							"--section-count": sections.length,
@@ -496,7 +496,7 @@ function ProfileSectionMenu({
 								aria-current={
 									expanded && active === id ? "location" : undefined
 								}
-								className="flex h-full min-h-9 w-full cursor-pointer items-center ps-4 pe-1 text-start text-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-ring aria-[current=location]:font-medium aria-[current=location]:text-foreground motion-reduce:transition-none"
+								className="flex h-full min-h-9 w-full cursor-pointer items-center ps-5 pe-1 text-start text-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-ring aria-[current=location]:font-medium aria-[current=location]:text-foreground motion-reduce:transition-none"
 								onClick={() => onSelect(id)}
 							>
 								{label}
@@ -671,10 +671,10 @@ export function UserSettingsPanel(props: UserSettingsPanelProps) {
 						isPage ? "lg:min-h-22 lg:px-1" : "border-b",
 					)}
 				>
-					<div className="min-w-0">
+					<div className="min-w-0 ps-(--settings-text-inset)">
 						<Title
 							className={cn(
-								"truncate font-semibold lg:hidden",
+								"font-semibold lg:hidden",
 								isPage ? "text-xl tracking-tight" : "hidden",
 							)}
 						>
@@ -683,7 +683,7 @@ export function UserSettingsPanel(props: UserSettingsPanelProps) {
 
 						<SectionTitle
 							className={cn(
-								"truncate font-semibold text-foreground",
+								"font-semibold text-foreground",
 								isPage && "hidden text-2xl tracking-tight lg:block",
 							)}
 						>
@@ -713,8 +713,8 @@ export function UserSettingsPanel(props: UserSettingsPanelProps) {
 				>
 					<div
 						className={cn(
-							"mx-auto w-full max-w-3xl p-4 sm:p-6",
-							isPage && "lg:max-w-none lg:px-1 lg:pt-3",
+							"w-full p-4 sm:p-6",
+							isPage && "lg:px-1 lg:pt-3",
 						)}
 					>
 						<SettingsSectionContent
@@ -1263,7 +1263,7 @@ function SettingsCard({
 	return (
 		<section
 			className={cn(
-				"flex flex-col gap-4 rounded-xl bg-surface-1 p-4 sm:gap-5 sm:rounded-2xl sm:p-5",
+				"flex flex-col gap-4 rounded-xl bg-surface-1 px-(--settings-text-inset) py-4 sm:gap-5 sm:rounded-2xl sm:py-5",
 				className,
 			)}
 			style={style}
@@ -1373,7 +1373,7 @@ function SettingsActions({
 			className={cn(
 				"flex shrink-0 items-center justify-end gap-2 bg-inherit py-3 sm:py-4",
 				isPage ? "empty:hidden" : "border-t",
-				!actionsInSidebar && (isPage ? "px-4 sm:px-6" : "px-3 sm:px-4"),
+				!actionsInSidebar && "px-4 sm:px-6",
 				isPage &&
 					showNotificationStatus &&
 					"sticky bottom-(--mobile-dock-space) z-20 border-t bg-background after:absolute after:inset-x-0 after:top-full after:h-(--mobile-dock-space) after:bg-background lg:px-1",
@@ -1453,7 +1453,7 @@ function SettingsSidebar({
 				<div
 					className={cn(
 						"flex shrink-0 items-center",
-						isPage ? "h-22" : "h-18 border-b px-5",
+						isPage ? "h-22" : "h-18 border-b px-[calc(1.5rem+1px)]",
 					)}
 				>
 					<div>
@@ -1479,7 +1479,7 @@ function SettingsSidebar({
 
 				<SidebarGroup className={isPage ? "px-0 pt-3" : "gap-1 px-3 py-4"}>
 					{!isPage && (
-						<SidebarGroupLabel>
+						<SidebarGroupLabel className="ps-[calc(0.75rem+1px)]">
 							{t("settings.sidebar.group", "User settings")}
 						</SidebarGroupLabel>
 					)}

@@ -236,7 +236,7 @@ function PreferenceSelect({
 }) {
 	return (
 		<div className="flex flex-col gap-2">
-			<label htmlFor={id} className="text-sm font-medium">
+			<label htmlFor={id} className="settings-copy text-sm font-medium">
 				{label}
 			</label>
 			<Select value={value} onValueChange={onChange}>
@@ -260,7 +260,10 @@ function PreferenceSelect({
 				</SelectContent>
 			</Select>
 			{description && (
-				<p id={`${id}-help`} className="text-sm text-muted-foreground">
+				<p
+					id={`${id}-help`}
+					className="settings-copy text-sm text-muted-foreground"
+				>
 					{description}
 				</p>
 			)}
