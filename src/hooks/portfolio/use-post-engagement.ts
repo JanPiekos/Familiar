@@ -32,8 +32,7 @@ function applyLike(
 				}
 			: post;
 
-	// The detail and bookmark queries are private to the viewer. Shared grids
-	// only display the count and must not inherit another viewer's liked flag.
+	// Only viewer-scoped queries may inherit the private liked flag.
 	client.setQueriesData<PortfolioPostResponse>(
 		{
 			queryKey: ["portfolio", "artist"],
@@ -55,20 +54,22 @@ function applyLike(
 	);
 	const updateCount = (post: PortfolioPostResponse) =>
 		post.id === postId ? { ...post, likeCount: result.likeCount } : post;
-	client.setQueriesData<InfiniteData<ProfileContent>>(
+	for (const [key, data] of client.getQueriesData<InfiniteData<ProfileContent>>(
 		{
 			queryKey: ["profile-content"],
 			predicate: ({ queryKey }) => queryKey[3] === "portfolio",
 		},
-		(data) =>
-			data && {
-				...data,
-				pages: data.pages.map((page) => ({
-					...page,
-					portfolioPosts: page.portfolioPosts.map(updateCount),
-				})),
-			},
-	);
+	)) {
+		if (!data) continue;
+		const update = key[5] === viewerId ? patch : updateCount;
+		client.setQueryData(key, {
+			...data,
+			pages: data.pages.map((page) => ({
+				...page,
+				portfolioPosts: page.portfolioPosts.map(update),
+			})),
+		});
+	}
 	client.setQueriesData<PagePortfolioPostResponse>(
 		{
 			queryKey: ["portfolio"],
