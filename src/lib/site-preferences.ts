@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from "react";
 import type { BeforeSend } from "@vercel/analytics/react";
+import { compareVersions } from "./release-notes";
 
 export const cookieSettingsEvent = "familiar:cookie-settings";
 
@@ -51,6 +52,7 @@ function preference(key: string) {
 }
 
 const analytics = preference("familiar.analytics.v1");
+const seen = preference("familiar.release.seen");
 const serverValue = () => undefined;
 
 export function useSitePreferences() {
@@ -59,7 +61,8 @@ export function useSitePreferences() {
 		analytics.read,
 		serverValue,
 	);
-	return { choice };
+	const version = useSyncExternalStore(seen.subscribe, seen.read, serverValue);
+	return { choice, version };
 }
 
 export function setAnalytics(choice: "accepted" | "declined") {
@@ -69,3 +72,15 @@ export function setAnalytics(choice: "accepted" | "declined") {
 // The analytics script can outlive its React component after opting out.
 export const checkAnalyticsConsent: BeforeSend = (event) =>
 	analytics.read() === "accepted" ? event : null;
+
+export function isNewRelease(version: string, seenVersion: string | null) {
+	return (
+		!seenVersion ||
+		!/^\d+\.\d+\.\d+$/.test(seenVersion) ||
+		compareVersions(version, seenVersion) > 0
+	);
+}
+
+export function markReleaseSeen(version: string) {
+	if (isNewRelease(version, seen.read())) seen.save(version);
+}
