@@ -19,7 +19,9 @@ export const Route = createFileRoute("/{-$locale}/_main/post/$postId")({
 function RouteComponent() {
 	const { locale, postId } = Route.useParams();
 
-	const { username } = Route.useSearch();
+	const search = Route.useSearch();
+	const { seoMeta } = Route.useLoaderData();
+	const username = seoMeta?.creator?.username || search.username;
 	const navigate = useNavigate();
 
 	const handleBack = () => {

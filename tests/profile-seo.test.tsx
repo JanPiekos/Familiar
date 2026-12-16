@@ -23,7 +23,10 @@ import { loadFolderSeo, loadPostSeo } from "@/lib/content-seo";
 import {
 	artistCatalogsQueryOptions,
 	artistPortfolioPostQueryOptions,
+	portfolioPostQueryOptions,
 } from "@/hooks/portfolio/use-portfolio";
+import { userByIdQueryOptions } from "@/hooks/user/use-user";
+import { TRoles } from "@/types/user/roles";
 
 vi.mock("@/providers/auth", () => ({
 	AuthProvider: ({ children }: { children: ReactNode }) => children,
@@ -45,6 +48,28 @@ function value(meta: ReturnType<typeof seo>, name: string) {
 }
 const postRoute = "/{-$locale}/_main/user/$username/$tab/$postId";
 const params = { username: "artist", tab: "portfolio", postId: "post-1" };
+const profileRoute = "/{-$locale}/_main/user/$username";
+const artist = {
+	routeId: profileRoute,
+	loaderData: {
+		user: {
+			username: "artist",
+			displayName: "May Fox",
+			bio: "**Illustrator** and [designer](https://studio.example)",
+			roles: [TRoles.Artist],
+			pronouns: null,
+			avatarPath: null,
+			coverPath: null,
+			accentColor: null,
+			isVerified: false,
+			isPremium: false,
+			createdAt: "2026-01-01T00:00:00Z",
+		},
+	},
+};
+function schema(meta: ReturnType<typeof seo>) {
+	return meta.find((tag) => "script:ld+json" in tag)?.["script:ld+json"];
+}
 
 describe("SEO coverage and localization", () => {
 	it("covers every HTML route, including layouts and redirects", () => {
@@ -218,6 +243,82 @@ describe("SEO coverage and localization", () => {
 });
 
 describe("portfolio content previews", () => {
+	it("uses the artist's public name and a plain-text bio for their portfolio", () => {
+		const result = getRouteSeo([
+			artist,
+			{
+				routeId: `${profileRoute}/$tab`,
+				params: { username: "Artist", tab: "portfolio", locale: "en-GB" },
+				pathname: "/en-GB/user/Artist/portfolio?q=studio",
+			},
+		]);
+		expect(result.meta[0]).toEqual({ title: "Portfolio — May Fox (@artist) | Familiar" });
+		expect(value(result.meta, "description")).toBe("Illustrator and designer");
+		expect(value(result.meta, "og:url")).toBe(getLocalizedUrl("/user/artist/portfolio", "en-GB"));
+		expect(schema(result.meta)).toMatchObject({
+			"@type": "ProfilePage",
+			inLanguage: "en-GB",
+			mainEntity: { name: "May Fox", alternateName: "@artist", url: result.links[0].href },
+		});
+	});
+
+	it.each(["bookmarks", "saved"])("keeps /%s private even with stale loader data", (tab) => {
+		const result = getRouteSeo([
+			artist,
+			{
+				routeId: `${profileRoute}/$tab`,
+				params: { username: "artist", tab, locale: "pl" },
+				pathname: `/pl/user/artist/${tab}?q=private-search`,
+				loaderData: { seoMeta: { title: "Saved work", image: "/artwork.jpg" } },
+			},
+		]);
+		expect(result.meta[0]).toEqual({ title: "Zakładki | Familiar" });
+		expect(value(result.meta, "robots")).toBe("noindex, nofollow");
+		expect(result.links[0].href).toBe(getLocalizedUrl("/user/artist/bookmarks", "pl"));
+		expect(value(result.meta, "og:image")).toMatch(/\/og-image\.png$/);
+		expect(schema(result.meta)).toBeUndefined();
+		expect(JSON.stringify(result)).not.toMatch(/May Fox|Illustrator|private-search|Saved work|artwork\.jpg/);
+	});
+
+	it("credits direct links and picks the first usable artwork in gallery order", async () => {
+		const client = new QueryClient();
+		client.setQueryData(portfolioPostQueryOptions("post-1").queryKey, {
+			id: "post-1",
+			title: "River",
+			visibility: "PUBLIC",
+			authorId: "author",
+			tags: ["Watercolour", "Landscape"],
+			images: [
+				{ id: "last", position: 2, mediaType: "IMAGE", fullSize: { id: "last" } },
+				{ id: "video", position: 0, mediaType: "VIDEO" },
+				{ id: "first", position: 1, mediaType: "IMAGE", fullSize: { id: "first" } },
+			],
+		});
+		client.setQueryData(userByIdQueryOptions("author").queryKey, {
+			...artist.loaderData.user,
+			userId: "author",
+		});
+		const data = await loadPostSeo(client, { postId: "post-1" });
+		const result = getRouteSeo([{
+			routeId: "/{-$locale}/_main/post/$postId",
+			params: { postId: "post-1" },
+			pathname: "/post/post-1?source=bookmarks",
+			loaderData: data,
+		}], "https://beta.familiar.art");
+		const url = getLocalizedUrl("/user/artist/portfolio/post-1", "en");
+		expect(result.meta[0]).toEqual({ title: "River — May Fox (@artist) | Familiar" });
+		expect(value(result.meta, "description")).toContain("River");
+		expect(value(result.meta, "og:image")).toMatch(/^https?:\/\/.+\/media\/first\/preview\?size=1024$/);
+		expect(value(result.meta, "og:url")).toBe(url);
+		expect(value(result.meta, "twitter:url")).toBe(url);
+		expect(result.links[0].href).toBe(url);
+		expect(schema(result.meta)).toMatchObject({
+			"@type": "VisualArtwork", name: "River", url,
+			creator: { name: "May Fox" }, keywords: "Watercolour, Landscape",
+		});
+		client.clear();
+	});
+
 	it("uses verified public post data and gives folder aliases the same canonical URL", async () => {
 		const client = new QueryClient();
 		client.setQueryData(
@@ -249,6 +350,8 @@ describe("portfolio content previews", () => {
 	it.each([
 		{ visibility: "PRIVATE" as const },
 		{ visibility: "PUBLIC" as const, contentWarnings: ["sensitive"] },
+		{ visibility: "PUBLIC" as const, tagDetails: [{ id: "adult", name: "Secret", isAdultOnly: true }] },
+		{ visibility: "PUBLIC" as const, tagDetails: [{ id: "warn", name: "Secret", hasContentWarning: true }] },
 		{},
 	])(
 		"does not disclose private, sensitive, or unverified content",
@@ -267,6 +370,7 @@ describe("portfolio content previews", () => {
 			);
 			const data = await loadPostSeo(client, params);
 			const result = getRouteSeo([
+				artist,
 				{
 					routeId: postRoute,
 					pathname: "/user/artist/portfolio/post-1",
@@ -276,6 +380,8 @@ describe("portfolio content previews", () => {
 			]);
 			expect(JSON.stringify(result)).not.toContain("Secret");
 			expect(JSON.stringify(result)).not.toContain("secret.webp");
+			expect(schema(result.meta)).toBeUndefined();
+			expect(value(result.meta, "og:image")).toMatch(/\/og-image\.png$/);
 			expect(value(result.meta, "robots")).toBe("noindex, nofollow");
 			client.clear();
 		},
@@ -309,8 +415,58 @@ describe("portfolio content previews", () => {
 		expect(data.seoMeta?.title).toBe("Sketchbook — @artist");
 		expect(data.seoMeta?.description).toBe("Studies and sketches");
 		expect(data.seoMeta?.image).toBeUndefined();
+		const result = getRouteSeo([artist, {
+			routeId: `${profileRoute}/$tab/folder/$folderSlug/`,
+			params: { username: "artist", tab: "portfolio", folderSlug: "sketches" },
+			loaderData: data,
+		}]);
+		expect(result.meta[0]).toEqual({ title: "Sketchbook — May Fox (@artist) | Familiar" });
+		expect(schema(result.meta)).toMatchObject({
+			"@type": "CollectionPage", name: "Sketchbook", description: "Studies and sketches",
+		});
+		expect(value(result.meta, "og:image")).toContain("/api/profile-card?username=artist");
+		expect(JSON.stringify(result)).not.toContain("unreviewed");
 		client.clear();
 	});
+});
+
+it("clears the public share card and structured data when opening bookmarks", async () => {
+	const root = createRootRoute({
+		head: AppRoot.options.head as never,
+		component: () => <><HeadContent /><Outlet /></>,
+	});
+	const main = createRoute({
+		getParentRoute: () => root, path: "/{-$locale}", component: Outlet,
+	}).update({ id: "/{-$locale}/_main" } as never);
+	const profile = createRoute({
+		getParentRoute: () => main,
+		path: "/user/$username",
+		loader: () => artist.loaderData,
+		component: Outlet,
+	});
+	const tab = createRoute({
+		getParentRoute: () => profile,
+		path: "/$tab",
+		component: () => <h1>Profile tab</h1>,
+	});
+	const router = createRouter({
+		routeTree: root.addChildren([main.addChildren([profile.addChildren([tab])])]),
+		history: createMemoryHistory({ initialEntries: ["/user/artist/portfolio"] }),
+	});
+	render(<RouterProvider router={router as never} />);
+	await screen.findByText("Profile tab");
+	const scripts = () => document.querySelectorAll('script[type="application/ld+json"]');
+	const image = () => document.head.querySelector('meta[property="og:image"]')?.getAttribute("content");
+	expect(scripts()).toHaveLength(1);
+	expect(image()).toContain("/api/profile-card");
+	await act(() => router.navigate({ to: "/user/artist/bookmarks" as never }));
+	expect(document.title).toBe("Bookmarks | Familiar");
+	expect(image()).toMatch(/\/og-image\.png$/);
+	expect(scripts()).toHaveLength(0);
+	expect(document.head.querySelectorAll('meta[name="robots"]')).toHaveLength(1);
+	await act(() => router.navigate({ to: "/user/artist/portfolio" as never }));
+	expect(document.title).toContain("May Fox");
+	expect(scripts()).toHaveLength(1);
 });
 
 it("updates title, description, canonical, and share tags together on client navigation", async () => {

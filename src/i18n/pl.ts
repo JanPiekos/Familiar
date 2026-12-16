@@ -876,9 +876,13 @@ const pl = {
 				"Poznaj ofertę zlecenia artystycznego, galerię i dostępne opcje w Familiar.",
 		},
 		portfolio: {
-			title: "Portfolio @{{username}}",
+			title: "Portfolio — {{creator}}",
 			description:
-				"Odkryj prace i posty udostępnione w portfolio @{{username}} w Familiar.",
+				"Zobacz prace i kolekcje w portfolio {{creator}} w Familiar.",
+		},
+		bookmarks: {
+			title: "Zakładki",
+			description: "Wróć do prac zapisanych w Familiar. Tylko Ty widzisz swoje zakładki.",
 		},
 		commissions: {
 			title: "Zlecenia od @{{username}}",
@@ -905,14 +909,16 @@ const pl = {
 				"Odkrywaj prace i posty udostępniane przez niezależnych artystów w Familiar.",
 		},
 		artist_post: {
-			title: "Praca @{{username}}",
+			title: "Praca — {{creator}}",
 			description:
-				"Zobacz pracę udostępnioną przez @{{username}} i poznaj portfolio tego artysty w Familiar.",
+				"Zobacz tę pracę i odkryj więcej w portfolio {{creator}} w Familiar.",
+			named: "Zobacz pracę „{{work}}” i odkryj więcej w portfolio {{creator}} w Familiar.",
 		},
 		folder: {
-			title: "Folder portfolio @{{username}}",
+			title: "Kolekcja prac",
 			description:
-				"Odkryj kolekcję prac i postów z portfolio @{{username}} w Familiar.",
+				"Odkryj kolekcję prac w Familiar.",
+			named: "Zobacz kolekcję „{{work}}” w portfolio {{creator}} w Familiar.",
 		},
 		commission: {
 			title: "Szczegóły usługi artystycznej",

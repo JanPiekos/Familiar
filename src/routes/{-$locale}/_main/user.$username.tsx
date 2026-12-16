@@ -24,7 +24,6 @@ import {
 	userByUsernameQueryOptions,
 	useUserByUsername,
 } from "@/hooks/user/use-user";
-import i18n from "@/lib/i18n";
 import { getErrorStatus } from "@/lib/page-error";
 
 type ProfileFaviconUser = {
@@ -95,14 +94,6 @@ export const Route = createFileRoute("/{-$locale}/_main/user/$username")({
 			user,
 			username: params.username,
 			faviconUrl,
-			seo: {
-				title: i18n.t("seo.profile.title", {
-					username: params.username,
-				}),
-				description: i18n.t("seo.profile.description", {
-					username: params.username,
-				}),
-			},
 		};
 	},
 
