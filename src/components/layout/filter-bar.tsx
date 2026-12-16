@@ -70,6 +70,7 @@ export type FilterGroup<TData> = {
 	icon: React.ComponentType<{ className?: string }>;
 	getItemValue: (item: TData) => unknown;
 	options?: FilterOption[];
+	disableFutureDates?: boolean;
 };
 
 interface FilterBarProps<TData> {
@@ -506,15 +507,16 @@ export function FilterBar<TData>({
 					);
 
 				case "date":
-					return asColumnConfig(
-						dtf
+					return asColumnConfig({
+						...dtf
 							.date()
 							.id(group.id)
 							.accessor((row) => getDateValue(group.getItemValue(row)))
 							.displayName(group.label)
 							.icon(group.icon)
 							.build(),
-					);
+						disableFutureDates: group.disableFutureDates,
+					});
 
 				default:
 					return asColumnConfig(

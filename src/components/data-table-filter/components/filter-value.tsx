@@ -1,5 +1,8 @@
+import { IconArrowLeft } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconArrowLeft";
 import { IconChevronBottom } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconChevronBottom";
-import { format, isEqual } from "date-fns";
+import { isEqual } from "date-fns";
+import { pl } from "date-fns/locale/pl";
+import { useIsMobile } from "@/hooks/ui/use-mobile";
 import { IconChevronLeft } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconChevronLeft";
 import { IconChevronRight } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconChevronRight";
 import { IconDotGrid1x3Horizontal } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconDotGrid1x3Horizontal";
@@ -12,7 +15,6 @@ import {
 	useMemo,
 	useRef,
 	useState,
-	useSyncExternalStore,
 } from "react";
 import type { DateRange } from "react-day-picker";
 import { Button } from "src/components/ui/button";
@@ -285,38 +287,26 @@ export function FilterValueMultiOptionDisplay<TData>({
 	);
 }
 
-function formatDateRange(start: Date, end: Date) {
-	const sameMonth = start.getMonth() === end.getMonth();
-	const sameYear = start.getFullYear() === end.getFullYear();
-
-	if (sameMonth && sameYear) {
-		return `${format(start, "MMM d")} - ${format(end, "d, yyyy")}`;
-	}
-
-	if (sameYear) {
-		return `${format(start, "MMM d")} - ${format(end, "MMM d, yyyy")}`;
-	}
-
-	return `${format(start, "MMM d, yyyy")} - ${format(end, "MMM d, yyyy")}`;
-}
+const dateStyle = { year: "numeric", month: "short", day: "numeric" } as const;
+const dateFormatters = {
+	en: new Intl.DateTimeFormat("en", dateStyle),
+	pl: new Intl.DateTimeFormat("pl", dateStyle),
+} satisfies Record<Locale, Intl.DateTimeFormat>;
 
 export function FilterValueDateDisplay<TData>({
 	filter,
+	locale = "en",
 }: FilterValueDisplayProps<TData, "date">) {
 	if (!filter?.values) return null;
-	if (filter.values.length === 0)
-		return <IconDotGrid1x3Horizontal className="size-4" />;
+	const [start, end] = filter.values;
+	if (!start) return <IconDotGrid1x3Horizontal className="size-4" />;
 
-	if (filter.values.length === 1) {
-		const value = filter.values[0];
-		const formattedDateStr = format(value, "MMM d, yyyy");
-
-		return <span>{formattedDateStr}</span>;
-	}
-
-	const formattedRangeStr = formatDateRange(filter.values[0], filter.values[1]);
-
-	return <span>{formattedRangeStr}</span>;
+	const formatter = dateFormatters[locale];
+	return (
+		<span>
+			{end ? formatter.formatRange(start, end) : formatter.format(start)}
+		</span>
+	);
 }
 
 export function FilterValueTextDisplay<TData>({
@@ -894,29 +884,6 @@ function OptionGroups({
 	);
 }
 
-let currentDateSnapshot: Date | undefined;
-
-function subscribeToCurrentDateStore() {
-	return () => {};
-}
-
-function getClientCurrentDateSnapshot() {
-	currentDateSnapshot ??= new Date();
-	return currentDateSnapshot;
-}
-
-function getServerCurrentDateSnapshot() {
-	return undefined;
-}
-
-function useClientCurrentDate() {
-	return useSyncExternalStore(
-		subscribeToCurrentDateStore,
-		getClientCurrentDateSnapshot,
-		getServerCurrentDateSnapshot,
-	);
-}
-
 export function FilterValueDateController<TData>({
 	filter,
 	column,
@@ -925,7 +892,9 @@ export function FilterValueDateController<TData>({
 	backButtonMode = "inside",
 	onBack,
 }: FilterValueControllerProps<TData, "date"> & { onBack?: () => void }) {
-	const clientCurrentDate = useClientCurrentDate();
+	const [today] = useState(() => new Date());
+	const numberOfMonths = useIsMobile() ? 1 : 2;
+	const lastDay = column.disableFutureDates ? today : undefined;
 	const date: DateRange = {
 		from: filter?.values[0],
 		to: filter?.values[1],
@@ -942,33 +911,58 @@ export function FilterValueDateController<TData>({
 		actions.setFilterValue(column, newValues);
 	}
 
-	const defaultMonth = date?.from ?? clientCurrentDate;
-
 	return (
 		<>
 			{backButtonMode === "floating" && onBack && (
 				<FloatingBackButton onClick={onBack} locale={locale} />
 			)}
-			<div className="flex flex-col">
+			<div className="flex max-h-[calc(var(--radix-popover-content-available-height,100dvh)-0.75rem)] flex-col overflow-hidden rounded-(--popover-content-radius)">
 				{backButtonMode === "inside" && onBack && (
-					<div className="p-2 pb-0 border-b">
+					<div className="flex shrink-0 items-center gap-1.5 border-b border-border p-1.5 pe-4">
 						<Button
+							type="button"
+							size="icon"
 							variant="ghost"
-							className="w-full justify-start text-muted-foreground h-8"
+							aria-label={t("back", locale)}
 							onClick={onBack}
 						>
-							<IconChevronLeft className="size-4 mr-2" />
-							{t("back", locale) || "Back"}
+							<IconArrowLeft className="size-4" aria-hidden="true" />
 						</Button>
+						<span className="truncate text-sm font-semibold">
+							{column.displayName}
+						</span>
+						{date.from && (
+							<span className="ms-auto shrink-0 text-xs text-muted-foreground">
+								<FilterValueDateDisplay
+									filter={filter}
+									column={column}
+									actions={actions}
+									locale={locale}
+								/>
+							</span>
+						)}
 					</div>
 				)}
-				<Calendar
-					mode="range"
-					{...(defaultMonth ? { defaultMonth } : {})}
-					selected={date}
-					onSelect={changeDateRange}
-					numberOfMonths={2}
-				/>
+				<div className="min-h-0 overflow-y-auto overscroll-contain [scrollbar-width:thin]">
+					<Calendar
+						key={numberOfMonths}
+						className="p-3 [--cell-radius:9999px] [--cell-size:--spacing(9)] md:[--cell-size:--spacing(8)]"
+						classNames={{
+							months: "relative flex gap-6",
+							month: "flex w-full flex-col gap-3",
+							week: "mt-1 flex w-full",
+						}}
+						mode="range"
+						defaultMonth={date.from ?? today}
+						endMonth={lastDay}
+						disabled={lastDay && { after: lastDay }}
+						selected={date}
+						onSelect={changeDateRange}
+						showOutsideDays={false}
+						locale={locale === "pl" ? pl : undefined}
+						numberOfMonths={numberOfMonths}
+					/>
+				</div>
 			</div>
 		</>
 	);

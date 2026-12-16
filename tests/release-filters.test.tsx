@@ -9,6 +9,7 @@ import { createInstance } from "i18next";
 import { I18nextProvider } from "react-i18next";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { TimelinesReleaseNotes } from "@/components/layout/timelines-changelog";
+import { useIsMobile } from "@/hooks/ui/use-mobile";
 import en from "@/i18n/en";
 import pl from "@/i18n/pl";
 import { releases } from "@/lib/release-notes";
@@ -17,7 +18,7 @@ vi.mock("@/components/ui/markdown-display", () => ({
 	MarkdownDisplay: ({ content }: { content: string }) => <p>{content}</p>,
 }));
 
-vi.mock("@/hooks/ui/use-mobile", () => ({ useIsMobile: () => false }));
+vi.mock("@/hooks/ui/use-mobile", () => ({ useIsMobile: vi.fn(() => false) }));
 beforeEach(() => {
 	vi.stubGlobal(
 		"ResizeObserver",
@@ -31,6 +32,7 @@ beforeEach(() => {
 });
 afterEach(() => {
 	cleanup();
+	vi.mocked(useIsMobile).mockReset();
 	vi.restoreAllMocks();
 	vi.useRealTimers();
 	vi.unstubAllGlobals();
@@ -204,6 +206,38 @@ it("includes or excludes a version with the shared filter operators", async () =
 	expect(screen.queryByRole("link", { name: "v0.8.1" })).toBeNull();
 	expect(screen.getAllByRole("article")).toHaveLength(releases.length - 1);
 });
+
+it.each([false, true])(
+	"opens on the current month and only shows the previous month when there is room (mobile %s)",
+	async (mobile) => {
+		vi.useFakeTimers({ toFake: ["Date"] });
+		vi.setSystemTime(new Date(2027, 0, 15, 12));
+		vi.mocked(useIsMobile).mockReturnValue(mobile);
+		await showNotes("en");
+		fireEvent.click(screen.getByRole("button", { name: "Filter" }));
+		fireEvent.click(await screen.findByRole("option", { name: "Date" }));
+		const months = await screen.findAllByRole("grid");
+		expect(months.map((month) => month.getAttribute("aria-label"))).toEqual(
+			mobile ? ["January 2027"] : ["December 2026", "January 2027"],
+		);
+		const next = screen.getByRole("button", { name: /next month/i });
+		expect(next.hasAttribute("disabled")).toBe(true);
+		fireEvent.click(screen.getByRole("button", { name: /previous month/i }));
+		expect(next.hasAttribute("disabled")).toBe(false);
+		fireEvent.click(next);
+		expect(next.hasAttribute("disabled")).toBe(true);
+		expect(
+			screen
+				.getByRole("button", { name: /January 15/ })
+				.hasAttribute("disabled"),
+		).toBe(false);
+		expect(
+			screen
+				.getByRole("button", { name: /January 16/ })
+				.hasAttribute("disabled"),
+		).toBe(true);
+	},
+);
 
 it("matches a local release day and an inclusive range alongside search", async () => {
 	vi.useFakeTimers({ toFake: ["Date"] });

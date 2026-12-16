@@ -277,6 +277,7 @@ function useReleaseGroups() {
 			{
 				id: "date",
 				type: "date",
+				disableFutureDates: true,
 				label: t("ui.date"),
 				icon: IconCalendarDays,
 				getItemValue: (row) => row.publishedOn,
