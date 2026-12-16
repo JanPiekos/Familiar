@@ -99,6 +99,40 @@ it("keeps unknown counts hidden and shows confirmed zeroes in compact profiles",
 	expect(within(following).getByText("3", readableCount)).toBeTruthy();
 });
 
+it("reserves the follow action while loading and keeps Following during refresh", async () => {
+	const relationship = { userId: "artist", following: true };
+	request.mockImplementation(async () => Response.json(relationship));
+	const { container } = show(
+		<ProfileFollowButton userId="artist" size="xl" className="flex-1" />,
+	);
+	expect(screen.queryByRole("button")).toBeNull();
+	expect(container.querySelector('[data-slot="skeleton"]')).toBeTruthy();
+	const button = await screen.findByRole("button", { name: "Unfollow" });
+	expect(within(button).getByText("Following")).toBeTruthy();
+
+	await act(async () => {
+		const refresh = client.refetchQueries({ queryKey: ["relationship"] });
+		expect(screen.getByRole("button", { name: "Unfollow" })).toBe(button);
+		await refresh;
+	});
+	expect(screen.getByRole("button", { name: "Unfollow" })).toBe(button);
+});
+
+it("retries a failed relationship lookup without offering to follow", async () => {
+	request
+		.mockResolvedValueOnce(Response.json({}, { status: 500 }))
+		.mockResolvedValueOnce(Response.json({ userId: "artist", following: true }));
+	show(<ProfileFollowButton userId="artist" />);
+	const retry = await screen.findByRole("button", { name: "Try again" });
+	expect(screen.queryByText("Follow")).toBeNull();
+	fireEvent.click(retry);
+	await screen.findByRole("button", { name: "Unfollow" });
+	expect(request.mock.calls.map(([url]) => url)).toEqual([
+		"https://local.test/api/v1/users/artist/relationship",
+		"https://local.test/api/v1/users/artist/relationship",
+	]);
+});
+
 it("updates profile actions and counts together from the server follow state", async () => {
 	request
 		.mockResolvedValueOnce(
