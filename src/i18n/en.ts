@@ -1598,6 +1598,21 @@ const en = {
 			Breaking: "Breaking changes",
 		},
 		releases: {
+			v0_11_0: {
+				Added: [
+					"Open **What’s new** to catch up after an update. In **Release Notes**, filter by category, version or date, or jump to an earlier release.",
+					"Choose whether to allow analytics. You can change your choice anytime under **Cookie settings** in the footer.",
+					"In **Bookmarks**, search by a creator’s name or @username. The filter shows their avatar and handle so you can tell similar names apart.",
+					"Set **Liked by me** to **No** to find saved posts you haven’t liked yet. A red heart marks posts you’ve liked in the grid.",
+				],
+				Improved: [
+					"Link previews for public portfolios, folders and posts now show the creator’s name. Sharing a link to **Bookmarks** won’t reveal your saved posts.",
+					"Before you delete a post or folder, you’ll see its name and what will be removed. Deleting a folder leaves its posts in your portfolio.",
+				],
+				Fixed: [
+					"Selected tags now stay centered when you add another tag. Links in your bio stay in place when you press them.",
+				],
+			},
 			v0_10_0: {
 				Added: [
 					"Save posts to **Bookmarks** on your profile. Only you can see this tab, where you can search and filter saved posts by creator, tag, or media type.",
