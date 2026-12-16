@@ -1,5 +1,5 @@
 import { IconBubble2 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconBubble2";
-import { IconTasks } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconTasks";
+import { IconChecklist } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconChecklist";
 import { useNavigate, useParams } from "@tanstack/react-router";
 import type { ComponentProps } from "react";
 import { useTranslation } from "react-i18next";
@@ -87,7 +87,7 @@ export function ProfileQueueButton({
 						className={className}
 						aria-label={label}
 					>
-						<IconTasks aria-hidden="true" />
+						<IconChecklist aria-hidden="true" />
 					</Button>
 				</span>
 			</TooltipTrigger>
