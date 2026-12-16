@@ -174,7 +174,7 @@ export function ProfileCombobox(props: PickerProps) {
 					variant="ghost"
 					size="xl"
 					className={cn(
-						"h-12 w-full min-w-0 justify-between bg-input px-3 text-base hover:bg-input/80 aria-expanded:bg-input aria-expanded:ring-3 aria-expanded:ring-ring/50 aria-disabled:cursor-not-allowed aria-disabled:opacity-50",
+						"h-12 w-full min-w-0 justify-between bg-input bg-clip-border px-4 text-base hover:bg-input/80 aria-expanded:bg-input aria-expanded:ring-3 aria-expanded:ring-ring/50 aria-disabled:cursor-not-allowed aria-disabled:opacity-50",
 						className,
 					)}
 				>
