@@ -1557,6 +1557,8 @@ const en = {
 				languages: "Spoken languages",
 				description: "More about {{name}}.",
 				links: "Links",
+				scroll_links_left: "Scroll links left",
+				scroll_links_right: "Scroll links right",
 			},
 			languages: {
 				levels: {
