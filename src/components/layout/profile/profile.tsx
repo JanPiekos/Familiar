@@ -61,6 +61,7 @@ const CHARACTER_SKELETON_ITEMS = createStaticList("character-skeleton", 10);
 const COMMISSION_SKELETON_ITEMS = createStaticList("commission-skeleton", 2);
 const PROFILE_COLUMNS_CLASS_NAME = "flex flex-1 flex-col gap-4 lg:flex-row";
 const PROFILE_SIDEBAR_COLUMN_CLASS_NAME = "min-w-0 shrink-0 lg:w-72 xl:w-80";
+const PROFILE_FEED_COLUMN_CLASS_NAME = "flex min-h-0 min-w-0 flex-1 flex-col px-4";
 const PROFILE_ACTION_CLASS_NAME =
 	"min-w-0 flex-1 px-2.5 @max-[21rem]/actions:text-sm @max-[19rem]/actions:text-xs @max-[19rem]/actions:[&_svg]:size-4!";
 
@@ -251,7 +252,7 @@ export function UserProfileSkeleton({ user }: { user?: TUserProfile } = {}) {
 							linkCount={user?.links?.length ?? user?.socials?.length ?? 2}
 						/>
 					</div>
-					<div className="flex min-h-0 min-w-0 flex-1 flex-col pt-0">
+					<div className={PROFILE_FEED_COLUMN_CLASS_NAME}>
 						<UserFeedsSkeleton
 							tab={tab}
 							folder={Boolean(folderSlug)}
@@ -375,7 +376,7 @@ export default function UserProfile({
 						<UserProfileSidebar user={user} isMe={isMe} isSuspended={false} />
 					</div>
 
-					<div className="flex min-w-0 flex-1 flex-col">
+					<div className={PROFILE_FEED_COLUMN_CLASS_NAME}>
 						<UserProfileMainContent
 							isSuspended={false}
 							isMe={isMe}
@@ -591,13 +592,12 @@ function UserFeeds({
 		<Tabs
 			value={current}
 			onValueChange={onTabChange}
-			className="mt-2 min-h-0 flex-1 gap-4 pb-4 lg:mt-3 lg:pb-6"
+			className="mt-2 min-h-0 flex-1 gap-4 pb-4 lg:mt-4 lg:pb-6"
 		>
-			<div className="flex items-center gap-2 border-b max-lg:px-4">
+			<div className="flex items-center gap-2">
 				<TabsList
 					aria-label={t("community.profileTabs")}
-					variant="line"
-					className="h-12 min-w-0 flex-1 justify-start gap-1 rounded-none bg-transparent p-0"
+					className="h-11 min-w-0 flex-1 justify-start gap-1 bg-transparent p-0 lg:h-10"
 				>
 					{feeds.map(({ id, label, icon, activeIcon }) => {
 						const Icon = id === current ? activeIcon : icon;
@@ -605,10 +605,10 @@ function UserFeeds({
 							<TabsTrigger
 								key={id}
 								value={id}
-								className="h-full gap-2 rounded-xl px-4 max-[380px]:gap-1.5 max-[380px]:px-2 font-medium group-data-[orientation=horizontal]/tabs:after:-bottom-px! group-data-[orientation=horizontal]/tabs:after:h-0.5! sm:flex-none"
+								className="h-full min-w-0 flex-initial gap-2 px-4 transition-colors data-[state=inactive]:hover:bg-primary/6"
 							>
 								<Icon aria-hidden="true" className="size-5.5" />
-								{label}
+								<span className="truncate">{label}</span>
 							</TabsTrigger>
 						);
 					})}
