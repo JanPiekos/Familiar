@@ -1600,7 +1600,8 @@ const en = {
 		releases: {
 			v0_10_0: {
 				Added: [
-					"Save posts to **Bookmarks** on your profile. Only you can see this tab, where you can search and filter saved posts by creator, tag, or media type.",
+					"Save posts to the private **Bookmarks** tab on your profile. Search by creator name or @username, or filter by tag or media type.",
+					"Want to find saved posts you haven’t liked yet? Set **Liked by me** to **No** in Bookmarks.",
 					"Follow creators from their profiles and share a short thought beside your avatar.",
 					"Open **Notifications** from the bell or expand the inbox to a full page. Similar likes and follows are grouped together, and you can filter the list to see just replies or new followers.",
 					"Choose which alerts you receive by email, SMS, or Telegram in **Settings**. Changes save automatically and leave your in-app inbox unchanged.",
@@ -1610,7 +1611,10 @@ const en = {
 				Improved: [
 					"Add your time zone and up to five languages to your profile. Drag languages and links into the order you want, then preview your changes before saving.",
 					"You can change your username every three hours. Links to the old name stop working, but the name stays reserved for you for 14 days.",
-					"Likes appear right away. Comments and replies sit below the post description and tags, with the comment box in reach as you scroll.",
+					"Likes appear right away. A red heart on the grid shows which posts you’ve liked.",
+					"Comments and replies sit below the post description and tags. The comment box stays in reach as you scroll.",
+					"Link previews for public portfolios, folders and posts now show the creator’s name. Sharing a link to **Bookmarks** won’t reveal your saved posts.",
+					"Before you delete a post or folder, you’ll see its name and what will be removed. Deleting a folder leaves its posts in your portfolio.",
 					"When an image is too small or too large, you can see how many pixels to adjust and replace it right there.",
 				],
 				Fixed: [

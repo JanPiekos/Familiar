@@ -1611,7 +1611,8 @@ const pl = {
 		releases: {
 			v0_10_0: {
 				Added: [
-					"Zapisane posty znajdziesz na swoim profilu w sekcji **Zakładki**. Tylko Ty ją widzisz. Możesz tam wyszukiwać posty i filtrować je według twórcy, tagu lub rodzaju multimediów.",
+					"Zapisane posty znajdziesz na swoim profilu w prywatnej sekcji **Zakładki**. Wyszukaj twórcę po nazwie lub wpisz @ i jego nazwę użytkownika. Możesz też filtrować posty według tagu lub typu multimediów.",
+					"W zakładkach ustaw filtr **Polubione przeze mnie** na **Nie**, aby zobaczyć tylko posty bez Twojego polubienia.",
 					"Możesz obserwować twórców bezpośrednio z ich profili i dzielić się krótką myślą obok swojego awatara.",
 					"Kliknij dzwonek, by otworzyć **Powiadomienia**. Możesz też rozwinąć listę na całą stronę. Podobne polubienia i powiadomienia o nowych obserwujących są pogrupowane. Filtry pozwalają wyświetlić tylko odpowiedzi lub nowych obserwujących.",
 					"W **Ustawieniach** wybierzesz, które powiadomienia chcesz otrzymywać e-mailem, SMS-em lub przez Telegram. Zmiany zapisują się automatycznie i nie wpływają na powiadomienia w aplikacji.",
@@ -1621,7 +1622,10 @@ const pl = {
 				Improved: [
 					"Dodaj do profilu strefę czasową i maksymalnie pięć języków. Przeciągaj języki i linki, aby ustawić ich kolejność, a przed zapisaniem sprawdź podgląd profilu.",
 					"Nazwę użytkownika możesz zmieniać co trzy godziny. Linki ze starą nazwą przestają działać, ale przez 14 dni nazwa pozostaje zarezerwowana dla Ciebie.",
-					"Polubienia widać od razu. Komentarze i odpowiedzi znajdziesz pod opisem i tagami posta. Pole komentarza pozostaje widoczne podczas przewijania.",
+					"Polubienia widać od razu. W siatce postów rozpoznasz polubione prace po czerwonym sercu.",
+					"Komentarze i odpowiedzi znajdziesz pod opisem i tagami posta. Pole komentarza pozostaje widoczne podczas przewijania.",
+					"W podglądzie linków do publicznych portfolio, folderów i postów widać teraz nazwę twórcy. Podgląd linku do zakładek nie pokazuje zapisanych postów.",
+					"Przed usunięciem posta lub folderu zobaczysz jego nazwę i dowiesz się, co zniknie. Po usunięciu folderu posty zostaną w portfolio.",
 					"Gdy obraz jest za mały lub za duży, zobaczysz, o ile pikseli trzeba zmienić jego wymiary. Możesz od razu wybrać inny plik.",
 				],
 				Fixed: [
