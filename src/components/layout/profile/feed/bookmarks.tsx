@@ -3,9 +3,11 @@ import { IconBookmark } from "@central-icons-react/round-outlined-radius-3-strok
 import { IconEyeOpen } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconEyeOpen";
 import { IconHeart } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconHeart";
 import { IconImages } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconImages";
+import { IconImages1 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconImages1";
 import { IconMagnifyingGlass } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconMagnifyingGlass";
 import { IconTag } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconTag";
 import { IconUser } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconUser";
+import { IconVideoRoll } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconVideoRoll";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { useNavigate, useParams } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
@@ -17,6 +19,7 @@ import { PostBookmarkMenuItem } from "@/components/layout/feed/item";
 import {
 	FilterBar,
 	type FilterGroup,
+	type FilterOption,
 	type ManagedFilterValue,
 } from "@/components/layout/filter-bar";
 import { PortfolioPostModal } from "@/components/layout/modal/portfolio-post";
@@ -198,17 +201,26 @@ function useBookmarkFilters(
 ) {
 	const { t, i18n } = useTranslation();
 	const groups: FilterGroup<PortfolioPostResponse>[] = [];
-	const creators = new Map<string, string>();
+	const creators = new Map<string, FilterOption>();
 	const tags = new Set<string>();
 	for (const post of posts) {
 		const creator = creatorFor(post.id ?? "");
-		if (creator?.username)
-			creators.set(
-				creator.userId,
-				creator.displayName
-					? `${creator.displayName} @${creator.username}`
-					: `@${creator.username}`,
-			);
+		if (creator?.username && !creators.has(creator.userId)) {
+			creators.set(creator.userId, {
+				id: creator.userId,
+				label: creator.displayName?.trim() || creator.username,
+				detail: `@${creator.username}`,
+				icon: (
+					<span aria-hidden="true" className="inline-flex shrink-0">
+						<UserAvatar
+							user={creator}
+							size="sm"
+							className="size-5 in-[[cmdk-item]]:size-8"
+						/>
+					</span>
+				),
+			});
+		}
 		for (const tag of post.tags ?? []) tags.add(tag);
 	}
 	const collator = collatorFor(i18n.language);
@@ -219,9 +231,9 @@ function useBookmarkFilters(
 			type: "select",
 			icon: IconUser,
 			getItemValue: (post) => post.authorId,
-			options: [...creators]
-				.map(([id, label]) => ({ id, label }))
-				.sort((a, b) => collator.compare(a.label, b.label)),
+			options: [...creators.values()].sort((a, b) =>
+				collator.compare(a.label, b.label),
+			),
 		});
 	if (tags.size)
 		groups.push({
@@ -242,9 +254,9 @@ function useBookmarkFilters(
 			icon: IconImages,
 			getItemValue: mediaType,
 			options: [
-				{ id: "single", label: t("community.bookmarkSingle") },
-				{ id: "multiple", label: t("community.bookmarkMultiple") },
-				{ id: "video", label: t("ui.video") },
+				{ id: "single", label: t("community.bookmarkSingle"), icon: IconImages1 },
+				{ id: "multiple", label: t("community.bookmarkMultiple"), icon: IconImages },
+				{ id: "video", label: t("ui.video"), icon: IconVideoRoll },
 			],
 		},
 		{

@@ -56,6 +56,7 @@ export type ManagedFilterValue = {
 export type FilterOption = {
 	id: string;
 	label: string;
+	detail?: string;
 	value?: string;
 	count?: number;
 	icon?: ColumnOption["icon"];
@@ -154,6 +155,7 @@ function normalizeFilterOptions(options: FilterOption[]): ColumnOption[] {
 	for (const option of options) {
 		normalizedOptions.push({
 			label: option.label,
+			detail: option.detail,
 			value: option.value ?? option.id,
 			icon: option.icon,
 			parentId: option.parentId,
