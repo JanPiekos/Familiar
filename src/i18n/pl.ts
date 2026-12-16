@@ -1842,6 +1842,9 @@ const pl = {
 		versions: "Wersje",
 	},
 	releaseNotes: {
+		search: "Szukaj w historii zmian…",
+		version: "Wersja",
+		empty: "Żadne zmiany nie pasują do filtrów.",
 		title: "Nowinki Familiarowe",
 		eyebrow: "Lista zmian",
 		latest: "Najnowsze",

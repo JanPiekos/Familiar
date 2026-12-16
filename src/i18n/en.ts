@@ -1833,6 +1833,9 @@ const en = {
 		versions: "Versions",
 	},
 	releaseNotes: {
+		search: "Search release notes…",
+		version: "Version",
+		empty: "No updates match your filters.",
 		title: "What's new with Familiar",
 		eyebrow: "Changelog",
 		latest: "Latest",
