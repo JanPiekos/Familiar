@@ -31,6 +31,7 @@ import {
 	DropdownMenuItem,
 	DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
 import { useUserById } from "@/hooks/user/use-user";
 import { localizePath } from "@/lib/i18n";
@@ -66,12 +67,9 @@ function CommentAuthor({ id }: { id?: string }) {
 	}
 	if (isPending && id && !own) {
 		return (
-			<div
-				className="flex h-9 items-center gap-2.5 motion-safe:animate-pulse"
-				aria-hidden="true"
-			>
-				<span className="size-8 rounded-full bg-muted" />
-				<span className="h-3 w-24 rounded-full bg-muted" />
+			<div className="flex h-9 items-center gap-2.5" aria-hidden="true">
+				<Skeleton className="size-8 rounded-full" />
+				<Skeleton className="h-3 w-24 rounded-full" />
 			</div>
 		);
 	}
