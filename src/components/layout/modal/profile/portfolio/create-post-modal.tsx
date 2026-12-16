@@ -135,7 +135,7 @@ function MultiSelectPopover({
 						aria-label={title}
 						aria-expanded={open}
 						className={cn(
-							"col-start-1 row-start-1 flex min-h-12 w-full cursor-pointer justify-end border border-input bg-transparent px-3 text-muted-foreground outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 dark:bg-input/30 dark:hover:bg-input/50",
+							"col-start-1 row-start-1 flex min-h-12 w-full cursor-pointer justify-end border border-input bg-transparent px-4 text-muted-foreground outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 dark:bg-input/30 dark:hover:bg-input/50",
 							fits
 								? "items-center rounded-full"
 								: "items-start rounded-2xl pt-3",
@@ -146,7 +146,7 @@ function MultiSelectPopover({
 				</PopoverTrigger>
 				<div
 					ref={textRef}
-					className="pointer-events-none relative col-start-1 row-start-1 ms-3 me-10 flex min-h-12 min-w-0 flex-wrap content-center items-center gap-1.5 self-center py-2"
+					className="pointer-events-none relative col-start-1 row-start-1 ms-[calc(1rem+1px)] me-11 flex min-h-12 min-w-0 flex-wrap content-center items-center gap-1.5 self-center py-2"
 				>
 					{selected.length > 0 ? (
 						selected.map((val) => {
