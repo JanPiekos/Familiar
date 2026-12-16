@@ -22,6 +22,8 @@ export type Nullable<T> = T | null | undefined;
 export interface ColumnOption {
 	/* The label to display for the option. */
 	label: string;
+	/** Optional second line, also matched by search. */
+	detail?: string;
 	/* The internal value of the option. */
 	value: string;
 	/* An optional icon to display next to the label. */
