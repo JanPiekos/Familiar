@@ -7,6 +7,21 @@ import { IconShieldCheck } from "@central-icons-react/round-filled-radius-3-stro
 import { IconStar } from "@central-icons-react/round-filled-radius-3-stroke-2/IconStar";
 import { IconStarLines } from "@central-icons-react/round-filled-radius-3-stroke-2/IconStarLines";
 import { IconTestTube } from "@central-icons-react/round-filled-radius-3-stroke-2/IconTestTube";
+import { IconCalendarDays } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconCalendarDays";
+import { IconTag } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconTag";
+import {
+	isDateRangeValue,
+	matchSubmittedDate as matchesDate,
+} from "@/components/commissions/requests/filtering";
+import {
+	FilterBar,
+	type FilterGroup,
+	type ManagedFilterValue,
+} from "@/components/layout/filter-bar";
+import {
+	getStringFilterValues,
+	matchesMultiOptionFilter,
+} from "@/lib/portfolio-search";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { SolidLogo } from "@/components/icons/assets/logo/logo";
@@ -222,12 +237,59 @@ const categories = (Object.keys(groups) as TReleaseTag[]).filter((tag) =>
 );
 
 type VisibleRelease = TRelease & {
+	publishedOn: Date;
 	sections: { group: TReleaseTag; items: string[] }[];
 };
 
-function useVisibleReleases() {
+type ReleaseRow = { version: string; category: TReleaseTag; publishedOn: Date };
+type ReleaseFilters = Record<string, ManagedFilterValue>;
+
+function useReleaseGroups() {
 	const { t } = useTranslation();
-	return useMemo(
+	return useMemo<FilterGroup<ReleaseRow>[]>(
+		() => [
+			{
+				id: "category",
+				type: "select",
+				label: t("ui.category"),
+				icon: IconTag,
+				getItemValue: (row) => row.category,
+				options: categories.map((tag) => {
+					const [Icon, color] = groups[tag];
+					return {
+						id: tag,
+						label: t(`releaseNotes.tags.${tag}`),
+						icon: <Icon className={`size-4 ${color}`} aria-hidden="true" />,
+					};
+				}),
+			},
+			{
+				id: "version",
+				type: "select",
+				label: t("releaseNotes.version"),
+				icon: IconNewspaper5,
+				getItemValue: (row) => row.version,
+				options: releases.map(({ version }) => ({
+					id: version,
+					label: `v${version}`,
+				})),
+			},
+			{
+				id: "date",
+				type: "date",
+				label: t("ui.date"),
+				icon: IconCalendarDays,
+				getItemValue: (row) => row.publishedOn,
+			},
+		],
+		[t],
+	);
+}
+
+function useVisibleReleases(query: string, filters: ReleaseFilters) {
+	const { t, i18n } = useTranslation();
+	const language = i18n.language;
+	const entries = useMemo(
 		() =>
 			releases.map((release) => {
 				const key = getReleaseTranslationKey(release.version);
@@ -241,25 +303,119 @@ function useVisibleReleases() {
 							defaultValue: [],
 						}) as string[],
 					}));
-				return { ...release, sections };
+				// Release dates are local calendar days, just like the date picker.
+				const publishedOn = new Date(`${release.date}T00:00:00`);
+				return { ...release, publishedOn, sections };
 			}),
 		[t],
 	);
+
+	// Count individual changes in both filter menus.
+	const rows = useMemo(
+		() =>
+			entries.flatMap((release) =>
+				release.sections.flatMap((section) =>
+					section.items.map(() => ({
+						version: release.version,
+						category: section.group,
+						publishedOn: release.publishedOn,
+					})),
+				),
+			),
+		[entries],
+	);
+
+	const visible = useMemo(() => {
+		const versions = getStringFilterValues(filters.version?.value);
+		const tags = getStringFilterValues(filters.category?.value);
+		const date = filters.date;
+		const range = date && isDateRangeValue(date.value) ? date.value : undefined;
+		const terms = query
+			.trim()
+			.toLocaleLowerCase(language)
+			.split(/\s+/)
+			.filter(Boolean);
+		if (!terms.length && !versions.length && !tags.length && !range?.from)
+			return entries;
+		return entries.flatMap((release) => {
+			if (!matchesDate(release.publishedOn, range, date?.operator)) return [];
+			if (
+				!matchesMultiOptionFilter(
+					[release.version],
+					versions,
+					filters.version?.operator,
+				)
+			)
+				return [];
+			const heading = `v${release.version} ${release.date} ${dateFormat(release.date, language)}`;
+			const sections = release.sections.flatMap(({ group, items }) => {
+				if (
+					!matchesMultiOptionFilter([group], tags, filters.category?.operator)
+				)
+					return [];
+				const category = t(`releaseNotes.tags.${group}`);
+				const matches = items.filter((item) => {
+					const text = `${heading} ${category} ${item}`
+						.replaceAll("**", "")
+						.toLocaleLowerCase(language);
+					return terms.every((term) => text.includes(term));
+				});
+				return matches.length ? [{ group, items: matches }] : [];
+			});
+			return sections.length ? [{ ...release, sections }] : [];
+		});
+	}, [entries, language, query, filters, t]);
+	return { rows, visible };
 }
 
 export function TimelinesReleaseNotes() {
-	const visible = useVisibleReleases();
+	const { t } = useTranslation();
+	const [query, setQuery] = useState("");
+	const [filters, setFilters] = useState<ReleaseFilters>({});
+	const filterGroups = useReleaseGroups();
+	const { rows, visible } = useVisibleReleases(query, filters);
+	function clear() {
+		setFilters({});
+		setQuery("");
+	}
 	return (
 		<div className="mx-auto w-full max-w-5xl px-4 pt-4 pb-10 sm:px-6 lg:pt-2">
 			<Masthead />
-			<div className="grid min-w-0 grid-cols-1 gap-2 md:mt-6 md:grid-cols-[10rem_minmax(0,1fr)] md:gap-8 lg:gap-12">
-				<VersionIndex releases={visible} />
-				<ol aria-labelledby="release-notes-title" className="min-w-0 space-y-8">
-					{visible.map((release) => (
-						<ReleaseNoteItem key={release.version} release={release} />
-					))}
-				</ol>
-			</div>
+			<FilterBar
+				className="mt-5 sm:mt-6"
+				data={rows}
+				groups={filterGroups}
+				values={filters}
+				searchQuery={query}
+				onSearchChange={setQuery}
+				searchPlaceholder={t("releaseNotes.search")}
+				onFilterChange={(id, value, operator) =>
+					setFilters((current) => ({ ...current, [id]: { value, operator } }))
+				}
+				onClearAll={() => setFilters({})}
+			/>
+			{visible.length ? (
+				<div className="grid min-w-0 grid-cols-1 gap-2 md:mt-6 md:grid-cols-[10rem_minmax(0,1fr)] md:gap-8 lg:gap-12">
+					<VersionIndex releases={visible} />
+					<ol
+						aria-labelledby="release-notes-title"
+						className="min-w-0 space-y-8"
+					>
+						{visible.map((release) => (
+							<ReleaseNoteItem key={release.version} release={release} />
+						))}
+					</ol>
+				</div>
+			) : (
+				<div className="flex flex-col items-center gap-4 py-16 text-center">
+					<p role="status" className="text-sm text-muted-foreground">
+						{t("releaseNotes.empty")}
+					</p>
+					<Button type="button" variant="secondary" onClick={clear}>
+						{t("ui.clear_filters")}
+					</Button>
+				</div>
+			)}
 		</div>
 	);
 }
