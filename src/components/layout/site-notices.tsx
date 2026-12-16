@@ -1,3 +1,5 @@
+import { IconNewspaper5 } from "@central-icons-react/round-filled-radius-3-stroke-2/IconNewspaper5";
+import { IconArrowRight } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconArrowRight";
 import { IconCookies } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconCookies";
 import { IconCrossMedium } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconCrossMedium";
 import { Link, useLocation } from "@tanstack/react-router";
@@ -6,23 +8,27 @@ import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { getLocaleParam, stripLocaleFromPathname } from "@/lib/i18n";
+import { releases } from "@/lib/release-notes";
 import {
 	checkAnalyticsConsent,
 	cookieSettingsEvent,
+	isNewRelease,
+	markReleaseSeen,
 	setAnalytics,
 	useSitePreferences,
 } from "@/lib/site-preferences";
-import { cn } from "@/lib/utils";
+import { cn, getReleaseTranslationKey } from "@/lib/utils";
 
 const surface =
 	"fixed start-3 bottom-[max(calc(env(safe-area-inset-bottom)+0.75rem),var(--mobile-dock-space))] z-40 w-[calc(100%-1.5rem)] max-h-[calc(100dvh-var(--mobile-dock-space)-2rem)] overflow-y-auto overscroll-contain rounded-3xl border border-border bg-popover p-5 text-popover-foreground shadow-surface-4 sm:start-5 lg:bottom-5 motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-2";
+const latest = releases[0];
 
 export function SiteNotices() {
 	const path = useLocation({
 		select: (location) =>
 			stripLocaleFromPathname(location.pathname).replace(/\/$/, ""),
 	});
-	const { choice } = useSitePreferences();
+	const { choice, version } = useSitePreferences();
 	const [editing, setEditing] = useState(false);
 	const trigger = useRef<HTMLElement | null>(null);
 	const panel = useRef<HTMLElement>(null);
@@ -44,15 +50,27 @@ export function SiteNotices() {
 		if (editing) panel.current?.focus({ preventScroll: true });
 	}, [editing]);
 
+	useEffect(() => {
+		if (path === "/release-notes" && latest) markReleaseSeen(latest.version);
+	}, [path]);
+
 	function closeSettings() {
 		setEditing(false);
 		trigger.current?.focus({ preventScroll: true });
 		trigger.current = null;
 	}
 
-	if (choice === undefined) return null;
+	if (choice === undefined || version === undefined) return null;
 	const decided = choice === "accepted" || choice === "declined";
 	const showConsent = editing || (!decided && path !== "/privacy");
+	const showUpdate =
+		decided &&
+		latest &&
+		isNewRelease(latest.version, version) &&
+		!/^\/(release-notes|auth|privacy|tos|chat|settings|dashboard|admin)(\/|$)/.test(
+			path,
+		);
+
 	return (
 		<>
 			{choice === "accepted" && (
@@ -79,6 +97,8 @@ export function SiteNotices() {
 						isPrivacy={path === "/privacy"}
 					/>
 				</section>
+			) : showUpdate ? (
+				<ReleaseNotice />
 			) : null}
 		</>
 	);
@@ -155,5 +175,53 @@ function CookieChoices({
 				</Button>
 			</div>
 		</>
+	);
+}
+
+function ReleaseNotice() {
+	const { t, i18n } = useTranslation();
+	const dismiss = () => markReleaseSeen(latest.version);
+	return (
+		<aside
+			aria-labelledby="release-notice"
+			className={cn(
+				surface,
+				"flex max-w-sm flex-col items-start rounded-[1.875rem] p-3",
+			)}
+		>
+			<div className="flex w-full items-center gap-2 px-1 pt-1">
+				<IconNewspaper5 aria-hidden="true" className="size-5" />
+				<h2 id="release-notice" className="text-base font-semibold">
+					{t("siteNotices.news")}
+				</h2>
+				<span className="rounded-full bg-secondary px-2 py-1 text-xs font-medium text-secondary-foreground">
+					v{latest.version}
+				</span>
+				<Button
+					type="button"
+					size="icon"
+					variant="ghost"
+					className="-my-1 -me-1 ms-auto"
+					aria-label={t("siteNotices.close")}
+					onClick={dismiss}
+				>
+					<IconCrossMedium aria-hidden="true" />
+				</Button>
+			</div>
+			<p className="mt-2 px-1 text-sm leading-relaxed text-foreground/80">
+				{t(`siteNotices.${getReleaseTranslationKey(latest.version)}`, {
+					defaultValue: t("releaseNotes.title"),
+				})}
+			</p>
+			<Button asChild variant="secondary" size="lg" className="mt-3">
+				<Link
+					to="/{-$locale}/release-notes"
+					params={{ locale: getLocaleParam(i18n.language) }}
+					onClick={dismiss}
+				>
+					{t("siteNotices.read")} <IconArrowRight aria-hidden="true" />
+				</Link>
+			</Button>
+		</aside>
 	);
 }

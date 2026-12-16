@@ -1837,7 +1837,11 @@ const en = {
 		decline: "Only essential",
 		on: "Analytics are on.",
 		off: "Analytics are off.",
+		news: "What’s new",
+		read: "See release notes",
+		close: "Dismiss this update",
 		versions: "Versions",
+		v0_11_0: "Find saved artwork by creator, media type or whether you’ve liked it.",
 	},
 	releaseNotes: {
 		title: "What's new with Familiar",
