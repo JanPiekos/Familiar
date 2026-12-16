@@ -48,13 +48,13 @@ import { numberFilterOperators } from "../core/operators";
 import type {
 	Column,
 	ColumnDataType,
-	ColumnOptionExtended,
 	DataTableFilterActions,
 	FilterModel,
 	FilterStrategy,
 } from "../core/types";
 import { useDebounceCallback } from "../hooks/use-debounce-callback";
 import { take } from "../lib/array";
+import { type FilterOptionState, getInitialOptions } from "../lib/filter-options";
 import { createNumberRange } from "../lib/helpers";
 import { type Locale, t } from "../lib/i18n";
 import { DebouncedInput } from "../ui/debounced-input";
@@ -445,12 +445,6 @@ function __FilterValueController<TData, TType extends ColumnDataType>({
 	}
 }
 
-type FilterOptionState = ColumnOptionExtended & {
-	initialSelected: boolean;
-	isFolder?: boolean;
-	selectedChildrenCount?: number;
-};
-
 interface OptionItemProps {
 	option: FilterOptionState;
 	onToggle: (value: string, checked: boolean) => void;
@@ -529,31 +523,6 @@ export function OptionCount({ count }: { count?: number }) {
 			{count < 100 ? count : "100+"}
 		</sup>
 	);
-}
-
-export function getInitialOptions<TData, TType extends "option" | "multiOption">(
-	column: Column<TData, TType>,
-	filter?: FilterModel<TType>,
-): FilterOptionState[] {
-	const counts = column.getFacetedUniqueValues();
-	const selectedValues = new Set<string>(filter?.values);
-
-	const options = column.getOptions();
-	// Folder totals are calculated from the child counts below.
-	const allSingles = options.every(
-		(option) => !option.parentId && counts?.get(option.value) === 1,
-	);
-
-	return options.map((option) => {
-		const selected = selectedValues.has(option.value);
-
-		return {
-			...option,
-			selected,
-			initialSelected: selected,
-			count: !counts || allSingles ? undefined : (counts.get(option.value) ?? 0),
-		};
-	});
 }
 
 export function BooleanChoices<TData>({
