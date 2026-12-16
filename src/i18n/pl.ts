@@ -1611,7 +1611,7 @@ const pl = {
 		releases: {
 			v0_11_0: {
 				Added: [
-					"Po aktualizacji otwórz **Co nowego**, aby poznać zmiany. W sekcji **Historia zmian** możesz przejść do dowolnej wersji z listy.",
+					"Po aktualizacji otwórz **Co nowego**, aby poznać zmiany. W sekcji **Historia zmian** możesz filtrować wpisy według kategorii, wersji lub daty albo przejść do wybranej wersji.",
 					"Możesz zdecydować, czy zezwalasz na analitykę. Swój wybór zmienisz w każdej chwili w sekcji **Ustawienia plików cookie** w stopce.",
 					"W **Zakładkach** możesz wyszukać twórcę po nazwie lub nazwie użytkownika z @. Awatar i nazwa użytkownika w filtrze ułatwią Ci rozpoznanie właściwej osoby.",
 					"Ustaw filtr **Polubione przeze mnie** na **Nie**, aby znaleźć zapisane posty bez Twojego polubienia. Czerwone serce w siatce oznacza polubiony post.",

@@ -1600,7 +1600,7 @@ const en = {
 		releases: {
 			v0_11_0: {
 				Added: [
-					"Open **What’s new** to catch up after an update. Use the version list in **Release Notes** to jump to an earlier release.",
+					"Open **What’s new** to catch up after an update. In **Release Notes**, filter by category, version or date, or jump to an earlier release.",
 					"Choose whether to allow analytics. You can change your choice anytime under **Cookie settings** in the footer.",
 					"In **Bookmarks**, search by a creator’s name or @username. The filter shows their avatar and handle so you can tell similar names apart.",
 					"Set **Liked by me** to **No** to find saved posts you haven’t liked yet. A red heart marks posts you’ve liked in the grid.",
