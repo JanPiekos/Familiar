@@ -59,6 +59,7 @@ import { ProfileSocials } from "./socials";
 
 const CHARACTER_SKELETON_ITEMS = createStaticList("character-skeleton", 10);
 const COMMISSION_SKELETON_ITEMS = createStaticList("commission-skeleton", 2);
+const PROFILE_LINK_SKELETONS = createStaticList("profile-link", 3);
 const PROFILE_COLUMNS_CLASS_NAME = "flex flex-1 flex-col gap-4 lg:flex-row";
 const PROFILE_SIDEBAR_COLUMN_CLASS_NAME = "min-w-0 shrink-0 lg:w-72 xl:w-80";
 const PROFILE_ACTION_CLASS_NAME =
@@ -67,11 +68,9 @@ const PROFILE_ACTION_CLASS_NAME =
 export function UserInfoSkeleton({
 	hasQueue = false,
 	hasBio = true,
-	linkCount = 2,
 }: {
 	hasQueue?: boolean;
 	hasBio?: boolean;
-	linkCount?: number;
 }) {
 	return (
 		<aside
@@ -117,13 +116,12 @@ export function UserInfoSkeleton({
 						<Skeleton className="h-3 w-4/5" />
 					</div>
 				)}
-				{linkCount > 0 && (
-					<div className="flex min-w-0 gap-1.5 overflow-hidden">
-						{createStaticList("profile-link", linkCount).map(({ id }) => (
-							<Skeleton key={id} className="h-8 w-24 shrink-0 rounded-full" />
-						))}
-					</div>
-				)}
+				{/* Keep the row stable while the route and sign-in state load separately. */}
+				<div data-slot="profile-links-skeleton" className="flex min-w-0 gap-1.5">
+					{PROFILE_LINK_SKELETONS.map(({ id }) => (
+						<Skeleton key={id} className="h-8 w-24 min-w-0 rounded-full" />
+					))}
+				</div>
 			</div>
 		</aside>
 	);
@@ -248,7 +246,6 @@ export function UserProfileSkeleton({ user }: { user?: TUserProfile } = {}) {
 						<UserInfoSkeleton
 							hasQueue={hasQueue}
 							hasBio={user ? Boolean(user.bio?.trim()) : true}
-							linkCount={user?.links?.length ?? user?.socials?.length ?? 2}
 						/>
 					</div>
 					<div className="flex min-h-0 min-w-0 flex-1 flex-col pt-0">
