@@ -103,7 +103,7 @@ export function ProfileBio({
 				components={bioComponents}
 				plugins={plugins}
 				content={bio}
-				className={className}
+				className={cn("profile-bio", className)}
 			/>
 		);
 	}
