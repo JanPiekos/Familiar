@@ -11,7 +11,7 @@ import {
 import { TanStackRouterDevtoolsPanel } from "@tanstack/react-router-devtools";
 import { createIsomorphicFn } from "@tanstack/react-start";
 import { getRequestUrl } from "@tanstack/react-start/server";
-import { Analytics } from "@vercel/analytics/react";
+import { SiteNotices } from "@/components/layout/site-notices";
 import { type ReactNode, useEffect } from "react";
 import {
 	RouteErrorPage,
@@ -106,6 +106,7 @@ function RootApp() {
 						<TooltipProvider>
 							<Toaster />
 							<Outlet />
+							<SiteNotices />
 							<RoutedUserSettings />
 							{!isCompact && (
 								<TanStackDevtools
@@ -150,7 +151,6 @@ function RootDocument({ children }: { children: ReactNode }) {
 					{children}
 					<ExternalLinkGuard />
 				</ThemeProvider>
-				<Analytics />
 				<Scripts />
 			</body>
 		</html>
