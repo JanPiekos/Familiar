@@ -45,9 +45,9 @@ export function InvitationKeyFilters({
 			{
 				id: "status",
 				label: t("admin_keys.status"),
-				type: "select",
+				type: "boolean",
 				icon: IconCheckCircle2,
-				getItemValue: (key) => String(key.isUsed),
+				getItemValue: (key) => key.isUsed,
 				options: [
 					{ id: "false", label: t("admin_keys.available") },
 					{ id: "true", label: t("admin_keys.used") },

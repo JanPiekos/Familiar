@@ -25,6 +25,13 @@ const change = vi.fn();
 const rows = [{ tags: ["horror"] }];
 const groups: FilterGroup<(typeof rows)[number]>[] = [
 	{
+		id: "liked",
+		label: "Liked",
+		type: "boolean",
+		icon: IconTag,
+		getItemValue: () => false,
+	},
+	{
 		id: "tags",
 		label: "Tags",
 		type: "multiselect",
@@ -85,6 +92,22 @@ async function app(locale: string) {
 	return i18n;
 }
 describe("filter control translations", () => {
+	it("keeps a boolean exclusive when selected from quick search or changed inline", async () => {
+		await app("pl");
+		expect(screen.queryByRole("button", { name: "Tags" })).toBeNull();
+		fireEvent.click(screen.getByRole("button", { name: "Filtr" }));
+		fireEvent.change(screen.getByPlaceholderText("Szukaj..."), {
+			target: { value: "Nie" },
+		});
+		fireEvent.click(await screen.findByRole("option", { name: /Liked.*Nie/ }));
+		expect(change).toHaveBeenLastCalledWith("liked", false, undefined);
+		const group = within(await screen.findByRole("radiogroup", { name: "Liked" }));
+		expect(group.getByRole("radio", { name: "Nie", checked: true })).toBeTruthy();
+		fireEvent.click(group.getByRole("radio", { name: "Tak" }));
+		expect(change).toHaveBeenLastCalledWith("liked", true, undefined);
+		expect(screen.getByRole("button", { name: "zawiera" })).toBeTruthy();
+	});
+
 	it.each(["en", "pl"])(
 		"translates and searches operator labels while preserving their API values in %s",
 		async (locale) => {

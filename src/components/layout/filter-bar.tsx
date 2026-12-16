@@ -23,7 +23,6 @@ import type {
 	TextFilterOperator,
 } from "@/components/data-table-filter/core/types";
 import { useIsMobile } from "@/hooks/ui/use-mobile";
-import appI18n from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import {
 	InputGroup,
@@ -47,7 +46,7 @@ export type DateRangeValue = {
 	operator?: DateFilterOperator;
 };
 
-export type FilterValue = string[] | number[] | DateRangeValue | string;
+export type FilterValue = string[] | number[] | DateRangeValue | string | boolean;
 
 export type ManagedFilterValue = {
 	value: FilterValue;
@@ -165,39 +164,6 @@ function normalizeFilterOptions(options: FilterOption[]): ColumnOption[] {
 	return normalizedOptions;
 }
 
-function normalizeBooleanOptions(options?: FilterOption[]): ColumnOption[] {
-	if (!options?.length) {
-		return [
-			{ label: appI18n.t("ui.yes", "Yes"), value: "true" },
-			{ label: appI18n.t("ui.no", "No"), value: "false" },
-		];
-	}
-
-	const normalizedOptions: ColumnOption[] = [];
-
-	for (const option of options) {
-		normalizedOptions.push({
-			label: option.label,
-			value: option.value ?? option.id,
-			icon: option.icon,
-		});
-	}
-
-	return normalizedOptions;
-}
-
-function normalizeColumnOptions(
-	group: FilterGroup<unknown>,
-): ColumnOption[] | undefined {
-	if (group.type === "boolean") {
-		return normalizeBooleanOptions(group.options);
-	}
-
-	if (!group.options?.length) return undefined;
-
-	return normalizeFilterOptions(group.options);
-}
-
 function getOptionValue(raw: unknown) {
 	if (raw == null) return undefined;
 
@@ -301,6 +267,23 @@ function toFilterModel<TData>(
 ): FilterModel | null {
 	const managed = getManagedValue(input);
 	if (!managed) return null;
+
+	if (group.type === "boolean") {
+		// Older filters stored an array and could negate the selected answer.
+		const { value, operator } = managed;
+		if (Array.isArray(value) && value.length !== 1) return null;
+		const raw = Array.isArray(value) ? value[0] : value;
+		if (typeof raw !== "boolean" && raw !== "true" && raw !== "false") {
+			return null;
+		}
+		const negated = operator === "is not" || operator === "is none of";
+		return {
+			columnId: group.id,
+			type: "option",
+			operator: "is",
+			values: [String((raw === true || raw === "true") !== negated)],
+		};
+	}
 
 	const columnType = mapGroupTypeToColumnType(group.type);
 
@@ -451,23 +434,31 @@ export function FilterBar<TData>({
 	onFilterChange,
 	searchQuery = "",
 	onSearchChange,
-	searchPlaceholder = appI18n.t("ui.search", "Search…"),
+	searchPlaceholder,
 	onClearAll,
 	endAction,
 	className,
 }: FilterBarProps<TData>) {
-	const { i18n } = useTranslation();
+	const { t, i18n } = useTranslation();
 	const locale =
 		(i18n.resolvedLanguage ?? i18n.language).split("-")[0] === "pl"
 			? "pl"
 			: "en";
+	const placeholder = searchPlaceholder ?? t("ui.search", "Search…");
 	const isMobile = useIsMobile();
 	const dtf = useMemo(() => createColumnConfigHelper<TData>(), []);
 
 	const columnsConfig = useMemo<ReadonlyArray<ColumnConfig<TData>>>(() => {
 		return groups.map((group) => {
 			const columnType = mapGroupTypeToColumnType(group.type);
-			const options = normalizeColumnOptions(group as FilterGroup<unknown>);
+			const options = group.options?.length
+				? normalizeFilterOptions(group.options)
+				: group.type === "boolean"
+					? [
+							{ label: t("ui.yes", "Yes"), value: "true" },
+							{ label: t("ui.no", "No"), value: "false" },
+						]
+					: undefined;
 
 			switch (columnType) {
 				case "option": {
@@ -479,7 +470,10 @@ export function FilterBar<TData>({
 						.icon(group.icon);
 
 					if (options?.length) builder = builder.options(options);
-					return asColumnConfig(builder.build());
+					return asColumnConfig({
+						...builder.build(),
+						isBoolean: group.type === "boolean",
+					});
 				}
 
 				case "multiOption": {
@@ -528,7 +522,7 @@ export function FilterBar<TData>({
 					);
 			}
 		});
-	}, [dtf, groups, i18n.resolvedLanguage]);
+	}, [dtf, groups, t]);
 
 	const controlledFilters = useMemo<FiltersState>(
 		() => getControlledFilters(groups, values),
@@ -554,6 +548,11 @@ export function FilterBar<TData>({
 
 				if (!nextFilter) {
 					onFilterChange(group.id, getEmptyFilterValue(group.type));
+					continue;
+				}
+
+				if (group.type === "boolean") {
+					onFilterChange(group.id, nextFilter.values[0] === "true");
 					continue;
 				}
 
@@ -588,10 +587,10 @@ export function FilterBar<TData>({
 						</InputGroupAddon>
 						<InputGroupInput
 							className="h-full text-base md:text-base"
-							aria-label={searchPlaceholder}
+							aria-label={placeholder}
 							value={searchQuery}
 							onChange={(event) => onSearchChange?.(event.target.value)}
-							placeholder={searchPlaceholder}
+							placeholder={placeholder}
 						/>
 					</InputGroup>
 				</div>
@@ -614,7 +613,7 @@ export function FilterBar<TData>({
 				<div className="flex min-w-0 items-start gap-2">
 					<HorizontalScrollShadow
 						hideScrollBar
-						className="min-w-0 flex-1"
+						className="@container min-w-0 flex-1"
 					>
 						<div className="flex min-w-max items-start gap-2 pb-1">
 							<ActiveFilters
@@ -627,7 +626,11 @@ export function FilterBar<TData>({
 						</div>
 					</HorizontalScrollShadow>
 					<FilterActions
-						hasFilters={filters.length > 0}
+						hasFilters={
+							filters.length > 1 ||
+							!columns.find((column) => column.id === filters[0].columnId)
+								?.isBoolean
+						}
 						actions={wrappedActions}
 						locale={locale}
 					/>
