@@ -193,7 +193,7 @@ export function ChatSidebar({
 		<aside
 			data-quick-inbox={headerAction ? "" : undefined}
 			className={cn(
-				"chat-surface flex min-h-0 w-full flex-col overflow-hidden [--chat-row-inset:--spacing(1.5)]",
+				"chat-surface flex min-h-0 w-full flex-col overflow-hidden",
 				headerAction
 					? "flex-1"
 					: "shrink-0 bg-surface md:w-72 md:rounded-(--chat-radius) md:border lg:w-80 xl:w-[22rem]",

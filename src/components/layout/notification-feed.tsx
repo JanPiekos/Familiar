@@ -152,15 +152,16 @@ function ActivityRow(props: RowProps) {
 		<ActivityBody {...props} summary={summary} expanded={expanded} />
 	);
 	const rowClass =
-		"flex w-full min-w-0 items-start gap-3 px-3 py-3.5 text-start text-sm outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring";
+		"flex w-full min-w-0 items-start gap-3 rounded-[inherit] p-1.5 pe-4 text-start text-sm outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring";
 	const canOpenComments = item.targetType === "POST";
 	return (
 		<li
+			data-slot="notification-row"
 			className={cn(
-				"transition-colors",
+				"rounded-xl transition-colors",
 				unread
 					? "bg-primary/[0.065] hover:bg-primary/10"
-					: "hover:bg-surface-2/50",
+					: "hover:bg-surface-2/70",
 			)}
 		>
 			{details ? (
@@ -217,7 +218,7 @@ function ActivityBody({
 	return (
 		<>
 			<ActivityIcon summary={summary} />
-			<span className="min-w-0 flex-1">
+			<span className="min-w-0 flex-1 self-center">
 				{stacked && (
 					<span aria-hidden="true" className="mb-1.5 flex items-center gap-1.5">
 						<AvatarGroup className="-space-x-3 *:isolate *:rounded-full *:ring-2 *:ring-popover [&_[data-slot=premium-avatar-crown]]:-translate-0.5">
@@ -277,23 +278,23 @@ function ActivityIcon({ summary }: { summary: ActivitySummary }) {
 	return (
 		<span
 			aria-hidden="true"
-			className="relative flex w-9 shrink-0 justify-center"
+			className="relative flex w-12 shrink-0 justify-center"
 		>
 			{stacked ? (
 				<Icon className={cn("mt-1 size-5", color)} />
 			) : (
 				<>
 					{actorIds.length === 0 ? (
-						<Avatar className="grid size-9 place-items-center bg-surface-2">
+						<Avatar className="grid size-12 place-items-center bg-surface-2">
 							<SolidLogo size={22} />
 						</Avatar>
 					) : (
-						<UserAvatar user={actor} size="md" className="isolate size-9" />
+						<UserAvatar user={actor} size="lg" className="isolate size-12" />
 					)}
 					<span
 						data-slot="notification-badge"
 						className={cn(
-							"absolute -bottom-1 -end-1 grid size-5 place-items-center rounded-full bg-current ring-2 ring-popover",
+							"absolute bottom-0 end-0 grid size-5 place-items-center rounded-full bg-current ring-2 ring-popover",
 							color,
 						)}
 					>
@@ -344,7 +345,7 @@ function ActivityDetails({
 	const { t, i18n } = useTranslation();
 	const { stacked, actorIds, like, items } = summary;
 	return (
-		<div className="grid gap-1 pb-3 ps-12 pe-3">
+		<div className="grid gap-1 pb-2 ps-16 pe-3">
 			{stacked &&
 				actorIds.map((id) => {
 					const user = actors.get(id);
@@ -422,10 +423,10 @@ export function NotificationFeed({
 								}).format(date);
 				return (
 					<section key={day} aria-label={title}>
-						<h3 className="border-b px-4 py-2.5 text-sm font-semibold">
+						<h3 className="px-(--chat-inset) pt-3 pb-1 text-sm font-semibold">
 							{title}
 						</h3>
-						<ul className="divide-y border-b">
+						<ul className="flex flex-col gap-1 p-(--chat-row-inset)">
 							{groups.map((group) => (
 								<ActivityRow
 									key={group.key}
