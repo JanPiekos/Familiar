@@ -1,20 +1,10 @@
 import { IconArrowUpRight as FilledIconArrowUpRight } from "@central-icons-react/round-filled-radius-3-stroke-2/IconArrowUpRight";
 import { IconArrowLeft } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconArrowLeft";
-import { Surface } from "@heroui/react";
 import { IconShieldCheck } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconShieldCheck";
 import { IconSquareArrowTopRight } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconSquareArrowTopRight";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import {
-	AlertDialog,
-	AlertDialogAction,
-	AlertDialogCancel,
-	AlertDialogContent,
-	AlertDialogDescription,
-	AlertDialogFooter,
-	AlertDialogHeader,
-	AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
+import { ConfirmDialog } from "./confirm-dialog";
 import { isTrustedExternalLink } from "@/lib/trusted-links";
 
 /** One listener also covers links rendered in markdown, menus and dialog portals. */
@@ -61,95 +51,54 @@ export function ExternalLinkGuard() {
 	}, []);
 
 	return (
-		<AlertDialog open={open} onOpenChange={setOpen}>
-			<AlertDialogContent
-				className="flex max-h-[calc(100dvh-2rem)] flex-col gap-0 overflow-hidden rounded-3xl p-0"
-				onCloseAutoFocus={(event) => {
-					event.preventDefault();
-					if (source.current?.isConnected)
-						source.current.focus({ preventScroll: true });
-				}}
-			>
-				<Surface className="flex min-h-0 flex-col overflow-hidden rounded-[inherit]">
-					<AlertDialogHeader className="block shrink-0 space-y-3 p-6 pb-0 text-left">
-						<Surface
-							variant="secondary"
-							className="flex size-12 items-center justify-center rounded-full"
-							aria-hidden="true"
-						>
-							<IconSquareArrowTopRight className="size-5" />
-						</Surface>
-						<AlertDialogTitle className="text-xl text-foreground">
-							{t("external_link_guard.title")}
-						</AlertDialogTitle>
-						<AlertDialogDescription className="leading-relaxed text-foreground/80">
-							{t("external_link_guard.description")}
-						</AlertDialogDescription>
-					</AlertDialogHeader>
-					<div className="min-h-0 space-y-4 overflow-y-auto overscroll-contain p-6">
-						<Surface
-							variant="secondary"
-							className="rounded-2xl border border-border p-4"
-						>
-							<p className="mb-2 text-xs font-medium text-foreground/70">
-								{t("external_link_guard.destination")}
-							</p>
-							<p
-								dir="ltr"
-								className="break-all text-base font-semibold text-foreground"
-							>
-								{destination?.host}
-							</p>
-							<p
-								dir="ltr"
-								className="mt-1 break-all text-sm text-foreground/80"
-							>
-								{destination?.href}
-							</p>
-						</Surface>
-						<Surface
-							variant="secondary"
-							className="icon-row-5 flex gap-3 rounded-2xl border border-border p-4 text-sm"
-						>
-							<IconShieldCheck
-								className="size-5 shrink-0"
-								aria-hidden="true"
-							/>
-							<div className="space-y-1.5 text-sm">
-								<p className="font-medium text-foreground">
-									{t("external_link_guard.safety_title")}
-								</p>
-								<p className="leading-relaxed">
-									{t("external_link_guard.safety_description")}
-								</p>
-							</div>
-						</Surface>
-					</div>
-					<Surface className="shrink-0">
-						<AlertDialogFooter className="p-4">
-							<AlertDialogCancel size="xl" className="min-w-0">
-								<IconArrowLeft aria-hidden="true" />
-								{t("external_link_guard.stay")}
-							</AlertDialogCancel>
-							<AlertDialogAction
-								size="xl"
-								className="min-w-0"
-								onClick={() => {
-									if (destination)
-										window.open(
-											destination.href,
-											"_blank",
-											"noopener,noreferrer",
-										);
-								}}
-							>
-								{t("external_link_guard.continue")}
-								<FilledIconArrowUpRight aria-hidden="true" />
-							</AlertDialogAction>
-						</AlertDialogFooter>
-					</Surface>
-				</Surface>
-			</AlertDialogContent>
-		</AlertDialog>
+		<ConfirmDialog
+			open={open}
+			onOpenChange={setOpen}
+			restoreFocus={() => {
+				if (source.current?.isConnected)
+					source.current.focus({ preventScroll: true });
+			}}
+			title={t("external_link_guard.title")}
+			description={t("external_link_guard.description")}
+			cancelText={t("external_link_guard.stay")}
+			cancelIcon={<IconArrowLeft aria-hidden="true" />}
+			variant="default"
+			confirmText={t("external_link_guard.continue")}
+			confirmIcon={<FilledIconArrowUpRight aria-hidden="true" />}
+			onConfirm={() => {
+				if (!destination) return;
+				window.open(destination.href, "_blank", "noopener,noreferrer");
+				setOpen(false);
+			}}
+		>
+			<div className="flex items-start gap-3 rounded-2xl border border-border p-3">
+				<span className="grid size-10 shrink-0 place-items-center rounded-xl bg-secondary text-secondary-foreground">
+					<IconSquareArrowTopRight aria-hidden="true" className="size-5" />
+				</span>
+				<div className="min-w-0 space-y-1">
+					<p className="text-xs text-foreground/75">
+						{t("external_link_guard.destination")}
+					</p>
+					<p dir="ltr" className="text-base font-semibold wrap-anywhere">
+						{destination?.host}
+					</p>
+					<p
+						dir="ltr"
+						className="text-sm leading-5 wrap-anywhere text-foreground/75"
+					>
+						{destination?.href}
+					</p>
+				</div>
+			</div>
+			<div className="icon-row-4 flex gap-2 px-1 text-sm">
+				<IconShieldCheck className="size-4 shrink-0" aria-hidden="true" />
+				<div className="space-y-1">
+					<p className="font-medium">{t("external_link_guard.safety_title")}</p>
+					<p className="text-xs leading-relaxed text-muted-foreground">
+						{t("external_link_guard.safety_description")}
+					</p>
+				</div>
+			</div>
+		</ConfirmDialog>
 	);
 }
