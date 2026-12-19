@@ -1,10 +1,13 @@
+import { IconFileZip as FilledIconFileZip } from "@central-icons-react/round-filled-radius-3-stroke-2/IconFileZip";
+import { IconSend } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconSend";
+import { IconHourglass } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconHourglass";
+import { IconEyeOpen } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconEyeOpen";
 import {
 	type ColumnDef,
 	getCoreRowModel,
 	useReactTable,
 } from "@tanstack/react-table";
 import { IconBubble2 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconBubble2";
-import { IconFileZip } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconFileZip";
 import { IconFlag1 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconFlag1";
 import { IconImport } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconImport";
 import { useMemo } from "react";
@@ -208,7 +211,7 @@ function RequestTimelineCell({ request }: { request: RequestListItem }) {
 				<p className="truncate text-[14px] font-medium leading-5 text-foreground">
 					{timeline.primary}
 				</p>
-				<p className="flex items-center gap-1.5 text-xs leading-5 text-muted-foreground">
+				<p className="icon-row-3 flex gap-1.5 text-xs leading-5 text-muted-foreground">
 					<IconFlag1 className="size-3 shrink-0" />
 					<span className="line-clamp-2">{timeline.secondary}</span>
 				</p>
@@ -261,6 +264,7 @@ function RequestRowActions({
 								onAction?.("review", request);
 							}}
 						>
+							<IconEyeOpen aria-hidden="true" />
 							{t("ui.review", "Review")}
 						</Button>
 					)}
@@ -276,6 +280,7 @@ function RequestRowActions({
 								onAction?.("set_wip", request);
 							}}
 						>
+							<IconHourglass aria-hidden="true" />
 							{t("ui.set_to_wip", "Set to WIP")}
 						</Button>
 					)}
@@ -291,6 +296,7 @@ function RequestRowActions({
 								onAction?.("final_delivery", request);
 							}}
 						>
+							<IconSend aria-hidden="true" />
 							{t("ui.final_delivery", "Final delivery")}
 						</Button>
 					)}
@@ -324,7 +330,7 @@ function RequestRowActions({
 						// TODO: archive action
 					}}
 				>
-					<IconFileZip />
+					<FilledIconFileZip />
 				</Button>
 			)}
 		</div>

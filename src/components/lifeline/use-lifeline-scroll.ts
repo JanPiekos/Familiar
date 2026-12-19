@@ -1,3 +1,4 @@
+import { startAnimationLoop } from "./animation-loop";
 import {
 	useCallback,
 	useEffect,
@@ -172,7 +173,6 @@ export function useLifelineScroll(
 	const onIntroScrollStartRef = useRef(options.onIntroScrollStart);
 	const settlingRef = useRef(false);
 	const introWasAnimatingRef = useRef(false);
-	const introScrollId = useRef(0);
 	const introScrollStart = useRef(0);
 	const introStartedRef = useRef(false);
 	const introGetTrackProgressRef = useRef(options.introGetTrackProgress);
@@ -191,14 +191,16 @@ export function useLifelineScroll(
 	const [isEmbed, setIsEmbed] = useState(false);
 	const [introArmed, setIntroArmed] = useState(false);
 
-	modeRef.current = options.mode ?? "auto";
-	isCoarsePointerRef.current = options.isCoarsePointer ?? false;
-	introLockedRef.current = options.introLocked ?? false;
-	introAnimatingRef.current = options.introAnimating ?? false;
-	introSkippedRef.current = options.introSkipped ?? false;
-	onIntroSettleCompleteRef.current = options.onIntroSettleComplete;
-	onIntroScrollStartRef.current = options.onIntroScrollStart;
-	introGetTrackProgressRef.current = options.introGetTrackProgress;
+	useLayoutEffect(() => {
+		modeRef.current = options.mode ?? "auto";
+		isCoarsePointerRef.current = options.isCoarsePointer ?? false;
+		introLockedRef.current = options.introLocked ?? false;
+		introAnimatingRef.current = options.introAnimating ?? false;
+		introSkippedRef.current = options.introSkipped ?? false;
+		onIntroSettleCompleteRef.current = options.onIntroSettleComplete;
+		onIntroScrollStartRef.current = options.onIntroScrollStart;
+		introGetTrackProgressRef.current = options.introGetTrackProgress;
+	}, [options]);
 
 	const setMarkerRef = useCallback(
 		(index: number, node: HTMLDivElement | null) => {
@@ -333,7 +335,9 @@ export function useLifelineScroll(
 		[applyLabelSticky, updateFades],
 	);
 
-	applyTranslateRef.current = applyTranslate;
+	useLayoutEffect(() => {
+		applyTranslateRef.current = applyTranslate;
+	}, [applyTranslate]);
 
 	/**
 	 * Page mode or embedded? An explicit `mode` decides it outright.
@@ -501,8 +505,6 @@ export function useLifelineScroll(
 		// through and start early.
 		if (isEmbed && !introArmed) return;
 		if (options.introSkipped || !options.introAnimating) {
-			cancelAnimationFrame(introScrollId.current);
-			introScrollId.current = 0;
 			introStartedRef.current = false;
 			return;
 		}
@@ -524,8 +526,7 @@ export function useLifelineScroll(
 					onIntroScrollStartRef.current?.();
 				}
 				sectionRef.current?.style.setProperty("--lifeline-intro-progress", "1");
-				introScrollId.current = 0;
-				return;
+				return false;
 			}
 
 			if (!introStartedRef.current) {
@@ -547,21 +548,16 @@ export function useLifelineScroll(
 			);
 			applyTranslateRef.current(progress * max);
 
-			if (progress < 1) {
-				introScrollId.current = requestAnimationFrame(step);
-				return;
-			}
+			if (progress < 1) return true;
 
 			sectionRef.current?.style.setProperty("--lifeline-intro-progress", "1");
 			applyTranslateRef.current(max);
-			introScrollId.current = 0;
+			return false;
 		};
 
-		introScrollId.current = requestAnimationFrame(step);
-
+		const stop = startAnimationLoop(step);
 		return () => {
-			cancelAnimationFrame(introScrollId.current);
-			introScrollId.current = 0;
+			stop();
 			introStartedRef.current = false;
 		};
 	}, [
@@ -679,10 +675,9 @@ export function useLifelineScroll(
 
 		scheduleMeasureRef.current = scheduleMeasure;
 
-		scheduleMeasure();
 		frameId = requestAnimationFrame(() => {
 			measure();
-			requestAnimationFrame(measure);
+			scheduleMeasure();
 		});
 
 		resizeObserver = new ResizeObserver(scheduleMeasure);

@@ -15,6 +15,10 @@ function useFormValidation<T extends FieldValues>({
 }: UseFormValidationProps<T>) {
 	const isSubmittingRef = useRef(false);
 
+	const formContext = useForm<T>({
+		resolver: zodResolver(schema as any) as Resolver<T>,
+		defaultValues: initialData as any,
+	});
 	const {
 		register,
 		handleSubmit: rhfHandleSubmit,
@@ -25,10 +29,7 @@ function useFormValidation<T extends FieldValues>({
 		getValues,
 		reset,
 		...rest
-	} = useForm<T>({
-		resolver: zodResolver(schema as any) as Resolver<T>,
-		defaultValues: initialData as any,
-	});
+	} = formContext;
 
 	const handleInputChange =
 		(field: keyof T) =>
@@ -63,6 +64,7 @@ function useFormValidation<T extends FieldValues>({
 	);
 
 	return {
+		formContext,
 		formData: getValues(),
 		errors: Object.keys(errors).reduce(
 			(acc, key) => {

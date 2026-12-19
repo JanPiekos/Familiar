@@ -52,20 +52,20 @@ function FieldGroup({ className, ...props }: React.ComponentProps<"div">) {
 }
 
 const fieldVariants = cva(
-	"group/field flex w-full gap-3 data-[invalid=true]:text-destructive",
+	"group/field flex w-full gap-3 data-[invalid=true]:text-destructive [&>:is([role=checkbox],[role=radio])]:text-sm [&>:is([role=checkbox],[role=radio])]:leading-snug",
 	{
 		variants: {
 			orientation: {
 				vertical: ["flex-col [&>*]:w-full [&>.sr-only]:w-auto"],
 				horizontal: [
-					"flex-row items-center",
+					"icon-row-4 flex-row items-center",
 					"[&>[data-slot=field-label]]:flex-auto",
-					"has-[>[data-slot=field-content]]:items-start has-[>[data-slot=field-content]]:[&>[role=checkbox],[role=radio]]:mt-px",
+					"has-[>[data-slot=field-content]]:items-start",
 				],
 				responsive: [
-					"flex-col [&>*]:w-full [&>.sr-only]:w-auto @md/field-group:flex-row @md/field-group:items-center @md/field-group:[&>*]:w-auto",
+					"flex-col [&>*]:w-full [&>.sr-only]:w-auto @md/field-group:icon-row-4 @md/field-group:flex-row @md/field-group:items-center @md/field-group:[&>*]:w-auto",
 					"@md/field-group:[&>[data-slot=field-label]]:flex-auto",
-					"@md/field-group:has-[>[data-slot=field-content]]:items-start @md/field-group:has-[>[data-slot=field-content]]:[&>[role=checkbox],[role=radio]]:mt-px",
+					"@md/field-group:has-[>[data-slot=field-content]]:items-start",
 				],
 			},
 		},
@@ -126,7 +126,7 @@ function FieldTitle({ className, ...props }: React.ComponentProps<"div">) {
 		<div
 			data-slot="field-label"
 			className={cn(
-				"flex w-fit items-center gap-2 text-sm leading-snug font-medium group-data-[disabled=true]/field:opacity-50",
+				"icon-row-4 flex w-fit items-center gap-2 text-sm leading-snug font-medium group-data-[disabled=true]/field:opacity-50",
 				className,
 			)}
 			{...props}

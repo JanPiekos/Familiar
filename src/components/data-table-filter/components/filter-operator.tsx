@@ -1,3 +1,4 @@
+import { IconChevronBottom } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconChevronBottom";
 import { useState } from "react";
 import { Button } from "src/components/ui/button";
 import {
@@ -65,6 +66,7 @@ export function FilterOperator<TData, TType extends ColumnDataType>({
 						columnType={column.type}
 						locale={locale}
 					/>
+				<IconChevronBottom aria-hidden="true" className="size-3.5 text-muted-foreground" />
 				</Button>
 			</PopoverTrigger>
 			<PopoverContent

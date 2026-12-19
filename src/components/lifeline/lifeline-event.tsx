@@ -1,41 +1,8 @@
+import { IconArrowUpRight } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconArrowUpRight";
 import { cn } from "@/lib/utils";
 import { Button } from "../ui/button";
-import type {
-	LifelineEvent,
-	LifelineEventEffect,
-	LifelineEventImage,
-	LifelineEventSegment,
-} from "./types";
-
-function getEventContent(
-	event: LifelineEvent,
-): string | LifelineEventSegment[] {
-	if (typeof event === "object" && !Array.isArray(event) && "text" in event) {
-		return event.text;
-	}
-
-	return event;
-}
-
-export function getLifelineEventImage(
-	event: LifelineEvent,
-): LifelineEventImage | undefined {
-	if (typeof event === "object" && !Array.isArray(event) && "image" in event) {
-		return event.image;
-	}
-
-	return undefined;
-}
-
-export function getLifelineEventEffect(
-	event: LifelineEvent,
-): LifelineEventEffect | undefined {
-	if (typeof event === "object" && !Array.isArray(event) && "effect" in event) {
-		return event.effect;
-	}
-
-	return undefined;
-}
+import type { LifelineEvent, LifelineEventImage } from "./types";
+import { getEventContent, getLifelineEventKey } from "./event-helpers";
 
 export function LifelineEventText({
 	event,
@@ -70,6 +37,7 @@ export function LifelineEventText({
 						variant={segment.variant}
 						className={cn("mx-2 inline-flex align-middle", segment.className)}
 					>
+						<IconArrowUpRight aria-hidden="true" />
 						{segment.value}
 					</Button>
 				) : (
@@ -108,12 +76,4 @@ export function LifelineEventMedia({
 		// eslint-disable-next-line @next/next/no-img-element
 		<img src={media.src} alt={media.alt} loading="lazy" className={className} />
 	);
-}
-
-export function getLifelineEventKey(event: LifelineEvent, index: number) {
-	const content = getEventContent(event);
-
-	if (typeof content === "string") return `${index}-${content}`;
-
-	return `${index}-${content.map((segment) => segment.value).join("")}`;
 }

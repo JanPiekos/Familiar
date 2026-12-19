@@ -1,6 +1,6 @@
 import { stringHash } from "facehash";
 import type { ReactNode } from "react";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useLayoutEffect, useState } from "react";
 import { createPortal } from "react-dom";
 
 const DEFAULT_BACKGROUND = "#d1d5db";
@@ -15,7 +15,7 @@ type SvgFaviconProps = {
 function SvgFavicon({ children, fallbackHref }: SvgFaviconProps) {
 	const [fragment, setFragment] = useState<DocumentFragment | null>(null);
 	const [href, setHref] = useState<string>();
-	useEffect(() => {
+	useLayoutEffect(() => {
 		setFragment(document.createDocumentFragment());
 	}, []);
 	useEffect(() => {
@@ -86,33 +86,17 @@ function getForegroundColor(background: string) {
 function useBlink(name: string) {
 	const [isBlinking, setIsBlinking] = useState(false);
 
+	const cycle = useRef(0);
 	useEffect(() => {
-		const seed = stringHash(name);
-		let cycle = 0;
-		let blinkTimer: number | undefined;
-		let openTimer: number | undefined;
-
-		const scheduleBlink = () => {
-			// Stable per-user timing with a little variation between blinks.
-			const delay = 3_000 + ((seed + cycle * 977) % 5_000);
-
-			blinkTimer = window.setTimeout(() => {
-				setIsBlinking(true);
-				openTimer = window.setTimeout(() => {
-					setIsBlinking(false);
-					cycle += 1;
-					scheduleBlink();
-				}, 140);
-			}, delay);
-		};
-
-		scheduleBlink();
-
-		return () => {
-			if (blinkTimer !== undefined) window.clearTimeout(blinkTimer);
-			if (openTimer !== undefined) window.clearTimeout(openTimer);
-		};
-	}, [name]);
+		const delay = isBlinking
+			? 140
+			: 3_000 + ((stringHash(name) + cycle.current * 977) % 5_000);
+		const timer = window.setTimeout(() => {
+			if (isBlinking) cycle.current += 1;
+			setIsBlinking(!isBlinking);
+		}, delay);
+		return () => window.clearTimeout(timer);
+	}, [name, isBlinking]);
 
 	return isBlinking;
 }

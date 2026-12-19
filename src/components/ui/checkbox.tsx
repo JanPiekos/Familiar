@@ -26,4 +26,11 @@ function Checkbox({
 	);
 }
 
-export { Checkbox };
+/** Selection mark for menu options that already handle pointer and keyboard input. */
+function OptionCheck({ checked }: { checked: boolean }) {
+	return checked ? (
+		<IconCheckmark1 aria-hidden="true" className="ms-auto size-4 shrink-0" />
+	) : null;
+}
+
+export { Checkbox, OptionCheck };
