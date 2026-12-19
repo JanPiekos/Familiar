@@ -390,6 +390,7 @@ it("fits the first artwork and keeps the frame stable while navigating a mixed-r
 	expect(document.activeElement).toBe(dialog);
 	imageLoaded(3000, 1000);
 	expect(dialog.style.getPropertyValue("--post-ratio")).toBe("3");
+	expect(dialog.style.getPropertyValue("--post-height-ratio")).toBe("1");
 	expect(screen.getAllByText("Demo artist", { exact: false })).toHaveLength(1);
 	expect(
 		screen.getByText("Demo artist").closest("button, a, [role=button]"),
@@ -437,6 +438,9 @@ it("resets the frame for a different post and ignores invalid image dimensions",
 	expect(
 		screen.getByRole("dialog").style.getPropertyValue("--post-ratio"),
 	).toBe("0.12");
+	expect(
+		screen.getByRole("dialog").style.getPropertyValue("--post-height-ratio"),
+	).toBe("0.12");
 });
 it("handles video metadata and Escape without focusing media controls", async () => {
 	const close = vi.fn();
@@ -459,6 +463,7 @@ it("handles video metadata and Escape without focusing media controls", async ()
 	expect(Number(dialog.style.getPropertyValue("--post-ratio"))).toBeCloseTo(
 		16 / 9,
 	);
+	expect(dialog.style.getPropertyValue("--post-height-ratio")).toBe("1");
 	expect(document.activeElement).toBe(dialog);
 	fireEvent.keyDown(dialog, { key: "Escape" });
 	await waitFor(() => expect(close).toHaveBeenCalledWith(false));

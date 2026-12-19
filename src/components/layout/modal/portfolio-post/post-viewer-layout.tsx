@@ -88,12 +88,14 @@ function PostViewerLayoutContent({
 
 	const sizing = {
 		"--post-ratio": ratio,
+		// Wide artwork can expand the frame, but never shorten it below a square.
+		"--post-height-ratio": Math.min(ratio, 1),
 		"--post-limit": "min(72rem, calc(100vw - 2rem))",
 		"--post-details": "22rem",
 		"--post-compact-height":
-			"min(50dvh, max(12rem, calc((100vw - 2rem - 2px) / var(--post-ratio))))",
+			"min(50dvh, max(12rem, calc((100vw - 2rem - 2px) / var(--post-height-ratio))))",
 		"--post-height":
-			"min(42rem, max(28rem, calc((var(--post-limit) - var(--post-details) - 2px) / var(--post-ratio))), calc(100dvh - 7rem))",
+			"min(42rem, max(28rem, calc((var(--post-limit) - var(--post-details) - 2px) / var(--post-height-ratio))), calc(100dvh - 7rem))",
 		"--post-width":
 			"min(var(--post-limit), max(36rem, calc(var(--post-height) * var(--post-ratio) + var(--post-details) + 2px)))",
 	} as CSSProperties;
