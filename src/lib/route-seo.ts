@@ -5,6 +5,7 @@ import type { Meta } from "@/types/seo";
 
 export const ROUTE_SEO = {
 	"/{-$locale}/_main/admin": { key: "admin", private: true },
+	"/{-$locale}/_main/test/users": { key: "test_users", private: true },
 	"/{-$locale}/error-preview": { key: "error_preview", private: true },
 	"/{-$locale}/_main": { key: "home" },
 	"/{-$locale}/_main/": { key: "home" },
@@ -31,6 +32,7 @@ export const ROUTE_SEO = {
 	"/{-$locale}/_main/settings/profile": { key: "settings", private: true },
 	"/{-$locale}/_chat": { key: "chat", private: true },
 	"/{-$locale}/_chat/chat": { key: "chat", private: true },
+	"/{-$locale}/_chat/notifications": { key: "notifications", private: true },
 	"/{-$locale}/_chat/chat/conversation/$conversationId": {
 		key: "chat",
 		private: true,
@@ -182,6 +184,8 @@ export function getRouteSeo(matches: readonly SeoMatch[], pageOrigin?: string) {
 	const noIndex =
 		(recipe && "private" in recipe && recipe.private) ||
 		params.tab === "liked" ||
+		params.tab === "bookmarks" ||
+		params.tab === "saved" ||
 		loaded?.noIndex;
 	return {
 		meta: seo({

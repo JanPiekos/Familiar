@@ -1,3 +1,4 @@
+import { hasArtistPortfolio } from "@/components/layout/profile/feed/artist-portfolio";
 import {
 	createFileRoute,
 	useLocation,
@@ -9,10 +10,7 @@ import {
 	PortfolioPostModal,
 	PortfolioPostPage,
 } from "@/components/layout/modal/portfolio-post";
-import {
-	hasArtistPortfolio,
-	PortfolioUnavailable,
-} from "@/components/layout/profile/feed/portfolio-unavailable";
+import { PortfolioUnavailable } from "@/components/layout/profile/feed/portfolio-unavailable";
 import { useIsMobile } from "@/hooks/ui/use-mobile";
 import { useUserByUsername } from "@/hooks/user/use-user";
 import { loadPostSeo } from "@/lib/content-seo";

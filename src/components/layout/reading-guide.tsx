@@ -1,5 +1,11 @@
 import { IconCrossMedium } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconCrossMedium";
-import { useCallback, useEffect, useRef, useState } from "react";
+import {
+	useCallback,
+	useEffect,
+	useEffectEvent,
+	useRef,
+	useState,
+} from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { saveAccessibility, useAccessibility } from "@/lib/accessibility";
@@ -21,7 +27,8 @@ function ActiveReadingGuide({
 	onExit: () => void;
 }) {
 	const { t } = useTranslation();
-	const [position, setPosition] = useState(() => window.innerHeight / 2);
+	const [position, setPosition] = useState<number | null>(null);
+	const exit = useEffectEvent(onExit);
 	const latest = useRef(position);
 	useEffect(() => {
 		let frame = 0;
@@ -50,9 +57,9 @@ function ActiveReadingGuide({
 			});
 		};
 		const key = (event: KeyboardEvent) => {
-			if (event.key === "Escape" && !event.defaultPrevented) onExit();
+			if (event.key === "Escape" && !event.defaultPrevented) exit();
 		};
-		const resize = () => move(latest.current);
+		const resize = () => move(latest.current ?? window.innerHeight / 2);
 		window.addEventListener("pointermove", pointer, { passive: true });
 		window.addEventListener("pointerdown", pointer, { passive: true });
 		document.addEventListener("focusin", focus);
@@ -66,7 +73,7 @@ function ActiveReadingGuide({
 			document.removeEventListener("keydown", key);
 			window.removeEventListener("resize", resize);
 		};
-	}, [height, onExit]);
+	}, [height]);
 	return (
 		<div
 			data-reading-guide
@@ -76,13 +83,23 @@ function ActiveReadingGuide({
 				aria-hidden="true"
 				data-guide-shade="top"
 				className="absolute inset-x-0 top-0 bg-black/85"
-				style={{ height: Math.max(0, position - height / 2) }}
+				style={{
+					height:
+						position === null
+							? `max(0px, 50% - ${height / 2}px)`
+							: Math.max(0, position - height / 2),
+				}}
 			/>
 			<div
 				aria-hidden="true"
 				data-guide-shade="bottom"
 				className="absolute inset-x-0 bottom-0 border-t border-white/30 bg-black/85"
-				style={{ top: Math.max(0, position + height / 2) }}
+				style={{
+					top:
+						position === null
+							? `calc(50% + ${height / 2}px)`
+							: position + height / 2,
+				}}
 			/>
 			<Button
 				type="button"
@@ -91,9 +108,11 @@ function ActiveReadingGuide({
 				aria-label={t("accessibility.guide_exit")}
 				onClick={onExit}
 			>
-				<IconCrossMedium className="size-4" />
-				{t("accessibility.guide_exit")}
-				<span className="hidden text-xs text-white/70 sm:inline">Esc</span>
+				<span className="icon-row-4 inline-flex gap-2">
+					<IconCrossMedium className="size-4" />
+					{t("accessibility.guide_exit")}
+					<span className="hidden text-xs text-white/70 sm:inline">Esc</span>
+				</span>
 			</Button>
 		</div>
 	);
