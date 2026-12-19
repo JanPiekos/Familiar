@@ -21,6 +21,38 @@ afterEach(() => {
 	vi.clearAllMocks();
 });
 
+it("keeps a visitor's saved state private when accounts change", async () => {
+	const client = new QueryClient();
+	const wrapper = ({ children }: { children: ReactNode }) => (
+		<QueryClientProvider client={client}>{children}</QueryClientProvider>
+	);
+	const signIn = (userId: string) =>
+		vi.mocked(useAuth).mockReturnValue({
+			user: { userId, username: userId },
+		} as ReturnType<typeof useAuth>);
+	signIn("first");
+	vi.mocked(getArtistCatalogs).mockResolvedValue([]);
+	vi.mocked(getArtistPortfolioPosts)
+		.mockResolvedValueOnce({
+			content: [{ id: "art", bookmarkedByCurrentUser: true }],
+			last: true,
+		})
+		.mockResolvedValueOnce({
+			content: [{ id: "art", bookmarkedByCurrentUser: false }],
+			last: true,
+		});
+	const { result, rerender } = renderHook(
+		() => useProfileContent("ki", "artist", "portfolio"),
+		{ wrapper },
+	);
+	const saved = () => result.current.data?.portfolioPosts[0]?.bookmarkedByCurrentUser;
+	await waitFor(() => expect(saved()).toBe(true));
+	signIn("second");
+	rerender();
+	expect(saved()).toBeUndefined();
+	await waitFor(() => expect(saved()).toBe(false));
+});
+
 it.each([true, false])(
 	"uses the backend page size and appends until the last page (owner: %s)",
 	async (owner) => {

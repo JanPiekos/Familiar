@@ -1,3 +1,6 @@
+import { forEachInOrder } from "@/lib/for-each-in-order";
+import { IconFloppyDisk1 } from "@central-icons-react/round-filled-radius-3-stroke-2/IconFloppyDisk1";
+import { IconCrossMedium } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconCrossMedium";
 import { IconFolderDelete } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconFolderDelete";
 import { IconTrashCan } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconTrashCan";
 import { useEffect, useId, useRef, useState } from "react";
@@ -34,19 +37,15 @@ import { PostConfirmationContent } from "./post-confirmation-content";
 
 export type PostManagementAction = "edit" | "move" | "delete" | "remove";
 
-export function PostManagementDialog({
-	post,
-	action,
-	folders,
-	folder,
-	onClose,
-}: {
+interface ManagementProps {
 	post: PortfolioPostResponse;
 	action: PostManagementAction;
 	folders: CatalogResponse[];
 	folder?: CatalogResponse;
 	onClose: () => void;
-}) {
+}
+
+function usePostManagement({ post, action, folder }: ManagementProps) {
 	const { t } = useTranslation();
 	const id = useId();
 	const [title, setTitle] = useState(post.title ?? "");
@@ -68,26 +67,25 @@ export function PostManagementDialog({
 		};
 	}, []);
 	// Remember completed membership requests so retrying a partial move is safe.
-	const memberships = useRef(new Set(post.catalogIds ?? []));
+	const [memberships, setMemberships] = useState(
+		() => new Set(post.catalogIds ?? []),
+	);
 	const update = useUpdatePortfolioPost();
 	const remove = useDeletePortfolioPost();
 	const addToFolder = useAddPortfolioPostToCatalog();
 	const removeFromFolder = useRemovePortfolioPostFromCatalog();
 	const isConfirmation = action === "delete" || action === "remove";
 	const confirmationPrefix = `components.portfolio.post.${action === "remove" ? "remove_from_folder" : "delete"}`;
-	const ConfirmationIcon = action === "remove" ? IconFolderDelete : IconTrashCan;
-	const changed =
-		action === "edit"
-			? title.trim() !== (post.title ?? "").trim() ||
-				description !== (post.description ?? "") ||
-				visibility !== (post.visibility ?? "PUBLIC")
-			: Boolean(destination) &&
-				(!memberships.current.has(destination) ||
-					memberships.current.size !== 1);
-	const finish = () => {
-		if (isConfirmation) setOpen(false);
-		else onClose();
-	};
+	const changed = hasPostChanges({
+		action,
+		post,
+		title,
+		description,
+		visibility,
+		destination,
+		memberships,
+	});
+	const finish = () => setOpen(false);
 	const close = () => {
 		if (!lock.current) finish();
 	};
@@ -104,6 +102,7 @@ export function PostManagementDialog({
 		lock.current = true;
 		setBusy(true);
 		setError("");
+		const savedFolders = new Set(memberships);
 		try {
 			if (action === "delete") await remove.mutateAsync(post.id);
 			else if (action === "remove" && folder) {
@@ -125,18 +124,19 @@ export function PostManagementDialog({
 				});
 			} else {
 				// Keep the post in at least one folder if a later removal fails.
-				if (!memberships.current.has(destination)) {
+				if (!savedFolders.has(destination)) {
 					await addToFolder.mutateAsync({
 						postId: post.id,
 						catalogId: destination,
 					});
-					memberships.current.add(destination);
+					savedFolders.add(destination);
 				}
-				for (const catalogId of [...memberships.current]) {
-					if (catalogId === destination) continue;
-					await removeFromFolder.mutateAsync({ postId: post.id, catalogId });
-					memberships.current.delete(catalogId);
-				}
+				const postId = post.id;
+				await forEachInOrder([...savedFolders], async (catalogId) => {
+					if (catalogId === destination) return;
+					await removeFromFolder.mutateAsync({ postId, catalogId });
+					savedFolders.delete(catalogId);
+				});
 			}
 			toast.success(
 				t(
@@ -147,11 +147,12 @@ export function PostManagementDialog({
 			);
 			finish();
 		} catch {
+			if (action === "move") setMemberships(savedFolders);
 			setError(
 				t(
 					isConfirmation
 						? `${confirmationPrefix}.error`
-						: action === "move" && memberships.current.has(destination)
+						: action === "move" && savedFolders.has(destination)
 							? "components.portfolio.post.manage.move_partial"
 							: "components.portfolio.post.manage.save_error",
 				),
@@ -161,57 +162,91 @@ export function PostManagementDialog({
 			setBusy(false);
 		}
 	};
+	return {
+		open,
+		close,
+		busy,
+		changed,
+		mounted,
+		returnFocus,
+		save,
+		id,
+		title,
+		setTitle,
+		description,
+		setDescription,
+		visibility,
+		setVisibility,
+		destination,
+		setDestination,
+		error,
+		isConfirmation,
+		confirmationPrefix,
+	};
+}
+
+function hasPostChanges({
+	action,
+	post,
+	title,
+	description,
+	visibility,
+	destination,
+	memberships,
+}: {
+	action: PostManagementAction;
+	post: PortfolioPostResponse;
+	title: string;
+	description: string;
+	visibility: string;
+	destination: string;
+	memberships: Set<string>;
+}) {
+	const changed =
+		action === "edit"
+			? title.trim() !== (post.title ?? "").trim() ||
+				description !== (post.description ?? "") ||
+				visibility !== (post.visibility ?? "PUBLIC")
+			: Boolean(destination) &&
+				(!memberships.has(destination) || memberships.size !== 1);
+	return changed;
+}
+
+export function PostManagementDialog(props: ManagementProps) {
+	const { post, action, folders, onClose } = props;
+	const { t } = useTranslation();
+	const state = usePostManagement(props);
+	if (state.isConfirmation)
+		return <PostConfirmationDialog {...props} state={state} />;
+	const {
+		open,
+		close,
+		busy,
+		changed,
+		mounted,
+		save,
+		id,
+		title,
+		setTitle,
+		description,
+		setDescription,
+		visibility,
+		setVisibility,
+		destination,
+		setDestination,
+		error,
+	} = state;
 	const errorMessage = error ? (
 		<p role="alert" className="text-sm text-destructive">
 			{error}
 		</p>
 	) : null;
-	if (isConfirmation)
-		return (
-			<AlertDialog
-				open={open}
-				onOpenChange={(open) => {
-					if (!open) close();
-				}}
-			>
-				<PostConfirmationContent
-					title={t(`${confirmationPrefix}.title`)}
-					description={t(`${confirmationPrefix}.description`, {
-						folder: folder?.name,
-					})}
-					postTitle={post.title}
-					icon={<ConfirmationIcon className="size-5" />}
-					error={errorMessage}
-					disabled={busy || !open}
-					confirmDisabled={!post.id || (action === "remove" && !folder?.id)}
-					confirmText={t(
-						busy
-							? `${confirmationPrefix}.${action === "remove" ? "removing" : "deleting"}`
-							: `${confirmationPrefix}.confirm`,
-					)}
-					onConfirm={() => {
-						void save();
-					}}
-					onOpenAutoFocus={() => {
-						returnFocus.current =
-							document.activeElement instanceof HTMLElement
-								? document.activeElement
-								: null;
-					}}
-					onCloseAutoFocus={(event) => {
-						if (open || !mounted.current) return;
-						event.preventDefault();
-						if (returnFocus.current?.isConnected)
-							returnFocus.current.focus({ preventScroll: true });
-						// Radix removes the content only after its exit animation ends.
-						onClose();
-					}}
-				/>
-			</AlertDialog>
-		);
 	return (
 		<CreationDialogLayout
-			open
+			open={open}
+			onCloseAutoFocus={() => {
+				if (!open && mounted.current) onClose();
+			}}
 			onOpenChange={(open) => {
 				if (!open) close();
 			}}
@@ -222,6 +257,7 @@ export function PostManagementDialog({
 			footer={
 				<div className="flex justify-end gap-2 p-4 sm:px-6">
 					<Button size="2xl" variant="outline" disabled={busy} onClick={close}>
+						<IconCrossMedium aria-hidden="true" />
 						{t("ui.cancel")}
 					</Button>
 					<Button
@@ -235,6 +271,7 @@ export function PostManagementDialog({
 							(action === "edit" && !title.trim())
 						}
 					>
+						<IconFloppyDisk1 aria-hidden="true" />
 						{t(
 							busy
 								? "ui.saving"
@@ -284,6 +321,7 @@ export function PostManagementDialog({
 								<InputGroup className="rounded-2xl">
 									<InputGroupTextArea
 										id={`${id}-description`}
+										maxLength={4000}
 										value={description}
 										className="min-h-28"
 										onChange={(event) => setDescription(event.target.value)}
@@ -349,5 +387,74 @@ export function PostManagementDialog({
 				{errorMessage}
 			</form>
 		</CreationDialogLayout>
+	);
+}
+
+function PostConfirmationDialog({
+	post,
+	action,
+	folder,
+	onClose,
+	state,
+}: ManagementProps & { state: ReturnType<typeof usePostManagement> }) {
+	const { t } = useTranslation();
+	const {
+		open,
+		close,
+		busy,
+		mounted,
+		returnFocus,
+		save,
+		error,
+		confirmationPrefix,
+	} = state;
+	const ConfirmationIcon =
+		action === "remove" ? IconFolderDelete : IconTrashCan;
+	const errorMessage = error ? (
+		<p role="alert" className="text-sm text-destructive">
+			{error}
+		</p>
+	) : null;
+	return (
+		<AlertDialog
+			open={open}
+			onOpenChange={(open) => {
+				if (!open) close();
+			}}
+		>
+			<PostConfirmationContent
+				title={t(`${confirmationPrefix}.title`)}
+				description={t(`${confirmationPrefix}.description`, {
+					folder: folder?.name,
+				})}
+				postTitle={post.title}
+				icon={<ConfirmationIcon className="size-5" />}
+				error={errorMessage}
+				disabled={busy || !open}
+				confirmDisabled={!post.id || (action === "remove" && !folder?.id)}
+				confirmText={t(
+					busy
+						? `${confirmationPrefix}.${action === "remove" ? "removing" : "deleting"}`
+						: `${confirmationPrefix}.confirm`,
+				)}
+				onConfirm={() => {
+					void save();
+				}}
+				onOpenAutoFocus={() => {
+					returnFocus.current =
+						document.activeElement instanceof HTMLElement
+							? document.activeElement
+							: null;
+				}}
+				onCloseAutoFocus={(event) => {
+					if (open || !mounted.current) return;
+					event.preventDefault();
+					if (returnFocus.current?.isConnected)
+						returnFocus.current.focus({ preventScroll: true });
+					// Radix removes the content only after its exit animation ends.
+					onClose();
+				}}
+			/>
+		</AlertDialog>
 	);
 }

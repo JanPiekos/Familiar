@@ -1,10 +1,8 @@
+import { REGISTER_ARTWORK_BY_STAGE } from "@/components/layout/auth/artwork-config";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import {
-	REGISTER_ARTWORK_BY_STAGE,
-	useSetAuthArtwork,
-} from "@/components/layout/auth/artwork";
+import { useSetAuthArtwork } from "@/components/layout/auth/artwork";
 import { AuthLegalFooter } from "@/components/layout/auth/footer";
 import RegisterForm from "@/components/layout/auth/form/register";
 import type { RegisterStage } from "@/types/auth/form/register";
