@@ -31,8 +31,8 @@ describe("registration and profile settings validation", () => {
 
 	const cases = [
 		["display_name", "A", true],
-		["display_name", "A".repeat(100), true],
-		["display_name", "A".repeat(101), false],
+		["display_name", "A".repeat(32), true],
+		["display_name", "A".repeat(33), false],
 		["bio", "a".repeat(150), true],
 		["bio", "a".repeat(151), false],
 	] as const;

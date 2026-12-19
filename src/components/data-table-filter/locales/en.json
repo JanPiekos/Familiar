@@ -1,5 +1,7 @@
 {
 	"clear": "Clear",
+	"clearTitle": "Clear all filters?",
+	"clearDetail": "This will remove all filters from the current view.",
 	"back": "Back",
 	"search": "Search...",
 	"noresults": "No results.",

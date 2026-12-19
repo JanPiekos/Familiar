@@ -157,7 +157,7 @@ describe("profile social links", () => {
 		expect(image!.getAttribute("loading")).toBe("lazy");
 	});
 
-	it("uses Central Icons for Stripe, PayPal and Ko-fi profile links", async () => {
+	it("renders support sites locally with a heart cup for Ko-fi", async () => {
 		const { container } = await show([
 			{ platform: "WEBSITE", value: "https://donate.stripe.com/artist" },
 			{ platform: "WEBSITE", value: "https://paypal.me/artist" },
@@ -167,7 +167,48 @@ describe("profile social links", () => {
 		const links = screen.getAllByRole("link");
 		expect(links[0].querySelector("mask")?.id).toContain("IconStripe");
 		expect(links[1].querySelector("mask")?.id).toContain("IconWallet1");
-		expect(links[2].querySelector("mask")?.id).toContain("IconHotDrinkCup");
+		expect(links[2].querySelector("svg path[fill-rule='evenodd']")).toBeTruthy();
+	});
+
+	it("keeps custom labels in a single scrollable strip and uses the destination's icon in previews", async () => {
+		const { rerender, i18n, container } = await show([]);
+		const hosts = [
+			["x.com", "IconX"],
+			["twitter.com", "IconTwitter"],
+			["discord.gg", "IconDiscord"],
+			["discord.com", "IconDiscord"],
+			["vk.com", "IconVkontakte"],
+			["t.me", "IconTelegram"],
+			["telegram.me", "IconTelegram"],
+			["bsky.app", "IconBluesky"],
+			["www.instagram.com", "IconInstagram"],
+		];
+		const links = hosts.map(([host], index) => ({
+			label: `My link ${index}`,
+			url: `https://${host}/artist`,
+		}));
+		rerender(
+			<I18nextProvider i18n={i18n}>
+				<ProfileSocials links={links} showFavicons={false} />
+			</I18nextProvider>,
+		);
+		const strip = container.querySelector("[data-drag-scroll]");
+		expect(strip?.querySelectorAll("a")).toHaveLength(links.length);
+		expect(strip?.querySelector("img")).toBeNull();
+		screen.getAllByRole("link").forEach((link, index) => {
+			expect(link.textContent).toContain(links[index].label);
+			expect(link.querySelector("mask")?.id).toContain(hosts[index][1]);
+			expect(link.draggable).toBe(false);
+		});
+	});
+
+	it("keeps lookalike domains on the website fallback", async () => {
+		await show([
+			{ platform: "TWITTER", value: "https://x.com.example.org/profile" },
+			{ platform: "WEBSITE", value: "https://notdiscord.gg/invite" },
+		]);
+		for (const link of screen.getAllByRole("link"))
+			expect(link.querySelector("img")).toBeTruthy();
 	});
 
 	it("falls back on favicon errors and retries when the destination changes", async () => {

@@ -1,5 +1,6 @@
 export function intersection<T>(a: T[], b: T[]): T[] {
-	return a.filter((x) => b.includes(x));
+	const members = new Set(b);
+	return a.filter((x) => members.has(x));
 }
 
 /**
@@ -136,7 +137,8 @@ export function addUniq<T>(arr: T[], values: T[]): T[] {
 }
 
 export function removeUniq<T>(arr: T[], values: T[]): T[] {
-	return arr.filter((v) => !values.includes(v));
+	const removed = new Set(values);
+	return arr.filter((v) => !removed.has(v));
 }
 
 export function isAnyOf<T>(value: T, values: T[]): boolean {

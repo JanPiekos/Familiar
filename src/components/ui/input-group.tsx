@@ -18,7 +18,7 @@ import { IconChevronBottom } from "@central-icons-react/round-outlined-radius-3-
 import { IconChevronTop } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconChevronTop";
 
 const inputGroupVariants = cva(
-	"group/input-group relative flex w-full items-center border border-input outline-none transition-[color,box-shadow] bg-input",
+	"group/input-group relative flex w-full items-center has-[textarea]:min-h-min border border-input outline-none transition-[color,box-shadow] bg-input",
 	{
 		variants: {
 			variant: {
@@ -67,7 +67,7 @@ function InputGroup({ className, variant, ...props }: InputGroupProps) {
 			data-variant={variant || "default"}
 			className={cn(
 				inputGroupVariants({ variant }),
-				"h-10 min-w-0 has-[>textarea]:h-auto peer",
+				"h-10 min-w-0 has-[textarea]:h-auto peer",
 
 				// Focus state.
 				"has-[[data-slot=input-group-control]:focus-visible]:ring-3 has-[[data-slot=input-group-control]:focus-visible]:ring-primary/40",
@@ -85,7 +85,7 @@ function InputGroup({ className, variant, ...props }: InputGroupProps) {
 }
 
 const inputGroupAddonVariants = cva(
-	"flex h-auto cursor-text items-center justify-center gap-2 py-1.5 text-sm font-medium text-muted-foreground select-none transition-colors [&>svg]:mt-0.5 [&>svg:not([class*='size-'])]:size-4 [&>kbd]:rounded-[calc(var(--radius)-5px)] group-data-[disabled=true]/input-group:opacity-50 group-has-[[data-slot=input-group-control][aria-invalid=true]]/input-group:text-destructive",
+	"flex h-auto cursor-text items-center justify-center gap-2 py-1.5 text-sm font-medium text-muted-foreground select-none transition-colors [&>svg:not([class*='size-'])]:size-4.5 [&>kbd]:rounded-[calc(var(--radius)-5px)] group-data-[disabled=true]/input-group:opacity-50 group-has-[[data-slot=input-group-control][aria-invalid=true]]/input-group:text-destructive",
 	{
 		variants: {
 			align: {
@@ -151,11 +151,11 @@ function InputGroupAddon({
 }
 
 const inputGroupButtonVariants = cva(
-	"text-sm shadow-none flex gap-2 items-center rounded-full",
+	"text-sm shadow-none flex gap-2 items-center rounded-full [&_svg:not([class*='size-'])]:size-4.5",
 	{
 		variants: {
 			size: {
-				xs: "h-7 gap-1 px-2 [&>svg:not([class*='size-'])]:size-3.5 has-[>svg]:px-2",
+				xs: "h-7 gap-1 px-2 has-[>svg]:px-2",
 				sm: "h-8 px-2.5 gap-1.5 has-[>svg]:px-2.5",
 				"icon-xs": "size-8 p-0 has-[>svg:first-child]:p-0",
 				"icon-sm": "size-9 p-0 has-[>svg:first-child]:p-0",
@@ -207,7 +207,7 @@ function InputGroupInput({
 		<Input
 			data-slot="input-group-control"
 			className={cn(
-				"peer flex-1 rounded-none border-0 bg-transparent text-primary shadow-none transition-colors placeholder:text-muted-foreground focus-visible:ring-0 dark:bg-transparent",
+				"peer min-h-full flex-1 rounded-none border-0 bg-transparent text-primary shadow-none transition-colors placeholder:text-muted-foreground focus-visible:ring-0 dark:bg-transparent",
 				"group-has-[[data-slot=input-group-addon][data-align=inline-start]_[data-slot=input-group-text]]/input-group:pl-1",
 				"aria-invalid:text-destructive aria-invalid:caret-destructive aria-invalid:placeholder:text-destructive/60",
 				"group-data-[variant=floating]/input-group:h-10 group-data-[variant=floating]/input-group:pt-4 group-data-[variant=floating]/input-group:pb-1",
@@ -295,7 +295,10 @@ function NumberStepButton({
 				const repeat = () => {
 					repeated.current = true;
 					step.current();
-					timer.current = setTimeout(repeat, performance.now() - started > 1200 ? 55 : 110);
+					timer.current = setTimeout(
+						repeat,
+						performance.now() - started > 1200 ? 55 : 110,
+					);
 				};
 				timer.current = setTimeout(repeat, 400);
 			}}
@@ -338,7 +341,10 @@ function InputGroupNumberInput({
 	const locked = props.disabled || props.readOnly;
 	function step(direction: 1 | -1) {
 		if (locked) return;
-		const next = Math.min(max, Math.max(min, (value ?? 0) + direction * (stepper ?? 1)));
+		const next = Math.min(
+			max,
+			Math.max(min, (value ?? 0) + direction * (stepper ?? 1)),
+		);
 		if (next === value) return;
 		setValue(next);
 		onValueChange?.(next);
@@ -713,18 +719,10 @@ function useDateInputController({
 	const [dateParts, setDateParts] = useState<DateParts>(emptyDateParts);
 	const [focused, setFocused] = useState<DatePart | null>(null);
 
-	const setDatePartsAndRefs = useCallback(
-		(next: DateParts | ((previousDateParts: DateParts) => DateParts)) => {
-			setDateParts((previousDateParts) => {
-				const resolved =
-					typeof next === "function" ? next(previousDateParts) : next;
-
-				valuesRef.current = resolved;
-				return resolved;
-			});
-		},
-		[],
-	);
+	const setDatePartsAndRefs = useCallback((next: DateParts) => {
+		valuesRef.current = next;
+		setDateParts(next);
+	}, []);
 
 	const emitDateChange = useCallback(
 		(nextParts: DateParts) => {
@@ -1087,7 +1085,7 @@ function InputGroupDateInput({
 				disabled && "cursor-not-allowed opacity-50",
 				className,
 			)}
-			onMouseDown={handleMouseDown}
+			onMouseDownCapture={handleMouseDown}
 		>
 			<DateSegments
 				controller={controller}
@@ -1108,5 +1106,4 @@ export {
 	InputGroupNumberInput,
 	InputGroupText,
 	InputGroupTextarea as InputGroupTextArea,
-	inputGroupVariants,
 };

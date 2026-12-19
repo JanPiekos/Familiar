@@ -103,7 +103,11 @@ export function artistPortfolioPostQueryOptions(
 			username,
 			"post",
 			postId,
-			...(owner ? ["owner", owner.userId] : []),
+			...(owner
+				? ["owner", owner.userId]
+				: viewer?.userId
+					? ["viewer", viewer.userId]
+					: []),
 		],
 		queryFn: () => getArtistPortfolioPost(username, postId, owner?.username),
 		enabled: !!username && !!postId,
@@ -113,7 +117,10 @@ export function artistPortfolioPostQueryOptions(
 export function useArtistPortfolioPost(
 	username: string,
 	postId: string,
-	{ viewer, enabled = true }: {
+	{
+		viewer,
+		enabled = true,
+	}: {
 		viewer?: PortfolioPostViewer | null;
 		enabled?: boolean;
 	} = {},

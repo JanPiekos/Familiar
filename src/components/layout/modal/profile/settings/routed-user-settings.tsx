@@ -18,24 +18,30 @@ export function RoutedUserSettings() {
 	const isMobile = useIsMobile();
 	const pathname = useLocation({ select: (location) => location.pathname });
 	const isSettingsPage = /\/settings\/profile\/?$/.test(pathname);
+	const section = search.settings;
 	const open =
-		Boolean(user) && search.settings === "profile" && !isSettingsPage;
+		Boolean(user) &&
+		(section === "profile" || section === "notifications") &&
+		!isSettingsPage;
 
 	useEffect(() => {
 		if (open && isMobile) {
 			void navigate({
 				to: "/{-$locale}/settings/profile",
 				params: { locale },
-				search: {},
+				search: section === "notifications" ? { settings: section } : {},
 				replace: true,
 			});
 		}
-	}, [open, isMobile, locale, navigate]);
+	}, [open, isMobile, locale, navigate, section]);
 
 	const close = () => {
 		void navigate({
 			to: ".",
-			search: (previous) => ({ ...previous, settings: undefined }),
+			search: (previous) => ({
+				...previous,
+				settings: undefined,
+			}),
 			replace: true,
 		});
 	};
@@ -43,6 +49,7 @@ export function RoutedUserSettings() {
 	if (!open || isMobile) return null;
 	return (
 		<UserSettingsModal
+			initialSection={section}
 			open
 			onOpenChange={(nextOpen) => {
 				if (!nextOpen) close();

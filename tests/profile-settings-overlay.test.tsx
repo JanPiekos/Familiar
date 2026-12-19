@@ -9,10 +9,10 @@ vi.mock("@/hooks/ui/use-mobile", () => ({ useIsMobile: () => state.mobile, useIs
 vi.mock("@/providers/theme", () => ({ useTheme: () => ({ userTheme: "system", setTheme: vi.fn() }) }));
 vi.mock("@/components/layout/modal/profile/settings/settings-modal", async () => {
 	const { Dialog } = await import("radix-ui");
-	return { UserSettingsModal: ({ open, onOpenChange }: any) => (
+	return { UserSettingsModal: ({ open, onOpenChange, initialSection }: any) => (
 		<Dialog.Root open={open} onOpenChange={onOpenChange}>
 			<Dialog.Portal><Dialog.Overlay /><Dialog.Content>
-				<Dialog.Title>Profile settings</Dialog.Title>
+				<Dialog.Title>{initialSection === "notifications" ? "Notification preferences" : "Profile settings"}</Dialog.Title>
 				<Dialog.Description>Edit your profile</Dialog.Description>
 				<input aria-label="Display name" />
 				<Dialog.Close>Close settings</Dialog.Close>
@@ -21,6 +21,7 @@ vi.mock("@/components/layout/modal/profile/settings/settings-modal", async () =>
 	) };
 });
 
+vi.mock("@/hooks/user/use-relationship",()=>({useRelationship:()=>({data:{followerCount:0,followingCount:0}})}))
 vi.mock("@/hooks/chat/use-chat", () => ({ usePostConversationDirect: () => ({ mutate: vi.fn() }) }));
 vi.mock("@/components/layout/profile/avatar", () => ({ default: () => null }));
 vi.mock("@/components/layout/profile/socials", () => ({ ProfileSocials: () => null }));
@@ -95,6 +96,19 @@ describe("settings overlay lifecycle", () => {
 		const input = screen.getByRole("textbox", { name: "Page input" });
 		input.focus();
 		expect(document.activeElement).toBe(input);
+	});
+	it("opens notification preferences on desktop and returns to the same view", async () => {
+		const { router } = renderSettings("/user/me?settings=notifications&view=saved");
+		await screen.findByRole("dialog", { name: "Notification preferences" });
+		fireEvent.click(screen.getByRole("button", { name: "Close settings" }));
+		await waitFor(() => expect(router.state.location.search).toEqual({ view: "saved" }));
+	});
+	it("retains the notification section when mobile opens the settings page", async () => {
+		state.mobile = true;
+		const { router } = renderSettings("/user/me?settings=notifications");
+		await screen.findByText("Full page settings");
+		expect(router.state.location.search).toEqual({ settings: "notifications" });
+		expect(screen.queryByRole("dialog")).toBeNull();
 	});
 	it("uses full page settings on mobile and leaves no modal scroll lock", async () => {
 		state.mobile = true;

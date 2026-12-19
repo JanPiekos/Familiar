@@ -1,9 +1,5 @@
 import { z } from "zod";
 
-export { KI_PROFILE_ID as PAYMENT_DEMO_PROFILE_ID } from "./profile-preview";
-export const EXAMPLE_PAYMENT_LINKS = [
-	{ label: "PayPal", url: "https://paypal.me/example" },
-];
 export const PAYMENT_LINK_LIMIT = 20;
 
 export type PaymentLink = { label: string; url: string };
@@ -12,7 +8,12 @@ export type PaymentMethod = { label: string; host: string };
 export function paymentHost(value: string) {
 	try {
 		const url = new URL(value.trim());
-		if (url.protocol === "https:" && !url.username && !url.password)
+		if (
+			/^https:\/\//i.test(value.trim()) &&
+			url.protocol === "https:" &&
+			!url.username &&
+			!url.password
+		)
 			return url.host;
 	} catch {
 		// Incomplete addresses are expected while typing.
