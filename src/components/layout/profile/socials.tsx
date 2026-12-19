@@ -1,10 +1,13 @@
-import { buttonVariants } from "@/components/ui/button-variants";
 import { IconArrowUpRight } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconArrowUpRight";
 import { IconChainLink1 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconChainLink1";
-import { useState } from "react";
+import { IconChevronLeft } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconChevronLeft";
+import { IconChevronRight } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconChevronRight";
+import type { ScrollShadowVisibility } from "@heroui/react";
+import { type ReactNode, useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { getProfileLinkIcon } from "@/components/icons/profile-link-icon";
-
+import { Button } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button-variants";
 import { HorizontalScrollShadow } from "@/components/ui/drag-scroll";
 import {
 	Tooltip,
@@ -118,6 +121,103 @@ function getSocialUrl(
 	}
 }
 
+const LINK_FADE = 24;
+
+function ProfileLinkStrip({ children }: { children: ReactNode }) {
+	const { t } = useTranslation();
+	const id = useId();
+	const row = useRef<HTMLDivElement>(null);
+	const left = useRef<HTMLButtonElement>(null);
+	const right = useRef<HTMLButtonElement>(null);
+	const [visible, setVisible] = useState<ScrollShadowVisibility>("none");
+
+	function updateArrows(next: ScrollShadowVisibility) {
+		const links = row.current?.querySelectorAll<HTMLAnchorElement>("a[href]");
+		if (links && next !== "both") {
+			if (next !== "left" && document.activeElement === left.current)
+				links[0]?.focus({ preventScroll: true });
+			if (next !== "right" && document.activeElement === right.current)
+				links[links.length - 1]?.focus({ preventScroll: true });
+		}
+		setVisible(next);
+	}
+
+	function revealLink(side: "left" | "right") {
+		const viewport = row.current;
+		if (!viewport) return;
+		const bounds = viewport.getBoundingClientRect();
+		const links = Array.from(viewport.querySelectorAll("a[href]"));
+		if (side === "left") links.reverse();
+		// Labels vary in width. Reveal the nearest link obscured by the fade.
+		const link = links.find((item) => {
+			const rect = item.getBoundingClientRect();
+			return side === "left"
+				? rect.left < bounds.left + LINK_FADE - 1
+				: rect.right > bounds.right - LINK_FADE + 1;
+		});
+		const reducedMotion =
+			window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ||
+			document.documentElement.dataset.a11yReduceMotion === "true";
+		link?.scrollIntoView({
+			block: "nearest",
+			inline: "center",
+			behavior: reducedMotion ? "instant" : "smooth",
+		});
+	}
+
+	return (
+		<div className="relative min-w-0 w-full">
+			<HorizontalScrollShadow
+				ref={row}
+				id={id}
+				hideScrollBar
+				size={LINK_FADE}
+				onVisibilityChange={updateArrows}
+				aria-label={t("components.profile.details.links")}
+				className="flex w-full min-w-0 max-w-full items-center gap-1.5 overscroll-x-contain scroll-px-6"
+				onFocusCapture={(event) => {
+					if (event.target.matches(":focus-visible"))
+						event.target.scrollIntoView?.({
+							block: "nearest",
+							inline: "nearest",
+							behavior: "instant",
+						});
+				}}
+			>
+				{children}
+			</HorizontalScrollShadow>
+			{(["left", "right"] as const).map((side) => {
+				const shown = visible === side || visible === "both";
+				const Icon = side === "left" ? IconChevronLeft : IconChevronRight;
+				return (
+					<Button
+						key={side}
+						ref={side === "left" ? left : right}
+						type="button"
+						size="icon-sm"
+						variant="outline"
+						aria-controls={id}
+						aria-label={
+							side === "left"
+								? t("components.profile.details.scroll_links_left")
+								: t("components.profile.details.scroll_links_right")
+						}
+						aria-hidden={!shown}
+						disabled={!shown}
+						onClick={() => revealLink(side)}
+						className={cn(
+							"absolute inset-y-0 my-auto bg-background shadow-sm hover:bg-muted focus-visible:bg-muted active:translate-y-0! disabled:pointer-events-none disabled:opacity-0 dark:bg-background dark:hover:bg-muted motion-reduce:transition-none",
+							side === "left" ? "-left-1.5" : "-right-1.5",
+						)}
+					>
+						<Icon aria-hidden="true" />
+					</Button>
+				);
+			})}
+		</div>
+	);
+}
+
 export function ProfileSocials({
 	socials = [],
 	links: custom,
@@ -146,12 +246,7 @@ export function ProfileSocials({
 	const occurrences = new Map<string, number>();
 
 	return (
-		<HorizontalScrollShadow
-			hideScrollBar
-			size={24}
-			aria-label={t("components.profile.details.links")}
-			className="flex w-full min-w-0 max-w-full items-center gap-1.5 overscroll-x-contain scroll-px-6"
-		>
+		<ProfileLinkStrip>
 			{links.map(({ social, details, url }) => {
 				const donationPlatform = getDonationPlatform(url);
 				const ProviderIcon = getProfileLinkIcon(url.hostname);
@@ -178,7 +273,7 @@ export function ProfileSocials({
 								aria-label={`${label}: ${url.href}`}
 								className={cn(
 									buttonVariants({ variant: "secondary", size: "sm" }),
-									"h-8 min-w-0 max-w-[85%] shrink-0 gap-1.5 rounded-full bg-primary/6 px-2.5 text-xs font-medium text-foreground hover:bg-primary/10 focus-visible:ring-inset active:translate-y-0!",
+									"h-8 min-w-0 max-w-[calc(100%-3rem)] shrink-0 gap-1.5 rounded-full bg-primary/6 px-2.5 text-xs font-medium text-foreground hover:bg-primary/10 focus-visible:ring-inset active:translate-y-0!",
 									donationPlatform &&
 										"bg-emerald-700 font-semibold text-white hover:bg-emerald-800",
 								)}
@@ -225,6 +320,6 @@ export function ProfileSocials({
 					</Tooltip>
 				);
 			})}
-		</HorizontalScrollShadow>
+		</ProfileLinkStrip>
 	);
 }
