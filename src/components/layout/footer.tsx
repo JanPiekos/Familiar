@@ -1,4 +1,5 @@
 import { IconHeart } from "@central-icons-react/round-filled-radius-3-stroke-2/IconHeart";
+import { IconNewspaper5 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconNewspaper5";
 import { IconArrowUpRight } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconArrowUpRight";
 import { Link } from "@tanstack/react-router";
 import { Trans, useTranslation } from "react-i18next";
@@ -105,6 +106,7 @@ export default function Footer() {
 									params={params}
 									className={navLink}
 								>
+									<IconNewspaper5 aria-hidden="true" className="size-4" />
 									{t("footer.links.release-notes")}
 								</Link>
 							</li>

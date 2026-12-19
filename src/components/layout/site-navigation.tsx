@@ -2,6 +2,8 @@ import { IconChecklist as FilledIconChecklist } from "@central-icons-react/round
 import { IconSettingsGear5 as FilledIconSettingsGear5 } from "@central-icons-react/round-filled-radius-3-stroke-2/IconSettingsGear5";
 import { Link, useLocation } from "@tanstack/react-router";
 import { IconFileText as FilledIconFileText } from "@central-icons-react/round-filled-radius-3-stroke-2/IconFileText";
+import { IconNewspaper5 as FilledIconNewspaper5 } from "@central-icons-react/round-filled-radius-3-stroke-2/IconNewspaper5";
+import { IconNewspaper5 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconNewspaper5";
 import { IconChecklist } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconChecklist";
 import { IconFileText } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconFileText";
 import { IconHomeCircle as FilledIconHomeCircle } from "@central-icons-react/round-filled-radius-3-stroke-2/IconHomeCircle";
@@ -46,9 +48,9 @@ export function SiteNavigationLinks({
 			path: "/release-notes",
 			label: t("footer.links.release-notes"),
 			icon: isActive("/release-notes") ? (
-				<FilledIconFileText aria-hidden="true" />
+				<FilledIconNewspaper5 aria-hidden="true" />
 			) : (
-				<IconFileText aria-hidden="true" />
+				<IconNewspaper5 aria-hidden="true" />
 			),
 		},
 	];

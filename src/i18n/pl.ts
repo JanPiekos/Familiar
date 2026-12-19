@@ -1842,18 +1842,21 @@ const pl = {
 			rights: "Wszelkie prawa zastrzeżone",
 		},
 	},
+	siteNotices: {
+		versions: "Wersje",
+	},
 	releaseNotes: {
 		title: "Nowinki Familiarowe",
 		eyebrow: "Lista zmian",
 		latest: "Najnowsze",
 		tags: {
-			Added: "Dodano",
-			Experimental: "Eksperymentalne",
-			Improved: "Ulepszono",
-			Fixed: "Poprawiono",
-			Deprecated: "Deprecowano",
-			Removed: "Usunięto",
+			Added: "Nowości",
+			Improved: "Ulepszenia",
+			Fixed: "Poprawki",
 			Security: "Bezpieczeństwo",
+			Experimental: "Eksperymentalne",
+			Deprecated: "Wycofywane",
+			Removed: "Usunięto",
 			Breaking: "Zmiany niezgodne wstecznie",
 		},
 		releases: {

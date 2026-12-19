@@ -1833,18 +1833,21 @@ const en = {
 			rights: "All rights reserved",
 		},
 	},
+	siteNotices: {
+		versions: "Versions",
+	},
 	releaseNotes: {
 		title: "What's new with Familiar",
 		eyebrow: "Changelog",
 		latest: "Latest",
 		tags: {
-			Added: "Added",
+			Added: "New features",
+			Improved: "Improvements",
+			Fixed: "Fixes",
+			Security: "Security",
 			Experimental: "Experimental",
-			Improved: "Improved",
-			Fixed: "Fixed",
 			Deprecated: "Deprecated",
 			Removed: "Removed",
-			Security: "Security",
 			Breaking: "Breaking changes",
 		},
 		releases: {
