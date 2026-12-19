@@ -1834,6 +1834,13 @@ const en = {
 		},
 	},
 	siteNotices: {
+		title: "Cookies & privacy",
+		settings: "Cookie settings",
+		description: "Familiar uses cookies and local storage to keep you signed in and remember your choices. May we also use Vercel Analytics to see which pages people visit?",
+		accept: "Accept analytics",
+		decline: "Only essential",
+		on: "Analytics are on.",
+		off: "Analytics are off.",
 		versions: "Versions",
 	},
 	releaseNotes: {

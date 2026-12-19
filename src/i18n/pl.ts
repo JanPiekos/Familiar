@@ -1843,6 +1843,13 @@ const pl = {
 		},
 	},
 	siteNotices: {
+		title: "Pliki cookie i prywatność",
+		settings: "Ustawienia plików cookie",
+		description: "Familiar używa plików cookie i pamięci lokalnej, aby utrzymać sesję i zapamiętać Twoje wybory. Czy możemy też używać Vercel Analytics, aby sprawdzać, które strony są odwiedzane?",
+		accept: "Zezwól na analitykę",
+		decline: "Tylko niezbędne",
+		on: "Analityka jest włączona.",
+		off: "Analityka jest wyłączona.",
 		versions: "Wersje",
 	},
 	releaseNotes: {

@@ -1,5 +1,6 @@
 import { IconHeart } from "@central-icons-react/round-filled-radius-3-stroke-2/IconHeart";
 import { IconNewspaper5 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconNewspaper5";
+import { cookieSettingsEvent } from "@/lib/site-preferences";
 import { IconArrowUpRight } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconArrowUpRight";
 import { Link } from "@tanstack/react-router";
 import { Trans, useTranslation } from "react-i18next";
@@ -151,6 +152,13 @@ export default function Footer() {
 						>
 							{t("footer.links.privacy")}
 						</Link>
+						<button
+							type="button"
+							className={cn(navLink, "min-h-8 cursor-pointer text-xs")}
+							onClick={() => window.dispatchEvent(new Event(cookieSettingsEvent))}
+						>
+							{t("siteNotices.settings")}
+						</button>
 						<Link
 							to="/{-$locale}/tos"
 							params={params}
