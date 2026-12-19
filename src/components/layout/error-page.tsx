@@ -66,24 +66,9 @@ export function ErrorPage({
 	const heading = useRef<HTMLHeadingElement>(null);
 	const { textRef: hintRef, fits: hintFits } =
 		useSingleLineText<HTMLParagraphElement>();
-	const [retrying, setRetrying] = useState(false);
-	const reload = () => window.location.reload();
-	const retry = async () => {
-		if (retrying) return;
-		setRetrying(true);
-		try {
-			await (issue.kind === "update" ? reload() : onRetry?.());
-		} catch {
-			// Keep the explanation visible if the service is still unavailable.
-		} finally {
-			setRetrying(false);
-		}
-	};
 	useEffect(() => {
 		heading.current?.focus({ preventScroll: true });
 	}, []);
-	const secondaryHome = issue.retryable || issue.kind === "unauthorized";
-	const HomeIcon = secondaryHome ? IconHomeCircle : FilledIconHomeCircle;
 	const home = localizePath("/", locale);
 	return (
 		<section
@@ -120,14 +105,7 @@ export function ErrorPage({
 				<p className="mb-3 rounded-full border bg-background px-3 py-1 text-xs font-medium text-muted-foreground">
 					{issue.status
 						? t("error_pages.status", { status: issue.status })
-						: t(
-								"error_pages." +
-									(issue.kind === "network"
-										? "connection"
-										: issue.kind === "update"
-											? "page_update"
-											: "unexpected"),
-							)}
+						: t(errorCategory(issue.kind))}
 				</p>
 				<h1
 					id={titleId}
@@ -143,57 +121,16 @@ export function ErrorPage({
 				<p className="mt-4 max-w-md text-pretty text-base leading-relaxed text-muted-foreground">
 					{t(`error_pages.${issue.kind}.description`)}
 				</p>
-				<div className="mt-7 flex w-full flex-col items-stretch justify-center gap-2 sm:w-auto sm:flex-row">
-					{issue.kind === "unauthorized" ? (
-						<Button asChild size="2xl">
-							<a href={localizePath("/auth/login", locale)}>
-								{t("error_pages.sign_in")}
-								<IconArrowRight aria-hidden="true" />
-							</a>
-						</Button>
-					) : issue.retryable && (onRetry || issue.kind === "update") ? (
-						<Button
-							type="button"
-							size="2xl"
-							disabled={retrying}
-							onClick={retry}
-						>
-							<IconArrowRotateClockwiseFilled
-								aria-hidden="true"
-								className={cn(
-									retrying && "animate-spin motion-reduce:animate-none",
-								)}
-							/>
-							{retrying
-								? t("error_pages.retrying")
-								: issue.kind === "update"
-									? t("error_pages.reload")
-									: t("error_pages.retry")}
-						</Button>
-					) : null}
-					<Button
-						asChild
-						size="2xl"
-						variant={secondaryHome ? "outline" : "default"}
-					>
-						<a href={home}>
-							<HomeIcon aria-hidden="true" />
-							{t("error_pages.home")}
-						</a>
-					</Button>
-				</div>
+				<ErrorActions issue={issue} locale={locale} onRetry={onRetry} />
 				<div
 					className={cn(
-						"mt-7 flex w-full gap-3 border bg-secondary/30 p-4 text-left",
-						hintFits ? "items-center rounded-full" : "items-start rounded-2xl",
+						"icon-row-4 mt-7 flex w-full gap-3 border bg-secondary/30 p-4 text-left text-sm leading-relaxed",
+						hintFits ? "rounded-full" : "rounded-2xl",
 					)}
 				>
 					<IconCircleInfo
 						aria-hidden="true"
-						className={cn(
-							"size-4 shrink-0 text-muted-foreground",
-							!hintFits && "mt-0.5",
-						)}
+						className="size-4 shrink-0 text-muted-foreground"
 					/>
 					<p
 						ref={hintRef}
@@ -232,6 +169,78 @@ export function RouteErrorPage({ error, reset }: ErrorComponentProps) {
 				router.history.canGoBack() ? () => router.history.back() : undefined
 			}
 		/>
+	);
+}
+
+function errorCategory(kind: ReturnType<typeof getPageError>["kind"]) {
+	if (kind === "network") return "error_pages.connection";
+	if (kind === "update") return "error_pages.page_update";
+	return "error_pages.unexpected";
+}
+
+function ErrorActions({
+	issue,
+	locale,
+	onRetry,
+}: {
+	issue: ReturnType<typeof getPageError>;
+	locale: string;
+	onRetry?: () => unknown;
+}) {
+	const { i18n } = useTranslation();
+	const t = i18n.getFixedT(locale);
+	const [retrying, setRetrying] = useState(false);
+	const reload = () => window.location.reload();
+	const retry = async () => {
+		if (retrying) return;
+		setRetrying(true);
+		try {
+			await (issue.kind === "update" ? reload() : onRetry?.());
+		} catch {
+			// Keep the explanation visible if the service is still unavailable.
+		} finally {
+			setRetrying(false);
+		}
+	};
+	const secondaryHome = issue.retryable || issue.kind === "unauthorized";
+	const HomeIcon = secondaryHome ? IconHomeCircle : FilledIconHomeCircle;
+	const home = localizePath("/", locale);
+	const retryLabel = retrying
+		? "error_pages.retrying"
+		: issue.kind === "update"
+			? "error_pages.reload"
+			: "error_pages.retry";
+	return (
+		<div className="mt-7 flex w-full flex-col items-stretch justify-center gap-2 sm:w-auto sm:flex-row">
+			{issue.kind === "unauthorized" ? (
+				<Button asChild size="2xl">
+					<a href={localizePath("/auth/login", locale)}>
+						{t("error_pages.sign_in")}
+						<IconArrowRight aria-hidden="true" />
+					</a>
+				</Button>
+			) : issue.retryable && (onRetry || issue.kind === "update") ? (
+				<Button type="button" size="2xl" disabled={retrying} onClick={retry}>
+					<IconArrowRotateClockwiseFilled
+						aria-hidden="true"
+						className={cn(
+							retrying && "animate-spin motion-reduce:animate-none",
+						)}
+					/>
+					{t(retryLabel)}
+				</Button>
+			) : null}
+			<Button
+				asChild
+				size="2xl"
+				variant={secondaryHome ? "outline" : "default"}
+			>
+				<a href={home}>
+					<HomeIcon aria-hidden="true" />
+					{t("error_pages.home")}
+				</a>
+			</Button>
+		</div>
 	);
 }
 

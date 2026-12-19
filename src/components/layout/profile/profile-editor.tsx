@@ -1,3 +1,5 @@
+import { buttonVariants } from "@/components/ui/button-variants";
+import { ConfirmAction } from "@/components/layout/confirm-dialog";
 import { IconTrashCan as FilledIconTrashCan } from "@central-icons-react/round-filled-radius-3-stroke-2/IconTrashCan";
 import { Typography } from "@heroui/react";
 import { type RefObject, useId, useMemo } from "react";
@@ -11,7 +13,7 @@ import { PROFILE_COVER_CLASS_NAME } from "@/lib/image-crop";
 import { IconAt } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconAt";
 import { IconPencil } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconPencil";
 import { IconUser } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconUser";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import {
 	FormControl,
 	FormField,
@@ -26,12 +28,20 @@ import {
 	InputGroupTextArea,
 } from "@/components/ui/input-group";
 import { cn } from "@/lib/utils";
+import { PROFILE_LIMITS } from "@/schemas/user/profile";
 import type { TUserProfile } from "@/types/user";
 import UserAvatar from "./avatar";
 
 import type { ProfileBadgeId } from "@/lib/profile-badges";
 
+import type { ProfileLink, SpokenLanguage } from "@/types/user";
 export interface ProfileEditorValues {
+	isPremium?: boolean;
+	pronouns?: string;
+	timeZone?: string;
+	links?: ProfileLink[];
+	spokenLanguages?: SpokenLanguage[];
+	paymentLinks?: ProfileLink[];
 	featured_badges?: ProfileBadgeId[];
 	avatar_url?: string;
 	cover_url?: string;
@@ -81,13 +91,17 @@ export function ProfileEditor({
 			return;
 		}
 
-		requestCrop(file, field === "avatar_url" ? "avatar" : "cover", ({ dataUrl }) => {
-			setValue(field, dataUrl, {
-				shouldDirty: true,
-				shouldTouch: true,
-				shouldValidate: true,
-			});
-		});
+		requestCrop(
+			file,
+			field === "avatar_url" ? "avatar" : "cover",
+			({ dataUrl }) => {
+				setValue(field, dataUrl, {
+					shouldDirty: true,
+					shouldTouch: true,
+					shouldValidate: true,
+				});
+			},
+		);
 		event.target.value = "";
 	};
 
@@ -95,10 +109,12 @@ export function ProfileEditor({
 		<div className="flex flex-col gap-6">
 			{cropDialog}
 			<div className="relative w-full overflow-hidden">
-				<div className={cn(
-					"relative w-full overflow-hidden rounded-3xl bg-surface-3 shadow-none!",
-					PROFILE_COVER_CLASS_NAME,
-				)}>
+				<div
+					className={cn(
+						"relative w-full overflow-hidden rounded-3xl bg-surface-3 shadow-none!",
+						PROFILE_COVER_CLASS_NAME,
+					)}
+				>
 					{watchedCover ? (
 						<img src={watchedCover} alt="" className="size-full object-cover" />
 					) : (
@@ -130,23 +146,25 @@ export function ProfileEditor({
 						</label>
 
 						{watchedCover ? (
-							<Button
-								type="button"
-								variant="destructive"
-								size="icon"
-								aria-label={t(
-									"settings.profile.remove_cover",
-									"Remove cover image",
-								)}
-								onClick={() =>
-									setValue("cover_url", "", {
-										shouldDirty: true,
-										shouldTouch: true,
-									})
-								}
+							<ConfirmAction
+								title={t("community.removeCoverTitle")}
+								description={t("community.removeCoverDetail")}
+								confirmText={t("community.remove")}
+								confirmIcon={<FilledIconTrashCan aria-hidden="true" />}
+								onConfirm={() => setValue("cover_url", "", { shouldDirty: true, shouldTouch: true })}
 							>
-								<FilledIconTrashCan />
-							</Button>
+								<Button
+									type="button"
+									variant="destructive"
+									size="icon"
+									aria-label={t(
+										"settings.profile.remove_cover",
+										"Remove cover image",
+									)}
+								>
+									<FilledIconTrashCan />
+								</Button>
+							</ConfirmAction>
 						) : null}
 					</div>
 				</div>
@@ -217,6 +235,7 @@ export function ProfileEditor({
 											"auth.display_name.placeholder",
 											"Display name",
 										)}
+										maxLength={PROFILE_LIMITS.displayName}
 										{...field}
 										ref={(element) => {
 											field.ref(element);

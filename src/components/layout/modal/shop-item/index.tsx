@@ -2,7 +2,8 @@ import { IconShoppingBagAdd2 } from "@central-icons-react/round-filled-radius-3-
 import { IconCreditCard1 } from "@central-icons-react/round-filled-radius-3-stroke-2/IconCreditCard1";
 import { IconEyeOpen } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconEyeOpen";
 import { IconUserAdd } from "@central-icons-react/round-filled-radius-3-stroke-2/IconUserAdd";
-import { ScrollShadow, Typography } from "@heroui/react";
+import { HorizontalScrollShadow } from "@/components/ui/drag-scroll";
+import { Typography } from "@heroui/react";
 import { IconBubble2 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconBubble2";
 import { IconCrossLarge } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconCrossLarge";
 import { IconImport } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconImport";
@@ -79,8 +80,9 @@ export function ShopItemModal({
 		);
 	}
 
-	const displayImages =
-		item.images && item.images.length > 0 ? item.images : [item.coverImage];
+	const displayImages = item.images?.length
+		? Array.from(new Set(item.images))
+		: [item.coverImage];
 
 	return (
 		<UniversalModalLayout
@@ -93,14 +95,13 @@ export function ShopItemModal({
 			mediaContent={
 				<>
 					{/* Mobile & Tablet View (< lg) */}
-					<ScrollShadow
-						orientation="horizontal"
+					<HorizontalScrollShadow
 						className="flex w-full gap-4 p-4 lg:hidden"
 						hideScrollBar
 					>
 						{displayImages.map((src, index) => (
 							<div
-								key={`${src}-${index}`}
+								key={src}
 								className="relative flex h-[250px] w-3/4 shrink-0 items-center justify-center rounded-lg"
 							>
 								<img
@@ -110,13 +111,13 @@ export function ShopItemModal({
 								/>
 							</div>
 						))}
-					</ScrollShadow>
+					</HorizontalScrollShadow>
 
 					{/* Desktop View (>= lg) */}
 					<div className="hidden flex-col gap-4 p-4 lg:flex">
 						{displayImages.map((src, index) => (
 							<div
-								key={`${src}-${index}`}
+								key={src}
 								className="relative flex min-h-[40vh] w-full items-center justify-center rounded-lg"
 							>
 								<img
@@ -142,7 +143,10 @@ export function ShopItemModal({
 										avatarSize="sm"
 										buttonClassName="py-0 h-fit w-fit"
 									/>
-									<Button disabled><IconUserAdd aria-hidden="true" /> {t("ui.follow", "Follow")}</Button>
+									<Button disabled>
+										<IconUserAdd aria-hidden="true" />{" "}
+										{t("ui.follow", "Follow")}
+									</Button>
 								</div>
 
 								{item.discountPct && (
@@ -159,7 +163,7 @@ export function ShopItemModal({
 								<Typography.Heading level={2}>{item.title}</Typography.Heading>
 
 								<div className="flex items-center gap-4 text-sm font-medium text-muted-foreground">
-									<div className="flex items-center gap-1">
+									<div className="icon-row-4 flex gap-1">
 										<IconStar className="size-4 text-yellow-500" />
 										<Typography.Paragraph size={"sm"}>
 											{item.rating.toFixed(1)}
@@ -168,7 +172,7 @@ export function ShopItemModal({
 											{t("ui.1_review", "• 1 review")}
 										</Typography.Paragraph>
 									</div>
-									<div className="flex items-center gap-1.5">
+									<div className="icon-row-4 flex gap-1.5">
 										<IconTag className="size-4" />
 										<Typography.Paragraph
 											size={"sm"}
@@ -180,143 +184,11 @@ export function ShopItemModal({
 								</div>
 							</div>
 
-							{/* Payment Section */}
-							<div className="space-y-6">
-								<Field className="space-y-4">
-									<FieldLabel className="w-full justify-between">
-										<Typography.Heading level={5}>
-											{t(
-												"ui.how_much_would_you_like_to_pay",
-												"How much would you like to pay?",
-											)}
-										</Typography.Heading>
-									</FieldLabel>
-									<InputGroup>
-										<InputGroupAddon className="font-bold text-lg">
-											zł
-										</InputGroupAddon>
-										<InputGroupNumberInput
-											placeholder={t("ui.25_72_or_more", "25.72 or more")}
-										/>
-									</InputGroup>
-								</Field>
-
-								{item.discountPct && (
-									<div className="flex items-center gap-2 text-sm">
-										<Badge
-											variant="secondary"
-											className="bg-transparent border-none text-fuchsia-500 p-0 font-bold"
-										>
-											<IconTag className="size-4 mr-1.5" />
-											{t("ui.was", "Was")} {item.currencyCode}{" "}
-											{item.originalPrice?.toFixed(2)} ({item.discountPct}
-											{t("ui.off_1a3fb5", "% off)")}
-										</Badge>
-										<div className="flex items-center gap-1.5 text-muted-foreground ml-2">
-											<IconBubble2 className="size-4" />
-											<span>
-												{item.author.username} {t("ui.suggests", "suggests")}{" "}
-												{item.currencyCode} {item.price.toFixed(2)}
-											</span>
-										</div>
-									</div>
-								)}
-
-								{/* License Options */}
-								<FieldGroup className="gap-3">
-									<Field orientation="horizontal" className="items-start">
-										<Checkbox id="license-personal" checked disabled />
-										<FieldContent className="flex-1">
-											<div className="flex items-start justify-between">
-												<FieldLabel
-													htmlFor="license-personal"
-													className="cursor-not-allowed font-normal text-muted-foreground/70"
-												>
-													{t("ui.personal", "Personal")}
-												</FieldLabel>
-												<div className="flex items-baseline gap-2 whitespace-nowrap">
-													<Typography.Paragraph
-														size={"xs"}
-														className="font-semibold text-fuchsia-500"
-													>
-														PLN 25.72
-													</Typography.Paragraph>
-													<Typography.Paragraph
-														size={"xs"}
-														className="line-through text-muted-foreground"
-													>
-														PLN 36.74
-													</Typography.Paragraph>
-												</div>
-											</div>
-										</FieldContent>
-									</Field>
-
-									<Field orientation="horizontal" className="items-start">
-										<Checkbox id="license-commercial" />
-										<FieldContent className="flex-1">
-											<div className="flex items-start justify-between">
-												<FieldLabel
-													htmlFor="license-commercial"
-													className="cursor-pointer font-normal"
-												>
-													{t("ui.commercial_content", "Commercial: Content")}
-												</FieldLabel>
-												<Typography.Paragraph
-													size={"xs"}
-													className="whitespace-nowrap text-muted-foreground"
-												>
-													+ PLN 73.48
-												</Typography.Paragraph>
-											</div>
-										</FieldContent>
-									</Field>
-
-									<Field orientation="horizontal" className="items-start">
-										<IconCrossLarge
-											size={16}
-											className="cursor-not-allowed text-muted-foreground/70"
-										/>
-										<FieldContent className="flex-1">
-											<div className="flex items-start justify-between">
-												<FieldLabel
-													htmlFor="license-merch"
-													className="cursor-not-allowed font-normal text-muted-foreground/70 line-through"
-												>
-													{t(
-														"ui.commercial_merchandising",
-														"Commercial: Merchandising",
-													)}
-												</FieldLabel>
-											</div>
-										</FieldContent>
-									</Field>
-								</FieldGroup>
-							</div>
+							<ShopPayment item={item} />
 
 							<Separator />
 
-							{/* Digital Download Info */}
-							{/* TODO: add categories? */}
-							<Elevated
-								shadowLevel={0}
-								className="flex items-start gap-4 p-4 rounded-2xl"
-							>
-								<div className="p-2 rounded-full bg-blue-100 text-blue-600 dark:bg-blue-900/30 dark:text-blue-400">
-									<IconImport className="size-5" />
-								</div>
-								<div className="flex flex-col gap-1 flex-1">
-									<h4 className="font-semibold">
-										{t("ui.digital_download", "Digital download")}
-									</h4>
-									<p className="text-sm text-muted-foreground leading-relaxed">
-										{t(
-											"ui.files_are_instantly_available_after_purchase_returns_and_exchanges_are_not_",
-											"Files are instantly available after purchase. Returns and exchanges are not accepted.",
-										)}
-									</p>
-								</div>
-							</Elevated>
+							<DownloadInfo />
 
 							{/* Description Section */}
 							<Elevated shadowLevel={0} className="p-6 rounded-3xl space-y-6">
@@ -351,7 +223,7 @@ export function ShopItemModal({
 
 					<div className="sticky bottom-0 z-20 bg-background border-t">
 						<div className="space-y-4 p-6 pb-8 md:pb-6">
-							<div className="flex flex-col gap-3">
+							<div data-slot="dialog-footer" className="flex flex-col gap-3">
 								<div className="flex min-w-0 gap-3">
 									<Button
 										disabled
@@ -364,7 +236,7 @@ export function ShopItemModal({
 									<Button
 										aria-label={t("ui.open_chat")}
 										disabled
-										size="icon-xl"
+										size="icon-2xl"
 										variant="secondary"
 										className="shrink-0"
 									>
@@ -386,5 +258,144 @@ export function ShopItemModal({
 				</div>
 			}
 		/>
+	);
+}
+
+function ShopPayment({
+	item,
+}: {
+	item: NonNullable<ReturnType<typeof useShopItem>["data"]>;
+}) {
+	const { t } = useTranslation();
+	return (
+		<div className="space-y-6">
+			<Field className="space-y-4">
+				<FieldLabel className="w-full justify-between">
+					<Typography.Heading level={5}>
+						{t(
+							"ui.how_much_would_you_like_to_pay",
+							"How much would you like to pay?",
+						)}
+					</Typography.Heading>
+				</FieldLabel>
+				<InputGroup>
+					<InputGroupAddon className="font-bold text-lg">zł</InputGroupAddon>
+					<InputGroupNumberInput
+						placeholder={t("ui.25_72_or_more", "25.72 or more")}
+					/>
+				</InputGroup>
+			</Field>
+
+			{item.discountPct && (
+				<div className="flex items-center gap-2 text-sm">
+					<Badge
+						variant="secondary"
+						className="bg-transparent border-none text-fuchsia-500 p-0 font-bold"
+					>
+						<IconTag className="size-4 mr-1.5" />
+						{t("ui.was", "Was")} {item.currencyCode}{" "}
+						{item.originalPrice?.toFixed(2)} ({item.discountPct}
+						{t("ui.off_1a3fb5", "% off)")}
+					</Badge>
+					<div className="icon-row-4 ml-2 flex gap-1.5 text-muted-foreground">
+						<IconBubble2 className="size-4" />
+						<span>
+							{item.author.username} {t("ui.suggests", "suggests")}{" "}
+							{item.currencyCode} {item.price.toFixed(2)}
+						</span>
+					</div>
+				</div>
+			)}
+
+			{/* License Options */}
+			<FieldGroup className="gap-3">
+				<Field orientation="horizontal" className="items-start">
+					<Checkbox id="license-personal" checked disabled />
+					<FieldContent className="flex-1">
+						<div className="flex items-start justify-between">
+							<FieldLabel
+								htmlFor="license-personal"
+								className="cursor-not-allowed font-normal text-muted-foreground/70"
+							>
+								{t("ui.personal", "Personal")}
+							</FieldLabel>
+							<div className="flex items-baseline gap-2 whitespace-nowrap">
+								<Typography.Paragraph
+									size={"xs"}
+									className="font-semibold text-fuchsia-500"
+								>
+									PLN 25.72
+								</Typography.Paragraph>
+								<Typography.Paragraph
+									size={"xs"}
+									className="line-through text-muted-foreground"
+								>
+									PLN 36.74
+								</Typography.Paragraph>
+							</div>
+						</div>
+					</FieldContent>
+				</Field>
+
+				<Field orientation="horizontal" className="items-start">
+					<Checkbox id="license-commercial" />
+					<FieldContent className="flex-1">
+						<div className="flex items-start justify-between">
+							<FieldLabel
+								htmlFor="license-commercial"
+								className="cursor-pointer font-normal"
+							>
+								{t("ui.commercial_content", "Commercial: Content")}
+							</FieldLabel>
+							<Typography.Paragraph
+								size={"xs"}
+								className="whitespace-nowrap text-muted-foreground"
+							>
+								+ PLN 73.48
+							</Typography.Paragraph>
+						</div>
+					</FieldContent>
+				</Field>
+
+				<Field orientation="horizontal" className="items-start">
+					<IconCrossLarge
+						size={16}
+						className="cursor-not-allowed text-muted-foreground/70"
+					/>
+					<FieldContent className="flex-1">
+						<div className="flex items-start justify-between">
+							<FieldLabel
+								htmlFor="license-merch"
+								className="cursor-not-allowed font-normal text-muted-foreground/70 line-through"
+							>
+								{t("ui.commercial_merchandising", "Commercial: Merchandising")}
+							</FieldLabel>
+						</div>
+					</FieldContent>
+				</Field>
+			</FieldGroup>
+		</div>
+	);
+}
+
+function DownloadInfo() {
+	const { t } = useTranslation();
+	return (
+		<Elevated shadowLevel={0} className="icon-row-9 flex gap-4 p-4 rounded-2xl">
+			<div className="row-icon p-2 rounded-full bg-blue-100 text-blue-600 dark:bg-blue-900/30 dark:text-blue-400">
+				<IconImport className="size-5" />
+			</div>
+			<div className="row-copy flex flex-col gap-1 flex-1">
+				<h4 className="font-semibold">
+					{t("ui.digital_download", "Digital download")}
+				</h4>
+				<p className="text-sm text-muted-foreground leading-relaxed">
+					{t(
+						"ui.files_are_instantly_available_after_purchase_returns_and_exchanges_are_not_",
+						"Files are instantly available after purchase. Returns and exchanges are not accepted.",
+					)}
+				</p>
+			</div>
+		</Elevated>
 	);
 }

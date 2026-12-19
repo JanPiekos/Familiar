@@ -5,7 +5,8 @@ import {
 	useRef,
 	useState,
 } from "react";
-import { createPortal } from "react-dom";
+import { useTranslation } from "react-i18next";
+import { useReducedMotion } from "framer-motion";
 import { cn } from "@/lib/utils";
 import type { LifelinePhoto } from "./types";
 
@@ -104,6 +105,8 @@ function LightboxMedia({
 }
 
 function computeTarget(start: LifelineLightboxStart): Target {
+	if (typeof window === "undefined")
+		return { left: 0, top: 0, width: start.w, height: start.h };
 	const vw = window.innerWidth;
 	const vh = window.innerHeight;
 	const aspect = start.h / start.w;
@@ -114,8 +117,8 @@ function computeTarget(start: LifelineLightboxStart): Target {
 
 /**
  * Expands a floating card's media from its spot on the timeline to the
- * center of the screen and back — a FLIP animation on a fixed clone
- * portaled to <body> (the track is transformed, so fixed positioning
+ * center and back. The modal dialog puts the animated clone in the top
+ * layer, outside the scrolling track's transformed coordinate system.
  * inside it would break). The original card stays in layout, hidden,
  * and is re-measured on dismiss so the media returns wherever the card
  * now is, even if the timeline moved.
@@ -136,16 +139,10 @@ export function LifelineLightbox({
 	getHome: () => LifelineLightboxStart | null;
 	onClosed: () => void;
 }) {
-	const target = useRef<Target | null>(null);
-	if (target.current === null) target.current = computeTarget(start);
-	const { left, top, width, height } = target.current;
-
-	const figureRef = useRef<HTMLElement>(null);
-
-	const reduceMotion = useRef(
-		typeof window !== "undefined" &&
-			window.matchMedia("(prefers-reduced-motion: reduce)").matches,
-	).current;
+	const { t } = useTranslation();
+	const [{ left, top, width, height }] = useState(() => computeTarget(start));
+	const reduceMotion = !!useReducedMotion();
+	const closeTimer = useRef<number | undefined>(undefined);
 
 	// Center-anchored FLIP: rotation and scale about the center match
 	// how the card itself is transformed, so the first frame is
@@ -198,13 +195,18 @@ export function LifelineLightbox({
 	// rubber-bands the body behind the fixed overlay and can leave the
 	// whole page stuck offset after dismiss. React's root touch
 	// listeners are passive, so this needs a native non-passive one.
-	const rootRef = useRef<HTMLDivElement>(null);
-	useEffect(() => {
+	const rootRef = useRef<HTMLDialogElement>(null);
+	useLayoutEffect(() => {
 		const root = rootRef.current;
 		if (!root) return;
+		root.showModal();
 		const block = (event: TouchEvent) => event.preventDefault();
 		root.addEventListener("touchmove", block, { passive: false });
-		return () => root.removeEventListener("touchmove", block);
+		return () => {
+			window.clearTimeout(closeTimer.current);
+			root.removeEventListener("touchmove", block);
+			root.close();
+		};
 	}, []);
 
 	// The press that opens the card dispatches one more click right
@@ -237,33 +239,25 @@ export function LifelineLightbox({
 		setEntered(false);
 		setTransform(toTransform(getHome() ?? start));
 		// transitionend is the primary signal; this is the safety net.
-		window.setTimeout(onClosed, OPEN_MS + 120);
+		closeTimer.current = window.setTimeout(onClosed, OPEN_MS + 120);
 	}, [reduceMotion, onClosed, toTransform, getHome, start]);
 
-	useEffect(() => {
-		const onKeyDown = (event: KeyboardEvent) => {
-			if (event.key === "Escape") dismiss();
-		};
-		window.addEventListener("keydown", onKeyDown);
-		return () => window.removeEventListener("keydown", onKeyDown);
-	}, [dismiss]);
-
-	return createPortal(
-		<div
+	return (
+		<dialog
 			ref={rootRef}
-			className="fixed inset-0 z-999 touch-none overscroll-contain"
-			role="dialog"
-			aria-modal="true"
+			className="fixed inset-0 m-0 h-dvh max-h-none w-screen max-w-none touch-none overflow-hidden overscroll-contain border-0 bg-transparent p-0 backdrop:bg-transparent"
 			aria-label={photo.alt}
-			// The portal lives under <body>, but React events still bubble up
-			// the component tree — without this, a backdrop press would reach
-			// the card's drag handlers and the track's scrubber.
+			onCancel={(event) => {
+				event.preventDefault();
+				dismiss();
+			}}
 			onPointerDown={(event) => event.stopPropagation()}
 			onPointerMove={(event) => event.stopPropagation()}
 			onPointerUp={(event) => event.stopPropagation()}
-			onKeyDown={(event) => event.stopPropagation()}
 		>
-			<div
+			<button
+				type="button"
+				aria-label={t("ui.close")}
 				className={cn(
 					"absolute inset-0 cursor-zoom-out bg-black/70 transition-opacity",
 					entered ? "opacity-100" : "opacity-0",
@@ -274,8 +268,7 @@ export function LifelineLightbox({
 				onClick={dismiss}
 			/>
 			<figure
-				ref={figureRef}
-				className="absolute cursor-zoom-out overflow-hidden rounded-xl shadow-2xl ring-1 ring-black/10 dark:ring-white/15"
+				className="pointer-events-none absolute overflow-hidden rounded-xl shadow-2xl ring-1 ring-black/10 dark:ring-white/15"
 				style={{
 					left,
 					top,
@@ -286,11 +279,7 @@ export function LifelineLightbox({
 					transition: reduceMotion
 						? undefined
 						: `transform ${OPEN_MS}ms ${EASE}`,
-					// Promoted for the whole flight — mobile otherwise
-					// re-rasterizes the shadowed, corner-clipped media mid-scale.
-					willChange: "transform",
 				}}
-				onClick={dismiss}
 				onTransitionEnd={(event) => {
 					if (event.propertyName !== "transform") return;
 					if (closing.current) onClosed();
@@ -303,7 +292,6 @@ export function LifelineLightbox({
 					mediaTime={start.mediaTime}
 				/>
 			</figure>
-		</div>,
-		document.body,
+		</dialog>
 	);
 }

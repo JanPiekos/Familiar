@@ -32,7 +32,7 @@ export function ProfileCharacters({ characters }: ProfileCharactersProps) {
 			{characters.map((character) => (
 				<Card
 					key={character.id}
-					className="group relative aspect-3/4 cursor-pointer overflow-hidden bg-muted p-0 transition-all"
+					className="group relative aspect-3/4 cursor-pointer overflow-hidden bg-muted p-0"
 				>
 					<img
 						src={character.imageUrl}

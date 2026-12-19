@@ -1,3 +1,5 @@
+import { buttonVariants } from "@/components/ui/button-variants";
+import { getSelectedValues } from "@/components/commissions/requests/filtering";
 import { IconTag } from "@central-icons-react/round-filled-radius-3-stroke-2/IconTag";
 import { Surface } from "@heroui/react";
 import { createFileRoute, Link } from "@tanstack/react-router";
@@ -30,7 +32,7 @@ import {
 	SortableItemHandle,
 } from "@/components/reui/sortable";
 import { Badge } from "@/components/ui/badge";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import {
 	Select,
 	SelectContent,
@@ -44,7 +46,7 @@ import {
 } from "@/hooks/commissions/use-commissions";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/providers/auth";
-import { getSelectedValues } from "./commissions_requests";
+
 import { type TCommission, TCommissionStatus } from "@/types/commissions";
 import { useTranslation } from "react-i18next";
 import appI18n from "@/lib/i18n";
@@ -445,30 +447,28 @@ function DashboardServices() {
 	};
 
 	return (
-		<div className="flex flex-1 flex-col h-full bg-muted/40">
-			<DashboardHeader title={t("ui.services", "Services")} />
-
-			<div className="flex flex-1 flex-col gap-4 p-6">
-				<div className="flex items-center justify-between mb-2">
-					<h1 className="text-3xl font-semibold tracking-tight text-foreground">
-						{t("ui.services", "Services")}
-					</h1>
-					<div className="flex items-center gap-3">
-						<Button size="xl" variant="secondary">
-							<IconPlusLarge />
-							{t("ui.category", "Category")}
-						</Button>
-						<Button
-							size="xl"
-							onClick={() =>
-								dispatch({ type: "setCreateModalOpen", open: true })
-							}
-						>
-							<IconPlusLargeFilled />
-							{t("ui.service", "Service")}
-						</Button>
-					</div>
-				</div>
+		<div className="min-w-0">
+			<div className="flex min-w-0 flex-col gap-5">
+				<DashboardHeader
+					title={t("ui.services", "Services")}
+					actions={
+						<div className="flex flex-wrap items-center gap-2">
+							<Button size="xl" variant="secondary">
+								<IconPlusLarge />
+								{t("ui.category", "Category")}
+							</Button>
+							<Button
+								size="xl"
+								onClick={() =>
+									dispatch({ type: "setCreateModalOpen", open: true })
+								}
+							>
+								<IconPlusLargeFilled />
+								{t("ui.service", "Service")}
+							</Button>
+						</div>
+					}
+				/>
 
 				<FilterBar
 					data={commissions}
@@ -538,7 +538,7 @@ function DashboardServices() {
 													<IconPlusLargeFilled /> {t("ui.service", "Service")}
 												</Button>
 
-												<Button aria-label={t("ui.delete_category")} variant={"destructive_ghost"} size="icon-lg">
+												<Button disabled aria-label={t("ui.delete_category")} variant={"destructive_ghost"} size="icon-lg">
 													<IconTrashCan />
 												</Button>
 												<SortableItemHandle

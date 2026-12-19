@@ -18,8 +18,6 @@ import { IconWallet1 } from "@central-icons-react/round-outlined-radius-3-stroke
 import {
 	type ComponentProps,
 	type Dispatch,
-	type KeyboardEvent,
-	type MouseEvent,
 	type ReactNode,
 	type SetStateAction,
 	useMemo,
@@ -221,18 +219,20 @@ function matchSingleOrMulti(
 ) {
 	if (selectedValues.length === 0) return true;
 
-	const itemValues = Array.isArray(itemValue) ? itemValue : [itemValue];
+	const itemValues = new Set(
+		Array.isArray(itemValue) ? itemValue : [itemValue],
+	);
 
 	switch (operator) {
 		case "is not":
 		case "is none of":
-			return selectedValues.every((value) => !itemValues.includes(value));
+			return selectedValues.every((value) => !itemValues.has(value));
 		case "is all of":
-			return selectedValues.every((value) => itemValues.includes(value));
+			return selectedValues.every((value) => itemValues.has(value));
 		case "is":
 		case "is any of":
 		default:
-			return selectedValues.some((value) => itemValues.includes(value));
+			return selectedValues.some((value) => itemValues.has(value));
 	}
 }
 
@@ -320,10 +320,6 @@ function buildReelItems(
 	}
 
 	return items;
-}
-
-function isEventActivationKey(event: KeyboardEvent<HTMLElement>) {
-	return event.key === "Enter" || event.key === " ";
 }
 
 function useVisibleCommissions({
@@ -700,32 +696,15 @@ function CommissionCard({
 		});
 	}
 
-	function handleNavigate(
-		event?: MouseEvent<HTMLElement> | KeyboardEvent<HTMLElement>,
-	) {
-		if (blurState.shouldBlur) {
-			event?.preventDefault();
-			event?.stopPropagation();
-			setIsContentRevealed(true);
-			return;
-		}
-
-		if (status !== TCommissionStatus.Active) return;
-
-		navigateToCommission();
-	}
-
-	function handleKeyDown(event: KeyboardEvent<HTMLElement>) {
-		if (isEventActivationKey(event)) {
-			event.preventDefault();
-			handleNavigate(event);
-		}
+	function handleNavigate() {
+		if (blurState.shouldBlur) setIsContentRevealed(true);
+		else if (status === TCommissionStatus.Active) navigateToCommission();
 	}
 
 	return (
 		<article
 			className={cn(
-				"group relative flex w-full cursor-pointer flex-col overflow-hidden rounded-3xl p-2 text-left transition-colors xl:flex-row",
+				"group relative isolate flex w-full flex-col overflow-hidden rounded-3xl p-2 text-left transition-colors xl:flex-row [&_button]:pointer-events-auto [&_a]:pointer-events-auto [&>div]:pointer-events-none",
 				surfaceVariants({ variant: "secondary" }),
 			)}
 			onMouseEnter={() => {
@@ -737,9 +716,15 @@ function CommissionCard({
 					setCurrentImageIndex(0);
 				}
 			}}
-			onClick={handleNavigate}
-			onKeyDown={handleKeyDown}
 		>
+			{(blurState.shouldBlur || status === TCommissionStatus.Active) && (
+				<button
+					type="button"
+					className="absolute inset-0 cursor-pointer rounded-3xl focus-visible:ring-2 focus-visible:ring-inset"
+					aria-label={commission.title}
+					onClick={handleNavigate}
+				/>
+			)}
 			<CommissionCardMedia
 				artist={artist}
 				commission={commission}
@@ -845,12 +830,12 @@ function BlurredCommissionBackground({
 		<div className="h-full w-full bg-zinc-900">
 			{blurredImageSrc ? (
 				<div
-					className="h-full w-full bg-cover bg-center opacity-80 blur-xl filter transition-all duration-500 hover:scale-110 hover:opacity-100"
+					className="h-full w-full bg-cover bg-center opacity-80 blur-xl filter transition-[scale,opacity] duration-500 hover:scale-110 hover:opacity-100"
 					style={{ backgroundImage: `url(${blurredImageSrc})` }}
 				/>
 			) : artist.avatarPath ? (
 				<div
-					className="h-full w-full bg-cover bg-center opacity-50 blur-3xl filter transition-all duration-500 hover:scale-110 hover:opacity-70"
+					className="h-full w-full bg-cover bg-center opacity-50 blur-3xl filter transition-[scale,opacity] duration-500 hover:scale-110 hover:opacity-70"
 					style={{ backgroundImage: `url(${artist.avatarPath})` }}
 				/>
 			) : (
@@ -950,7 +935,7 @@ function CommissionReelMedia({
 		reelActions;
 
 	return (
-		<div className="h-full w-full overflow-hidden rounded-2xl transition-all duration-500">
+		<div className="h-full w-full overflow-hidden rounded-2xl">
 			<Reel
 				className="aspect-video h-full w-full overflow-hidden rounded-2xl"
 				data={reelItems}

@@ -227,6 +227,14 @@ it("preserves caller refs and cancels running feedback when removed", async () =
 	expect(ref.current).toBeNull();
 });
 
+it("closes a confirmation from its header without running the action", async () => {
+	const { onConfirm, onChange } = await mount("confirm");
+	fireEvent.click(screen.getByRole("button", { name: "Close" }));
+	expect(onChange).toHaveBeenCalledWith(false);
+	expect(onConfirm).not.toHaveBeenCalled();
+	await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull());
+});
+
 it("keeps the shared confirmation controlled by its caller when continuing", async () => {
 	const { onConfirm, onChange } = await mount("confirm");
 	fireEvent.click(screen.getByRole("button", { name: "Continue" }));

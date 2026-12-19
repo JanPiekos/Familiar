@@ -2,8 +2,8 @@ import { IconUserAdd } from "@central-icons-react/round-filled-radius-3-stroke-2
 import { IconEnter } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconEnter";
 import { IconLayoutDashboard as FilledIconLayoutDashboard } from "@central-icons-react/round-filled-radius-3-stroke-2/IconLayoutDashboard";
 import { Link, useLocation } from "@tanstack/react-router";
-import { IconBubble2 as FilledIconBubble2 } from "@central-icons-react/round-filled-radius-3-stroke-2/IconBubble2";
-import { IconBubble2 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconBubble2";
+import { CommunityInbox } from "./community-inbox";
+import { QuickChat } from "./chat/quick-chat";
 import { IconLayoutDashboard } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconLayoutDashboard";
 import { IconPeopleCircle } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconPeopleCircle";
 import { useState } from "react";
@@ -45,10 +45,6 @@ export function AccountNavigation({ className }: { className?: string }) {
 	const location = useLocation();
 	const pathname = stripLocaleFromPathname(location.pathname);
 	const isChat = pathname === "/chat" || pathname.startsWith("/chat/");
-	const isDashboard =
-		pathname === "/dashboard" || pathname.startsWith("/dashboard/");
-
-	const DashboardIcon = isDashboard ? FilledIconLayoutDashboard : IconLayoutDashboard;
 	return (
 		<div
 			className={cn(
@@ -63,24 +59,18 @@ export function AccountNavigation({ className }: { className?: string }) {
 				className="pointer-events-auto flex min-w-0 max-w-full items-center gap-1.5 rounded-full border border-border/60 bg-background/95 p-1 shadow-lg backdrop-blur-xl lg:gap-1 lg:border-transparent lg:bg-background lg:p-1 lg:shadow-none"
 			>
 				{!isPending && user && (
-					<Button
-						variant={isChat ? "default" : "secondary"}
-						size="icon-xl"
-						className="size-10"
-						asChild
-					>
-						<Link
-							to={localizePath("/chat", i18n.language)}
-							aria-label={t("header.navigation.messages", "Messages")}
-							aria-current={isChat ? "page" : undefined}
-						>
-							{isChat ? (
-								<FilledIconBubble2 aria-hidden="true" />
-							) : (
-								<IconBubble2 aria-hidden="true" />
-							)}
-						</Link>
-					</Button>
+					<CommunityInbox
+						key={user.userId}
+						viewer={user}
+						active={pathname === "/notifications" || pathname === "/notifications/"}
+					/>
+				)}
+				{!isPending && user && (
+					<QuickChat
+						key={`${user.userId}:${pathname}`}
+						viewerId={user.userId}
+						active={isChat}
+					/>
 				)}
 				{isPending ? (
 					<div aria-hidden="true" className="flex items-center gap-2">
@@ -89,24 +79,7 @@ export function AccountNavigation({ className }: { className?: string }) {
 					</div>
 				) : user ? (
 					<>
-						{user.roles?.includes(TRoles.Artist) && (
-							<Button
-								variant={isDashboard ? "default" : "secondary"}
-								size="xl"
-								className="h-10 min-w-0 shrink"
-								asChild
-							>
-								<Link
-									to={localizePath("/dashboard", i18n.language)}
-									aria-current={isDashboard ? "page" : undefined}
-								>
-									<DashboardIcon aria-hidden="true" />
-									<span className="truncate">
-										{t("header.artist-dashboard", "Dashboard")}
-									</span>
-								</Link>
-							</Button>
-						)}
+						{user.roles?.includes(TRoles.Artist) && <DashboardLink pathname={pathname} />}
 						<User
 							user={user}
 							showInfo={false}
@@ -229,5 +202,33 @@ function GuestNavigationMenu() {
 				</nav>
 			</DrawerContent>
 		</Drawer>
+	);
+}
+
+function DashboardLink({pathname}: {pathname: string}) {
+	const {t, i18n} = useTranslation();
+	const isDashboard =
+		pathname === "/dashboard" || pathname.startsWith("/dashboard/");
+
+	const DashboardIcon = isDashboard
+		? FilledIconLayoutDashboard
+		: IconLayoutDashboard;
+	return (
+							<Button
+								variant={isDashboard ? "default" : "secondary"}
+								size="xl"
+								className="h-10 min-w-0 shrink"
+								asChild
+							>
+								<Link
+									to={localizePath("/dashboard", i18n.language)}
+									aria-current={isDashboard ? "page" : undefined}
+								>
+									<DashboardIcon aria-hidden="true" />
+									<span className="truncate max-[24rem]:sr-only">
+										{t("header.artist-dashboard", "Dashboard")}
+									</span>
+								</Link>
+							</Button>
 	);
 }

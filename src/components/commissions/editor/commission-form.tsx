@@ -1,3 +1,4 @@
+import { ConfirmAction } from "@/components/layout/confirm-dialog";
 import { IconTag as OutlinedIconTag } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconTag";
 import { IconTag } from "@central-icons-react/round-filled-radius-3-stroke-2/IconTag";
 import { IconPencil } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconPencil";
@@ -386,12 +387,14 @@ function CommissionFormSidebar({
 								completed={isComplete}
 								className="relative items-start not-last:flex-1"
 							>
-								<StepperTrigger className="items-start gap-3 pb-8 last:pb-0">
-									<StepperIndicator className="data-[state=completed]:bg-emerald-500 data-[state=completed]:text-white">
+								<StepperTrigger className="icon-row-6 items-start gap-3 pb-8 text-sm leading-5 last:pb-0">
+									<StepperIndicator className="row-icon data-[state=completed]:bg-emerald-500 data-[state=completed]:text-white">
 										{index + 1}
 									</StepperIndicator>
-									<div className="mt-0.5 text-left">
-										<StepperTitle>{item.label}</StepperTitle>
+									<div className="row-copy text-left">
+										<StepperTitle className="leading-5">
+											{item.label}
+										</StepperTitle>
 										<StepperDescription>{item.description}</StepperDescription>
 									</div>
 								</StepperTrigger>
@@ -409,6 +412,7 @@ function CommissionFormSidebar({
 					<Button
 						type="button"
 						variant={"destructive"}
+						disabled
 						size={"lg"}
 						className="w-full"
 					>
@@ -457,18 +461,22 @@ function MediaCard({
 
 			{/* Actions */}
 			<div className="absolute right-2 top-2 flex gap-1 opacity-0 transition-opacity group-hover:opacity-100">
-				<button
-					aria-label={t("ui.remove_attachment")}
-					type="button"
-					disabled={disabled}
-					onClick={(e) => {
-						e.preventDefault();
-						onRemove(item.id);
-					}}
-					className="flex size-7 items-center justify-center rounded-md bg-destructive/80 text-white backdrop-blur-md transition-colors hover:bg-destructive disabled:opacity-50"
+				<ConfirmAction
+					title={t("community.removeAttachmentTitle")}
+					description={t("community.removeAttachmentDetail")}
+					confirmText={t("community.remove")}
+					confirmIcon={<IconTrashCan aria-hidden="true" />}
+					onConfirm={() => onRemove(item.id)}
 				>
-					<IconTrashCan className="size-3.5" />
-				</button>
+					<button
+						aria-label={t("ui.remove_attachment")}
+						type="button"
+						disabled={disabled}
+						className="flex size-7 items-center justify-center rounded-md bg-destructive/80 text-white backdrop-blur-md transition-colors hover:bg-destructive disabled:opacity-50"
+					>
+						<IconTrashCan className="size-3.5" />
+					</button>
+				</ConfirmAction>
 			</div>
 
 			{/* Info */}
@@ -491,8 +499,8 @@ function MediaCard({
 				<div className="absolute inset-x-2 bottom-2">
 					<div className="h-1 overflow-hidden rounded-full bg-black/40">
 						<div
-							className="h-full rounded-full bg-white transition-all"
-							style={{ width: `${item.progress}%` }}
+							className="h-full rounded-full bg-white origin-left transition-transform"
+							style={{ transform: `scaleX(${item.progress / 100})` }}
 						/>
 					</div>
 				</div>
@@ -508,10 +516,7 @@ type UIState = {
 	savedSteps: Set<EditorTab>;
 };
 
-export function CommissionForm({
-	commissionId,
-	onClose,
-}: CommissionFormProps) {
+function useCommissionEditor({ commissionId, onClose }: CommissionFormProps) {
 	const { t } = useTranslation();
 	const isEditMode = Boolean(commissionId);
 	const queryClient = useQueryClient();
@@ -581,7 +586,7 @@ export function CommissionForm({
 				if (item.file) acc.push(item.file);
 				return acc;
 			}, []),
-		[state.uploads, t],
+		[state.uploads],
 	);
 
 	const selectedCategoryLabel = state.categoryId
@@ -590,7 +595,7 @@ export function CommissionForm({
 		: null;
 	const categoryTree = useMemo(
 		() => buildCategoryTree(categories),
-		[categories, t],
+		[categories],
 	);
 	const visibleCategoryOptions = useMemo(() => {
 		if (uiState.categoryPathStack.length === 0) return categoryTree;
@@ -598,13 +603,13 @@ export function CommissionForm({
 			uiState.categoryPathStack[uiState.categoryPathStack.length - 1];
 		const activeCategory = getCategoryNodeById(categoryTree, activeCategoryId);
 		return activeCategory?.children ?? [];
-	}, [categoryTree, uiState.categoryPathStack, t]);
+	}, [categoryTree, uiState.categoryPathStack]);
 	const activeCategoryLabel = useMemo(() => {
 		if (uiState.categoryPathStack.length === 0) return null;
 		const activeCategoryId =
 			uiState.categoryPathStack[uiState.categoryPathStack.length - 1];
 		return getCategoryNodeById(categoryTree, activeCategoryId)?.name ?? null;
-	}, [categoryTree, uiState.categoryPathStack, t]);
+	}, [categoryTree, uiState.categoryPathStack]);
 
 	const handleCategoryOpenChange = (open: boolean) => {
 		dispatchUi({ isCategoryOpen: open });
@@ -630,14 +635,18 @@ export function CommissionForm({
 		dispatchUi({ categoryPathStack: nextStack });
 	}, [state.categoryId, categories, categoryTree]);
 
+	const selectedTags = useMemo(
+		() => new Set(state.selectedTagIds),
+		[state.selectedTagIds],
+	);
 	const regularTags = useMemo(
 		() => tags.filter((tag: TTagResponse) => !tag.hasContentWarning),
-		[tags, t],
+		[tags],
 	);
 
 	const contentWarningTags = useMemo(
 		() => tags.filter((tag: TTagResponse) => tag.hasContentWarning),
-		[tags, t],
+		[tags],
 	);
 
 	function patchState(patch: Partial<FormState>) {
@@ -709,11 +718,11 @@ export function CommissionForm({
 
 		if (!queuedItems.length) return;
 
-		const ids = queuedItems.map((item) => item.id);
+		const ids = new Set(queuedItems.map((item) => item.id));
 		setState((current) => ({
 			...current,
 			uploads: current.uploads.map((item) =>
-				ids.includes(item.id)
+				ids.has(item.id)
 					? { ...item, status: "uploading", progress: 25, error: undefined }
 					: item,
 			),
@@ -727,9 +736,7 @@ export function CommissionForm({
 			setState((current) => ({
 				...current,
 				uploads: current.uploads.map((item) =>
-					ids.includes(item.id)
-						? { ...item, status: "done", progress: 100 }
-						: item,
+					ids.has(item.id) ? { ...item, status: "done", progress: 100 } : item,
 				),
 			}));
 		} catch (error) {
@@ -737,7 +744,7 @@ export function CommissionForm({
 			setState((current) => ({
 				...current,
 				uploads: current.uploads.map((item) =>
-					ids.includes(item.id)
+					ids.has(item.id)
 						? { ...item, status: "error", progress: 100, error: message }
 						: item,
 				),
@@ -857,7 +864,7 @@ export function CommissionForm({
 			media: state.uploads.length > 0,
 			review: false,
 		};
-	}, [state, t]);
+	}, [state]);
 
 	const canPublish = stepStatus.details && stepStatus.media;
 
@@ -881,6 +888,721 @@ export function CommissionForm({
 		}
 	};
 
+	return {
+		t,
+		state,
+		uiState,
+		isBusy,
+		onClose,
+		isEditMode,
+		currentStepIndex,
+		patchState,
+		stepStatus,
+		currentStep,
+		dispatchUi,
+		formTemplates,
+		isTemplatesPending,
+		regularTags,
+		selectedTags,
+		toggleTag,
+		contentWarningTags,
+		handleCategoryOpenChange,
+		isCategoriesPending,
+		selectedCategoryLabel,
+		activeCategoryLabel,
+		visibleCategoryOptions,
+		addFiles,
+		removeUpload,
+		goPrev,
+		goNext,
+		handleSubmit,
+		canPublish,
+	};
+}
+
+type CommissionEditor = ReturnType<typeof useCommissionEditor>;
+function CommissionDetails({ editor }: { editor: CommissionEditor }) {
+	const {
+		t,
+		state,
+		patchState,
+		isBusy,
+		dispatchUi,
+		isTemplatesPending,
+		formTemplates,
+		regularTags,
+		selectedTags,
+		toggleTag,
+		contentWarningTags,
+	} = editor;
+	return (
+		<div className="flex flex-col gap-8">
+			<div className="space-y-6">
+				<div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+					<div className="space-y-2">
+						<Label htmlFor="commission-title">{t("ui.title", "Title")}</Label>
+						<InputGroup>
+							<InputGroupAddon>
+								<IconText1 className="size-4" />
+							</InputGroupAddon>
+							<InputGroupInput
+								id="commission-title"
+								value={state.title}
+								onChange={(event) => patchState({ title: event.target.value })}
+								placeholder={t("ui.portrait_commission", "Portrait commission")}
+								disabled={isBusy}
+							/>
+						</InputGroup>
+					</div>
+
+					<CommissionCategoryPicker editor={editor} />
+				</div>
+
+				<div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+					<div className="space-y-2">
+						<Label>{t("ui.base_price", "Base price")}</Label>
+						<InputGroup>
+							<InputGroupAddon>
+								{state.currencyCode.toUpperCase()}
+							</InputGroupAddon>
+							<InputGroupNumberInput
+								min={0}
+								stepper={0.01}
+								value={state.basePrice}
+								onChange={(event) =>
+									patchState({
+										basePrice: Number(event.target.value || 0),
+									})
+								}
+								disabled={isBusy}
+							/>
+						</InputGroup>
+					</div>
+
+					<div className="space-y-2">
+						<Label>{t("ui.currency", "Currency")}</Label>
+						<CurrencySelect
+							value={state.currencyCode}
+							onValueChange={(currencyCode) => patchState({ currencyCode })}
+							disabled={isBusy}
+							display="field"
+						/>
+					</div>
+				</div>
+
+				<div className="space-y-3">
+					<div className="flex items-start justify-between gap-4">
+						<div className="space-y-1">
+							<Label className="text-sm font-medium">
+								{t("ui.form_template", "Form Template")}
+							</Label>
+							<p className="text-xs text-muted-foreground">
+								{t(
+									"ui.choose_a_form_template_that_clients_will_fill_out_when_requesting_this_comm",
+									"Choose a form template that clients will fill out when requesting this commission.",
+								)}
+							</p>
+						</div>
+						{state.selectedTemplateId &&
+							state.selectedTemplateId !== "none" && (
+								<Button
+									variant="outline"
+									size="sm"
+									type="button"
+									onClick={() => dispatchUi({ isTemplateModalOpen: true })}
+								>
+									<IconPencil aria-hidden="true" />
+									{t("ui.edit_template", "Edit template")}
+								</Button>
+							)}
+					</div>
+
+					{isTemplatesPending ? (
+						<div className="flex items-center justify-center p-4">
+							<IconLoadingCircle className="size-5 animate-spin text-muted-foreground" />
+						</div>
+					) : (
+						<Select
+							value={state.selectedTemplateId || "none"}
+							onValueChange={(value) =>
+								patchState({
+									selectedTemplateId: value === "none" ? null : value,
+								})
+							}
+							disabled={isBusy}
+						>
+							<SelectTrigger className="w-full">
+								<SelectValue
+									placeholder={t(
+										"ui.select_a_form_template",
+										"Select a form template",
+									)}
+								/>
+							</SelectTrigger>
+							<SelectContent>
+								<SelectItem value="none">{t("ui.none", "None")}</SelectItem>
+								{formTemplates?.map((template) => (
+									<SelectItem key={template.id} value={template.id}>
+										{template.name}
+									</SelectItem>
+								))}
+							</SelectContent>
+						</Select>
+					)}
+				</div>
+			</div>
+
+			<Separator />
+
+			<div className="space-y-2">
+				<Label htmlFor="commission-description">
+					{t("ui.description", "Description")}
+				</Label>
+				<Textarea
+					resizable
+					id="commission-description"
+					value={state.description}
+					onChange={(event) => patchState({ description: event.target.value })}
+					className="min-h-40"
+					disabled={isBusy}
+				/>
+			</div>
+
+			<div className="space-y-3">
+				<Label>{t("ui.tags", "Tags")}</Label>
+				<div className="space-y-4">
+					<div className="space-y-2">
+						<p className="text-muted-foreground text-[10px] font-semibold uppercase tracking-wider">
+							{t("ui.general_tags", "General tags")}
+						</p>
+						<div className="flex flex-wrap gap-2">
+							{regularTags.map((tag: TTagResponse) => {
+								const selected = selectedTags.has(tag.id);
+								return (
+									<Button
+										key={tag.id}
+										type="button"
+										onClick={() => toggleTag(tag.id)}
+										disabled={isBusy}
+										variant={selected ? "default" : "outline"}
+										size={"sm"}
+									>
+										<IconTag aria-hidden="true" />
+										{tag.name}
+									</Button>
+								);
+							})}
+						</div>
+					</div>
+
+					<div className="space-y-2">
+						<p className="text-muted-foreground text-[10px] font-semibold uppercase tracking-wider">
+							{t("ui.content_warnings", "Content warnings")}
+						</p>
+						<div className="flex flex-wrap gap-2">
+							{contentWarningTags.map((tag: TTagResponse) => {
+								const selected = selectedTags.has(tag.id);
+								return (
+									<Button
+										key={tag.id}
+										type="button"
+										onClick={() => toggleTag(tag.id)}
+										disabled={isBusy}
+										aria-pressed={selected}
+										variant="warning_ghost"
+										className="text-amber-800 hover:bg-warning/20 aria-pressed:bg-warning/30 aria-pressed:ring-1 aria-pressed:ring-warning dark:text-amber-300"
+										size="sm"
+									>
+										<OutlinedIconTag aria-hidden="true" />
+										{t("ui.cw", "CW:")} {tag.name}
+									</Button>
+								);
+							})}
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	);
+}
+
+function CommissionCategoryPicker({ editor }: { editor: CommissionEditor }) {
+	const {
+		t,
+		state,
+		patchState,
+		isBusy,
+		uiState,
+		handleCategoryOpenChange,
+		isCategoriesPending,
+		selectedCategoryLabel,
+		dispatchUi,
+		activeCategoryLabel,
+		visibleCategoryOptions,
+	} = editor;
+	return (
+		<div className="space-y-2">
+			<Label>{t("ui.category", "Category")}</Label>
+			<Popover
+				open={uiState.isCategoryOpen}
+				onOpenChange={handleCategoryOpenChange}
+			>
+				<PopoverTrigger asChild>
+					<Button
+						type="button"
+						variant="secondary"
+						size="xl"
+						className="w-full justify-between font-normal"
+						disabled={isBusy || isCategoriesPending}
+					>
+						<span
+							className={cn(
+								"truncate text-left",
+								!selectedCategoryLabel && "text-muted-foreground",
+							)}
+						>
+							{selectedCategoryLabel ||
+								t("ui.select_category", "Select category")}
+						</span>
+						<IconChevronRight className="rotate-90 text-muted-foreground" />
+					</Button>
+				</PopoverTrigger>
+				<PopoverContent
+					align="start"
+					side="bottom"
+					sideOffset={8}
+					collisionPadding={16}
+					onWheel={(event) => event.stopPropagation()}
+					onTouchMove={(event) => event.stopPropagation()}
+					className="w-(--radix-popover-trigger-width) min-w-[320px] overflow-hidden rounded-(--command-content-radius) p-0"
+				>
+					<Command className="max-h-[min(420px,var(--radix-popover-content-available-height))]">
+						<CommandInput
+							placeholder={t("ui.search_category", "Search category...")}
+						/>
+						<CommandList className="max-h-[min(360px,calc(var(--radix-popover-content-available-height)-3rem))] overflow-y-auto overscroll-contain touch-pan-y">
+							<CommandEmpty>
+								{t("ui.no_category_found", "No category found.")}
+							</CommandEmpty>
+							{uiState.categoryPathStack.length > 0 && (
+								<CommandGroup>
+									<CommandItem
+										onSelect={() =>
+											dispatchUi({
+												categoryPathStack: uiState.categoryPathStack.slice(
+													0,
+													-1,
+												),
+											})
+										}
+										className="cursor-pointer font-medium text-muted-foreground"
+									>
+										<IconChevronLeft className="mr-2 size-4" />
+										{activeCategoryLabel
+											? t("ui.back_from_value0", {
+													defaultValue: "Back from {{value0}}",
+													value0: activeCategoryLabel,
+												})
+											: t("ui.back", "Back")}
+									</CommandItem>
+									<CommandItem
+										onSelect={() => {
+											const currentFolderId =
+												uiState.categoryPathStack[
+													uiState.categoryPathStack.length - 1
+												];
+											if (currentFolderId) {
+												patchState({
+													categoryId: currentFolderId,
+												});
+												dispatchUi({
+													isCategoryOpen: false,
+												});
+											}
+										}}
+										className="cursor-pointer font-medium"
+									>
+										<div className="flex min-w-0 flex-1 flex-col">
+											<span className="truncate">{activeCategoryLabel}</span>
+											<span className="text-muted-foreground text-xs">
+												{t("ui.main_category", "Main category")}
+											</span>
+										</div>
+										<div className="row-icon ml-2 flex items-center gap-1">
+											<IconCheckmark1
+												className={cn(
+													"size-4",
+													state.categoryId ===
+														uiState.categoryPathStack[
+															uiState.categoryPathStack.length - 1
+														]
+														? "opacity-100"
+														: "opacity-0",
+												)}
+											/>
+										</div>
+									</CommandItem>
+								</CommandGroup>
+							)}
+							<CommandGroup
+								heading={
+									uiState.categoryPathStack.length === 0
+										? "Main categories"
+										: "Subcategories"
+								}
+							>
+								{visibleCategoryOptions.map((option) => {
+									const selected = state.categoryId === option.id;
+									return (
+										<CommandItem
+											key={option.id}
+											onSelect={() => {
+												if (option.children.length > 0) {
+													dispatchUi({
+														categoryPathStack: [
+															...uiState.categoryPathStack,
+															option.id,
+														],
+													});
+												} else {
+													patchState({
+														categoryId: option.id,
+													});
+													dispatchUi({
+														isCategoryOpen: false,
+													});
+												}
+											}}
+											className="group"
+										>
+											<div className="flex min-w-0 flex-1 flex-col">
+												<span className="truncate">{option.name}</span>
+												<span className="text-muted-foreground text-xs">
+													{option.pathLabel}
+												</span>
+											</div>
+											<div className="row-icon ml-2 flex items-center gap-1">
+												<IconCheckmark1
+													className={cn(
+														"size-4",
+														selected ? "opacity-100" : "opacity-0",
+													)}
+												/>
+												{option.children.length > 0 ? (
+													<IconChevronRight className="size-4 text-muted-foreground" />
+												) : null}
+											</div>
+										</CommandItem>
+									);
+								})}
+							</CommandGroup>
+						</CommandList>
+					</Command>
+				</PopoverContent>
+			</Popover>
+		</div>
+	);
+}
+
+function CommissionMediaEditor({ editor }: { editor: CommissionEditor }) {
+	const { t, state, isBusy, addFiles, removeUpload } = editor;
+	return (
+		<div className="flex flex-col gap-6">
+			<div className="icon-row-9 flex gap-3 rounded-xl border border-sky-500/20 bg-sky-500/5 p-4 text-sm">
+				<div className="row-icon flex size-9 shrink-0 items-center justify-center rounded-lg bg-sky-500/15">
+					<IconImages1 className="size-4 text-sky-600 dark:text-sky-400" />
+				</div>
+				<div className="row-copy">
+					<h4 className="text-sm font-medium text-sky-700 dark:text-sky-100">
+						{t("ui.show_your_best_work", "Show your best work")}
+					</h4>
+					<p className="mt-0.5 text-xs leading-relaxed text-sky-600/80 dark:text-sky-200/60">
+						{t(
+							"ui.the_first_image_is_used_as_the_gallery_thumbnail_upload_up_to_10_images_dra",
+							"The first image is used as the gallery thumbnail. Upload up to 10 images - drag to reorder. Existing media is loaded here in edit mode.",
+						)}
+					</p>
+				</div>
+			</div>
+
+			<div className="space-y-2">
+				<label
+					htmlFor="commission-files"
+					className={cn(
+						"flex min-h-44 cursor-pointer flex-col items-center justify-center gap-3 rounded-2xl border-2 border-dashed px-6 py-8 text-center transition-colors",
+						"border-border bg-muted/20 hover:border-primary/40 hover:bg-muted/40",
+						isBusy && "pointer-events-none opacity-50",
+					)}
+				>
+					<input
+						id="commission-files"
+						type="file"
+						multiple
+						accept="image/*,video/*,.gif"
+						className="sr-only"
+						disabled={isBusy}
+						onChange={(event) => {
+							addFiles(Array.from(event.target.files || []));
+							event.currentTarget.value = "";
+						}}
+					/>
+					<div className="flex size-12 items-center justify-center rounded-2xl border bg-background">
+						<IconFileJpg className="size-5 text-muted-foreground" />
+					</div>
+					<div>
+						<p className="font-medium text-sm">
+							{t(
+								"ui.drag_and_drop_or_click_to_upload",
+								"Drag and drop or click to upload",
+							)}
+						</p>
+						<p className="mt-1 text-muted-foreground text-sm">
+							{t(
+								"ui.existing_media_is_loaded_here_in_edit_mode",
+								"Existing media is loaded here in edit mode.",
+							)}
+						</p>
+					</div>
+				</label>
+			</div>
+
+			{state.uploads.length ? (
+				<div className="space-y-3">
+					<div className="flex items-center justify-between">
+						<span className="font-medium text-sm">
+							{t("ui.media_items", "Media items (")}
+							{state.uploads.length})
+						</span>
+						<span className="text-muted-foreground text-xs">
+							{t("ui.drag_to_reorder", "Drag to reorder")}
+						</span>
+					</div>
+					<div className="grid grid-cols-3 gap-3">
+						{state.uploads.map((item, index) => (
+							<MediaCard
+								key={item.id}
+								item={item}
+								index={index}
+								disabled={isBusy}
+								onRemove={removeUpload}
+							/>
+						))}
+						<label
+							htmlFor="commission-files-add"
+							className={cn(
+								"flex aspect-video cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-border bg-muted/30 text-muted-foreground transition-colors hover:border-primary/40 hover:text-foreground",
+								isBusy && "pointer-events-none opacity-50",
+							)}
+						>
+							<input
+								id="commission-files-add"
+								type="file"
+								multiple
+								accept="image/*,video/*,.gif"
+								className="sr-only"
+								disabled={isBusy}
+								onChange={(event) => {
+									addFiles(Array.from(event.target.files || []));
+									event.currentTarget.value = "";
+								}}
+							/>
+							<IconPlusLarge className="mb-1 size-5" />
+							<span className="text-xs">{t("ui.add_more", "Add more")}</span>
+						</label>
+					</div>
+				</div>
+			) : null}
+		</div>
+	);
+}
+
+function CommissionReview({ editor }: { editor: CommissionEditor }) {
+	const { t, state, selectedCategoryLabel } = editor;
+	return (
+		<div className="space-y-6">
+			<div className="rounded-2xl border p-5">
+				<p className="font-medium text-sm">{t("ui.summary", "Summary")}</p>
+				<div className="mt-4 space-y-3 text-sm">
+					<div className="flex items-center justify-between border-b border-border/60 pb-3 last:border-0 last:pb-0">
+						<span className="text-muted-foreground">
+							{t("ui.title", "Title")}
+						</span>
+						<span className="font-medium">{state.title || "—"}</span>
+					</div>
+					<div className="flex items-center justify-between border-b border-border/60 pb-3 last:border-0 last:pb-0">
+						<span className="text-muted-foreground">
+							{t("ui.category", "Category")}
+						</span>
+						<span className="font-medium">{selectedCategoryLabel || "—"}</span>
+					</div>
+					<div className="flex items-center justify-between border-b border-border/60 pb-3 last:border-0 last:pb-0">
+						<span className="text-muted-foreground">
+							{t("ui.price", "Price")}
+						</span>
+						<span className="font-medium">
+							{state.basePrice} {state.currencyCode.toUpperCase()}
+						</span>
+					</div>
+					<div className="flex items-center justify-between border-b border-border/60 pb-3 last:border-0 last:pb-0">
+						<span className="text-muted-foreground">
+							{t("ui.media", "Media")}
+						</span>
+						<span className="font-medium">
+							{state.uploads.length} {t("ui.items", "items")}
+						</span>
+					</div>
+					<div className="flex items-center justify-between border-b border-border/60 pb-3 last:border-0 last:pb-0">
+						<span className="text-muted-foreground">
+							{t("ui.template", "Template")}
+						</span>
+						<span className="font-medium">
+							{state.selectedTemplateId
+								? t("ui.assigned", "Assigned")
+								: t("ui.none", "None")}
+						</span>
+					</div>
+				</div>
+			</div>
+
+			<div className="rounded-2xl border p-5">
+				<p className="font-medium text-sm">
+					{t("ui.before_publishing", "Before publishing")}
+				</p>
+				<div className="mt-4 space-y-3">
+					{[
+						{
+							label: t(
+								"ui.title_and_description_are_complete",
+								"Title and description are complete",
+							),
+							done: state.title.length > 0 && state.description.length > 0,
+						},
+						{
+							label: t(
+								"ui.at_least_one_media_item_uploaded",
+								"At least one media item uploaded",
+							),
+							done: state.uploads.length > 0,
+						},
+						{
+							label: t("ui.price_is_set", "Price is set"),
+							done: state.basePrice > 0,
+						},
+					].map((item) => (
+						<div key={item.label} className="flex items-center gap-3">
+							<div
+								className={cn(
+									"flex size-5 items-center justify-center rounded-full",
+									item.done ? "bg-success/20 text-success" : "bg-muted",
+								)}
+							>
+								{item.done ? (
+									<IconCheckmark1 className="size-3" />
+								) : (
+									<div className="size-1.5 rounded-full bg-muted-foreground/50" />
+								)}
+							</div>
+							<span
+								className={cn(
+									"text-sm",
+									item.done ? "text-foreground" : "text-muted-foreground",
+								)}
+							>
+								{item.label}
+							</span>
+						</div>
+					))}
+				</div>
+			</div>
+
+			<div className="icon-row-4 flex gap-3 rounded-xl bg-warning/10 p-4 text-sm">
+				<IconExclamationTriangle className="size-4 shrink-0 text-warning" />
+				<div>
+					<p className="font-medium text-sm text-warning">
+						{t("ui.review_before_publishing", "Review before publishing")}
+					</p>
+					<p className="mt-0.5 text-xs text-warning/80">
+						{t(
+							"ui.once_published_your_listing_will_be_visible_to_all_users_you_can_pause_or_e",
+							"Once published, your listing will be visible to all users. You can pause or edit it anytime.",
+						)}
+					</p>
+				</div>
+			</div>
+		</div>
+	);
+}
+
+function CommissionFooter({ editor }: { editor: CommissionEditor }) {
+	const {
+		t,
+		currentStepIndex,
+		goPrev,
+		isBusy,
+		state,
+		goNext,
+		handleSubmit,
+		canPublish,
+		isEditMode,
+	} = editor;
+	return (
+		<footer
+			data-slot="dialog-footer"
+			className="flex shrink-0 items-center justify-between border-t border-border bg-background p-5"
+		>
+			<Button
+				type="button"
+				variant={"ghost"}
+				onClick={goPrev}
+				disabled={currentStepIndex === 0 || isBusy}
+			>
+				<IconArrowLeft className="size-4" />
+				{t("ui.back", "Back")}
+			</Button>
+
+			{state.activeTab !== "review" ? (
+				<Button type="button" size={"lg"} onClick={goNext} disabled={isBusy}>
+					{t("ui.continue", "Continue")}
+					<IconChevronRightFilled />
+				</Button>
+			) : (
+				<Button
+					type="button"
+					size={"lg"}
+					variant={"success"}
+					onClick={handleSubmit}
+					disabled={!canPublish || isBusy}
+				>
+					{isBusy ? (
+						<IconLoadingCircle className="animate-spin" />
+					) : (
+						<IconGlobe />
+					)}
+					{isEditMode
+						? t("ui.save_changes", "Save changes")
+						: t("ui.publish_commission", "Publish commission")}
+				</Button>
+			)}
+		</footer>
+	);
+}
+
+export function CommissionForm(props: CommissionFormProps) {
+	const editor = useCommissionEditor(props);
+	const {
+		t,
+		state,
+		uiState,
+		isBusy,
+		onClose,
+		isEditMode,
+		currentStepIndex,
+		patchState,
+		stepStatus,
+		currentStep,
+		dispatchUi,
+		formTemplates,
+	} = editor;
 	return (
 		<Dialog open={true} onOpenChange={(open) => !open && !isBusy && onClose()}>
 			<DialogContent
@@ -936,7 +1658,6 @@ export function CommissionForm({
 							</div>
 
 							<div className="flex items-center gap-2">
-
 								<Button
 									type="button"
 									variant="ghost"
@@ -952,686 +1673,19 @@ export function CommissionForm({
 
 						<div className="flex-1 overflow-y-auto bg-muted/10">
 							<div className="p-5">
-								{state.activeTab === "details" ? (
-									<div className="flex flex-col gap-8">
-										<div className="space-y-6">
-											<div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-												<div className="space-y-2">
-													<Label htmlFor="commission-title">
-														{t("ui.title", "Title")}
-													</Label>
-													<InputGroup>
-														<InputGroupAddon>
-															<IconText1 className="size-4" />
-														</InputGroupAddon>
-														<InputGroupInput
-															id="commission-title"
-															value={state.title}
-															onChange={(event) =>
-																patchState({ title: event.target.value })
-															}
-															placeholder={t(
-																"ui.portrait_commission",
-																"Portrait commission",
-															)}
-															disabled={isBusy}
-														/>
-													</InputGroup>
-												</div>
-
-												<div className="space-y-2">
-													<Label>{t("ui.category", "Category")}</Label>
-													<Popover
-														open={uiState.isCategoryOpen}
-														onOpenChange={handleCategoryOpenChange}
-													>
-														<PopoverTrigger asChild>
-															<Button
-																type="button"
-																variant="secondary"
-																size="xl"
-																className="w-full justify-between font-normal"
-																disabled={isBusy || isCategoriesPending}
-															>
-																<span
-																	className={cn(
-																		"truncate text-left",
-																		!selectedCategoryLabel &&
-																			"text-muted-foreground",
-																	)}
-																>
-																	{selectedCategoryLabel ||
-																		t("ui.select_category", "Select category")}
-																</span>
-																<IconChevronRight className="rotate-90 text-muted-foreground" />
-															</Button>
-														</PopoverTrigger>
-														<PopoverContent
-															align="start"
-															side="bottom"
-															sideOffset={8}
-															collisionPadding={16}
-															onWheel={(event) => event.stopPropagation()}
-															onTouchMove={(event) => event.stopPropagation()}
-															className="w-(--radix-popover-trigger-width) min-w-[320px] overflow-hidden rounded-(--command-content-radius) p-0"
-														>
-															<Command className="max-h-[min(420px,var(--radix-popover-content-available-height))]">
-																<CommandInput
-																	placeholder={t(
-																		"ui.search_category",
-																		"Search category...",
-																	)}
-																/>
-																<CommandList className="max-h-[min(360px,calc(var(--radix-popover-content-available-height)-3rem))] overflow-y-auto overscroll-contain touch-pan-y">
-																	<CommandEmpty>
-																		{t(
-																			"ui.no_category_found",
-																			"No category found.",
-																		)}
-																	</CommandEmpty>
-																	{uiState.categoryPathStack.length > 0 && (
-																		<CommandGroup>
-																			<CommandItem
-																				onSelect={() =>
-																					dispatchUi({
-																						categoryPathStack:
-																							uiState.categoryPathStack.slice(
-																								0,
-																								-1,
-																							),
-																					})
-																				}
-																				className="cursor-pointer font-medium text-muted-foreground"
-																			>
-																				<IconChevronLeft className="mr-2 size-4" />
-																				{activeCategoryLabel
-																					? t("ui.back_from_value0", {
-																							defaultValue:
-																								"Back from {{value0}}",
-																							value0: activeCategoryLabel,
-																						})
-																					: t("ui.back", "Back")}
-																			</CommandItem>
-																			<CommandItem
-																				onSelect={() => {
-																					const currentFolderId =
-																						uiState.categoryPathStack[
-																							uiState.categoryPathStack.length -
-																								1
-																						];
-																					if (currentFolderId) {
-																						patchState({
-																							categoryId: currentFolderId,
-																						});
-																						dispatchUi({
-																							isCategoryOpen: false,
-																						});
-																					}
-																				}}
-																				className="cursor-pointer font-medium"
-																			>
-																				<div className="flex min-w-0 flex-1 flex-col">
-																					<span className="truncate">
-																						{activeCategoryLabel}
-																					</span>
-																					<span className="text-muted-foreground text-xs">
-																						{t(
-																							"ui.main_category",
-																							"Main category",
-																						)}
-																					</span>
-																				</div>
-																				<div className="ml-2 flex items-center gap-1">
-																					<IconCheckmark1
-																						className={cn(
-																							"size-4",
-																							state.categoryId ===
-																								uiState.categoryPathStack[
-																									uiState.categoryPathStack
-																										.length - 1
-																								]
-																								? "opacity-100"
-																								: "opacity-0",
-																						)}
-																					/>
-																				</div>
-																			</CommandItem>
-																		</CommandGroup>
-																	)}
-																	<CommandGroup
-																		heading={
-																			uiState.categoryPathStack.length === 0
-																				? "Main categories"
-																				: "Subcategories"
-																		}
-																	>
-																		{visibleCategoryOptions.map((option) => {
-																			const selected =
-																				state.categoryId === option.id;
-																			return (
-																				<CommandItem
-																					key={option.id}
-																					onSelect={() => {
-																						if (option.children.length > 0) {
-																							dispatchUi({
-																								categoryPathStack: [
-																									...uiState.categoryPathStack,
-																									option.id,
-																								],
-																							});
-																						} else {
-																							patchState({
-																								categoryId: option.id,
-																							});
-																							dispatchUi({
-																								isCategoryOpen: false,
-																							});
-																						}
-																					}}
-																					className="group"
-																				>
-																					<div className="flex min-w-0 flex-1 flex-col">
-																						<span className="truncate">
-																							{option.name}
-																						</span>
-																						<span className="text-muted-foreground text-xs">
-																							{option.pathLabel}
-																						</span>
-																					</div>
-																					<div className="ml-2 flex items-center gap-1">
-																						<IconCheckmark1
-																							className={cn(
-																								"size-4",
-																								selected
-																									? "opacity-100"
-																									: "opacity-0",
-																							)}
-																						/>
-																						{option.children.length > 0 ? (
-																							<IconChevronRight className="size-4 text-muted-foreground" />
-																						) : null}
-																					</div>
-																				</CommandItem>
-																			);
-																		})}
-																	</CommandGroup>
-																</CommandList>
-															</Command>
-														</PopoverContent>
-													</Popover>
-												</div>
-											</div>
-
-											<div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-												<div className="space-y-2">
-													<Label>{t("ui.base_price", "Base price")}</Label>
-													<InputGroup>
-														<InputGroupAddon>
-															{state.currencyCode.toUpperCase()}
-														</InputGroupAddon>
-														<InputGroupNumberInput
-															min={0}
-															stepper={0.01}
-															value={state.basePrice}
-															onChange={(event) =>
-																patchState({
-																	basePrice: Number(event.target.value || 0),
-																})
-															}
-															disabled={isBusy}
-														/>
-													</InputGroup>
-												</div>
-
-												<div className="space-y-2">
-													<Label>{t("ui.currency", "Currency")}</Label>
-													<CurrencySelect
-														value={state.currencyCode}
-														onValueChange={(currencyCode) =>
-															patchState({ currencyCode })
-														}
-														disabled={isBusy}
-														display="field"
-													/>
-												</div>
-											</div>
-
-											<div className="space-y-3">
-												<div className="flex items-start justify-between gap-4">
-													<div className="space-y-1">
-														<Label className="text-sm font-medium">
-															{t("ui.form_template", "Form Template")}
-														</Label>
-														<p className="text-xs text-muted-foreground">
-															{t(
-																"ui.choose_a_form_template_that_clients_will_fill_out_when_requesting_this_comm",
-																"Choose a form template that clients will fill out when requesting this commission.",
-															)}
-														</p>
-													</div>
-													{state.selectedTemplateId &&
-														state.selectedTemplateId !== "none" && (
-															<Button
-																variant="outline"
-																size="sm"
-																type="button"
-																onClick={() =>
-																	dispatchUi({ isTemplateModalOpen: true })
-																}
-															>
-																<IconPencil aria-hidden="true" />
-																{t("ui.edit_template", "Edit template")}
-															</Button>
-														)}
-												</div>
-
-												{isTemplatesPending ? (
-													<div className="flex items-center justify-center p-4">
-														<IconLoadingCircle className="size-5 animate-spin text-muted-foreground" />
-													</div>
-												) : (
-													<Select
-														value={state.selectedTemplateId || "none"}
-														onValueChange={(value) =>
-															patchState({
-																selectedTemplateId:
-																	value === "none" ? null : value,
-															})
-														}
-														disabled={isBusy}
-													>
-														<SelectTrigger className="w-full">
-															<SelectValue
-																placeholder={t(
-																	"ui.select_a_form_template",
-																	"Select a form template",
-																)}
-															/>
-														</SelectTrigger>
-														<SelectContent>
-															<SelectItem value="none">
-																{t("ui.none", "None")}
-															</SelectItem>
-															{formTemplates?.map((template) => (
-																<SelectItem
-																	key={template.id}
-																	value={template.id}
-																>
-																	{template.name}
-																</SelectItem>
-															))}
-														</SelectContent>
-													</Select>
-												)}
-											</div>
-										</div>
-
-										<Separator />
-
-										<div className="space-y-2">
-											<Label htmlFor="commission-description">
-												{t("ui.description", "Description")}
-											</Label>
-											<Textarea
-												id="commission-description"
-												value={state.description}
-												onChange={(event) =>
-													patchState({ description: event.target.value })
-												}
-												className="min-h-40"
-												disabled={isBusy}
-											/>
-										</div>
-
-										<div className="space-y-3">
-											<Label>{t("ui.tags", "Tags")}</Label>
-											<div className="space-y-4">
-												<div className="space-y-2">
-													<p className="text-muted-foreground text-[10px] font-semibold uppercase tracking-wider">
-														{t("ui.general_tags", "General tags")}
-													</p>
-													<div className="flex flex-wrap gap-2">
-														{regularTags.map((tag: TTagResponse) => {
-															const selected = state.selectedTagIds.includes(
-																tag.id,
-															);
-															return (
-																<Button
-																	key={tag.id}
-																	type="button"
-																	onClick={() => toggleTag(tag.id)}
-																	disabled={isBusy}
-																	variant={selected ? "default" : "outline"}
-																	size={"sm"}
-																>
-																	<IconTag aria-hidden="true" />
-																	{tag.name}
-																</Button>
-															);
-														})}
-													</div>
-												</div>
-
-												<div className="space-y-2">
-													<p className="text-muted-foreground text-[10px] font-semibold uppercase tracking-wider">
-														{t("ui.content_warnings", "Content warnings")}
-													</p>
-													<div className="flex flex-wrap gap-2">
-														{contentWarningTags.map((tag: TTagResponse) => {
-															const selected = state.selectedTagIds.includes(
-																tag.id,
-															);
-															return (
-																<Button
-																	key={tag.id}
-																	type="button"
-																	onClick={() => toggleTag(tag.id)}
-																	disabled={isBusy}
-																	variant={
-																		selected
-																			? "destructive"
-																			: "destructive_ghost"
-																	}
-																	size={"sm"}
-																	// className={cn(
-																	// 	selected
-																	// 		? "border-destructive bg-destructive text-white"
-																	// 		: "border-destructive/30 bg-background text-destructive/70 hover:bg-destructive/5",
-																	// )}
-																>
-																	<OutlinedIconTag aria-hidden="true" />
-																	{t("ui.cw", "CW:")} {tag.name}
-																</Button>
-															);
-														})}
-													</div>
-												</div>
-											</div>
-										</div>
-									</div>
-								) : null}
-
-								{state.activeTab === "media" ? (
-									<div className="flex flex-col gap-6">
-										<div className="flex items-start gap-3 rounded-xl border border-sky-500/20 bg-sky-500/5 p-4">
-											<div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-sky-500/15">
-												<IconImages1 className="size-4 text-sky-600 dark:text-sky-400" />
-											</div>
-											<div>
-												<h4 className="text-sm font-medium text-sky-700 dark:text-sky-100">
-													{t("ui.show_your_best_work", "Show your best work")}
-												</h4>
-												<p className="mt-0.5 text-xs leading-relaxed text-sky-600/80 dark:text-sky-200/60">
-													{t(
-														"ui.the_first_image_is_used_as_the_gallery_thumbnail_upload_up_to_10_images_dra",
-														"The first image is used as the gallery thumbnail. Upload up to 10 images - drag to reorder. Existing media is loaded here in edit mode.",
-													)}
-												</p>
-											</div>
-										</div>
-
-										<div className="space-y-2">
-											<label
-												htmlFor="commission-files"
-												className={cn(
-													"flex min-h-44 cursor-pointer flex-col items-center justify-center gap-3 rounded-2xl border-2 border-dashed px-6 py-8 text-center transition-colors",
-													"border-border bg-muted/20 hover:border-primary/40 hover:bg-muted/40",
-													isBusy && "pointer-events-none opacity-50",
-												)}
-											>
-												<input
-													id="commission-files"
-													type="file"
-													multiple
-													accept="image/*,video/*,.gif"
-													className="sr-only"
-													disabled={isBusy}
-													onChange={(event) => {
-														addFiles(Array.from(event.target.files || []));
-														event.currentTarget.value = "";
-													}}
-												/>
-												<div className="flex size-12 items-center justify-center rounded-2xl border bg-background">
-													<IconFileJpg className="size-5 text-muted-foreground" />
-												</div>
-												<div>
-													<p className="font-medium text-sm">
-														{t(
-															"ui.drag_and_drop_or_click_to_upload",
-															"Drag and drop or click to upload",
-														)}
-													</p>
-													<p className="mt-1 text-muted-foreground text-sm">
-														{t(
-															"ui.existing_media_is_loaded_here_in_edit_mode",
-															"Existing media is loaded here in edit mode.",
-														)}
-													</p>
-												</div>
-											</label>
-										</div>
-
-										{state.uploads.length ? (
-											<div className="space-y-3">
-												<div className="flex items-center justify-between">
-													<span className="font-medium text-sm">
-														{t("ui.media_items", "Media items (")}
-														{state.uploads.length})
-													</span>
-													<span className="text-muted-foreground text-xs">
-														{t("ui.drag_to_reorder", "Drag to reorder")}
-													</span>
-												</div>
-												<div className="grid grid-cols-3 gap-3">
-													{state.uploads.map((item, index) => (
-														<MediaCard
-															key={item.id}
-															item={item}
-															index={index}
-															disabled={isBusy}
-															onRemove={removeUpload}
-														/>
-													))}
-													<label
-														htmlFor="commission-files-add"
-														className={cn(
-															"flex aspect-video cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-border bg-muted/30 text-muted-foreground transition-colors hover:border-primary/40 hover:text-foreground",
-															isBusy && "pointer-events-none opacity-50",
-														)}
-													>
-														<input
-															id="commission-files-add"
-															type="file"
-															multiple
-															accept="image/*,video/*,.gif"
-															className="sr-only"
-															disabled={isBusy}
-															onChange={(event) => {
-																addFiles(Array.from(event.target.files || []));
-																event.currentTarget.value = "";
-															}}
-														/>
-														<IconPlusLarge className="mb-1 size-5" />
-														<span className="text-xs">
-															{t("ui.add_more", "Add more")}
-														</span>
-													</label>
-												</div>
-											</div>
-										) : null}
-									</div>
-								) : null}
-
-								{state.activeTab === "review" ? (
-									<div className="space-y-6">
-										<div className="rounded-2xl border p-5">
-											<p className="font-medium text-sm">
-												{t("ui.summary", "Summary")}
-											</p>
-											<div className="mt-4 space-y-3 text-sm">
-												<div className="flex items-center justify-between border-b border-border/60 pb-3 last:border-0 last:pb-0">
-													<span className="text-muted-foreground">
-														{t("ui.title", "Title")}
-													</span>
-													<span className="font-medium">
-														{state.title || "—"}
-													</span>
-												</div>
-												<div className="flex items-center justify-between border-b border-border/60 pb-3 last:border-0 last:pb-0">
-													<span className="text-muted-foreground">
-														{t("ui.category", "Category")}
-													</span>
-													<span className="font-medium">
-														{selectedCategoryLabel || "—"}
-													</span>
-												</div>
-												<div className="flex items-center justify-between border-b border-border/60 pb-3 last:border-0 last:pb-0">
-													<span className="text-muted-foreground">
-														{t("ui.price", "Price")}
-													</span>
-													<span className="font-medium">
-														{state.basePrice} {state.currencyCode.toUpperCase()}
-													</span>
-												</div>
-												<div className="flex items-center justify-between border-b border-border/60 pb-3 last:border-0 last:pb-0">
-													<span className="text-muted-foreground">
-														{t("ui.media", "Media")}
-													</span>
-													<span className="font-medium">
-														{state.uploads.length} {t("ui.items", "items")}
-													</span>
-												</div>
-												<div className="flex items-center justify-between border-b border-border/60 pb-3 last:border-0 last:pb-0">
-													<span className="text-muted-foreground">
-														{t("ui.template", "Template")}
-													</span>
-													<span className="font-medium">
-														{state.selectedTemplateId
-															? t("ui.assigned", "Assigned")
-															: t("ui.none", "None")}
-													</span>
-												</div>
-											</div>
-										</div>
-
-										<div className="rounded-2xl border p-5">
-											<p className="font-medium text-sm">
-												{t("ui.before_publishing", "Before publishing")}
-											</p>
-											<div className="mt-4 space-y-3">
-												{[
-													{
-														label: t(
-															"ui.title_and_description_are_complete",
-															"Title and description are complete",
-														),
-														done:
-															state.title.length > 0 &&
-															state.description.length > 0,
-													},
-													{
-														label: t(
-															"ui.at_least_one_media_item_uploaded",
-															"At least one media item uploaded",
-														),
-														done: state.uploads.length > 0,
-													},
-													{
-														label: t("ui.price_is_set", "Price is set"),
-														done: state.basePrice > 0,
-													},
-												].map((item) => (
-													<div
-														key={item.label}
-														className="flex items-center gap-3"
-													>
-														<div
-															className={cn(
-																"flex size-5 items-center justify-center rounded-full",
-																item.done
-																	? "bg-success/20 text-success"
-																	: "bg-muted",
-															)}
-														>
-															{item.done ? (
-																<IconCheckmark1 className="size-3" />
-															) : (
-																<div className="size-1.5 rounded-full bg-muted-foreground/50" />
-															)}
-														</div>
-														<span
-															className={cn(
-																"text-sm",
-																item.done
-																	? "text-foreground"
-																	: "text-muted-foreground",
-															)}
-														>
-															{item.label}
-														</span>
-													</div>
-												))}
-											</div>
-										</div>
-
-										<div className="flex items-start gap-3 rounded-xl bg-warning/10 p-4">
-											<IconExclamationTriangle className="mt-0.5 size-4 shrink-0 text-warning" />
-											<div>
-												<p className="font-medium text-sm text-warning">
-													{t(
-														"ui.review_before_publishing",
-														"Review before publishing",
-													)}
-												</p>
-												<p className="mt-0.5 text-xs text-warning/80">
-													{t(
-														"ui.once_published_your_listing_will_be_visible_to_all_users_you_can_pause_or_e",
-														"Once published, your listing will be visible to all users. You can pause or edit it anytime.",
-													)}
-												</p>
-											</div>
-										</div>
-									</div>
-								) : null}
+								{state.activeTab === "details" && (
+									<CommissionDetails editor={editor} />
+								)}
+								{state.activeTab === "media" && (
+									<CommissionMediaEditor editor={editor} />
+								)}
+								{state.activeTab === "review" && (
+									<CommissionReview editor={editor} />
+								)}
 							</div>
 						</div>
 
-						<footer className="flex shrink-0 items-center justify-between border-t border-border bg-background p-5">
-							<Button
-								type="button"
-								variant={"ghost"}
-								onClick={goPrev}
-								disabled={currentStepIndex === 0 || isBusy}
-							>
-								<IconArrowLeft className="size-4" />
-								{t("ui.back", "Back")}
-							</Button>
-
-							{state.activeTab !== "review" ? (
-								<Button
-									type="button"
-									size={"lg"}
-									onClick={goNext}
-									disabled={isBusy}
-								>
-									{t("ui.continue", "Continue")}
-									<IconChevronRightFilled />
-								</Button>
-							) : (
-								<Button
-									type="button"
-									size={"lg"}
-									variant={"success"}
-									onClick={handleSubmit}
-									disabled={!canPublish || isBusy}
-								>
-									{isBusy ? <IconLoadingCircle className="animate-spin" /> : <IconGlobe />}
-									{isEditMode
-										? t("ui.save_changes", "Save changes")
-										: t("ui.publish_commission", "Publish commission")}
-								</Button>
-							)}
-						</footer>
+						<CommissionFooter editor={editor} />
 					</div>
 				</Stepper>
 			</DialogContent>

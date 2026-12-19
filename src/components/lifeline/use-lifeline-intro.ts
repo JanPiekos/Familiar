@@ -1,3 +1,4 @@
+import { useReducedMotion } from "framer-motion";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
 	getTransitionMarkerFadeDuration,
@@ -26,11 +27,7 @@ export const LIFELINE_FADE_SCALE_MAX = 1.5;
 
 export function useLifelineIntro(markerWidths: number[]) {
 	// Skip straight to the settled end state for users who prefer reduced motion.
-	const [shouldPlay] = useState(
-		() =>
-			typeof window === "undefined" ||
-			!window.matchMedia("(prefers-reduced-motion: reduce)").matches,
-	);
+	const shouldPlay = !useReducedMotion();
 	const [isPlaying, setIsPlaying] = useState(true);
 	const [isComplete, setIsComplete] = useState(false);
 	const introTimeoutRef = useRef(0);
