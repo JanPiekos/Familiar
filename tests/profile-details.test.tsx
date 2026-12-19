@@ -33,6 +33,7 @@ import type { TUserProfile } from "@/types/user";
 import en from "@/i18n/en";
 import pl from "@/i18n/pl";
 
+const spokenLanguages = [{locale:"pl",experience:"native"},{locale:"en",experience:"fluent"},{locale:"cs",experience:"basic"}] satisfies TUserProfile["spokenLanguages"];
 const artist: TUserProfile = {
 	userId: "artist-id",
 	username: "artist",
@@ -130,6 +131,21 @@ describe("profile bio mentions and age", () => {
 });
 
 describe("profile language flags", () => {
+	it("keeps an informational tooltip open after a touch tap and closes it on the next tap", async () => {
+		const i18n = await profileI18n("en");
+		render(<I18nextProvider i18n={i18n}><ProfileLanguageSummary languages={spokenLanguages} /></I18nextProvider>);
+		const flag = screen.getByRole("img", { name: /PL, / });
+		const tap = () => {
+			fireEvent.pointerDown(flag, { pointerType: "touch" });
+			fireEvent.pointerUp(flag, { pointerType: "touch" });
+			fireEvent.click(flag);
+		};
+		tap();
+		expect((await screen.findByRole("tooltip")).textContent).toContain("Polish");
+		tap();
+		expect(screen.queryByRole("tooltip")).toBeNull();
+	});
+
 	it("labels saved pronouns on focus without making them a button", async () => {
 		const i18n = await profileI18n("pl");
 		render(<I18nextProvider i18n={i18n}><ProfilePronounsSummary user={artist} /></I18nextProvider>);
@@ -147,8 +163,8 @@ describe("profile language flags", () => {
 		const i18n = await profileI18n("pl");
 		render(
 			<I18nextProvider i18n={i18n}>
-				<ProfileLocalTimeSummary />
-				<ProfileLanguageSummary />
+				<ProfileLocalTimeSummary timeZone="Europe/Warsaw" />
+				<ProfileLanguageSummary languages={spokenLanguages} />
 			</I18nextProvider>,
 		);
 		const clock = screen.getByRole("figure", { name: "Czas lokalny" });
@@ -167,7 +183,7 @@ describe("profile language flags", () => {
 
 	it("shows the flag, full language name and level for each code in the profile sidebar", async () => {
 		const i18n = await profileI18n("pl");
-		render(<I18nextProvider i18n={i18n}><ProfileLanguageSummary /></I18nextProvider>);
+		render(<I18nextProvider i18n={i18n}><ProfileLanguageSummary languages={spokenLanguages} /></I18nextProvider>);
 		const list = screen.getByRole("list", { name: "Znajomość języków" });
 		expect(within(list).queryByRole("button")).toBeNull();
 		expect(within(list).queryByRole("link")).toBeNull();
@@ -206,8 +222,13 @@ describe("profile language flags", () => {
 		expect(within(list).getAllByRole("listitem")).toHaveLength(5);
 		expect(within(list).getByRole("img", { name: "FR, French, Basic" })).toBeDefined();
 		expect(within(list).queryByRole("img", { name: /Italian/ })).toBeNull();
-		expect(screen.getAllByRole("term").map((term) => term.textContent))
-			.toEqual(["Polish", "English", "Czech", "German", "French"]);
+		const terms = screen.getAllByRole("term");
+		expect(terms).toHaveLength(5);
+		["Polish", "English", "Czech", "German", "French"].forEach((name, index) => {
+			expect(within(terms[index]).getByText(name)).toBeDefined();
+		});
+		expect(terms[0].querySelector("img")?.getAttribute("src")).toBe("/assets/twemoji/pl.svg");
+		expect(terms[4].querySelector('[aria-hidden="true"]')?.textContent).toBe("🇫🇷");
 	});
 });
 
@@ -228,8 +249,7 @@ describe("About me dialog", () => {
 			const { dialog } = await show({
 				...artist,
 				userId: "675b7a6f-ee6f-4838-8f3e-9a0707851759",
-				username: "ki",
-				pronouns: null,
+				username:"ki",pronouns:"He/him",spokenLanguages,timeZone:"Europe/Warsaw",
 			}, locale);
 			expect(within(dialog).getByText("He/him")).toBeDefined();
 			const timeZone = within(dialog).getByRole("region", { name: zone });

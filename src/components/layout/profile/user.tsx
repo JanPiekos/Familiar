@@ -1,10 +1,11 @@
-import { Link, useNavigate } from "@tanstack/react-router";
-import { type ReactNode, useState } from "react";
-import { useTranslation } from "react-i18next";
 import { IconArrowBoxLeft } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconArrowBoxLeft";
 import { IconSettingsGear5 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconSettingsGear5";
 import { IconShieldCheck } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconShieldCheck";
 import { IconUser } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconUser";
+import { Link, useNavigate } from "@tanstack/react-router";
+import { type ReactNode, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { ConfirmDialog } from "@/components/layout/confirm-dialog";
 import { Button } from "@/components/ui/button";
 import {
 	Drawer,
@@ -77,7 +78,7 @@ function UserButtonContent({
 					<span className="flex max-w-full items-center gap-1.5">
 						<span
 							className={cn(
-								"min-w-0 truncate text-sm font-medium",
+								"min-w-0 truncate text-sm font-medium group-hover/author:underline",
 								status === "active"
 									? "text-accent-foreground"
 									: "text-foreground",
@@ -88,40 +89,9 @@ function UserButtonContent({
 						{nameAdornment}
 					</span>
 
-					{description ? (
-						<span
-							className={cn(
-								"mt-0.5 w-full truncate text-xs",
-								status === "active"
-									? "text-accent-foreground/80"
-									: "text-muted-foreground",
-							)}
-						>
-							{description}
-						</span>
-					) : status ? (
-						<span
-							className={cn(
-								"mt-0.5 w-full truncate text-xs",
-								isOnline && status === "Online"
-									? "font-medium text-green-500"
-									: "text-muted-foreground",
-							)}
-						>
-							{status}
-						</span>
-					) : showUsername ? (
-						<span
-							className={cn(
-								"mt-0.5 w-full truncate text-xs",
-								status === "active"
-									? "text-accent-foreground/80"
-									: "text-muted-foreground",
-							)}
-						>
-							@{user.username || t("ui.unknown", "Unknown")}
-						</span>
-					) : null}
+					<UserSubtitle
+						{...{ user, description, status, isOnline, showUsername }}
+					/>
 				</div>
 			) : null}
 		</>
@@ -169,7 +139,7 @@ export default function User({
 	isOnline,
 	avatarBadgeClassName,
 }: UserProps) {
-	const { t } = useTranslation();
+	const { t, i18n } = useTranslation();
 	const menuTitle = drawerTitle ?? t("ui.user_menu", "User Menu");
 	const resolvedUser = user ?? {
 		displayName: "Unknown",
@@ -180,9 +150,16 @@ export default function User({
 	const isMobile = useIsMobile();
 	const isTablet = useIsTablet();
 	const [internalOpen, setInternalOpen] = useState(false);
-	const locale = getLocaleParam(document.documentElement.lang);
+	const locale = getLocaleParam(i18n.language);
 	const open = openProp ?? internalOpen;
 	const setOpen = onOpenChange ?? setInternalOpen;
+	const menuTrigger = useRef<HTMLButtonElement>(null);
+	const [confirmLogout, setConfirmLogout] = useState(false);
+	const [loggingOut, setLoggingOut] = useState(false);
+	const requestLogout = () => {
+		setOpen(false);
+		setConfirmLogout(true);
+	};
 
 	const handleOpenSettings = () => {
 		setOpen(false);
@@ -286,10 +263,8 @@ export default function User({
 				variant="ghost"
 				size="xl"
 				className="w-full justify-start gap-3 rounded-xl px-3 text-destructive hover:bg-destructive/10 hover:text-destructive"
-				onClick={() => {
-					logout();
-					setOpen(false);
-				}}
+				aria-haspopup="dialog"
+				onClick={requestLogout}
 			>
 				<IconArrowBoxLeft />
 				<span>{t("ui.logout", "Logout")}</span>
@@ -310,64 +285,94 @@ export default function User({
 		);
 	}
 
+	const logoutDialog = (
+		<ConfirmDialog
+			open={confirmLogout}
+			restoreFocus={() => menuTrigger.current?.focus({ preventScroll: true })}
+			onOpenChange={setConfirmLogout}
+			title={t("community.logoutTitle")}
+			description={t("community.logoutDetail")}
+			confirmText={t("ui.logout", "Logout")}
+			confirmIcon={<IconArrowBoxLeft aria-hidden="true" />}
+			isPending={loggingOut}
+			onConfirm={async () => {
+				setLoggingOut(true);
+				try {
+					await logout();
+					setConfirmLogout(false);
+				} finally {
+					setLoggingOut(false);
+				}
+			}}
+		/>
+	);
+
 	if (!isTablet) {
 		return (
-			<DropdownMenu open={open} onOpenChange={setOpen}>
-				<DropdownMenuTrigger asChild>
-					<Button type="button" variant="ghost" className={triggerClassName}>
-						{triggerContent}
-					</Button>
-				</DropdownMenuTrigger>
+			<>
+				<DropdownMenu open={open} onOpenChange={setOpen}>
+					<DropdownMenuTrigger asChild>
+						<Button
+							ref={menuTrigger}
+							type="button"
+							variant="ghost"
+							className={triggerClassName}
+						>
+							{triggerContent}
+						</Button>
+					</DropdownMenuTrigger>
 
-				<DropdownMenuContent
-					className={cn("w-64", dropdownContentClassName)}
-					align="end"
-					sideOffset={12}
-					collisionPadding={16}
-				>
-					<DropdownMenuLabel className="px-3 py-3 font-normal">
-						<div className="flex min-w-0 items-center gap-3 [&>div]:min-w-0">
-							<UserButtonContent user={resolvedUser} avatarSize="md" />
-						</div>
-					</DropdownMenuLabel>
-					<DropdownMenuSeparator />
-					<DropdownMenuGroup>
-						{menuItems.map((item) => (
-							<DropdownMenuItem key={item.label} asChild>
-								<Link
-									to={item.to}
-									preload={false}
-									className="w-full cursor-pointer"
-									onClick={() => setOpen(false)}
-								>
-									{item.icon}
-									{item.label}
-								</Link>
-							</DropdownMenuItem>
-						))}
-					</DropdownMenuGroup>
-
-					<DropdownMenuItem onSelect={handleOpenSettings}>
-						<IconSettingsGear5 aria-hidden="true" />
-						{t("ui.settings", "Settings")}
-					</DropdownMenuItem>
-
-					<DropdownMenuSeparator />
-					<AccountPreferenceMenuItems onLanguageChange={() => setOpen(false)} />
-					<DropdownMenuSeparator />
-
-					<DropdownMenuItem
-						variant="destructive"
-						onClick={() => {
-							logout();
-							setOpen(false);
-						}}
+					<DropdownMenuContent
+						className={cn("w-64", dropdownContentClassName)}
+						align="end"
+						sideOffset={12}
+						collisionPadding={16}
 					>
-						<IconArrowBoxLeft />
-						{t("ui.logout", "Logout")}
-					</DropdownMenuItem>
-				</DropdownMenuContent>
-			</DropdownMenu>
+						<DropdownMenuLabel className="px-3 py-3 font-normal">
+							<div className="flex min-w-0 items-center gap-3 [&>div]:min-w-0">
+								<UserButtonContent user={resolvedUser} avatarSize="md" />
+							</div>
+						</DropdownMenuLabel>
+						<DropdownMenuSeparator />
+						<DropdownMenuGroup>
+							{menuItems.map((item) => (
+								<DropdownMenuItem key={item.label} asChild>
+									<Link
+										to={item.to}
+										preload={false}
+										className="w-full cursor-pointer"
+										onClick={() => setOpen(false)}
+									>
+										{item.icon}
+										{item.label}
+									</Link>
+								</DropdownMenuItem>
+							))}
+						</DropdownMenuGroup>
+
+						<DropdownMenuItem onSelect={handleOpenSettings}>
+							<IconSettingsGear5 aria-hidden="true" />
+							{t("ui.settings", "Settings")}
+						</DropdownMenuItem>
+
+						<DropdownMenuSeparator />
+						<AccountPreferenceMenuItems
+							onLanguageChange={() => setOpen(false)}
+						/>
+						<DropdownMenuSeparator />
+
+						<DropdownMenuItem
+							variant="destructive"
+							aria-haspopup="dialog"
+							onSelect={requestLogout}
+						>
+							<IconArrowBoxLeft />
+							{t("ui.logout", "Logout")}
+						</DropdownMenuItem>
+					</DropdownMenuContent>
+				</DropdownMenu>
+				{logoutDialog}
+			</>
 		);
 	}
 
@@ -375,7 +380,12 @@ export default function User({
 		<>
 			<Drawer open={open} onOpenChange={setOpen}>
 				<DrawerTrigger asChild>
-					<Button type="button" variant="ghost" className={triggerClassName}>
+					<Button
+						ref={menuTrigger}
+						type="button"
+						variant="ghost"
+						className={triggerClassName}
+					>
 						{triggerContent}
 					</Button>
 				</DrawerTrigger>
@@ -395,6 +405,39 @@ export default function User({
 					</div>
 				</DrawerContent>
 			</Drawer>
+			{logoutDialog}
 		</>
+	);
+}
+
+function UserSubtitle({
+	user,
+	description,
+	status,
+	isOnline,
+	showUsername,
+}: Pick<
+	UserButtonContentProps,
+	"user" | "description" | "status" | "isOnline" | "showUsername"
+>) {
+	const { t } = useTranslation();
+	if (!description && !status && !showUsername) return null;
+	const online = !description && isOnline && status === "Online";
+	const active = description && status === "active";
+	return (
+		<span
+			className={cn(
+				"mt-0.5 w-full truncate text-xs",
+				online
+					? "font-medium text-green-500"
+					: active
+						? "text-accent-foreground/80"
+						: "text-muted-foreground",
+			)}
+		>
+			{description ||
+				status ||
+				`@${user.username || t("ui.unknown", "Unknown")}`}
+		</span>
 	);
 }

@@ -48,6 +48,47 @@
 	}
 }
 
+.settings-profile-menu {
+	display: grid;
+	grid-template-rows: 1fr;
+}
+
+.settings-profile-menu[aria-hidden="true"] {
+	grid-template-rows: 0fr;
+	opacity: 0;
+}
+
+/* Equal-height rows keep the marker aligned even when a label wraps. */
+.settings-profile-menu [data-slot="sidebar-menu-sub"]::before {
+	content: "";
+	position: absolute;
+	inset-block-start: 0;
+	inset-inline-start: -1px;
+	width: 2px;
+	height: calc(100% / var(--section-count));
+	background: var(--foreground);
+	clip-path: inset(0.25rem 0 round 1px);
+	transform: translateY(calc(var(--section-index) * 100%));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	:root:not([data-a11y-reduce-motion="true"]) .settings-profile-menu {
+		transition: grid-template-rows 200ms ease-out, opacity 150ms ease-out;
+	}
+
+	:root:not([data-a11y-reduce-motion="true"]) .settings-profile-menu [data-slot="sidebar-menu-sub"]::before {
+		transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+	}
+}
+
+@layer base {
+	/* Keep the drag cursor when a badge crosses another control or the edge of the dialog. */
+	:root:has([data-badge-dragging]),
+	:root:has([data-badge-dragging]) * {
+		cursor: grabbing !important;
+	}
+}
+
 /* One control size, including grouped fields and popover/select triggers. */
 .settings-panel [data-slot="input-group"]:has(> input),
 .settings-panel [data-slot="select-trigger"],
@@ -98,4 +139,18 @@
 .settings-panel [data-slot="input-group-addon"] > button {
 	min-width: 2.5rem;
 	height: 2.5rem;
+}
+
+.settings-dialog {
+	caret-color: transparent;
+}
+
+.settings-panel :is(input, textarea):enabled {
+	caret-color: auto;
+}
+
+.settings-panel [data-slot="input-group"]:has(:disabled),
+.settings-panel [data-slot="input-group"]:has(:disabled) :is(input, textarea, [data-slot="input-group-addon"]) {
+	caret-color: transparent;
+	cursor: not-allowed;
 }

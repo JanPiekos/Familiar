@@ -1,3 +1,4 @@
+import { getColumnHeaderLabel } from "@/components/reui/data-grid/column-headers";
 import { IconArrowDown } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconArrowDown";
 import { IconArrowLeft } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconArrowLeft";
 import { IconArrowRight } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconArrowRight";
@@ -7,10 +8,7 @@ import { IconArrowWallRight } from "@central-icons-react/round-outlined-radius-3
 import { IconCheckmark1 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconCheckmark1";
 import { IconSettingsSliderThree } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconSettingsSliderThree";
 import { type ReactNode, useMemo } from "react";
-import {
-	getColumnHeaderLabel,
-	useDataGrid,
-} from "src/components/reui/data-grid/data-grid";
+import type { useDataGrid } from "src/components/reui/data-grid/data-grid";
 import { Button } from "src/components/ui/button";
 import {
 	DropdownMenu,

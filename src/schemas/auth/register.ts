@@ -1,11 +1,14 @@
 import z from "zod";
 
-import { REGISTRATION_SOCIAL_PLATFORMS } from "@/api/auth/auth-types";
+import { profileLinksSchema } from "@/schemas/user/profile";
 import { accountTypes } from "@/types/auth/schema/accounts";
 import { email } from ".";
 import { profileFieldsSchema } from "@/schemas/user/profile";
 
-const password = z.string().min(6, "Password must be at least 6 characters.");
+const password = z
+	.string()
+	.min(6, "Password must be at least 6 characters.")
+	.max(64);
 
 // .regex(
 //     /[a-z]/,
@@ -29,21 +32,6 @@ const inviteKey = z
 	.regex(/^FAM-[0-9A-Z]{4}-[0-9A-Z]{4}-[0-9A-Z]{3}$/, "Invalid invite key.")
 	.or(z.literal(""));
 
-const socialValue = z.string().trim().min(1, "Social link is required.");
-
-const socials = z
-	.record(z.string(), socialValue)
-	.refine(
-		(value) =>
-			Object.keys(value).every((platform) =>
-				REGISTRATION_SOCIAL_PLATFORMS.includes(
-					platform as (typeof REGISTRATION_SOCIAL_PLATFORMS)[number],
-				),
-			),
-		{ message: "Unsupported social platform." },
-	)
-	.default({});
-
 const imageFile = z
 	.custom<File>(
 		(value) => typeof File !== "undefined" && value instanceof File,
@@ -59,7 +47,7 @@ const registerBase = z.object({
 	confirm_password: password,
 	invite_key: inviteKey,
 	...profileFieldsSchema.shape,
-	socials,
+	links: profileLinksSchema.optional(),
 	avatar: imageFile,
 	cover: imageFile,
 });

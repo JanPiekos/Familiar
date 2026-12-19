@@ -19,6 +19,7 @@ import {
 	useCallback,
 	use,
 	useEffect,
+	useMemo,
 	useRef,
 	useState,
 } from "react";
@@ -136,6 +137,39 @@ export const Reel = ({
 	);
 
 	const currentItem = data[safeCurrentIndex] ?? data[0];
+	const context = useMemo(
+		() => ({
+			currentIndex: safeCurrentIndex,
+			setCurrentIndex,
+			isPlaying: safeIsPlaying,
+			setIsPlaying,
+			isMuted: safeIsMuted,
+			setIsMuted,
+			progress,
+			setProgress,
+			data,
+			currentItem,
+			isNavigating,
+			setIsNavigating,
+			isTransitioning,
+			setIsTransitioning,
+			resetOnPause,
+		}),
+		[
+			safeCurrentIndex,
+			setCurrentIndex,
+			safeIsPlaying,
+			setIsPlaying,
+			safeIsMuted,
+			setIsMuted,
+			progress,
+			data,
+			currentItem,
+			isNavigating,
+			isTransitioning,
+			resetOnPause,
+		],
+	);
 
 	if (!currentItem) {
 		return (
@@ -151,25 +185,7 @@ export const Reel = ({
 	}
 
 	return (
-		<ReelContext.Provider
-			value={{
-				currentIndex: safeCurrentIndex,
-				setCurrentIndex,
-				isPlaying: safeIsPlaying,
-				setIsPlaying,
-				isMuted: safeIsMuted,
-				setIsMuted,
-				progress,
-				setProgress,
-				data,
-				currentItem,
-				isNavigating,
-				setIsNavigating,
-				isTransitioning,
-				setIsTransitioning,
-				resetOnPause,
-			}}
-		>
+		<ReelContext.Provider value={context}>
 			<div
 				className={cn(
 					"relative isolate h-full w-auto overflow-hidden transform-[translateZ(0)]",
@@ -247,12 +263,19 @@ export const ReelItem = ({ className, ...props }: ReelItemProps) => (
 	/>
 );
 
-export type ReelVideoProps = VideoHTMLAttributes<HTMLVideoElement>;
+export type ReelVideoProps = VideoHTMLAttributes<HTMLVideoElement> & {
+	captions?: { src: string; language: string; label: string };
+};
 
 const MS_TO_SECONDS = 3000;
 const PERCENTAGE = 100;
 
-export const ReelVideo = ({ className, ...props }: ReelVideoProps) => {
+export const ReelVideo = ({
+	className,
+	captions,
+	children,
+	...props
+}: ReelVideoProps) => {
 	const videoRef = useRef<HTMLVideoElement>(null);
 	const {
 		isPlaying,
@@ -344,7 +367,18 @@ export const ReelVideo = ({ className, ...props }: ReelVideoProps) => {
 			playsInline
 			ref={videoRef}
 			{...props}
-		/>
+		>
+			{children}
+			{captions && (
+				<track
+					kind="captions"
+					src={captions.src}
+					srcLang={captions.language}
+					label={captions.label}
+					default
+				/>
+			)}
+		</video>
 	);
 };
 
