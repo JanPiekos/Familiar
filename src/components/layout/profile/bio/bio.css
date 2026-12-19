@@ -1,3 +1,9 @@
+.profile-bio a:active,
+.profile-bio-preview a:active {
+	translate: none;
+	transform: none;
+}
+
 .profile-bio-preview,
 .profile-bio-preview * {
 	text-box-trim: none;
