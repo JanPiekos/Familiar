@@ -1,6 +1,6 @@
 import { Typography } from "@heroui/react";
 import { useMemo } from "react";
-import { IconArrowRight } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconArrowRight";
+import { IconArrowRight } from "@central-icons-react/round-filled-radius-3-stroke-2/IconArrowRight";
 import { Button } from "@/components/ui/button";
 import { generateTailwindPalette, getTextColor } from "@/lib/colors";
 import { Elevated } from "@/lib/elevated";
@@ -137,7 +137,7 @@ export function CategoryCard({
 					>
 						{title}
 					</Typography.Heading>
-					{count && (
+					{Boolean(count) && (
 						<span
 							className="text-xs lg:text-sm font-medium"
 							style={{ color: inkSoft }}

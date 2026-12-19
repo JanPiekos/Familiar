@@ -9,10 +9,7 @@ const IMAGE_TYPES = new Set([
 ]);
 
 // Only proxy public uploads from Familiar's image bucket, never arbitrary URLs.
-export async function createUploadedAvatarSvg(
-	source: string,
-	size: number,
-): Promise<string> {
+export async function readPublicProfileImage(source: string) {
 	const url = new URL(source);
 	if (
 		url.origin !== MEDIA_ORIGIN ||
@@ -54,7 +51,12 @@ export async function createUploadedAvatarSvg(
 		reader.releaseLock();
 	}
 	if (!length) throw new Error("Empty avatar image");
-	const data = Buffer.concat(chunks).toString("base64");
+	return { bytes: Buffer.concat(chunks), mime };
+}
+
+export async function createUploadedAvatarSvg(source: string, size: number): Promise<string> {
+	const { bytes, mime } = await readPublicProfileImage(source);
+	const data = bytes.toString("base64");
 	return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 64 64">
         <defs><clipPath id="avatar-circle"><circle cx="32" cy="32" r="32" /></clipPath></defs>
         <g clip-path="url(#avatar-circle)">

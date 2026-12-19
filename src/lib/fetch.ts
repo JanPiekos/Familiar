@@ -43,6 +43,11 @@ export function getApiBaseUrl() {
 	return "";
 }
 
+export function apiUrl(path: string, version: "v1" = "v1") {
+	const base = getApiBaseUrl().replace(/\/api(?:\/v\d+)?$/, "");
+	return `${base}/api/${version}/${path.replace(/^\//, "")}`;
+}
+
 function appendParams(url: string, params?: ApiParams) {
 	if (!params) {
 		return url;
@@ -140,15 +145,10 @@ export async function apiFetch<T = unknown>(
 	path: string,
 	init: ApiFetchInit = {},
 ): Promise<T> {
-	const { params, withAuth = true, apiVersion, ...fetchInit } = init;
+	const { params, withAuth = true, apiVersion = "v1", ...fetchInit } = init;
 	const accessToken = withAuth ? await getAccessToken() : null;
 	const normalizedPath = path.startsWith("/") ? path : `/${path}`;
-	const configuredBaseUrl = getApiBaseUrl();
-	const baseUrl = apiVersion
-		? `${configuredBaseUrl.replace(/\/api(?:\/v\d+)?$/, "")}/api/${apiVersion}`
-		: configuredBaseUrl;
-	const rawUrl = baseUrl ? `${baseUrl}${normalizedPath}` : normalizedPath;
-	const url = appendParams(rawUrl, params);
+	const url = appendParams(apiUrl(normalizedPath, apiVersion), params);
 	const headers = new Headers(fetchInit.headers);
 	const isFormData = isFormDataBody(fetchInit.body);
 
@@ -212,7 +212,6 @@ export async function apiFetch<T = unknown>(
 			statusText: response.statusText,
 			contentType,
 			hasToken: Boolean(accessToken),
-			body: bodyText,
 		});
 
 		throw new ApiFetchError(response, bodyText);

@@ -16,7 +16,7 @@ function ChatLayout() {
 		<div className="mobile-dock-layout flex h-dvh flex-col">
 			<Container className="flex min-h-0 flex-1 flex-col">
 				<Header />
-				<main className="flex min-h-0 flex-1 flex-col px-4 lg:pt-2 lg:pb-4">
+				<main className="flex min-h-0 flex-1 flex-col lg:px-4 lg:pb-5 lg:pt-2">
 					<Outlet />
 				</main>
 			</Container>

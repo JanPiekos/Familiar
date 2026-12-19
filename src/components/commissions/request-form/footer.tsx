@@ -1,3 +1,6 @@
+import { IconArrowRight as FilledIconArrowRight } from "@central-icons-react/round-filled-radius-3-stroke-2/IconArrowRight";
+import { IconArrowRight } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconArrowRight";
+import { IconEnter } from "@central-icons-react/round-filled-radius-3-stroke-2/IconEnter";
 import { IconArrowLeft } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconArrowLeft";
 import { IconCheckmark1 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconCheckmark1";
 import { Button } from "@/components/ui/button";
@@ -39,30 +42,27 @@ export function CommissionRequestFooter({
 					)}
 				</span>
 				<div className="flex flex-wrap gap-x-4 gap-y-2">
-					<div className="flex items-center gap-1.5">
+					<div className="icon-row-3.5 flex gap-1.5">
 						<IconCheckmark1
-							size={14}
-							className="rounded-full bg-primary p-0.5 text-primary-foreground"
+							className="size-3.5 rounded-full bg-primary p-0.5 text-primary-foreground"
 						/>
 						<span>{t("ui.track_requests", "Track requests")}</span>
 					</div>
-					<div className="flex items-center gap-1.5">
+					<div className="icon-row-3.5 flex gap-1.5">
 						<IconCheckmark1
-							size={14}
-							className="rounded-full bg-primary p-0.5 text-primary-foreground"
+							className="size-3.5 rounded-full bg-primary p-0.5 text-primary-foreground"
 						/>
 						<span>{t("ui.follow_artists", "Follow artists")}</span>
 					</div>
-					<div className="flex items-center gap-1.5">
+					<div className="icon-row-3.5 flex gap-1.5">
 						<IconCheckmark1
-							size={14}
-							className="rounded-full bg-primary p-0.5 text-primary-foreground"
+							className="size-3.5 rounded-full bg-primary p-0.5 text-primary-foreground"
 						/>
 						<span>{t("ui.priority_support", "Priority support")}</span>
 					</div>
 				</div>
 			</div>
-			<div className="flex w-full gap-3">
+			<div data-slot="dialog-footer" className="flex w-full gap-3">
 				{!currentUser ? (
 					<>
 						<Button variant="ghost" size="xl" onClick={onBack} type="button">
@@ -70,6 +70,7 @@ export function CommissionRequestFooter({
 							{t("ui.back", "Back")}
 						</Button>
 						<Button disabled size="xl" className="flex-1" type="button">
+							<IconEnter aria-hidden="true" />
 							{t("ui.sign_up_login", "Sign up / login")}
 						</Button>
 						<Button
@@ -79,6 +80,7 @@ export function CommissionRequestFooter({
 							className="flex-1"
 							type={isPreview ? "button" : "submit"}
 						>
+							<IconArrowRight aria-hidden="true" />
 							{isPreview
 								? t("ui.preview_mode", "Preview Mode")
 								: t("ui.request_as_guest", "Request as Guest")}
@@ -96,6 +98,7 @@ export function CommissionRequestFooter({
 							className="flex-1"
 							type={isPreview ? "button" : "submit"}
 						>
+							<FilledIconArrowRight aria-hidden="true" />
 							{isPreview
 								? t("ui.preview_mode", "Preview Mode")
 								: t("ui.request_commission", "Request commission")}

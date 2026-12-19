@@ -39,31 +39,28 @@ export async function getStripeExchangeRates(baseCurrency = "usd") {
 				body: params.toString(),
 			});
 
-			if (response.ok) {
-				const data = (await response.json()) as FxQuoteResponse;
+			if (!response.ok) throw new Error(`FX quote failed (${response.status})`);
+			const data = (await response.json()) as FxQuoteResponse;
 
-				// Map the fx_quote format (base per foreign) back to the exchange_rate format (foreign per base)
-				// e.g. fx_quote gives EUR: 1.10 (meaning 1 EUR = 1.10 USD).
-				// We want exchange_rate format EUR: 0.90 (meaning 1 USD = 0.90 EUR)
-				const legacyRates: Record<string, number> = {};
+			// Map the fx_quote format (base per foreign) back to the exchange_rate format (foreign per base)
+			// e.g. fx_quote gives EUR: 1.10 (meaning 1 EUR = 1.10 USD).
+			// We want exchange_rate format EUR: 0.90 (meaning 1 USD = 0.90 EUR)
+			const legacyRates: Record<string, number> = {};
 
-				for (const [currency, rateInfo] of Object.entries(data.rates)) {
-					if (rateInfo?.exchange_rate) {
-						legacyRates[currency] = 1 / rateInfo.exchange_rate;
-					}
+			for (const [currency, rateInfo] of Object.entries(data.rates)) {
+				if (rateInfo?.exchange_rate) {
+					legacyRates[currency] = 1 / rateInfo.exchange_rate;
 				}
-
-				// Ensure the base currency itself is 1
-				legacyRates[baseCurrency.toLowerCase()] = 1;
-
-				return {
-					id: baseCurrency.toLowerCase(),
-					object: "exchange_rate",
-					rates: legacyRates,
-				} as ExchangeRatesResponse;
 			}
 
-			console.error("Stripe FX Quote fetch error:", await response.text());
+			// Ensure the base currency itself is 1
+			legacyRates[baseCurrency.toLowerCase()] = 1;
+
+			return {
+				id: baseCurrency.toLowerCase(),
+				object: "exchange_rate",
+				rates: legacyRates,
+			} as ExchangeRatesResponse;
 		} catch (error) {
 			console.error(
 				"Failed to fetch exchange rates directly from Stripe",
@@ -117,11 +114,8 @@ export async function createStripeFxQuote(
 				body: params.toString(),
 			});
 
-			if (response.ok) {
-				return (await response.json()) as FxQuoteResponse;
-			}
-
-			console.error("Stripe FX Quote error:", await response.text());
+			if (!response.ok) throw new Error(`FX quote failed (${response.status})`);
+			return (await response.json()) as FxQuoteResponse;
 		} catch (error) {
 			console.error("Failed to create FX quote directly from Stripe", error);
 		}

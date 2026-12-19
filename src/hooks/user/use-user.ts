@@ -1,4 +1,6 @@
 import { queryOptions, useQuery } from "@tanstack/react-query";
+import { mediaPreview } from "@/api/media/preview";
+import { paymentHost } from "@/lib/payment-methods";
 import { apiFetch } from "@/lib/fetch";
 import type {
 	TUserProfile,
@@ -22,16 +24,37 @@ function normalizeUserSocials(
 	);
 }
 
-export function toUserProfile(user: TUserResponse): TUserProfile {
+export function toUserProfile(
+	user: TUserResponse,
+	owner = false,
+): TUserProfile {
 	return {
 		userId: user.userId,
+		links: user.links ?? [],
+		timeZone: user.timeZone ?? null,
+		spokenLanguages: user.spokenLanguages ?? [],
+		thought: user.thought ?? null,
+		avatarMediaId: user.avatarMediaId,
+		coverMediaId: user.coverMediaId,
+		paymentLinks: (user.paymentLinks ?? []).map(({ label, host, url }) => ({
+			label,
+			host: host || paymentHost(url ?? ""),
+			...(owner && url ? { url } : {}),
+		})),
 		username: user.username,
 		displayName: user.displayName,
 		pronouns: user.pronouns ?? null,
 		bio: user.bio ?? null,
-		avatarPath: user.avatarPath ?? null,
-		coverPath: user.coverPath ?? null,
+		dateOfBirth: user.dateOfBirth ?? null,
+		avatarPath:
+			user.avatarPath ||
+			(user.avatarMediaId ? mediaPreview(user.avatarMediaId, 512) : null),
+		coverPath:
+			user.coverPath ||
+			(user.coverMediaId ? mediaPreview(user.coverMediaId, 2048) : null),
 		accentColor: user.accentColor ?? null,
+		followersCount: user.followersCount,
+		followingCount: user.followingCount,
 		isVerified: Boolean(user.isVerified),
 		isPremium: Boolean(user.isPremium),
 		roles: Array.isArray(user.roles) ? user.roles : [],
@@ -132,7 +155,7 @@ export function useSessionProfile(userId: string, enabled = true) {
 				signal,
 			});
 			if (user.userId !== userId) throw new Error("Profile identity mismatch");
-			return toUserProfile(user);
+			return toUserProfile(user, true);
 		},
 		enabled: enabled && !!userId && typeof window !== "undefined",
 		staleTime: 30_000,

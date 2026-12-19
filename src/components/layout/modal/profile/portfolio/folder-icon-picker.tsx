@@ -1,3 +1,8 @@
+import { IconFolder1 } from "@central-icons-react/round-filled-radius-3-stroke-2/IconFolder1";
+import { IconPaintBrush } from "@central-icons-react/round-filled-radius-3-stroke-2/IconPaintBrush";
+import { IconImages1 } from "@central-icons-react/round-filled-radius-3-stroke-2/IconImages1";
+import { IconStar } from "@central-icons-react/round-filled-radius-3-stroke-2/IconStar";
+import { IconHeart } from "@central-icons-react/round-filled-radius-3-stroke-2/IconHeart";
 import { useId } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
@@ -8,6 +13,8 @@ import {
 	type FolderIconId,
 } from "@/lib/folder-icons";
 import { FolderHuePicker } from "./folder-hue-picker";
+
+const filledIcons = { folder: IconFolder1, brush: IconPaintBrush, image: IconImages1, star: IconStar, heart: IconHeart };
 
 const iconIds = Object.keys(folderIcons) as FolderIconId[];
 
@@ -32,7 +39,7 @@ export function FolderIconPicker({
 				</FieldLegend>
 				<div className="flex flex-wrap gap-2">
 					{iconIds.map((id) => {
-						const Icon = folderIcons[id];
+						const Icon = value.icon === id ? filledIcons[id] : folderIcons[id];
 						const label = t(`components.portfolio.folder.icon.options.${id}`);
 						return (
 							<Button

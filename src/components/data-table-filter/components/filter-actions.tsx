@@ -1,7 +1,8 @@
+import { IconFilter2 } from "@central-icons-react/round-filled-radius-3-stroke-2/IconFilter2";
 import { memo } from "react";
 import { Button } from "src/components/ui/button";
 import { cn } from "src/lib/utils";
-import { IconFilter2 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconFilter2";
+import { ConfirmAction } from "@/components/layout/confirm-dialog";
 import type { DataTableFilterActions } from "../core/types";
 import { type Locale, t } from "../lib/i18n";
 
@@ -18,15 +19,26 @@ function __FilterActions({
 	locale = "en",
 }: FilterActionsProps) {
 	return (
-		<Button
-			size="2xl"
-			aria-label={t("clear", locale)}
-			className={cn("lg:h-10", !hasFilters && "hidden")}
-			variant="destructive"
-			onClick={actions?.removeAllFilters}
+		<ConfirmAction
+			title={t("clearTitle", locale)}
+			description={t("clearDetail", locale)}
+			confirmText={t("clear", locale)}
+			onConfirm={() => actions?.removeAllFilters()}
 		>
-			<IconFilter2 />
-			<span className="hidden md:block">{t("clear", locale)}</span>
-		</Button>
+			<Button
+				type="button"
+				disabled={!actions}
+				size="2xl"
+				aria-label={t("clear", locale)}
+				className={cn(
+					"max-md:size-11 max-md:p-0 lg:h-10",
+					!hasFilters && "hidden",
+				)}
+				variant="destructive"
+			>
+				<IconFilter2 aria-hidden="true" />
+				<span className="hidden md:block">{t("clear", locale)}</span>
+			</Button>
+		</ConfirmAction>
 	);
 }
