@@ -587,7 +587,7 @@ export function FilterBar<TData>({
 				<div className="min-w-32 flex-1">
 					<InputGroup className="h-11 w-full lg:h-10">
 						<InputGroupAddon>
-							<IconMagnifyingGlass className="mt-0! size-5" />
+							<IconMagnifyingGlass className="mt-0! size-5.5" />
 						</InputGroupAddon>
 						<InputGroupInput
 							className="h-full text-base md:text-base"
