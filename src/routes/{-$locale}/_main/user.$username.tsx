@@ -1,3 +1,4 @@
+import { hasArtistPortfolio } from "@/components/layout/profile/feed/artist-portfolio";
 import {
 	createFileRoute,
 	notFound,
@@ -11,10 +12,7 @@ import {
 import { ProfileNotFoundPage } from "@/components/layout/profile/profile-not-found";
 import { ProfileCommissions } from "@/components/layout/profile/feed/commissions";
 import { ProfilePortfolio } from "@/components/layout/profile/feed/portfolio";
-import {
-	hasArtistPortfolio,
-	PortfolioUnavailable,
-} from "@/components/layout/profile/feed/portfolio-unavailable";
+import { PortfolioUnavailable } from "@/components/layout/profile/feed/portfolio-unavailable";
 import UserProfile, {
 	TabContentSkeleton,
 	UserProfileSkeleton,
@@ -157,7 +155,7 @@ export function DefaultPortfolioTabContent({ username }: { username: string }) {
 	}
 
 	if (content?.hasPortfolio === false) {
-		return <PortfolioUnavailable />;
+		return <PortfolioUnavailable isArtist />;
 	}
 
 	return (

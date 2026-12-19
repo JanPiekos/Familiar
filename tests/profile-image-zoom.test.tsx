@@ -19,6 +19,7 @@ import pl from "@/i18n/pl";
 afterEach(() => {
 	cleanup();
 	vi.restoreAllMocks();
+	vi.unstubAllGlobals();
 });
 async function mount(children: ReactNode, locale = "en") {
 	const i18n = createInstance();
@@ -38,16 +39,49 @@ function Artwork({ src = "/art.png" }: { src?: string | null }) {
 }
 
 describe("animated image viewer", () => {
-	it("uses native zoom cursors for the trigger and enlarged image", async () => {
+	it("toggles 2× and fit without closing, and resets after closing with X", async () => {
 		await mount(<Artwork />);
 		const trigger = screen.getByRole("button", { name: "Enlarge Artwork" });
 		expect(trigger.classList.contains("cursor-zoom-in")).toBe(true);
 		fireEvent.click(trigger);
 		const dialog = await screen.findByRole("dialog");
-		const media = within(dialog).getByRole("img").closest("button");
-		expect(media?.classList.contains("cursor-zoom-out")).toBe(true);
+		const media = within(dialog).getByRole("button", { name: "Zoom in 2×" });
+		expect(media.classList.contains("cursor-zoom-in")).toBe(true);
+		fireEvent.click(media);
+		expect(within(dialog).getByRole("button", { name: "Fit to screen" })).toBe(media);
+		expect(media.classList.contains("cursor-zoom-out")).toBe(true);
+		const surface = within(dialog).getByRole("img").parentElement!;
+		expect(surface.style.transform).toBe("translate(0%, 0%) scale(2)");
+		for (let i = 0; i < 10; i++) fireEvent.keyDown(media, { key: "ArrowRight" });
+		expect(surface.style.transform).toBe("translate(-50%, 0%) scale(2)");
+		fireEvent.click(media);
+		expect(surface.style.transform).toBe("");
+		fireEvent.click(media);
 		const close = within(dialog).getByRole("button", { name: "Close" });
-		expect(close.classList.contains("cursor-zoom-out")).toBe(false);
+		fireEvent.click(close);
+		await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+		fireEvent.click(trigger);
+		expect(await screen.findByRole("button", { name: "Zoom in 2×" })).toBeTruthy();
+	});
+
+	it("keeps the clicked detail under the pointer and ignores a drag's trailing click", async () => {
+		await mount(<Artwork />);
+		fireEvent.click(screen.getByRole("button", { name: "Enlarge Artwork" }));
+		const media = await screen.findByRole("button", { name: "Zoom in 2×" });
+		const surface = media.querySelector("img")!.parentElement!;
+		vi.spyOn(media, "getBoundingClientRect").mockReturnValue(new DOMRect(10, 10, 400, 200));
+		media.setPointerCapture = vi.fn();
+		fireEvent.click(media, { detail: 1, clientX: 310, clientY: 60 });
+		expect(surface.style.transform).toBe("translate(-25%, 25%) scale(2)");
+		const pointer = { pointerId: 1, isPrimary: true, button: 0 };
+		fireEvent.pointerDown(media, { ...pointer, clientX: 310, clientY: 60 });
+		fireEvent.pointerMove(media, { ...pointer, clientX: 110, clientY: 110 });
+		fireEvent.lostPointerCapture(media, pointer);
+		fireEvent.click(media, { detail: 1 });
+		expect(surface.style.transform).toBe("translate(-50%, 50%) scale(2)");
+		fireEvent.pointerDown(media, pointer);
+		fireEvent.click(media, { detail: 1 });
+		expect(surface.style.transform).toBe("");
 	});
 
 	it.each(["en", "pl"])(
@@ -151,6 +185,14 @@ describe("animated image viewer", () => {
 		expect(measure).toHaveBeenCalledTimes(2);
 	});
 	it("requires revealing warnings and closes only the enlarged layer above a post", async () => {
+		vi.stubGlobal(
+			"ResizeObserver",
+			class {
+				observe() {}
+				unobserve() {}
+				disconnect() {}
+			},
+		);
 		const closePost = vi.fn();
 		await mount(
 			<PostViewerLayout

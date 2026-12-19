@@ -1,15 +1,17 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { UserSettingsPanel } from "@/components/layout/modal/profile/settings/settings-modal";
-import { Elevated } from "@/lib/elevated";
 
 export const Route = createFileRoute("/{-$locale}/_main/settings/profile")({
+	validateSearch: (search): { settings?: "profile" | "notifications" } =>
+		search.settings === "profile" || search.settings === "notifications"
+			? { settings: search.settings }
+			: {},
 	component: RouteComponent,
 });
 
 function RouteComponent() {
+	const { settings } = Route.useSearch();
 	return (
-		<Elevated offset={1} className="flex min-h-0 flex-1 rounded-3xl">
-			<UserSettingsPanel layout="page" />
-		</Elevated>
+		<UserSettingsPanel key={settings} initialSection={settings} layout="page" />
 	);
 }

@@ -1,3 +1,4 @@
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
 	act,
 	cleanup,
@@ -15,6 +16,13 @@ import {
 	type PostManagementAction,
 } from "@/components/layout/modal/portfolio-post/post-management-dialog";
 import i18n from "@/lib/i18n";
+
+const auth = vi.hoisted(() => ({
+	user: null as { userId: string } | null,
+}));
+const setBookmark = vi.hoisted(() => vi.fn());
+vi.mock("@/providers/auth", () => ({ useAuth: () => auth }));
+vi.mock("@/api/portfolio/posts/engagement", () => ({ setBookmark }));
 
 const mutations = vi.hoisted(() => ({
 	update: vi.fn(),
@@ -45,8 +53,12 @@ const post: PortfolioPostResponse = {
 };
 const folders = [{ id: "destination", name: "Illustrations" }];
 const close = vi.fn();
-function mount(node: React.ReactNode) {
-	return render(<I18nextProvider i18n={i18n}>{node}</I18nextProvider>);
+function mount(node: React.ReactNode, client = new QueryClient()) {
+	return render(
+		<QueryClientProvider client={client}>
+			<I18nextProvider i18n={i18n}>{node}</I18nextProvider>
+		</QueryClientProvider>,
+	);
 }
 function dialog(action: PostManagementAction, availableFolders = folders) {
 	return mount(
@@ -67,6 +79,7 @@ async function selectDestination() {
 }
 beforeEach(async () => {
 	vi.resetAllMocks();
+	auth.user = { userId: "viewer" };
 	await i18n.changeLanguage("en");
 	Object.values(mutations).forEach((mock) => mock.mockResolvedValue(undefined));
 	window.HTMLElement.prototype.scrollIntoView = vi.fn();
@@ -78,9 +91,10 @@ afterEach(() => {
 });
 
 describe("post card menus", () => {
-	function card(owner: boolean) {
+	function card(owner: boolean, data = post) {
 		const manage = vi.fn(),
 			view = vi.fn();
+		const client = new QueryClient();
 		mount(
 			<PortfolioFeedItem
 				p={{
@@ -95,14 +109,15 @@ describe("post card menus", () => {
 						alt: "Artwork",
 					},
 				}}
-				post={post}
+				post={data}
 				style={{ width: 300, height: 300 }}
 				isOwner={owner}
 				handlePostClick={view}
 				onManagePost={manage}
 			/>,
+			client,
 		);
-		return { manage, view };
+		return { manage, view, client };
 	}
 	it("opens owner actions above a sensitive overlay without opening or revealing the post", async () => {
 		const { manage, view } = card(true);
@@ -117,7 +132,46 @@ describe("post card menus", () => {
 		expect(screen.getByText("Sensitive content")).toBeDefined();
 		expect(document.querySelector("img")?.closest("[inert]")).not.toBeNull();
 	});
-	it("shows only a disabled report action on another user's post", async () => {
+	it.each([false, true])(
+		"toggles the bookmark without opening a post (saved: %s)",
+		async (saved) => {
+			const { view, client } = card(false, {
+				...post,
+				bookmarkedByCurrentUser: saved,
+			});
+			const invalidate = vi.spyOn(client, "invalidateQueries");
+			const trigger = screen.getByRole("button", { name: "Post options" });
+			const name = saved ? "Remove bookmark" : "Bookmark";
+			let finish!: () => void;
+			setBookmark.mockReturnValueOnce(new Promise<void>((resolve) => {
+				finish = resolve;
+			}));
+			fireEvent.keyDown(trigger, { key: "Enter" });
+			const bookmark = await screen.findByRole("menuitem", { name });
+			expect(
+				bookmark.querySelector(`svg path[${saved ? "fill" : "stroke"}="currentColor"]`),
+			).toBeTruthy();
+			fireEvent.click(bookmark);
+			await waitFor(() =>
+				expect(setBookmark).toHaveBeenCalledWith("post-1", !saved),
+			);
+			expect(view).not.toHaveBeenCalled();
+			expect(screen.getByText("Sensitive content")).toBeTruthy();
+			fireEvent.keyDown(trigger, { key: "Enter" });
+			const action = await screen.findByRole("menuitem", { name });
+			expect(action.getAttribute("aria-disabled")).toBe("true");
+			finish();
+			await waitFor(() =>
+				expect(invalidate).toHaveBeenCalledWith({
+					queryKey: ["bookmarks", "viewer"],
+				}),
+			);
+			expect(invalidate).toHaveBeenCalledWith({ queryKey: ["profile-content"] });
+			expect(setBookmark).toHaveBeenCalledTimes(1);
+		},
+	);
+	it("shows only the disabled report action to a guest", async () => {
+		auth.user = null;
 		card(false);
 		fireEvent.keyDown(screen.getByRole("button", { name: "Post options" }), {
 			key: "Enter",
@@ -129,6 +183,7 @@ describe("post card menus", () => {
 		).toBe("true");
 		expect(screen.queryByRole("menuitem", { name: /Edit post/ })).toBeNull();
 		expect(screen.queryByRole("menuitem", { name: /Delete post/ })).toBeNull();
+		expect(screen.queryByRole("menuitem", { name: /bookmark/i })).toBeNull();
 	});
 });
 
