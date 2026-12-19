@@ -7,7 +7,18 @@ export type TChatParticipant = {
 	avatarPath: string | null;
 };
 
+export type ChatSettings = {
+	dmPolicy: "EVERYONE" | "MESSAGE_REQUESTS" | "OFF";
+	readReceiptsEnabled: boolean;
+};
+export type ReadReceipt = {
+	lastReadMessageId?: string;
+	lastReadMessageCreatedAt?: string;
+	seenAt?: string;
+};
 export type TChatConversation = {
+	messageRequest?: "SENT" | "RECEIVED";
+	lastMessageType?: string;
 	id: string;
 	otherParticipant: TChatParticipant;
 	commissionRequestId: string | null;

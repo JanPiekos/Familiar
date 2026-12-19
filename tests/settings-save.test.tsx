@@ -37,7 +37,7 @@ describe("settings profile persistence", () => {
   </I18nextProvider>);
   const handle = screen.getByRole("textbox", { name: /^username$/i });
   expect(handle).toHaveProperty("value", "ki");
-  expect(handle).toHaveProperty("disabled", true);
+  expect(handle).toHaveProperty("disabled", false);
   fireEvent.change(screen.getByRole("textbox", { name: "Bio" }), { target: { value: "New bio" } });
   fireEvent.click(screen.getByRole("button", { name: "Save changes" }));
   await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
@@ -97,10 +97,71 @@ describe("settings profile persistence", () => {
   await expect(saveProfileSettings({ initialValues, values: { ...initialValues, bio: "x".repeat(151) } })).rejects.toThrow();
   expect(fetchMock).not.toHaveBeenCalled();
  });
- it("rejects unsupported name changes before any partial save", async () => {
-  await expect(saveProfileSettings({ initialValues: { ...initialValues, username: "ki" }, values: { ...initialValues, bio: "New" } })).rejects.toThrow("not supported");
-  await expect(saveProfileSettings({ initialValues, values: { ...initialValues, display_name: "Other", bio: "New" } })).rejects.toThrow("not supported");
-  expect(fetchMock).not.toHaveBeenCalled();
+ it("saves the profile first and sends a separate PUT only for a changed username",async()=>{
+ fetchMock.mockResolvedValueOnce(json(savedUser)).mockResolvedValueOnce(json({username:"new_artist"}));
+ const result = await saveProfileSettings({ initialValues, values: { ...initialValues, bio: "New bio", username: "new_artist" } });
+ expect(fetchMock.mock.calls.map(([url,request])=>[url,request.method,JSON.parse(request.body)])).toEqual([
+  ["https://example.test/api/v1/users/me","PATCH",{bio:"New bio"}],
+  ["https://example.test/api/v1/users/me/username","PUT",{username:"new_artist"}],
+ ]);
+ expect(result).toMatchObject({username:"new_artist",bio:"New bio"});
+ });
+ it("rejects invalid changes before a PATCH and skips the rename on failed profile saves",async()=>{
+ await expect(saveProfileSettings({initialValues,values:{...initialValues,username:"xx",bio:"New bio"}})).rejects.toThrow("Username");
+ expect(fetchMock).not.toHaveBeenCalled();
+ fetchMock.mockResolvedValueOnce(json({},400));
+ await expect(saveProfileSettings({initialValues,values:{...initialValues,username:"new_artist",bio:"New bio"}})).rejects.toThrow("400");
+ expect(fetchMock).toHaveBeenCalledTimes(1);
+ });
+ it("saves only a changed username and moves the cached user to the new handle",async()=>{
+ const client=new QueryClient();
+ const previous={...savedUser,bio:"Old bio",avatarPath:null,coverPath:null,accentColor:null,pronouns:null,isVerified:false,isPremium:false};
+ client.setQueryData(["users","username","hasira"],previous);
+ const {result}=renderHook(()=>useUpdateProfile(previous),{wrapper:({children}:{children:ReactNode})=><QueryClientProvider client={client}>{children}</QueryClientProvider>});
+ fetchMock.mockResolvedValueOnce(json({username:"new_artist"}));
+ await act(async()=>{await result.current.mutateAsync({initialValues,values:{...initialValues,username:"new_artist"}})});
+ expect(fetchMock).toHaveBeenCalledTimes(1);
+ expect(fetchMock.mock.calls[0][1].method).toBe("PUT");
+ expect(client.getQueryData(["users","username","hasira"])).toBeUndefined();
+ for(const key of [["users","username","new_artist"],["users","session","user-1"],["users","id","user-1"]])
+ expect(client.getQueryData(key)).toMatchObject({username:"new_artist",bio:"Old bio"});
+ client.clear();
+ });
+ it("keeps a confirmed profile edit after a rename conflict, retries only the PUT and explains cooldowns",async()=>{
+ const i18n=createInstance();
+ await i18n.init({lng:"en",resources:{en:{translation:en}}});
+ const client=new QueryClient();
+ function Editor(){
+  const save=useUpdateProfile();
+  return <SettingsProfileEditor initialValues={initialValues} onSubmit={async(values,baseline)=>{await save.mutateAsync({values,initialValues:baseline})}}/>;
+ }
+ render(<I18nextProvider i18n={i18n}><QueryClientProvider client={client}><Editor/><button form="profile-settings-form" type="submit">Save</button></QueryClientProvider></I18nextProvider>);
+ const handle=screen.getByRole("textbox",{name:/^username$/i});
+ const save=screen.getByText("Save");
+ fireEvent.change(screen.getByLabelText("Bio"),{target:{value:"New bio"}});
+ fireEvent.change(handle,{target:{value:"x"}});
+ fireEvent.click(save);
+ await screen.findByText(en.community.nameRules);
+ expect(fetchMock).not.toHaveBeenCalled();
+ fireEvent.change(handle,{target:{value:"new_artist"}});
+ fetchMock.mockResolvedValueOnce(json(savedUser)).mockResolvedValueOnce(json({},409));
+ fireEvent.click(save);
+ await screen.findByText(/Your profile changes were saved.*taken or reserved/);
+ expect(client.getQueryData(["users","session","user-1"])).toMatchObject({username:"hasira",bio:"New bio"});
+ expect(handle).toHaveProperty("value","new_artist");
+ fireEvent.change(handle,{target:{value:"artist_2"}});
+ fetchMock.mockResolvedValueOnce(json({nextAllowedAt:"2030-01-02T00:00:00Z"},429));
+ fireEvent.click(save);
+ await screen.findByText(/You can change your username after/);
+ expect(fetchMock.mock.calls.map(([,req])=>req.method)).toEqual(["PATCH","PUT","PUT"]);
+ expect(JSON.parse(fetchMock.mock.calls[2][1].body)).toEqual({username:"artist_2"});
+ client.clear();
+ });
+ it("keeps profile-only changes in one PATCH",async()=>{
+ fetchMock.mockResolvedValueOnce(json({...savedUser,displayName:"Other"}))
+ await saveProfileSettings({initialValues,values:{...initialValues,display_name:"Other",bio:"New bio",pronouns:"  He/Him ",spokenLanguages:[{locale:"en",experience:"native"}]}})
+ expect(fetchMock).toHaveBeenCalledTimes(1)
+ expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toEqual({displayName:"Other",bio:"New bio",pronouns:"He/Him",spokenLanguages:[{locale:"en",experience:"native"}]})
  });
  it("never sends null to pretend that a saved avatar was deleted", async () => {
   await expect(saveProfileSettings({ initialValues: { ...initialValues, avatar_url: "/old.png" }, values: initialValues })).rejects.toThrow("Removing an existing avatar");

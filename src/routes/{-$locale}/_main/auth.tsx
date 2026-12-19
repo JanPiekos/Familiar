@@ -49,7 +49,7 @@ function AuthPageLayout() {
 							{(isLogin || isRegister) && (
 								<nav
 									aria-label={t("auth.navigation")}
-									className="mb-4 grid shrink-0 grid-cols-2 gap-1 rounded-full bg-secondary/60 p-1"
+									className="mb-5 grid shrink-0 grid-cols-2 gap-1 rounded-full bg-secondary/60 p-1"
 								>
 									{(
 										[
@@ -71,7 +71,7 @@ function AuthPageLayout() {
 											params={{ locale }}
 											aria-current={item.active ? "page" : undefined}
 											className={cn(
-												"flex min-h-10 items-center justify-center rounded-full px-4 py-2 text-center text-sm font-medium transition-colors lg:min-h-9",
+												"flex min-h-11 items-center justify-center rounded-full px-4 py-2 text-center text-base font-medium transition-colors focus-visible:outline-2 focus-visible:outline-ring",
 												item.active
 													? "bg-primary text-primary-foreground shadow-sm"
 													: "text-muted-foreground hover:text-foreground",
