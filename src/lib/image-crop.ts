@@ -2,13 +2,13 @@ export type ProfileImageKind = "avatar" | "cover";
 export type CropArea = { x: number; y: number; width: number; height: number };
 export type CroppedProfileImage = { file: File; dataUrl: string };
 
-export const COVER_IMAGE_SIZE = { width: 1600, height: 360 } as const;
+export const COVER_IMAGE_SIZE = { width: 1600, height: 400 } as const;
 export const COVER_IMAGE_ASPECT =
 	COVER_IMAGE_SIZE.width / COVER_IMAGE_SIZE.height;
 export const AVATAR_IMAGE_SIZE = 512;
 // Match these responsive ratios in every cover and its loading placeholder.
 export const PROFILE_COVER_CLASS_NAME =
-	"aspect-[65/32] md:aspect-[8/3] lg:aspect-[40/9]";
+	"aspect-[65/32] md:aspect-[8/3] lg:aspect-[4/1]";
 
 // Smaller screens crop the sides of the desktop image, retaining its full height.
 export const COVER_GUIDES = [
@@ -68,17 +68,27 @@ export async function cropProfileImage(
 	const height =
 		Math.abs(Math.sin(radians) * image.naturalWidth) +
 		Math.abs(Math.cos(radians) * image.naturalHeight);
-	const ratio = area.width / area.height;
-	const outputWidth = Math.max(
-		1,
-		Math.min(
-			kind === "avatar" ? AVATAR_IMAGE_SIZE : COVER_IMAGE_SIZE.width,
-			Math.round(area.width),
-		),
-	);
 	const canvas = document.createElement("canvas");
-	canvas.width = outputWidth;
-	canvas.height = Math.max(1, Math.round(outputWidth / ratio));
+	if (kind === "cover") {
+		// The cropper rounds its source rectangle to pixels. Preserve the target aspect ratio.
+		canvas.height = Math.max(
+			1,
+			Math.min(
+				COVER_IMAGE_SIZE.height,
+				Math.round(area.width / COVER_IMAGE_ASPECT),
+			),
+		);
+		canvas.width = canvas.height * COVER_IMAGE_ASPECT;
+	} else {
+		canvas.width = Math.max(
+			1,
+			Math.min(AVATAR_IMAGE_SIZE, Math.round(area.width)),
+		);
+		canvas.height = Math.max(
+			1,
+			Math.round((canvas.width * area.height) / area.width),
+		);
+	}
 	const context = canvas.getContext("2d");
 	if (!context) throw new Error("Image cropping is unavailable");
 	// Draw directly into the small output canvas, avoiding a full-size rotated copy.

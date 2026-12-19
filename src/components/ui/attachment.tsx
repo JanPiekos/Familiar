@@ -1,3 +1,4 @@
+import { DragScroll } from "@/components/ui/drag-scroll";
 import { cva, type VariantProps } from "class-variance-authority";
 import { Slot } from "radix-ui";
 import type * as React from "react";
@@ -181,7 +182,7 @@ function AttachmentTrigger({
 
 function AttachmentGroup({ className, ...props }: React.ComponentProps<"div">) {
 	return (
-		<div
+		<DragScroll
 			data-slot="attachment-group"
 			className={cn(
 				"flex min-w-0 scroll-fade-x snap-x snap-mandatory scroll-px-1 scrollbar-none gap-3 overflow-x-auto overscroll-x-contain py-1 *:data-[slot=attachment]:flex-none *:data-[slot=attachment]:snap-start",

@@ -1,3 +1,5 @@
+import { useImageSource } from "@/hooks/use-image-source";
+import { mediaPreview } from "@/api/media/preview";
 import { IconCrown } from "@central-icons-react/round-filled-radius-3-stroke-2/IconCrown";
 import { useTranslation } from "react-i18next";
 import { Facehash } from "facehash";
@@ -10,6 +12,7 @@ import type { UserIdentity } from "@/types/user";
 export default function UserAvatar({
 	user = undefined,
 	isHuge = false,
+	mediaId,
 	hasOutline = false,
 	size = "default",
 	isOnline = false,
@@ -18,6 +21,7 @@ export default function UserAvatar({
 }: {
 	user?: UserIdentity;
 	isHuge?: boolean;
+	mediaId?: string;
 	hasOutline?: boolean;
 	size?: "sm" | "md" | "default" | "lg" | "xl" | "2xl";
 	isOnline?: boolean;
@@ -30,6 +34,10 @@ export default function UserAvatar({
 		[user?.accentColor],
 	);
 
+	const image = useImageSource(
+		user?.avatarPath,
+		isHuge && mediaId ? mediaPreview(mediaId, 512) : undefined,
+	);
 	const altText = user?.displayName || user?.username;
 
 	let sizeClasses = "size-9";
@@ -63,7 +71,13 @@ export default function UserAvatar({
 					className,
 				)}
 			>
-				<AvatarImage src={user?.avatarPath || undefined} alt={altText} />
+				<AvatarImage
+					{...image}
+					onLoadingStatusChange={(status) => {
+						if (status === "error") image.onError();
+					}}
+					alt={altText}
+				/>
 				<AvatarFallback>
 					<Facehash
 						aria-label={altText}

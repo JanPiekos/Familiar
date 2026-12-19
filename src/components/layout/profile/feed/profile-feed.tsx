@@ -1,3 +1,4 @@
+import { IconImages } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconImages";
 import {
 	type ReactNode,
 	useCallback,
@@ -7,14 +8,13 @@ import {
 	useState,
 } from "react";
 import { useTranslation } from "react-i18next";
-
+import { postPreview } from "@/api/media/preview";
 import type {
 	PortfolioPostImageResponse,
 	PortfolioPostResponse,
 } from "@/api/portfolio/posts/post-types";
-import type { PostManagementAction } from "@/components/layout/modal/portfolio-post/post-management-dialog";
-import { IconImages } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconImages";
 import { EmptyPage } from "@/components/layout/empty-page";
+import type { PostManagementAction } from "@/components/layout/modal/portfolio-post/post-management-dialog";
 import { usePortfolioImageBuckets } from "@/hooks/portfolio/use-portfolio-image-buckets";
 import { useBento } from "@/hooks/ui/use-bento";
 import { useIsMobile, useIsTablet } from "@/hooks/ui/use-mobile";
@@ -22,12 +22,12 @@ import { packAppend, type Tile, toPixels } from "@/lib/bento";
 import { cn } from "@/lib/utils";
 
 import { PortfolioFeedItem } from "../../feed/item";
-import { PortfolioGridSkeleton } from "./portfolio-skeleton";
-
 import {
 	PortfolioPagination,
 	type PortfolioPaginationState,
 } from "./portfolio-pagination";
+import { PortfolioGridSkeleton } from "./portfolio-skeleton";
+import { useCardInput } from "./use-card-input";
 
 interface ProfileFeedProps {
 	pagination?: PortfolioPaginationState;
@@ -36,6 +36,8 @@ interface ProfileFeedProps {
 	posts: PortfolioPostResponse[];
 	className?: string;
 	onPostClick?: (post: PortfolioPostResponse) => void;
+	renderPostMenu?: (postId: string) => ReactNode;
+	renderPostCredit?: (postId: string) => ReactNode;
 	variant?: "feed" | "portfolio";
 	isOwner?: boolean;
 	onManagePost?: (
@@ -58,7 +60,7 @@ function hasPostId(post: PortfolioPostResponse): post is PortfolioPostWithId {
 }
 
 function getImagePath(image?: PortfolioPostImageResponse): string | undefined {
-	return image?.fullSize?.path ?? image?.thumbnail?.path;
+	return postPreview(image);
 }
 
 function getRenderableImages(post: PortfolioPostResponse) {
@@ -96,20 +98,161 @@ export function ProfileFeed({
 	posts,
 	className,
 	onPostClick,
+	renderPostMenu,
+	renderPostCredit,
 	variant = "feed",
 	isOwner = false,
 	onManagePost,
 	onRemoveFromCatalog,
 }: ProfileFeedProps) {
 	const { t } = useTranslation();
+	const gridLayout = useFeedLayout(posts, variant);
+	const {
+		postById,
+		isMeasuring,
+		containerRef,
+		width,
+		tiles,
+		showSkeleton,
+		animateGate,
+		nodes,
+		containerHeight,
+		compactNodes,
+		compactContainerHeight,
+		tabletNodes,
+		tabletContainerHeight,
+	} = gridLayout;
+	const handlePostClick = useCallback(
+		(postId: string) => {
+			const post = postById.get(postId);
+
+			if (post) {
+				onPostClick?.(post);
+			}
+		},
+		[onPostClick, postById],
+	);
+
+	const emptyState = (
+		<EmptyPage
+			icon={IconImages}
+			title={t("components.profile.portfolio.empty.title", "No posts yet.")}
+			description={
+				emptyDescription ??
+				t(
+					"components.profile.portfolio.empty.description",
+					"This user hasn't posted anything to their portfolio yet.",
+				)
+			}
+			className="min-h-80 px-6 py-12"
+		>
+			{emptyActions}
+		</EmptyPage>
+	);
+
+	if (postById.size === 0 && !isMeasuring) {
+		return (
+			<div
+				ref={containerRef}
+				className={cn(
+					"flex min-h-0 w-auto min-w-0 max-w-full flex-1 flex-col",
+					className,
+				)}
+			>
+				{pagination?.hasNextPage ? (
+					<PortfolioPagination pagination={pagination} />
+				) : (
+					emptyState
+				)}
+			</div>
+		);
+	}
+
+	function renderTile(node: (typeof nodes)[number]) {
+		const post = postById.get(node.tile.id);
+		if (!post) return null;
+		return (
+			<PortfolioFeedItem
+				key={node.tile.id}
+				p={node.tile}
+				post={post}
+				handlePostClick={handlePostClick}
+				style={node.style}
+				isOwner={isOwner}
+				menuItems={renderPostMenu?.(node.tile.id)}
+				credit={renderPostCredit?.(node.tile.id)}
+				onManagePost={onManagePost}
+				onRemoveFromCatalog={onRemoveFromCatalog}
+			/>
+		);
+	}
+	const grid = (
+		<div
+			ref={containerRef}
+			className={cn(
+				"w-auto min-w-0 max-w-full overflow-clip rounded-none lg:rounded-3xl",
+				className,
+			)}
+		>
+			{showSkeleton ? (
+				<PortfolioGridSkeleton />
+			) : (
+				<>
+					{variant === "portfolio" && (
+						<>
+							<div className="lg:hidden">
+								<TileLayer width={width} height={compactContainerHeight}>
+									{compactNodes.map(renderTile)}
+								</TileLayer>
+							</div>
+							<div className="hidden lg:block xl:hidden">
+								<TileLayer width={width} height={tabletContainerHeight}>
+									{tabletNodes.map(renderTile)}
+								</TileLayer>
+							</div>
+						</>
+					)}
+					<div className={cn(variant === "portfolio" && "hidden xl:block")}>
+						{tiles.length === 0 ? (
+							emptyState
+						) : (
+							<TileLayer
+								width={width}
+								height={containerHeight}
+								animateGate={animateGate}
+							>
+								{nodes.map(renderTile)}
+							</TileLayer>
+						)}
+					</div>
+				</>
+			)}
+		</div>
+	);
+	const pageLaidOut = width > 0 && tiles.length === postById.size;
+	return (
+		<>
+			{grid}
+			{pagination?.hasNextPage && pageLaidOut && (
+				<PortfolioPagination pagination={pagination} />
+			)}
+		</>
+	);
+}
+
+function useFeedLayout(
+	posts: ProfileFeedProps["posts"],
+	variant: ProfileFeedProps["variant"],
+) {
 	const isMobile = useIsMobile();
 	const isTablet = useIsTablet();
 	const containerRef = useRef<HTMLDivElement>(null);
+	useCardInput(containerRef);
 	const resizeFrameRef = useRef<number | null>(null);
 	const [width, setWidth] = useState(0);
 	const [animateGate, setAnimateGate] = useState(false);
 
-	const postById = useMemo(() => createPostById(posts), [posts, t]);
+	const postById = useMemo(() => createPostById(posts), [posts]);
 	const { buckets, isMeasuring } = usePortfolioImageBuckets(posts);
 
 	const tiles = useMemo<Tile[]>(() => {
@@ -143,7 +286,7 @@ export function ProfileFeed({
 		}
 
 		return nextTiles;
-	}, [posts, buckets, t]);
+	}, [posts, buckets]);
 
 	const showSkeleton = isMeasuring && tiles.length === 0;
 
@@ -158,12 +301,12 @@ export function ProfileFeed({
 						}
 					: tile,
 			),
-		[tiles, t],
+		[tiles],
 	);
 
 	const mobilePlaced = useMemo(
 		() => packAppend([], mobileTiles, MOBILE_COLUMN_COUNT, "balanced"),
-		[mobileTiles, t],
+		[mobileTiles],
 	);
 
 	const tabletTiles = useMemo<Tile[]>(
@@ -177,12 +320,12 @@ export function ProfileFeed({
 						}
 					: tile,
 			),
-		[tiles, t],
+		[tiles],
 	);
 
 	const tabletPlaced = useMemo(
 		() => packAppend([], tabletTiles, TABLET_COLUMN_COUNT, "fit"),
-		[tabletTiles, t],
+		[tabletTiles],
 	);
 
 	const useTabletCompactLayout = isTablet && !isMobile;
@@ -260,17 +403,6 @@ export function ProfileFeed({
 		};
 	}, [tiles.length, variant]);
 
-	const handlePostClick = useCallback(
-		(postId: string) => {
-			const post = postById.get(postId);
-
-			if (post) {
-				onPostClick?.(post);
-			}
-		},
-		[onPostClick, postById, t],
-	);
-
 	const { nodes, containerHeight } = useMemo(() => {
 		if (width <= 0 || cols <= 0) {
 			return { nodes: [], containerHeight: 0 };
@@ -278,7 +410,7 @@ export function ProfileFeed({
 
 		const cell = Math.max(0, (width - (cols - 1) * GAP) / cols);
 		return toPixels(placed, cell, GAP, cols);
-	}, [cols, placed, width, t]);
+	}, [cols, placed, width]);
 
 	const { compactNodes, compactContainerHeight } = useMemo(() => {
 		if (width <= 0) {
@@ -295,7 +427,7 @@ export function ProfileFeed({
 			compactNodes: layout.nodes,
 			compactContainerHeight: layout.containerHeight,
 		};
-	}, [compactColumnCount, compactPlaced, width, t]);
+	}, [compactColumnCount, compactPlaced, width]);
 
 	const { tabletNodes, tabletContainerHeight } = useMemo(() => {
 		if (width <= 0) {
@@ -312,166 +444,46 @@ export function ProfileFeed({
 			tabletNodes: layout.nodes,
 			tabletContainerHeight: layout.containerHeight,
 		};
-	}, [tabletPlaced, width, t]);
+	}, [tabletPlaced, width]);
 
-	const emptyState = (
-		<EmptyPage
-			icon={IconImages}
-			title={t("components.profile.portfolio.empty.title", "No posts yet.")}
-			description={
-				emptyDescription ??
-				t(
-					"components.profile.portfolio.empty.description",
-					"This user hasn't posted anything to their portfolio yet.",
-				)
-			}
-			className="min-h-80 px-6 py-12"
-		>
-			{emptyActions}
-		</EmptyPage>
-	);
+	return {
+		postById,
+		isMeasuring,
+		containerRef,
+		width,
+		tiles,
+		showSkeleton,
+		animateGate,
+		nodes,
+		containerHeight,
+		compactNodes,
+		compactContainerHeight,
+		tabletNodes,
+		tabletContainerHeight,
+	};
+}
 
-	if (postById.size === 0 && !isMeasuring) {
-		return (
-			<div
-				ref={containerRef}
-				className={cn(
-					"flex min-h-0 w-auto min-w-0 max-w-full flex-1 flex-col",
-					className,
-				)}
-			>
-				{pagination?.hasNextPage ? (
-					<PortfolioPagination pagination={pagination} />
-				) : (
-					emptyState
-				)}
-			</div>
-		);
-	}
-
-	const grid = (
-		<div
-			ref={containerRef}
-			className={cn(
-				"w-auto min-w-0 max-w-full overflow-clip rounded-none lg:rounded-3xl",
-				className,
-			)}
-		>
-			{showSkeleton && <PortfolioGridSkeleton />}
-			{variant === "portfolio" ? (
-				<div className="lg:hidden">
-					{showSkeleton ? null : (
-						<div
-							className={cn(
-								"relative w-full transition-opacity duration-150 ease-out motion-reduce:transition-none",
-								width === 0 ? "opacity-0" : "opacity-100",
-							)}
-							style={{ height: compactContainerHeight }}
-						>
-							{compactNodes.map((node) => {
-								const post = postById.get(node.tile.id);
-
-								if (!post) {
-									return null;
-								}
-
-								return (
-									<PortfolioFeedItem
-										key={node.tile.id}
-										p={node.tile}
-										post={post}
-										handlePostClick={handlePostClick}
-										style={node.style}
-										isOwner={isOwner}
-										onManagePost={onManagePost}
-										onRemoveFromCatalog={onRemoveFromCatalog}
-									/>
-								);
-							})}
-						</div>
-					)}
-				</div>
-			) : null}
-
-			{variant === "portfolio" ? (
-				<div className="hidden lg:block xl:hidden">
-					{showSkeleton ? null : (
-						<div
-							className={cn(
-								"relative w-full transition-opacity duration-150 ease-out motion-reduce:transition-none",
-								width === 0 ? "opacity-0" : "opacity-100",
-							)}
-							style={{ height: tabletContainerHeight }}
-						>
-							{tabletNodes.map((node) => {
-								const post = postById.get(node.tile.id);
-
-								if (!post) {
-									return null;
-								}
-
-								return (
-									<PortfolioFeedItem
-										key={node.tile.id}
-										p={node.tile}
-										post={post}
-										handlePostClick={handlePostClick}
-										style={node.style}
-										isOwner={isOwner}
-										onManagePost={onManagePost}
-										onRemoveFromCatalog={onRemoveFromCatalog}
-									/>
-								);
-							})}
-						</div>
-					)}
-				</div>
-			) : null}
-
-			<div className={cn(variant === "portfolio" && "hidden xl:block")}>
-				{showSkeleton ? null : tiles.length === 0 ? (
-					emptyState
-				) : (
-					<div
-						className={cn(
-							"relative w-full transition-opacity duration-150 ease-out motion-reduce:transition-none",
-							width === 0 ? "opacity-0" : "opacity-100",
-						)}
-						style={{ height: containerHeight }}
-						data-animate-gate={animateGate}
-					>
-						{nodes.map((node) => {
-							const post = postById.get(node.tile.id);
-
-							if (!post) {
-								return null;
-							}
-
-							return (
-								<PortfolioFeedItem
-									key={node.tile.id}
-									p={node.tile}
-									post={post}
-									handlePostClick={handlePostClick}
-									style={node.style}
-									isOwner={isOwner}
-									onManagePost={onManagePost}
-									onRemoveFromCatalog={onRemoveFromCatalog}
-								/>
-							);
-						})}
-					</div>
-				)}
-			</div>
-		</div>
-	);
-	const pageLaidOut = width > 0 && tiles.length === postById.size;
+function TileLayer({
+	width,
+	height,
+	animateGate,
+	children,
+}: {
+	width: number;
+	height: number;
+	animateGate?: boolean;
+	children: React.ReactNode;
+}) {
 	return (
-		<>
-			{grid}
-			{pagination?.hasNextPage && pageLaidOut && (
-				<PortfolioPagination pagination={pagination} />
+		<div
+			className={cn(
+				"relative w-full transition-opacity duration-150 ease-out motion-reduce:transition-none",
+				width === 0 ? "opacity-0" : "opacity-100",
 			)}
-		</>
+			style={{ height }}
+			data-animate-gate={animateGate}
+		>
+			{children}
+		</div>
 	);
 }
