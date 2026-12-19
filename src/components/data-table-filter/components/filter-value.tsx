@@ -459,6 +459,7 @@ const OptionItem = memo(function OptionItem({
 	const {
 		value,
 		label,
+		detail,
 		icon: Icon,
 		selected = false,
 		count,
@@ -479,20 +480,37 @@ const OptionItem = memo(function OptionItem({
 	return (
 		<CommandItem
 			key={value || id}
+			value={detail ? value : undefined}
+			keywords={detail ? [label, detail] : undefined}
 			onSelect={handleSelect}
 			aria-checked={isFolder ? undefined : selected}
-			className="group flex items-center justify-between gap-1.5 cursor-pointer"
+			className={cn(
+				"group flex cursor-pointer items-center justify-between gap-1.5",
+				detail && "px-2.5 py-2",
+			)}
 		>
-			<div className="icon-row-4 flex min-w-0 items-start gap-1.5">
+			<div
+				className={cn(
+					"flex min-w-0",
+					detail ? "items-center gap-2.5" : "icon-row-4 items-start gap-1.5",
+				)}
+			>
 				{Icon &&
 					(isValidElement(Icon) ? (
 						Icon
 					) : (
 						<Icon className="size-4 text-primary" />
 					))}
-				<span>
-					{label}
-					<OptionCount count={count} />
+				<span className="min-w-0">
+					<span className={cn(detail && "flex items-baseline font-medium")}>
+						<span className={cn(detail && "truncate")}>{label}</span>
+						<OptionCount count={count} />
+					</span>
+					{detail && (
+						<span className="mt-1 block truncate text-xs text-muted-foreground">
+							{detail}
+						</span>
+					)}
 				</span>
 			</div>
 			{isFolder ? (

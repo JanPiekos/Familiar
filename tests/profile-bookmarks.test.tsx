@@ -130,6 +130,7 @@ beforeEach(() => {
 					userId: "artist",
 					displayName: "May Fox",
 					username: "may",
+					isPremium: true,
 					avatarPath: "/fox.png",
 				});
 			}
@@ -352,6 +353,10 @@ it("shares one artist lookup across pages of bookmarks by the same author", asyn
 	expect(
 		request.mock.calls.filter(([url]) => url.endsWith("/users/id/artist")),
 	).toHaveLength(1);
+	fireEvent.click(screen.getByRole("button", { name: "Filter" }));
+	fireEvent.click(await screen.findByRole("option", { name: "Creator" }));
+	const creator = await screen.findByRole("option", { name: /^May Fox/ });
+	expect(creator.querySelector("sup")?.textContent).toBe("2");
 });
 it("shows my name in the viewer but omits the credit on my own tile", async () => {
 	authorFields = { authorId: "viewer" };
@@ -389,7 +394,24 @@ it.each([
 		await screen.findByText("Garden");
 		fireEvent.click(screen.getByRole("button", { name: "Filter" }));
 		fireEvent.click(await screen.findByRole("option", { name: group }));
-		fireEvent.click(await screen.findByRole("option", { name: option }));
+		const item = await screen.findByRole("option", { name: option });
+		if (group === "Creator") {
+			expect(item.querySelector('[data-slot="avatar"]')).toBeTruthy();
+			expect(item.querySelector('[data-slot="premium-avatar-crown"]')).toBeTruthy();
+			expect(item.querySelector("sup")).toBeNull();
+			expect(within(item).getByText("@may")).toBeTruthy();
+			const search = screen.getByRole("combobox");
+			fireEvent.change(search, { target: { value: "@may" } });
+			await waitFor(() => expect(screen.queryByRole("option", { name: /^Kiro/ })).toBeNull());
+			expect(screen.getByRole("option", { name: option })).toBe(item);
+		}
+		if (group === "Media type") {
+			for (const name of [/^Single image/, /^Multiple images/, /^Video/]) {
+				const row = screen.getByRole("option", { name });
+				expect(row.querySelector("svg")).toBeTruthy();
+			}
+		}
+		fireEvent.click(item);
 		await waitFor(() => expect(screen.queryByText("Garden")).toBeNull());
 		expect(screen.getByText("Cloud study")).toBeTruthy();
 	},
