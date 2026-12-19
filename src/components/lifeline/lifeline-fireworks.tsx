@@ -5,6 +5,8 @@ import {
 	useCallback,
 	useContext,
 	useEffect,
+	useEffectEvent,
+	useMemo,
 	useRef,
 	useState,
 } from "react";
@@ -166,15 +168,14 @@ function FireworksCanvas({
 	onDone: () => void;
 }) {
 	const canvasRef = useRef<HTMLCanvasElement>(null);
-	const onDoneRef = useRef(onDone);
-	onDoneRef.current = onDone;
+	const notifyDone = useEffectEvent(onDone);
 
 	useEffect(() => {
 		const canvas = canvasRef.current;
 
 		if (!canvas) {
 			debugLog("error", "Fireworks canvas ref is missing.");
-			onDoneRef.current();
+			notifyDone();
 			return;
 		}
 
@@ -186,7 +187,7 @@ function FireworksCanvas({
 
 		if (!context) {
 			debugLog("error", "WebGL is unavailable; fireworks cannot start.");
-			onDoneRef.current();
+			notifyDone();
 			return;
 		}
 
@@ -203,7 +204,7 @@ function FireworksCanvas({
 		if (!vertexShader || !fragmentShader) {
 			if (vertexShader) gl.deleteShader(vertexShader);
 			if (fragmentShader) gl.deleteShader(fragmentShader);
-			onDoneRef.current();
+			notifyDone();
 			return;
 		}
 
@@ -213,7 +214,7 @@ function FireworksCanvas({
 			debugLog("error", "WebGL could not create a program.");
 			gl.deleteShader(vertexShader);
 			gl.deleteShader(fragmentShader);
-			onDoneRef.current();
+			notifyDone();
 			return;
 		}
 
@@ -230,7 +231,7 @@ function FireworksCanvas({
 			gl.deleteProgram(program);
 			gl.deleteShader(vertexShader);
 			gl.deleteShader(fragmentShader);
-			onDoneRef.current();
+			notifyDone();
 			return;
 		}
 
@@ -243,7 +244,7 @@ function FireworksCanvas({
 			gl.deleteProgram(program);
 			gl.deleteShader(vertexShader);
 			gl.deleteShader(fragmentShader);
-			onDoneRef.current();
+			notifyDone();
 			return;
 		}
 
@@ -262,7 +263,7 @@ function FireworksCanvas({
 			gl.deleteProgram(program);
 			gl.deleteShader(vertexShader);
 			gl.deleteShader(fragmentShader);
-			onDoneRef.current();
+			notifyDone();
 			return;
 		}
 
@@ -315,7 +316,7 @@ function FireworksCanvas({
 			if (finished) return;
 			finished = true;
 			debugLog("debug", "Fireworks animation completed.");
-			onDoneRef.current();
+			notifyDone();
 		};
 
 		const renderFrame = (now: number) => {
@@ -371,15 +372,14 @@ interface ConfettiParticle {
 
 function ConfettiCanvas({ onDone }: { onDone: () => void }) {
 	const canvasRef = useRef<HTMLCanvasElement>(null);
-	const onDoneRef = useRef(onDone);
-	onDoneRef.current = onDone;
+	const notifyDone = useEffectEvent(onDone);
 
 	useEffect(() => {
 		const canvas = canvasRef.current;
 
 		if (!canvas) {
 			debugLog("error", "Confetti canvas ref is missing.");
-			onDoneRef.current();
+			notifyDone();
 			return;
 		}
 
@@ -387,7 +387,7 @@ function ConfettiCanvas({ onDone }: { onDone: () => void }) {
 
 		if (!context) {
 			debugLog("error", "Canvas 2D is unavailable; confetti cannot start.");
-			onDoneRef.current();
+			notifyDone();
 			return;
 		}
 
@@ -438,7 +438,7 @@ function ConfettiCanvas({ onDone }: { onDone: () => void }) {
 			if (finished) return;
 			finished = true;
 			debugLog("debug", "Confetti animation completed.");
-			onDoneRef.current();
+			notifyDone();
 		};
 
 		const renderFrame = (now: number) => {
@@ -570,8 +570,9 @@ export function LifelineFireworksProvider({
 		}
 	}, [effect, setTheme]);
 
+	const controls = useMemo(() => ({ launch }), [launch]);
 	return (
-		<LifelineEffectsContext.Provider value={{ launch }}>
+		<LifelineEffectsContext.Provider value={controls}>
 			{children}
 
 			{playing &&

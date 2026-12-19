@@ -29,9 +29,9 @@ export function LifelineLegend({
 	return (
 		<ul className="flex flex-wrap items-center gap-x-6 gap-y-2 text-[13px] text-zinc-500">
 			{items.map((item) => (
-				<li key={item.type} className="flex items-center gap-2">
+				<li key={item.type} className="icon-row-1.5 flex gap-2">
 					<span
-						className={`h-1.5 w-1.5 shrink-0 rounded-full ${LEGEND_DOT_CLASS[item.type]}`}
+						className={`row-icon h-1.5 w-1.5 shrink-0 rounded-full ${LEGEND_DOT_CLASS[item.type]}`}
 						aria-hidden="true"
 					/>
 					<span>{item.label}</span>

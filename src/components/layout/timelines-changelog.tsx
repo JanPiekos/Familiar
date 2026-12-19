@@ -6,7 +6,7 @@ import { IconStar as FilledIconStar } from "@central-icons-react/round-filled-ra
 import { Badge } from "../ui/badge";
 import { MarkdownDisplay } from "../ui/markdown-display";
 
-export const TAG_STYLES = {
+const TAG_STYLES = {
 	Added:
 		"bg-emerald-500/12 text-emerald-700 dark:text-emerald-400 dark:selection:text-emerald-200! dark:selection:bg-emerald-200/12! selection:text-emerald-900! selection:bg-emerald-900/12!",
 	Experimental:

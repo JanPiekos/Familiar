@@ -1,9 +1,17 @@
-import { IconDotGrid1x3Horizontal } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconDotGrid1x3Horizontal";
+import { dateFormatter } from "@/lib/formatters";
 import { IconCrossMedium } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconCrossMedium";
+import { IconDotGrid1x3Horizontal } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconDotGrid1x3Horizontal";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import {
+	Dialog,
+	DialogClose,
+	DialogContent,
+	DialogDescription,
+	DialogTitle,
+	DialogTrigger,
+} from "@/components/ui/dialog";
 import type { UserIdentity } from "@/types/user";
 import UserAvatar from "./avatar";
 import "./profile-thought.css";
@@ -33,20 +41,28 @@ function FoldedPaper({ excerpt }: { excerpt: string }) {
 export function ProfileThought({
 	user,
 	text,
+	createdAt,
+	updatedAt,
 	variant = "bubble",
 	paperColor = "butter",
+	compactOnScroll = true,
 }: {
 	user: UserIdentity;
 	text: string;
+	createdAt?: string;
+	updatedAt?: string;
 	variant?: "bubble" | "note";
 	paperColor?: PaperColor;
+	compactOnScroll?: boolean;
 }) {
-	const { t } = useTranslation();
+	const { t, i18n } = useTranslation();
+	const posted = updatedAt || createdAt;
 	const [compact, setCompact] = useState(false);
 	const isNote = variant === "note";
 	const excerpt = text.split("\n", 1)[0];
 
 	useEffect(() => {
+		if (!compactOnScroll) return;
 		let collapsed = false;
 		function syncScroll() {
 			// Separate thresholds keep a slight scroll near the boundary from flickering.
@@ -59,7 +75,7 @@ export function ProfileThought({
 		syncScroll();
 		window.addEventListener("scroll", syncScroll, { passive: true });
 		return () => window.removeEventListener("scroll", syncScroll);
-	}, []);
+	}, [compactOnScroll]);
 
 	return (
 		<Dialog>
@@ -70,7 +86,9 @@ export function ProfileThought({
 						className={`profile-thought-trigger profile-thought-${variant}`}
 						data-compact={compact}
 						data-paper-color={isNote ? paperColor : undefined}
-						aria-label={t("components.profile.thought.read", { username: user.username })}
+						aria-label={t("components.profile.thought.read", {
+							username: user.username,
+						})}
 					>
 						{isNote ? (
 							<FoldedPaper excerpt={excerpt} />
@@ -79,7 +97,10 @@ export function ProfileThought({
 								{excerpt}
 							</span>
 						)}
-						<IconDotGrid1x3Horizontal aria-hidden="true" className="profile-thought-dots size-[18px]" />
+						<IconDotGrid1x3Horizontal
+							aria-hidden="true"
+							className="profile-thought-dots size-[18px]"
+						/>
 					</button>
 				</DialogTrigger>
 			</div>
@@ -90,8 +111,14 @@ export function ProfileThought({
 				<div className="flex items-center gap-3">
 					<UserAvatar user={user} size="md" />
 					<div className="min-w-0 flex-1">
-						<DialogTitle className="text-base leading-tight">{t("components.profile.thought.title", { name: user.displayName || user.username })}</DialogTitle>
-						<span className="text-sm text-muted-foreground">@{user.username}</span>
+						<DialogTitle className="text-base leading-tight">
+							{t("components.profile.thought.title", {
+								name: user.displayName || user.username,
+							})}
+						</DialogTitle>
+						<span className="text-sm text-muted-foreground">
+							@{user.username}
+						</span>
 					</div>
 					<DialogClose asChild>
 						<Button variant="ghost" size="icon-xl" aria-label={t("ui.close")}>
@@ -102,6 +129,24 @@ export function ProfileThought({
 				<DialogDescription className="mt-5 whitespace-pre-line wrap-anywhere text-base leading-relaxed text-foreground select-text">
 					{text}
 				</DialogDescription>
+				{posted && Number.isFinite(Date.parse(posted)) && (
+					<time
+						dateTime={posted}
+						className="mt-4 block text-xs text-muted-foreground"
+					>
+						{t(
+							updatedAt && createdAt && updatedAt !== createdAt
+								? "community.editedAt"
+								: "community.postedAt",
+							{
+								time: dateFormatter(i18n.language, {
+									dateStyle: "medium",
+									timeStyle: "short",
+								}).format(new Date(posted)),
+							},
+						)}
+					</time>
+				)}
 			</DialogContent>
 		</Dialog>
 	);
