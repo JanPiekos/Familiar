@@ -1,3 +1,4 @@
+import { IconArrowRight } from "@central-icons-react/round-filled-radius-3-stroke-2/IconArrowRight";
 import { HorizontalScrollShadow } from "@/components/ui/drag-scroll";
 import { ScrollShadow } from "@heroui/react";
 import type { IconComponent } from "@/components/icons/icons-props";
@@ -172,7 +173,6 @@ function CommissionMediaGallery({
 	commission?: CommissionLike;
 	isLoading: boolean;
 }) {
-
 	return (
 		<>
 			<MobileCommissionMedia commission={commission} isLoading={isLoading} />
@@ -191,9 +191,7 @@ function MobileCommissionMedia({
 	const { t } = useTranslation();
 
 	return (
-		<HorizontalScrollShadow
-			className="flex w-full gap-4 p-4 lg:hidden"
-		>
+		<HorizontalScrollShadow className="flex w-full gap-4 p-4 lg:hidden">
 			{commission?.multimedia?.length ? (
 				commission.multimedia.map((media) => {
 					const url = media.sizes.half;
@@ -537,14 +535,13 @@ function CommissionFooterActions({
 	return (
 		<div className="sticky bottom-0 z-20 bg-background">
 			<div className="space-y-4 p-6 pb-8 md:pb-6">
-				<div className="flex items-start gap-2">
+				<div className="icon-row-4 flex gap-2 text-sm leading-snug">
 					<Checkbox
 						id="terms"
 						checked={termsAccepted}
 						onCheckedChange={(checked) =>
 							onTermsAcceptedChange(checked === true)
 						}
-						className="mt-0.5"
 					/>
 					<div className="grid flex-1 gap-1.5">
 						<label htmlFor="terms" className="text-sm font-medium leading-snug">
@@ -558,7 +555,7 @@ function CommissionFooterActions({
 					</div>
 				</div>
 
-				<div className="flex min-w-0 gap-3">
+				<div data-slot="dialog-footer" className="flex min-w-0 gap-3">
 					<Button
 						type="button"
 						className="min-w-0 flex-1"
@@ -566,6 +563,7 @@ function CommissionFooterActions({
 						disabled={!termsAccepted}
 						onClick={onRequestClick}
 					>
+						<IconArrowRight aria-hidden="true" />
 						<span className="truncate px-2">
 							{t("components.profile.commissions.modal.footer.accept_start")}
 						</span>
@@ -577,7 +575,7 @@ function CommissionFooterActions({
 								aria-label={t("ui.open_chat")}
 								type="button"
 								variant="secondary"
-								size="icon-xl"
+								size="icon-2xl"
 								className="shrink-0"
 								disabled
 							>
@@ -729,9 +727,14 @@ function getInfoSelectionSelectedId(
 	type: InfoModalType,
 	commission?: CommissionLike,
 ) {
-	if (type === "service") return commission?.service_type || "";
-	if (type === "communication") return commission?.communication_type || "";
-	return commission?.requesting_process || "";
+	if (!commission) return "";
+	const value =
+		type === "service"
+			? "service_type" in commission && commission.service_type
+			: type === "communication"
+				? "communication_type" in commission && commission.communication_type
+				: "requesting_process" in commission && commission.requesting_process;
+	return typeof value === "string" ? value : "";
 }
 
 function CommissionInfoModal({

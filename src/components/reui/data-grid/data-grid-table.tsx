@@ -590,16 +590,13 @@ function DataGridTableHeadRowCell<TData>({
 	const { props } = useDataGrid();
 
 	const { column } = header;
-	const isPinned = column.getIsPinned();
-	const isLastLeftPinned =
-		isPinned === "left" && column.getIsLastColumn("left");
-	const isFirstRightPinned =
-		isPinned === "right" && column.getIsFirstColumn("right");
+	const { isPinned, pinnedEdge, canPin, canResize, layout, pinningStyle } =
+		getCellLayout(column, props.tableLayout);
 	const isLastVisibleColumn =
 		column.getIndex() ===
 		header.getContext().table.getVisibleLeafColumns().length - 1;
 	const headerCellSpacing = headerCellSpacingVariants({
-		size: props.tableLayout?.dense ? "dense" : "default",
+		size: layout.dense ? "dense" : "default",
 	});
 
 	return (
@@ -607,35 +604,19 @@ function DataGridTableHeadRowCell<TData>({
 			key={header.id}
 			ref={dndRef}
 			style={{
-				...(props.tableLayout?.width === "fixed" &&
-					!props.tableLayout?.columnsResizable && {
-						width: header.getSize(),
-					}),
-				...(props.tableLayout?.columnsPinnable &&
-					column.getCanPin() &&
-					getPinningStyles(column)),
-				...(props.tableLayout?.columnsResizable && {
-					width: `calc(var(--header-${header.id}-size) * 1px)`,
-				}),
-				...(dndStyle ? dndStyle : null),
+				...pinningStyle,
+				...getHeaderWidth(header, layout),
+				...dndStyle,
 			}}
 			data-pinned={isPinned || undefined}
-			data-last-col={
-				isLastLeftPinned ? "left" : isFirstRightPinned ? "right" : undefined
-			}
+			data-last-col={pinnedEdge}
 			className={cn(
 				"text-secondary-foreground/80 h-9 relative text-left align-middle font-normal rtl:text-right [&:has([role=checkbox])]:pe-0",
 				headerCellSpacing,
-				props.tableLayout?.cellBorder && "border-e",
-				props.tableLayout?.columnsResizable &&
-					column.getCanResize() &&
-					"overflow-visible",
-				props.tableLayout?.columnsResizable &&
-					column.getCanResize() &&
-					isLastVisibleColumn &&
-					"pe-8",
-				props.tableLayout?.columnsPinnable &&
-					column.getCanPin() &&
+				layout.cellBorder && "border-e",
+				canResize && "overflow-visible",
+				canResize && isLastVisibleColumn && "pe-8",
+				canPin &&
 					"[&[data-pinned][data-last-col]]:border-border data-pinned:bg-muted/90 data-pinned:backdrop-blur-xs [&:not([data-pinned]):has(+[data-pinned])_div.cursor-col-resize:last-child]:opacity-0 [&[data-last-col=left]_div.cursor-col-resize:last-child]:opacity-0 [&[data-pinned=left][data-last-col=left]]:border-e! [&[data-pinned=right]:last-child_div.cursor-col-resize:last-child]:opacity-0 [&[data-pinned=right][data-last-col=right]]:border-s!",
 				header.column.columnDef.meta?.headerClassName,
 				column.getIndex() === 0 ||
@@ -961,7 +942,17 @@ function DataGridTableBodyRow<TData>({
 			}
 			data-row-pinned={isRowPinned || undefined}
 			data-row-pinned-boundary={pinnedBoundary}
-			onClick={() => props.onRowClick?.(row.original)}
+			tabIndex={props.onRowClick ? 0 : undefined}
+			onClick={
+				props.onRowClick ? () => props.onRowClick?.(row.original) : undefined
+			}
+			onKeyDown={(event) => {
+				if (!props.onRowClick || event.currentTarget !== event.target) return;
+				if (event.key === "Enter" || event.key === " ") {
+					event.preventDefault();
+					props.onRowClick(row.original);
+				}
+			}}
 			className={cn(props.tableClassNames?.bodyRow)}
 		>
 			{children}
@@ -1008,61 +999,41 @@ function DataGridTableBodyRowCell<TData>({
 	const { props } = useDataGrid();
 
 	const { column, row } = cell;
-	const isPinned = column.getIsPinned();
-	const isLastLeftPinned =
-		isPinned === "left" && column.getIsLastColumn("left");
-	const isFirstRightPinned =
-		isPinned === "right" && column.getIsFirstColumn("right");
+	const { isPinned, pinnedEdge, canPin, canResize, layout, pinningStyle } =
+		getCellLayout(column, props.tableLayout);
 
 	const isFirstCell = column.getIndex() === 0;
 	const isLastCell = column.getIndex() === row.getVisibleCells().length - 1;
 
 	const bodyCellSpacing = bodyCellSpacingVariants({
-		size: props.tableLayout?.dense ? "dense" : "default",
+		size: layout.dense ? "dense" : "default",
 	});
 
 	return (
 		<td
 			key={cell.id}
 			ref={dndRef}
-			{...(props.tableLayout?.columnsDraggable && !isPinned ? { cell } : {})}
+			{...(layout.columnsDraggable && !isPinned ? { cell } : {})}
 			style={{
-				...(props.tableLayout?.columnsPinnable &&
-					column.getCanPin() &&
-					getPinningStyles(column)),
-				...(props.tableLayout?.columnsResizable && {
+				...pinningStyle,
+				...(layout.columnsResizable && {
 					width: `calc(var(--col-${column.id}-size) * 1px)`,
 				}),
-				...(dndStyle ? dndStyle : null),
+				...dndStyle,
 			}}
 			data-pinned={isPinned || undefined}
-			data-last-col={
-				isLastLeftPinned ? "left" : isFirstRightPinned ? "right" : undefined
-			}
+			data-last-col={pinnedEdge}
 			className={cn(
 				"align-middle transition-colors h-full",
-				/*
-				 * The actual visible row surface is painted by the cells, not by <tr>.
-				 * So rounded rows must be built from first/last cells.
-				 */
-				// TODO: próbowałem to RD to dać, ale już nie mogłem @NEM
-				props.tableLayout?.rowRounded &&
-					"rounded-none first:rounded-s-2xl last:rounded-e-2xl",
-				props.tableLayout?.rowRounded &&
-					surfaceVariants({
-						variant: (props.tableLayout?.rowSurface as any) || "default",
-					}),
+				getRowSurface(layout),
 				props.onRowClick &&
 					"group-hover:brightness-98 dark:group-hover:brightness-110",
 				row.getIsSelected() && "brightness-98 dark:brightness-110",
 				bodyCellSpacing,
-				props.tableLayout?.cellBorder && "border-e",
-				props.tableLayout?.columnsResizable &&
-					column.getCanResize() &&
-					"truncate",
+				layout.cellBorder && "border-e",
+				canResize && "truncate",
 				cell.column.columnDef.meta?.cellClassName,
-				props.tableLayout?.columnsPinnable &&
-					column.getCanPin() &&
+				canPin &&
 					"[&[data-pinned][data-last-col]]:border-border data-pinned:bg-background/90 data-pinned:backdrop-blur-xs [&[data-pinned=left][data-last-col=left]]:border-e! [&[data-pinned=right][data-last-col=right]]:border-s!",
 				isFirstCell || isLastCell ? props.tableClassNames?.edgeCell : "",
 			)}
@@ -1124,7 +1095,7 @@ function DataGridTableLoader() {
 
 	return (
 		<div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2">
-			<div className="text-muted-foreground bg-card rounded-lg text-sm flex items-center gap-2 border px-4 py-2 leading-none font-medium">
+			<div className="text-muted-foreground bg-card rounded-lg text-sm icon-row-5 flex gap-2 border px-4 py-2 leading-5 font-medium">
 				<Spinner className="size-5 opacity-60" />
 				{props.loadingMessage || t("ui.loading_2553d2", "Loading...")}
 			</div>
@@ -1154,7 +1125,11 @@ function DataGridTableRowPin<TData>({ row }: { row: Row<TData> }) {
 				isPinned && "text-primary hover:text-primary/80",
 			)}
 		>
-			{isPinned ? <IconUnpin className="size-4" /> : <IconPin className="size-4" />}
+			{isPinned ? (
+				<IconUnpin className="size-4" />
+			) : (
+				<IconPin className="size-4" />
+			)}
 		</button>
 	);
 }
@@ -1242,7 +1217,7 @@ function DataGridTableBodyRows<TData>({ table }: { table: Table<TData> }) {
 		return (
 			<tr>
 				<td colSpan={visibleColumns.length} className="p-8">
-					<div className="flex items-center justify-center">
+					<div className="icon-row-5 flex justify-center gap-2 text-sm leading-5">
 						<IconLoadingCircle className="size-5 animate-spin" />
 						{props.loadingMessage || t("ui.loading_2553d2", "Loading...")}
 					</div>
@@ -1415,16 +1390,57 @@ export {
 	DataGridTableHeader,
 	DataGridTableHead,
 	DataGridTableHeadRow,
-	DataGridTableHeadRowCell,
-	DataGridTableHeadRowCellResize,
 	DataGridTableLoader,
 	DataGridTableRowPin,
 	DataGridTableRowSelect,
 	DataGridTableRowSelectAll,
 	DataGridTableRowSpacer,
 	DataGridTableViewport,
-	getDataGridTableResolvedRows,
-	getDataGridTableRowSections,
 };
 
 export type { DataGridTablePinnedBoundary };
+
+type CellLayout = NonNullable<
+	ReturnType<typeof useDataGrid>["props"]["tableLayout"]
+>;
+
+function getCellLayout<TData>(column: Column<TData>, layout: CellLayout = {}) {
+	const isPinned = column.getIsPinned();
+	const canPin = layout.columnsPinnable && column.getCanPin();
+	const canResize = layout.columnsResizable && column.getCanResize();
+	const pinnedEdge =
+		(isPinned === "left" && column.getIsLastColumn("left")) ||
+		(isPinned === "right" && column.getIsFirstColumn("right"))
+			? isPinned
+			: undefined;
+	return {
+		isPinned,
+		pinnedEdge,
+		layout,
+		canPin,
+		canResize,
+		pinningStyle: canPin ? getPinningStyles(column) : undefined,
+	};
+}
+
+function getHeaderWidth<TData>(
+	header: Header<TData, unknown>,
+	layout: CellLayout,
+) {
+	if (layout.columnsResizable)
+		return { width: `calc(var(--header-${header.id}-size) * 1px)` };
+	if (layout.width === "fixed") return { width: header.getSize() };
+}
+
+function getRowSurface(layout: CellLayout) {
+	if (!layout.rowRounded) return;
+	// Cells paint the row background. Round only the outside corners.
+	const variant =
+		layout.rowSurface === "secondary" || layout.rowSurface === "transparent"
+			? layout.rowSurface
+			: "default";
+	return cn(
+		"rounded-none first:rounded-s-2xl last:rounded-e-2xl",
+		surfaceVariants({ variant }),
+	);
+}

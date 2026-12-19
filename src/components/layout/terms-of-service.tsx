@@ -2,13 +2,7 @@ import { Typography } from "@heroui/react";
 import { useTranslation } from "react-i18next";
 import { dateFormat } from "@/lib/utils";
 import { Badge } from "../ui/badge";
-import { MarkdownDisplay } from "../ui/markdown-display";
-
-type TermsOfServiceSection = {
-	title: string;
-	body?: string[];
-	items?: string[];
-};
+import { LegalSections, type LegalSection } from "./legal-sections";
 
 export function TermsOfService() {
 	const { t, i18n } = useTranslation();
@@ -20,7 +14,7 @@ export function TermsOfService() {
 	const sections = t("termsOfService.sections", {
 		returnObjects: true,
 		defaultValue: [],
-	}) as TermsOfServiceSection[];
+	}) as LegalSection[];
 
 	return (
 		<main className="px-6 py-12">
@@ -63,38 +57,7 @@ export function TermsOfService() {
 					</div>
 				</header>
 
-				<article className="mt-10">
-					<Typography.Prose className="prose max-w-none prose-neutral dark:prose-invert prose-headings:font-heading prose-p:text-muted-foreground">
-						{sections.map((section) => (
-							<section key={section.title}>
-								<Typography.Heading level={3}>
-									{section.title}
-								</Typography.Heading>
-
-								{section.body?.map((paragraph) => (
-									<MarkdownDisplay
-										key={paragraph}
-										className="not-first:mt-6"
-										content={paragraph}
-									/>
-								))}
-
-								{section.items?.length && (
-									<ul>
-										{section.items.map((item) => (
-											<li key={item}>
-												<MarkdownDisplay
-													content={item}
-													// className="text-primary"
-												/>
-											</li>
-										))}
-									</ul>
-								)}
-							</section>
-						))}
-					</Typography.Prose>
-				</article>
+				<LegalSections sections={sections} />
 			</section>
 		</main>
 	);

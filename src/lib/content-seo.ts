@@ -1,3 +1,4 @@
+import { postPreview } from "@/api/media/preview";
 import type { QueryClient } from "@tanstack/react-query";
 import {
 	artistCatalogsQueryOptions,
@@ -40,8 +41,7 @@ export async function loadPostSeo(
 		const canonicalPath = params.username
 			? `/user/${encodeURIComponent(params.username)}/portfolio/${encodeURIComponent(params.postId)}`
 			: `/post/${encodeURIComponent(params.postId)}`;
-		const image =
-			post.images?.[0]?.fullSize?.path || post.images?.[0]?.thumbnail?.path;
+		const image = postPreview(post.images?.[0], 1024);
 		return {
 			seoMeta: {
 				title: seoText(post.title, 90) || fallback.title,

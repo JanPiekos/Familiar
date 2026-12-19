@@ -1,3 +1,4 @@
+import { IconEnter } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconEnter";
 import { useTranslation } from "react-i18next";
 
 import { IconArrowRotateClockwise } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconArrowRotateClockwise";
@@ -80,6 +81,7 @@ export function RegisterStepVerifyEmail({
 						</p>
 					)}
 					<Button type="button" variant="link" onClick={onSignIn}>
+						<IconEnter aria-hidden="true" />
 						{t("auth.register.verify.sign_in")}
 					</Button>
 				</>

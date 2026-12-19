@@ -50,7 +50,7 @@ export function DragScroll({
 					!(target instanceof Element) ||
 					target.closest("[data-drag-scroll]") !== event.currentTarget ||
 					target.closest(
-						"input, textarea, select, [contenteditable=true], [role=slider], [draggable=true]",
+						"input, textarea, select, [contenteditable=true], [role=slider], [draggable=true], [data-slot=sortable-item-handle]",
 					)
 				)
 					return;
