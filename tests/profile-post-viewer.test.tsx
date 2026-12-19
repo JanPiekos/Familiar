@@ -204,7 +204,8 @@ it("uses the post confirmation without deleting or closing the viewer on cancel"
 	const confirmation = screen.getByRole("alertdialog", {
 		name: "Delete post?",
 	});
-	expect(within(confirmation).getByText("Wide artwork")).toBeTruthy();
+	expect(within(confirmation).getByText("Wide artwork").closest('[data-slot="confirm-target"]')).toBeTruthy();
+	expect(within(confirmation).getByRole("button", { name: "Close" })).toBeTruthy();
 	expect(data.remove).not.toHaveBeenCalled();
 	fireEvent.click(within(confirmation).getByRole("button", { name: "Cancel" }));
 	await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull());

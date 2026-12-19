@@ -1,10 +1,12 @@
 import { folderImage, postPreview } from "@/api/media/preview";
 import { IconEraser } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconEraser";
 import { IconTrashCan as FilledIconTrashCan } from "@central-icons-react/round-filled-radius-3-stroke-2/IconTrashCan";
-import { IconCrossMedium } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconCrossMedium";
+import {
+	ConfirmDialog,
+	ConfirmTarget,
+} from "@/components/layout/confirm-dialog";
 import { EmptyPage } from "@/components/layout/empty-page";
 import { IconMagnifyingGlass } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconMagnifyingGlass";
-import { Surface } from "@heroui/react";
 import {
 	PortfolioEmptyActions,
 	usePublishPortfolioCreation,
@@ -43,15 +45,6 @@ import {
 	CreateCatalogModal,
 	RenameCatalogModal,
 } from "@/components/layout/modal/profile/portfolio/portfolio";
-import {
-	AlertDialog,
-	AlertDialogAction,
-	AlertDialogCancel,
-	AlertDialogContent,
-	AlertDialogDescription,
-	AlertDialogFooter,
-	AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import {
 	DropdownMenu,
@@ -934,84 +927,38 @@ function FolderDialogs({ actions }: { actions: PortfolioActions }) {
 				onRenameCatalog={handleRenameCatalog}
 				isRenaming={updateCatalogMutation.isPending}
 			/>
-			<AlertDialog
+			<ConfirmDialog
 				open={deleteCatalogOpen}
-				onOpenChange={(open) => {
-					if (!deleteCatalogMutation.isPending) setDeleteCatalogOpen(open);
-				}}
+				onOpenChange={setDeleteCatalogOpen}
+				onCloseAutoFocus={() => deletingCatalog.current?.onExited?.()}
+				title={t("components.portfolio.folder.delete.title")}
+				description={t("components.portfolio.folder.delete.description")}
+				cancelText={t("components.portfolio.folder.delete.cancel")}
+				isPending={deleteCatalogMutation.isPending}
+				confirmIcon={<FilledIconTrashCan aria-hidden="true" />}
+				confirmText={
+					deleteCatalogMutation.isPending
+						? t("components.portfolio.folder.delete.deleting")
+						: t("components.portfolio.folder.delete.confirm")
+				}
+				onConfirm={() => void handleDeleteCatalog()}
 			>
-				<AlertDialogContent
-					className="flex max-h-[calc(100dvh-2rem)] flex-col gap-0 overflow-hidden rounded-3xl bg-background p-0 outline-none data-[size=default]:sm:max-w-md"
-					onCloseAutoFocus={() => deletingCatalog.current?.onExited?.()}
-				>
-					<Surface className="min-h-0 overflow-y-auto p-5 text-left sm:p-6">
-						<div
-							className="mb-4 flex size-11 items-center justify-center rounded-full bg-destructive/10 text-destructive"
-							aria-hidden="true"
-						>
-							<IconTrashCan className="size-5" />
-						</div>
-						<AlertDialogTitle className="text-xl leading-snug text-foreground">
-							{t("components.portfolio.folder.delete.title", "Delete folder?")}
-						</AlertDialogTitle>
-
-						<AlertDialogDescription className="mt-2 text-pretty leading-relaxed text-foreground/70">
-							{t(
-								"components.portfolio.folder.delete.description",
-								"Are you sure you want to delete this folder? Posts inside it will not be deleted.",
-							)}
-						</AlertDialogDescription>
-						<Surface
-							variant="secondary"
-							className="mt-4 rounded-2xl border border-border px-4 py-3"
-						>
-							<p className="line-clamp-2 break-words text-sm font-medium text-foreground">
-								{managedFolder.name}
-							</p>
-						</Surface>
-						{deleteCatalogFailed && (
-							<p role="alert" className="mt-4 text-sm text-destructive">
-								{t(
-									"components.portfolio.folder.delete.error",
-									"The folder could not be deleted. Please try again.",
-								)}
-							</p>
-						)}
-					</Surface>
-
-					<Surface className="shrink-0">
-						<AlertDialogFooter className="flex-row p-4 sm:px-6">
-							<AlertDialogCancel
-								size="2xl"
-								className="flex-1 sm:flex-none"
-								disabled={deleteCatalogMutation.isPending || !deleteCatalogOpen}
-							>
-								<IconCrossMedium aria-hidden="true" />
-								{t("components.portfolio.folder.delete.cancel", "Cancel")}
-							</AlertDialogCancel>
-
-							<AlertDialogAction
-								variant="destructive"
-								size="2xl"
-								className="flex-1 sm:flex-none"
-								disabled={deleteCatalogMutation.isPending || !deleteCatalogOpen}
-								onClick={(event) => {
-									event.preventDefault();
-									void handleDeleteCatalog();
-								}}
-							>
-								<FilledIconTrashCan aria-hidden="true" />
-								{deleteCatalogMutation.isPending
-									? t(
-											"components.portfolio.folder.delete.deleting",
-											"Deleting...",
-										)
-									: t("components.portfolio.folder.delete.confirm", "Delete")}
-							</AlertDialogAction>
-						</AlertDialogFooter>
-					</Surface>
-				</AlertDialogContent>
-			</AlertDialog>
+				<ConfirmTarget
+					name={managedFolder.name}
+					icon={<IconFolder1 className="size-5" />}
+					image={
+						managedFolderPreview?.coverPending ||
+						managedFolderPreview?.contentWarnings.length
+							? undefined
+							: managedFolderPreview?.coverSrc
+					}
+				/>
+				{deleteCatalogFailed && (
+					<p role="alert" className="text-sm text-destructive">
+						{t("components.portfolio.folder.delete.error")}
+					</p>
+				)}
+			</ConfirmDialog>
 		</>
 	) : null;
 }

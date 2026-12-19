@@ -1296,7 +1296,7 @@ const pl = {
 				delete: {
 					title: "Usunąć folder?",
 					description:
-						"Czy na pewno chcesz usunąć ten folder? Posty w nim nie zostaną usunięte.",
+						"Usuniesz tylko folder. Posty pozostaną w Twoim portfolio.",
 					cancel: "Anuluj",
 					deleting: "Usuwanie...",
 					error: "Nie udało się usunąć folderu. Spróbuj ponownie.",
@@ -1366,7 +1366,7 @@ const pl = {
 					error: "Nie udało się usunąć posta",
 					title: "Usunąć post?",
 					description:
-						"Czy na pewno chcesz usunąć ten post? Tej operacji nie można cofnąć.",
+						"Post zostanie trwale usunięty z Twojego portfolio i wszystkich folderów.",
 					cancel: "Anuluj",
 					deleting: "Usuwanie...",
 					confirm: "Usuń",
