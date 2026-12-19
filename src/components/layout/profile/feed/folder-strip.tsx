@@ -101,7 +101,7 @@ export function PortfolioFolderStrip({
 	return (
 		<div
 			ref={viewportRef}
-			className="relative isolate w-full min-w-0"
+			className="relative isolate -m-3 min-w-0"
 			style={{ maskImage: "none", WebkitMaskImage: "none" }}
 		>
 			{/* biome-ignore lint/a11y/useSemanticElements: This groups folder links rather than form fields. */}
@@ -110,11 +110,12 @@ export function PortfolioFolderStrip({
 				id={id}
 				role="group"
 				data-slot="portfolio-folder-strip"
-				className="relative w-full min-w-0 overflow-x-auto overscroll-x-contain scroll-px-3 scrollbar-none select-none lg:scroll-px-0 xl:scroll-px-3"
+				className="relative w-full min-w-0 scroll-px-10 overflow-x-auto overscroll-x-contain scrollbar-none select-none lg:scroll-px-14"
 			>
+				{/* Match the viewport's negative margin so focus rings fit without indenting the cards. */}
 				<div
 					ref={contentRef}
-					className="flex w-max min-w-full gap-4 px-3 pt-2 pb-3 *:w-46 *:shrink-0 *:cursor-inherit! lg:px-0 xl:px-3"
+					className="flex w-max min-w-full gap-4 p-3 *:w-46 *:shrink-0 *:cursor-inherit!"
 				>
 					{children}
 				</div>
@@ -131,7 +132,7 @@ export function PortfolioFolderStrip({
 				data-edge="right"
 				className="pointer-events-none absolute inset-y-0 right-0 z-30 w-[var(--folder-fade-right,0px)] bg-linear-to-l from-background to-transparent"
 			/>
-			<div className="pointer-events-none absolute -inset-x-3 top-1/2 z-40 hidden -translate-y-1/2 items-center justify-between lg:flex">
+			<div className="pointer-events-none absolute inset-x-0 top-1/2 z-40 hidden -translate-y-1/2 items-center justify-between lg:flex">
 				{showControls && (
 					<div
 						className="portfolio-folder-arrow"

@@ -234,9 +234,8 @@ export function ProfilePortfolio(props: ProfilePortfolioProps) {
 	const showCatalogs = showFolders && filteredFolders.length > 0;
 	return (
 		<>
-			<div className="flex min-h-0 flex-1 flex-col gap-6">
+			<div className="flex min-h-0 flex-1 flex-col gap-4">
 				<FilterBar
-					className="px-4 lg:px-0 xl:px-4"
 					data={posts}
 					groups={filterGroups}
 					values={filters}
@@ -293,7 +292,6 @@ export function ProfilePortfolio(props: ProfilePortfolioProps) {
 						variant="portfolio"
 						isOwner={canManageCatalogs}
 						onManagePost={managePost}
-						className="lg:mx-0 xl:mx-4"
 					/>
 				)}
 			</div>
@@ -1107,7 +1105,7 @@ function PortfolioCatalogs({
 				"components.portfolio.folder.catalogs",
 				"Portfolio folders",
 			)}
-			className="min-w-0 lg:px-0 xl:px-4"
+			className="min-w-0"
 		>
 			<PortfolioFolderStrip>
 				{filteredFolders.map((folder) => {

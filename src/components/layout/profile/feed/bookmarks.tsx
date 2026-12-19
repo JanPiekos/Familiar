@@ -109,7 +109,6 @@ function BookmarkGrid({ viewerId }: { viewerId: string }) {
 	return (
 		<div className="flex min-w-0 flex-1 flex-col gap-4">
 			<FilterBar
-				className="max-lg:px-4"
 				data={posts}
 				groups={groups}
 				values={filters}

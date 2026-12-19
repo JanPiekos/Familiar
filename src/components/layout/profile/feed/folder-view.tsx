@@ -42,13 +42,13 @@ export function PortfolioFolderView({
 	const description = folder.description?.trim();
 	return (
 		<div className="flex min-h-0 flex-1 flex-col gap-5">
-			<div className="px-4 lg:px-0 xl:px-4">{toolbar}</div>
-			<section aria-label={folder.name} className="px-4 lg:px-0 xl:px-4">
+			{toolbar}
+			<section aria-label={folder.name}>
 				<div className="flex min-w-0 flex-wrap items-start gap-x-3 gap-y-2 sm:flex-nowrap">
 					<Button
 						variant="ghost"
 						size="icon-xl"
-						className="order-1 -ml-2 text-muted-foreground"
+						className="order-1 text-muted-foreground"
 						asChild
 					>
 						<Link
@@ -93,7 +93,7 @@ export function PortfolioFolderView({
 					</div>
 				</div>
 			</section>
-			<div className="flex min-h-0 flex-1 flex-col px-4 lg:px-0 xl:px-4">
+			<div className="flex min-h-0 flex-1 flex-col">
 				{children ?? (
 					<EmptyPage
 						icon={isFiltered ? IconPageCross : IconFolderOpen}

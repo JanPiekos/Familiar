@@ -28,19 +28,12 @@ export function PortfolioFolderCardSkeleton() {
 		</article>
 	);
 }
-export function PortfolioGridSkeleton({
-	className,
-}: {
-	className?: string;
-} = {}) {
+export function PortfolioGridSkeleton() {
 	return (
 		<div
 			aria-hidden="true"
 			data-slot="portfolio-grid-skeleton"
-			className={cn(
-				"w-auto min-w-0 max-w-full overflow-clip rounded-none lg:rounded-3xl",
-				className,
-			)}
+			className="w-auto min-w-0 max-w-full overflow-clip rounded-3xl"
 		>
 			<div className="grid aspect-square grid-cols-2 grid-rows-2 gap-px md:aspect-3/1 md:grid-cols-3 md:grid-rows-1 xl:aspect-4/1 xl:grid-cols-4">
 				<Skeleton className="col-span-2 min-h-0 min-w-0 rounded-none" />
@@ -52,25 +45,23 @@ export function PortfolioGridSkeleton({
 }
 function FolderHeaderSkeleton({ isOwner }: { isOwner: boolean }) {
 	return (
-		<div className="px-4 lg:px-0 xl:px-4">
-			<div className="flex min-w-0 flex-wrap items-start gap-x-3 gap-y-2 sm:flex-nowrap">
-				<Skeleton className="order-1 -ml-2 size-10 rounded-full" />
-				<div className="order-3 w-full min-w-0 basis-full sm:order-2 sm:w-auto sm:flex-1 sm:basis-auto sm:pt-1.5">
-					<div className="flex h-7 items-center gap-3">
-						<Skeleton className="h-5 w-40 max-w-[70%]" />
-						<Skeleton className="h-3 w-10" />
-					</div>
-					<div className="mt-1 flex h-5 items-center">
-						<Skeleton className="h-3 w-48 max-w-full" />
-					</div>
+		<div className="flex min-w-0 flex-wrap items-start gap-x-3 gap-y-2 sm:flex-nowrap">
+			<Skeleton className="order-1 size-10 rounded-full" />
+			<div className="order-3 w-full min-w-0 basis-full sm:order-2 sm:w-auto sm:flex-1 sm:basis-auto sm:pt-1.5">
+				<div className="flex h-7 items-center gap-3">
+					<Skeleton className="h-5 w-40 max-w-[70%]" />
+					<Skeleton className="h-3 w-10" />
 				</div>
-				{isOwner && (
-					<div className="order-2 ml-auto flex shrink-0 gap-1 sm:order-3">
-						<Skeleton className="h-10 w-28 rounded-full" />
-						<Skeleton className="size-10 rounded-full" />
-					</div>
-				)}
+				<div className="mt-1 flex h-5 items-center">
+					<Skeleton className="h-3 w-48 max-w-full" />
+				</div>
 			</div>
+			{isOwner && (
+				<div className="order-2 ml-auto flex shrink-0 gap-1 sm:order-3">
+					<Skeleton className="h-10 w-28 rounded-full" />
+					<Skeleton className="size-10 rounded-full" />
+				</div>
+			)}
 		</div>
 	);
 }
@@ -86,10 +77,10 @@ export function PortfolioContentSkeleton({
 			aria-hidden="true"
 			className={cn(
 				"flex min-h-0 w-full min-w-0 flex-1 flex-col",
-				variant === "folder" ? "gap-5" : "gap-6",
+				variant === "folder" ? "gap-5" : "gap-4",
 			)}
 		>
-			<div className="flex items-center gap-2 px-4 sm:gap-3 lg:px-0 xl:px-4">
+			<div className="flex items-center gap-2 sm:gap-3">
 				<Skeleton
 					className={cn(
 						"h-11 lg:h-10",
@@ -106,7 +97,7 @@ export function PortfolioContentSkeleton({
 			{variant === "folder" ? (
 				<FolderHeaderSkeleton isOwner={isOwner} />
 			) : (
-				<section className="min-w-0 lg:px-0 xl:px-4">
+				<section className="min-w-0">
 					<PortfolioFolderStrip showControls={false}>
 						{FOLDERS.map((item) => (
 							<PortfolioFolderCardSkeleton key={item.id} />
@@ -114,11 +105,7 @@ export function PortfolioContentSkeleton({
 					</PortfolioFolderStrip>
 				</section>
 			)}
-			<PortfolioGridSkeleton
-				className={cn(
-					variant === "folder" ? "mx-4 lg:mx-0 xl:mx-4" : "lg:mx-0 xl:mx-4",
-				)}
-			/>
+			<PortfolioGridSkeleton />
 		</div>
 	);
 }
