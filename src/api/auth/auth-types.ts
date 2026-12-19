@@ -1,22 +1,7 @@
 export const AUTH_ROLES = ["CLIENT", "ARTIST", "MODERATOR", "ADMIN"] as const;
 
-export const REGISTRATION_SOCIAL_PLATFORMS = [
-	"twitter",
-	"instagram",
-	"facebook",
-	"website_1",
-	"website_2",
-] as const;
-
+import type { ProfileLink } from "@/types/user";
 export type AuthRole = (typeof AUTH_ROLES)[number];
-
-export type RegistrationSocialPlatform =
-	(typeof REGISTRATION_SOCIAL_PLATFORMS)[number];
-
-export type RegistrationSocials = Partial<
-	Record<RegistrationSocialPlatform, string>
->;
-
 export interface RegisterRequest {
 	email: string;
 	password: string;
@@ -25,7 +10,7 @@ export interface RegisterRequest {
 	username?: string;
 	displayName?: string;
 	bio?: string;
-	socials?: RegistrationSocials;
+	links?: ProfileLink[];
 }
 
 export interface RegisterAccountInput {

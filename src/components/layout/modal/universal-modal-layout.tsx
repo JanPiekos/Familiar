@@ -1,8 +1,7 @@
 import { Dialog as DialogPrimitive } from "radix-ui";
 import type { MouseEvent, ReactNode } from "react";
 import { useCallback, useRef, useState } from "react";
-import { IconBookmark as FilledIconBookmark } from "@central-icons-react/round-filled-radius-3-stroke-2/IconBookmark";
-import { IconBookmark } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconBookmark";
+import { getBookmarkActionIcon } from "@/components/icons/bookmark-action-icon";
 import { IconCrossMedium } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconCrossMedium";
 import { IconDotGrid1x3Horizontal } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconDotGrid1x3Horizontal";
 import { useLocalAction } from "@/components/layout/feed/ctas";
@@ -86,13 +85,8 @@ export function UniversalModalLayout({
 			event.preventDefault();
 			contentRef.current?.focus({ preventScroll: true });
 		},
-		[initialFocus, t],
+		[initialFocus],
 	);
-
-	const { active: bookmarked, handleAction } = useLocalAction({
-		initialActive: isBookmarked,
-		initialCount: 0,
-	});
 
 	const [detectedMediaAspectRatio, setDetectedMediaAspectRatio] = useState(
 		mediaAspectRatio ?? 1,
@@ -125,38 +119,12 @@ export function UniversalModalLayout({
 
 			setDetectedMediaAspectRatio(width / height);
 		},
-		[t],
+		[],
 	);
 
 	const safeMediaAspectRatio = Number.isFinite(detectedMediaAspectRatio)
 		? Math.min(Math.max(detectedMediaAspectRatio, 0.25), 4)
 		: 1;
-
-	const handleBookmarkClick = useCallback(
-		(event: MouseEvent) => {
-			event.stopPropagation();
-			handleAction();
-			onBookmark?.(event);
-		},
-		[handleAction, onBookmark, t],
-	);
-
-	const moreAction = moreMenuContent ? (
-		<DropdownMenu modal={false}>
-			<DropdownMenuTrigger asChild>
-				<Button
-					variant="ghost"
-					size="icon"
-					aria-label={t("ui.more_options", "More options")}
-					className="rounded-full"
-				>
-					<IconDotGrid1x3Horizontal />
-				</Button>
-			</DropdownMenuTrigger>
-
-			<DropdownMenuContent align="end">{moreMenuContent}</DropdownMenuContent>
-		</DropdownMenu>
-	) : null;
 
 	if (isTablet) {
 		return (
@@ -187,29 +155,9 @@ export function UniversalModalLayout({
 
 							<div className="min-w-0 flex-1 px-2">{detailsHeaderContent}</div>
 
-							<div className="flex shrink-0 items-center gap-1">
-								{showBookmark && (
-									<Button
-										disabled
-										variant="ghost"
-										size="icon"
-										aria-label={
-											bookmarked
-												? t("ui.remove_bookmark", "Remove bookmark")
-												: t("ui.save_bookmark", "Save bookmark")
-										}
-										className={cn(
-											"rounded-full",
-											bookmarked && "text-foreground",
-										)}
-										onClick={handleBookmarkClick}
-									>
-										{bookmarked ? <FilledIconBookmark /> : <IconBookmark />}
-									</Button>
-								)}
-
-								{moreAction}
-							</div>
+							<ModalActions
+								{...{ isBookmarked, onBookmark, showBookmark, moreMenuContent }}
+							/>
 						</header>
 
 						<div
@@ -231,7 +179,10 @@ export function UniversalModalLayout({
 						</div>
 
 						{detailsFooterContent && (
-							<footer className="shrink-0 border-t bg-background">
+							<footer
+								data-slot="dialog-footer"
+								className="shrink-0 border-t bg-background"
+							>
 								{detailsFooterContent}
 							</footer>
 						)}
@@ -322,33 +273,13 @@ export function UniversalModalLayout({
 						"border-l bg-background",
 					)}
 				>
-					{(detailsHeaderContent || showBookmark || moreAction) && (
+					{(detailsHeaderContent || showBookmark || moreMenuContent) && (
 						<header className="flex min-h-15 shrink-0 items-center gap-3 border-b px-4 py-2">
 							<div className="min-w-0 flex-1">{detailsHeaderContent}</div>
 
-							<div className="flex shrink-0 items-center gap-1">
-								{showBookmark && (
-									<Button
-										disabled
-										variant="ghost"
-										size="icon"
-										aria-label={
-											bookmarked
-												? t("ui.remove_bookmark", "Remove bookmark")
-												: t("ui.save_bookmark", "Save bookmark")
-										}
-										className={cn(
-											"rounded-full",
-											bookmarked && "text-foreground",
-										)}
-										onClick={handleBookmarkClick}
-									>
-										{bookmarked ? <FilledIconBookmark /> : <IconBookmark />}
-									</Button>
-								)}
-
-								{moreAction}
-							</div>
+							<ModalActions
+								{...{ isBookmarked, onBookmark, showBookmark, moreMenuContent }}
+							/>
 						</header>
 					)}
 
@@ -362,12 +293,79 @@ export function UniversalModalLayout({
 					</div>
 
 					{detailsFooterContent && (
-						<footer className="shrink-0 border-t bg-background">
+						<footer
+							data-slot="dialog-footer"
+							className="shrink-0 border-t bg-background"
+						>
 							{detailsFooterContent}
 						</footer>
 					)}
 				</aside>
 			</DialogContent>
 		</Dialog>
+	);
+}
+
+function ModalActions({
+	isBookmarked = false,
+	onBookmark,
+	showBookmark,
+	moreMenuContent,
+}: Pick<
+	UniversalModalLayoutProps,
+	"isBookmarked" | "onBookmark" | "showBookmark" | "moreMenuContent"
+>) {
+	const { t } = useTranslation();
+	const { active: bookmarked, handleAction } = useLocalAction({
+		initialActive: isBookmarked,
+		initialCount: 0,
+	});
+	const BookmarkIcon = getBookmarkActionIcon(bookmarked);
+	const handleBookmarkClick = useCallback(
+		(event: MouseEvent) => {
+			event.stopPropagation();
+			handleAction();
+			onBookmark?.(event);
+		},
+		[handleAction, onBookmark],
+	);
+
+	const moreAction = moreMenuContent ? (
+		<DropdownMenu modal={false}>
+			<DropdownMenuTrigger asChild>
+				<Button
+					variant="ghost"
+					size="icon"
+					aria-label={t("ui.more_options", "More options")}
+					className="rounded-full"
+				>
+					<IconDotGrid1x3Horizontal />
+				</Button>
+			</DropdownMenuTrigger>
+
+			<DropdownMenuContent align="end">{moreMenuContent}</DropdownMenuContent>
+		</DropdownMenu>
+	) : null;
+	return (
+		<div className="flex shrink-0 items-center gap-1">
+			{showBookmark && (
+				<Button
+					disabled
+					variant="ghost"
+					size="icon"
+					aria-label={
+						bookmarked
+							? t("ui.remove_bookmark", "Remove bookmark")
+							: t("ui.save_bookmark", "Save bookmark")
+					}
+					className={cn("rounded-full", bookmarked && "text-foreground")}
+					onClick={handleBookmarkClick}
+				>
+					<BookmarkIcon />
+				</Button>
+			)}
+
+			{moreAction}
+		</div>
 	);
 }
