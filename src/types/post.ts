@@ -1,4 +1,4 @@
-import type { User } from "./user";
+import type { TUserResponse } from "./user";
 
 export type PostVisibility = "public" | "unlisted" | "private";
 export type ContentWarning =
@@ -77,7 +77,7 @@ export interface Post {
 }
 
 export interface PostWithAuthor extends Post {
-	author: User;
+	author: TUserResponse;
 }
 
 export interface Tile {

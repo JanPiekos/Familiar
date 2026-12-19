@@ -17,7 +17,8 @@ const { account } = vi.hoisted(() => ({ account: {
   avatarPath: null, coverPath: null, accentColor: null, pronouns: null,
 } }));
 vi.mock("@/providers/auth", () => ({ useAuth: () => ({ user: account, authEmail: "artist@example.test" }) }));
-vi.mock("@/hooks/ui/use-mobile", () => ({ useIsMobile: () => false }));
+vi.mock("@/providers/theme", () => ({ useTheme: () => ({ userTheme: "system", setTheme: vi.fn() }) }));
+vi.mock("@/hooks/ui/use-mobile", () => ({ useIsMobile: () => false, useIsTablet: () => false }));
 vi.mock("@/lib/supabase", () => ({ getAccessToken: async () => "test-token" }));
 vi.mock("sonner", () => ({ toast: { loading: vi.fn(() => "save-toast"), success: vi.fn(), info: vi.fn(), error: vi.fn() } }));
 
@@ -58,6 +59,100 @@ async function click(name: string) {
 const stored = () => localStorage.getItem(profileBadgeStorageKey(account.userId));
 
 describe("badges in real profile settings", () => {
+  it("keeps the profile draft while jumping between account sections", async () => {
+    vi.spyOn(window, "scrollTo").mockImplementation(() => {});
+    await mount();
+    const bio = screen.getByRole("textbox", { name: "Bio" });
+    fireEvent.change(bio, {target: {value: "Keep this draft"}});
+    expect(screen.getAllByRole("textbox", { name: "Username" })).toHaveLength(1);
+    for (const name of ["Links & payments", "Profile badges", "Profile thought", "Sign-in & security", "Profile details"]) {
+      const item = screen.getByRole("button", {name});
+      fireEvent.click(item);
+      expect(item.getAttribute("aria-current")).toBe("location");
+    }
+    expect(screen.getByRole("textbox", { name: "Bio" })).toHaveProperty("value", "Keep this draft");
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("keeps the profile section menu mounted for animation and removes collapsed items from navigation", async () => {
+    const { container } = await mount();
+    const menu = container.querySelector(".settings-profile-menu")!;
+    const current = () => menu.querySelector('[aria-current="location"]')?.textContent;
+    expect(current()).toBe("Profile details");
+    await click("Appearance");
+    expect(menu.isConnected).toBe(true);
+    expect(menu.hasAttribute("inert")).toBe(true);
+    expect(current()).toBeUndefined();
+    expect(screen.queryByRole("button", { name: "Profile thought" })).toBeNull();
+    await click("Profile");
+    expect(menu.hasAttribute("inert")).toBe(false);
+    expect(current()).toBe("Profile details");
+    expect(screen.getByRole("button", { name: "Profile thought" })).toBeTruthy();
+  });
+
+  it("tracks Profile thought between badges and security even when both last sections fit on screen", async () => {
+    vi.stubGlobal("innerHeight", 900);
+    vi.stubGlobal("scrollY", 0);
+    vi.spyOn(document.documentElement, "scrollHeight", "get").mockReturnValue(2000);
+    vi.spyOn(window, "scrollTo").mockImplementation((options?: ScrollToOptions | number) => {
+      if (typeof options === "object") vi.stubGlobal("scrollY", Math.min(1100, options.top ?? 0));
+    });
+    const { container } = await mount();
+    const positions = { details: 0, links: 600, badges: 1050, thought: 1500, security: 1770 };
+    for (const [id, top] of Object.entries(positions)) {
+      const section = container.querySelector(`[data-profile-section="${id}"]`)!;
+      vi.spyOn(section, "getBoundingClientRect").mockImplementation(() => new DOMRect(0, top - window.scrollY, 700, 200));
+    }
+    const current = () => container.querySelector('[aria-current="location"]')?.textContent;
+    await click("Profile badges");
+    const badges = window.scrollY;
+    await click("Profile thought");
+    const thought = window.scrollY;
+    await click("Sign-in & security");
+    const security = window.scrollY;
+    expect(badges).toBeLessThan(thought);
+    expect(thought).toBeLessThan(security);
+    for (const [top, label] of [
+      [badges, "Profile badges"],
+      [(thought + security) / 2, "Profile thought"],
+      [security, "Sign-in & security"],
+    ] as const) {
+      vi.stubGlobal("scrollY", top);
+      fireEvent.scroll(window);
+      expect(current()).toBe(label);
+    }
+    fireEvent.focusIn(screen.getByRole("button", { name: "Payment links" }));
+    expect(current()).toBe("Links & payments");
+    fireEvent.focusIn(screen.getByRole("textbox", { name: "Profile thought" }));
+    expect(current()).toBe("Profile thought");
+    fireEvent.focusIn(screen.getByRole("button", { name: "Reveal" }));
+    expect(current()).toBe("Sign-in & security");
+  });
+
+  it("previews the draft bio and badges and returns to the editor without saving", async () => {
+    await mount();
+    const bio = screen.getByRole("textbox", { name: "Bio" });
+    fireEvent.change(bio, { target: { value: "A new **portfolio**" } });
+    await click("Show Beta pioneer badge");
+    const trigger = screen.getByRole("button", { name: "Preview profile" });
+    trigger.focus();
+    fireEvent.click(trigger);
+    const preview = await screen.findByRole("dialog", { name: "Preview profile" });
+    const dialog = within(preview);
+    expect(await dialog.findByText("portfolio", { selector: "strong" })).toBeDefined();
+    expect(dialog.getByText("@artist")).toBeDefined();
+    const close = dialog.getByRole("button", { name: "Close" });
+    await waitFor(() => expect(document.activeElement).toBe(close));
+    expect(screen.queryByRole("tooltip")).toBeNull();
+    const badge = dialog.getByRole("img", { name: "Beta pioneer" });
+    act(() => badge.focus());
+    expect((await screen.findByRole("tooltip")).textContent).toContain("Joined Familiar during the closed beta.");
+    fireEvent.click(close);
+    await waitFor(() => expect(document.activeElement).toBe(trigger));
+    expect((bio as HTMLTextAreaElement).value).toBe("A new **portfolio**");
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
   it("saves three ordered badges locally only on Save, restores them on remount, and shares their order with About me", async () => {
     const view = await mount();
     await click("Show Beta pioneer badge");
@@ -67,7 +162,10 @@ describe("badges in real profile settings", () => {
     await click("Move Beta pioneer earlier");
     expect(stored()).toBeNull();
     expect(displayed()).toEqual(["premium", "verified"]);
-    await click("Save changes");
+    const save = screen.getByRole("button", { name: "Save changes" }) as HTMLButtonElement;
+    expect(save.closest('[data-slot="sidebar"]')).not.toBeNull();
+    expect(save.form?.id).toBe("profile-settings-form");
+    fireEvent.click(save);
     await waitFor(() => expect(toast.success).toHaveBeenCalled());
     expect(JSON.parse(stored()!)).toEqual(["pioneer", "premium", "verified"]);
     expect(displayed()).toEqual(["pioneer", "premium", "verified"]);

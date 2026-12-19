@@ -1,16 +1,16 @@
-import { Link } from "@tanstack/react-router";
+import {
+	DEFAULT_AUTH_ARTWORK,
+	REGISTER_ARTWORK_BY_STAGE,
+} from "@/components/layout/auth/artwork-config";
+import { AuthLegalFooter } from "./footer";
 import React from "react";
 import { useTranslation } from "react-i18next";
 import { SolidLogo } from "@/components/icons/assets/logo/logo";
 import { IconCrossMedium } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconCrossMedium";
 import { IconUser } from "@central-icons-react/round-filled-radius-3-stroke-2/IconUser";
-import {
-	AuthArtworkImage,
-	DEFAULT_AUTH_ARTWORK,
-	REGISTER_ARTWORK_BY_STAGE,
-} from "@/components/layout/auth/artwork";
+import { AuthArtworkImage } from "@/components/layout/auth/artwork";
 import { AnimateChangeInHeight } from "@/components/ui/animate-change-in-height";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import {
 	Dialog,
 	DialogClose,
@@ -42,7 +42,7 @@ import RegisterForm from "./form/register";
 
 function AuthModal({ defaultTab = "login" }: AuthModalProps) {
 	const { t } = useTranslation();
-	const [open, setOpen] = React.useState(false);
+	const [requestedOpen, setRequestedOpen] = React.useState(false);
 	const [selectedTab, setSelectedTab] = React.useState<AuthTab | null>(null);
 	const [forgotOpen, setForgotOpen] = React.useState(false);
 	const [registerStage, setRegisterStage] =
@@ -59,21 +59,21 @@ function AuthModal({ defaultTab = "login" }: AuthModalProps) {
 		setSelectedTab(nextTab);
 	}, []);
 
-	React.useEffect(() => {
-		// Keep the registration confirmation screen visible after Supabase signs in.
-		if (user && open && tab !== "register") setOpen(false);
-	}, [user, open, tab]);
-
-	React.useEffect(() => {
-		if (!open) setRegisterStage("account");
-	}, [open]);
+	// Keep the verification screen visible when registration signs the user in.
+	const open = requestedOpen && (!user || tab === "register");
+	const setOpen = React.useCallback((next: boolean) => {
+		setRequestedOpen(next);
+		if (!next) setRegisterStage("account");
+	}, []);
 
 	if (isMobile) {
 		return (
 			<>
 				<Drawer open={open} onOpenChange={setOpen}>
 					<DrawerTrigger asChild>
-						<Button>{triggerLabel}</Button>
+						<Button>
+							<IconUser aria-hidden="true" /> {triggerLabel}
+						</Button>
 					</DrawerTrigger>
 					<DrawerContent className="max-h-[85vh]">
 						<DrawerHeader className="text-center">
@@ -241,7 +241,7 @@ function AuthContent({
 					setRegisterStage={setRegisterStage}
 				/>
 
-				<AuthFooter />
+				<AuthLegalFooter openInNewTab />
 			</section>
 		</div>
 	);
@@ -270,8 +270,8 @@ function TabContent({
 			>
 				<TabsList
 					className={cn(
-						"grid h-auto w-full grid-cols-2 rounded-lg bg-muted p-1",
-						"[&>button]:rounded-md [&>button]:py-2 [&>button]:text-muted-foreground [&>button]:text-sm [&>button]:transition-all [&>button]:data-[state=active]:bg-primary [&>button]:data-[state=active]:text-primary-foreground [&>button]:data-[state=active]:shadow-sm",
+						"grid h-auto w-full grid-cols-2 rounded-full bg-muted p-1",
+						"[&>button]:min-h-11 [&>button]:rounded-full [&>button]:py-2 [&>button]:text-muted-foreground [&>button]:text-sm [&>button]:transition-colors [&>button]:data-[state=active]:bg-primary [&>button]:data-[state=active]:text-primary-foreground [&>button]:data-[state=active]:shadow-sm",
 					)}
 				>
 					<TabsTrigger value="login">{t("ui.sign_in", "Sign In")}</TabsTrigger>
@@ -297,32 +297,6 @@ function TabContent({
 				</TabsContent>
 			</Tabs>
 		</AnimateChangeInHeight>
-	);
-}
-
-function AuthFooter() {
-	const { t } = useTranslation();
-
-	return (
-		<p className="mt-3 text-sm text-muted-foreground">
-			{t("auth.terms_agree.label")}{" "}
-			<Link
-				to="/"
-				target="_blank"
-				className={buttonVariants({ variant: "link" })}
-			>
-				{t("auth.terms_agree.terms")}
-			</Link>{" "}
-			{t("auth.terms_agree.and")}{" "}
-			<Link
-				to="/"
-				target="_blank"
-				className={buttonVariants({ variant: "link" })}
-			>
-				{t("auth.terms_agree.privacy")}
-			</Link>
-			.
-		</p>
 	);
 }
 

@@ -1,3 +1,4 @@
+import { PROFILE_BADGE_CATALOG } from "@/components/layout/profile/badge-catalog";
 import { useState, type ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
@@ -8,7 +9,7 @@ import pl from "@/i18n/pl";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { ProfileBadgeCollectionPreview } from "@/components/layout/profile/badge-collection";
 import { ProfileBadgePicker } from "@/components/layout/profile/badge-editor";
-import { PROFILE_BADGE_CATALOG } from "@/components/layout/profile/badge-showcase";
+
 import { PROFILE_BADGE_IDS, type ProfileBadgeId } from "@/lib/profile-badges";
 
 // Model a future larger collection without adding unearned awards to real profiles.
