@@ -1850,7 +1850,11 @@ const pl = {
 		decline: "Tylko niezbędne",
 		on: "Analityka jest włączona.",
 		off: "Analityka jest wyłączona.",
+		news: "Co nowego",
+		read: "Zobacz listę zmian",
+		close: "Zamknij informację o aktualizacji",
 		versions: "Wersje",
+		v0_11_0: "Wyszukuj zapisane prace według twórcy, typu multimediów lub polubienia.",
 	},
 	releaseNotes: {
 		title: "Nowinki Familiarowe",
