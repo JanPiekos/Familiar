@@ -62,7 +62,7 @@ describe("translated chat sidebar", () => {
 			button: 0,
 			ctrlKey: false,
 		});
-		expect(await screen.findByText("Brak zapytań")).toBeDefined();
+		expect(await screen.findByText("Brak próśb o wiadomość")).toBeDefined();
 	});
 
 	it("shows conversation placeholders during the first fetch and the empty state once it resolves", async () => {
@@ -97,9 +97,9 @@ describe("translated chat sidebar", () => {
 			commissionRequestId: null, createdAt: "2026-01-01", lastMessageAt: null, lastMessagePreview: null, unreadCount: 0,
 		};
 		render(<I18nextProvider i18n={await language()}>
-			<ChatSidebar {...props} conversations={[empty, { ...empty, id: "attachment", lastMessageAt: "2026-01-02" }, { ...empty, id: "inquiry", commissionRequestId: "request" }]} />
+			<ChatSidebar {...props} conversations={[empty, { ...empty, id: "attachment", lastMessageAt: "2026-01-02" }, { ...empty, id: "inquiry", commissionRequestId: "request" },{...empty,id:"request",messageRequest:"RECEIVED"}]} />
 		</I18nextProvider>);
-		expect(screen.getByRole("tab", { name: "Direct messages (1)" })).toBeDefined();
+		expect(screen.getByRole("tab", { name: "Direct messages (2)" })).toBeDefined();
 		expect(screen.getByRole("tab", { name: "Requests (1)" })).toBeDefined();
 	});
 });

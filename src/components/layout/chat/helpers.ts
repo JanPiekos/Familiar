@@ -1,3 +1,4 @@
+import { dateFormatter } from "@/lib/formatters";
 import appI18n from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import type { TChatConversation, TChatMessage } from "@/api/chat/chat-types";
@@ -26,7 +27,7 @@ export function getConversationUser(conversation: TChatConversation) {
 }
 
 export function getMessageDateLabel(message: TChatMessage) {
-	return new Intl.DateTimeFormat(appI18n.resolvedLanguage ?? "en", {
+	return dateFormatter(appI18n.resolvedLanguage ?? "en", {
 		day: "numeric",
 		month: "short",
 		year: "numeric",
@@ -38,7 +39,7 @@ export function formatMessageTime(value: string | null | undefined) {
 		return "";
 	}
 
-	return new Intl.DateTimeFormat(appI18n.resolvedLanguage ?? "en", {
+	return dateFormatter(appI18n.resolvedLanguage ?? "en", {
 		hour: "2-digit",
 		minute: "2-digit",
 	}).format(new Date(value));

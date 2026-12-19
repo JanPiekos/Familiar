@@ -1,5 +1,5 @@
 import { IconFileText } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconFileText";
-import { useEffect, useRef, useState } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 import type { TChatMessageAttachment } from "@/api/chat/chat-types";
 import { Bubble, BubbleContent } from "@/components/ui/bubble";
 import { ImageZoom } from "@/components/ui/image-zoom";
@@ -12,7 +12,7 @@ type MessageAttachmentBubbleProps = {
 	attachment: TChatMessageAttachment;
 	index: number;
 	align?: "start" | "end";
-	time: string;
+	time: ReactNode;
 	isFirstInGroup: boolean;
 	isLastInGroup: boolean;
 };
@@ -31,14 +31,7 @@ export function MessageAttachmentBubble({
 		? attachment.position
 		: index;
 	const title = t("ui.attachment_value0", { value0: position + 1 });
-	const original = attachment.fullSizeUrl || "";
-	const thumbnail = attachment.thumbnailUrl || "";
-	const imageUrl = isImageUrl(original)
-		? original
-		: (!original || !/\.[a-z0-9]+$/i.test(original.split(/[?#]/)[0])) &&
-				isImageUrl(thumbnail)
-			? original || thumbnail
-			: "";
+	const {original, thumbnail, imageUrl} = attachmentSources(attachment);
 
 	return (
 		<Message
@@ -63,6 +56,7 @@ export function MessageAttachmentBubble({
 						title={title}
 						imageUrl={isImageUrl(thumbnail) ? thumbnail : imageUrl}
 						time={time}
+						isMine={isMine}
 					/>
 				) : (
 					<Bubble align={align} variant={isMine ? "default" : "secondary"}>
@@ -85,7 +79,12 @@ export function MessageAttachmentBubble({
 								</p>
 							</div>
 
-							<span className="self-end text-[11px] text-muted-foreground">
+							<span
+								className={cn(
+									"flex shrink-0 self-end text-[11px]",
+									isMine ? "text-accent-foreground" : "text-muted-foreground",
+								)}
+							>
 								{time}
 							</span>
 						</BubbleContent>
@@ -97,14 +96,16 @@ export function MessageAttachmentBubble({
 }
 
 type ImageAttachmentBubbleProps = {
+	isMine: boolean;
 	corners: string;
 	zoomUrl: string;
 	title: string;
 	imageUrl: string;
-	time: string;
+	time: ReactNode;
 };
 
 function ImageAttachmentBubble({
+	isMine,
 	corners,
 	zoomUrl,
 	title,
@@ -170,7 +171,13 @@ function ImageAttachmentBubble({
 					className="block h-auto w-full object-contain"
 				/>
 
-				<span className="pointer-events-none absolute right-2 bottom-2 rounded-full bg-black/70 px-2 py-0.5 text-[11px] font-medium text-white tabular-nums backdrop-blur-sm transition-opacity lg:opacity-0 lg:group-hover/image:opacity-100 lg:group-focus-visible/image:opacity-100">
+				<span
+					className={cn(
+						"pointer-events-none absolute right-2 bottom-2 flex rounded-full bg-black/70 px-2 py-0.5 text-[11px] font-medium text-white backdrop-blur-sm",
+						!isMine &&
+							"transition-opacity lg:opacity-0 lg:group-hover/image:opacity-100 lg:group-focus-visible/image:opacity-100",
+					)}
+				>
 					{time}
 				</span>
 			</ImageZoom>
@@ -182,4 +189,16 @@ function isImageUrl(url: string) {
 	const cleanUrl = url.split(/[?#]/)[0] ?? "";
 
 	return /\.(avif|bmp|gif|jpe?g|png|svg|webp)$/i.test(cleanUrl);
+}
+
+function attachmentSources(attachment: TChatMessageAttachment) {
+	const original = attachment.fullSizeUrl || "";
+	const thumbnail = attachment.thumbnailUrl || "";
+	const imageUrl = isImageUrl(original)
+		? original
+		: (!original || !/\.[a-z0-9]+$/i.test(original.split(/[?#]/)[0])) &&
+				isImageUrl(thumbnail)
+			? original || thumbnail
+			: "";
+	return {original, thumbnail, imageUrl};
 }

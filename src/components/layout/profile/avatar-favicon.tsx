@@ -1,3 +1,4 @@
+import { BlobPreview } from "@/lib/blob-preview";
 import { useEffect, useState } from "react";
 
 // React owns this single link, so route changes cannot leave competing icons.
@@ -5,10 +6,16 @@ export function AvatarFavicon({ src }: { src: string }) {
 	const [converted, setConverted] = useState<{ src: string; href: string }>();
 	useEffect(() => {
 		let cancelled = false;
-		let objectUrl: string | undefined;
+		let preview: BlobPreview | undefined;
+		const release = () => {
+			preview?.release();
+			preview = undefined;
+		};
 		const controller = new AbortController();
 		const image = new Image();
+		image.onerror = release;
 		image.onload = () => {
+			release();
 			if (cancelled) return;
 			const canvas = document.createElement("canvas");
 			canvas.width = canvas.height = 64;
@@ -27,8 +34,8 @@ export function AvatarFavicon({ src }: { src: string }) {
 				if (!response.ok) throw new Error("Unable to load avatar icon");
 				const blob = await response.blob();
 				if (cancelled) return;
-				objectUrl = URL.createObjectURL(blob);
-				image.src = objectUrl;
+				preview = new BlobPreview(blob);
+				image.src = preview.url;
 			})
 			.catch(() => {
 				/* Keep the server-rendered fallback. */
@@ -36,7 +43,8 @@ export function AvatarFavicon({ src }: { src: string }) {
 		return () => {
 			cancelled = true;
 			controller.abort();
-			if (objectUrl) URL.revokeObjectURL(objectUrl);
+			release();
+			image.onerror = null;
 			image.onload = null;
 		};
 	}, [src]);

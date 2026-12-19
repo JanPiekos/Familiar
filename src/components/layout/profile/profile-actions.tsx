@@ -4,6 +4,7 @@ import { useNavigate, useParams } from "@tanstack/react-router";
 import type { ComponentProps } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
+import { AnimatedCount } from "@/components/ui/animated-count";
 import { Button } from "@/components/ui/button";
 import {
 	Tooltip,
@@ -11,6 +12,7 @@ import {
 	TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
+import { useRelationship } from "@/hooks/user/use-relationship";
 import { useAuth } from "@/providers/auth";
 import type { TUserProfile } from "@/types/user";
 import { TRoles } from "@/types/user/roles";
@@ -32,6 +34,8 @@ export function ProfileMessageButton({
 	const { user } = useAuth();
 	const navigate = useNavigate();
 	const { locale } = useParams({ strict: false });
+	const { data } = useRelationship(userId);
+	if (data?.blocking) return null;
 	const label = t("components.profile.actions.message");
 	return (
 		<Button
@@ -99,7 +103,8 @@ export function ProfileFollowStats({
 	user: TUserProfile;
 	compact?: boolean;
 }) {
-	const { t, i18n } = useTranslation();
+	const { t } = useTranslation();
+	const { data } = useRelationship(user.userId);
 	return (
 		<dl
 			className={cn(
@@ -111,8 +116,8 @@ export function ProfileFollowStats({
 		>
 			{(
 				[
-					["following", user.followingCount],
-					["followers", user.followersCount],
+					["following", data?.followingCount ?? user.followingCount],
+					["followers", data?.followerCount ?? user.followersCount],
 				] as const
 			).map(([key, count]) => (
 				<div
@@ -127,8 +132,8 @@ export function ProfileFollowStats({
 					<dt className="text-xs leading-4 text-muted-foreground">
 						{t(`components.profile.actions.${key}`)}
 					</dt>
-					<dd className="text-sm leading-5 font-semibold tabular-nums">
-						{count?.toLocaleString(i18n.language) ?? "—"}
+					<dd className="flex min-h-5 items-center justify-center text-sm leading-5 font-semibold tabular-nums">
+						<AnimatedCount value={count ?? 0} showZero={count != null} />
 					</dd>
 				</div>
 			))}

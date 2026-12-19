@@ -1,3 +1,5 @@
+import { ApiFetchError } from "@/lib/fetch";
+import { toast } from "sonner";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { IconCrossLarge } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconCrossLarge";
 import { IconFileJpg } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconFileJpg";
@@ -34,12 +36,13 @@ import { usePostChatMessage } from "@/hooks/chat/use-chat";
 import {
 	type MessageComposerValues,
 	messageComposerSchema,
+	MESSAGE_MAX_LENGTH,
 } from "./message-composer.schema";
 import { useTranslation } from "react-i18next";
 import appI18n from "@/lib/i18n";
 
 const EMPTY_MESSAGE_ERROR = "Write a message or attach media.";
-const MAX_MEDIA_COUNT = 10;
+const MAX_MEDIA_COUNT = 5;
 const MIN_COMPOSER_HEIGHT = 36;
 const MAX_COMPOSER_HEIGHT = 144;
 const ACCEPTED_MEDIA_TYPES = [
@@ -135,6 +138,11 @@ export function MessageComposer({
 
 		const mediaFiles = Array.from(nextFiles).filter(isSupportedMediaFile);
 
+		if (mediaFiles.length + files.length > MAX_MEDIA_COUNT) {
+			toast.error(t("community.attachmentLimit", { count: MAX_MEDIA_COUNT }));
+			if (fileInputRef.current) fileInputRef.current.value = "";
+			return;
+		}
 		if (mediaFiles.length === 0) {
 			form.setError("body", {
 				type: "manual",
@@ -186,6 +194,7 @@ export function MessageComposer({
 
 						<input
 							ref={fileInputRef}
+						aria-label={t("ui.attach_media", "Attach media")}
 							type="file"
 							accept={ACCEPTED_MEDIA_TYPES.join(",")}
 							multiple
@@ -198,7 +207,7 @@ export function MessageComposer({
 								type="button"
 								variant="ghost"
 								size="icon-sm"
-								disabled={isSubmitting}
+								disabled={isSubmitting || files.length >= MAX_MEDIA_COUNT}
 								onClick={() => fileInputRef.current?.click()}
 								aria-label={t("ui.attach_media", "Attach media")}
 							>
@@ -207,6 +216,7 @@ export function MessageComposer({
 
 							<InputGroupTextArea
 								id="chat-message-body"
+								maxLength={MESSAGE_MAX_LENGTH}
 								placeholder={t(
 									"ui.write_a_message_or_attach_media",
 									"Write a message or attach media...",
@@ -256,7 +266,10 @@ export function MessageComposer({
 
 						{sendMessage.error && (
 							<FieldDescription className="px-1 text-destructive">
-								{sendMessage.error.message}
+								{sendMessage.error instanceof ApiFetchError &&
+								sendMessage.error.status === 403
+									? t("community.cannotSend")
+									: t("community.failed")}
 							</FieldDescription>
 						)}
 					</Field>

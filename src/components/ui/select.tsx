@@ -116,20 +116,20 @@ function SelectItem({
 			className={cn(
 				MENU_ITEM_LAYOUT_CLASS_NAME,
 				"pr-9",
-				"focus:bg-primary/6 focus:text-primary [&_svg:not([class*='text-'])]:text-muted-foreground relative flex w-full cursor-default items-center first:rounded-t-[calc(var(--select-content-radius)-var(--select-content-padding))] last:rounded-b-[calc(var(--select-content-radius)-var(--select-content-padding))] rounded-sm outline-hidden select-none data-disabled:cursor-not-allowed data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 *:[span]:last:flex *:[span]:last:items-center *:[span]:last:gap-2",
+				"focus:bg-primary/6 focus:text-primary [&_svg:not([class*='text-'])]:text-muted-foreground relative flex w-full cursor-default items-center first:rounded-t-[calc(var(--select-content-radius)-var(--select-content-padding))] last:rounded-b-[calc(var(--select-content-radius)-var(--select-content-padding))] rounded-sm outline-hidden select-none data-disabled:cursor-not-allowed data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 *:data-[slot=select-item-text]:icon-row-4 *:data-[slot=select-item-text]:flex *:data-[slot=select-item-text]:items-center *:data-[slot=select-item-text]:gap-2",
 				className,
 			)}
 			{...props}
 		>
 			<span
 				data-slot="select-item-indicator"
-				className="absolute right-3 flex size-4 items-center justify-center"
+				className="row-icon absolute right-3 flex size-4 items-center justify-center"
 			>
 				<SelectPrimitive.ItemIndicator>
 					<IconCheckmark1 className="size-4" />
 				</SelectPrimitive.ItemIndicator>
 			</span>
-			<SelectPrimitive.ItemText>{children}</SelectPrimitive.ItemText>
+			<SelectPrimitive.ItemText data-slot="select-item-text">{children}</SelectPrimitive.ItemText>
 		</SelectPrimitive.Item>
 	);
 }

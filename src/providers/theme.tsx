@@ -1,6 +1,11 @@
 import { ScriptOnce } from "@tanstack/react-router";
-import { createClientOnlyFn, createIsomorphicFn } from "@tanstack/react-start";
-import { createContext, use, useEffect, useState } from "react";
+import {
+	createContext,
+	use,
+	useLayoutEffect,
+	useMemo,
+	useSyncExternalStore,
+} from "react";
 import { UserThemeSchema } from "@/schemas/theme";
 import type {
 	AppTheme,
@@ -11,55 +16,51 @@ import type {
 
 const themeStorageKey = "familiar-theme";
 
-const getStoredUserTheme = createIsomorphicFn()
-	.server((): UserTheme => "system")
-	.client((): UserTheme => {
-		const stored = localStorage.getItem(themeStorageKey);
-		return UserThemeSchema.parse(stored);
-	});
+function getStoredUserTheme(): UserTheme {
+	return UserThemeSchema.parse(localStorage.getItem(themeStorageKey));
+}
 
-const setStoredTheme = createClientOnlyFn((theme: UserTheme) => {
-	const validatedTheme = UserThemeSchema.parse(theme);
-	localStorage.setItem(themeStorageKey, validatedTheme);
-});
+function getSystemTheme(): AppTheme {
+	return window.matchMedia?.("(prefers-color-scheme: dark)").matches
+		? "dark"
+		: "light";
+}
 
-const getSystemTheme = createIsomorphicFn()
-	.server((): AppTheme => "light")
-	.client((): AppTheme => {
-		return window.matchMedia("(prefers-color-scheme: dark)").matches
-			? "dark"
-			: "light";
-	});
-
-/**
- *
- */
-const handleThemeChange = createClientOnlyFn((userTheme: UserTheme) => {
+function handleThemeChange(userTheme: UserTheme, appTheme: AppTheme) {
 	const validatedTheme = UserThemeSchema.parse(userTheme);
 
 	const root = document.documentElement;
 	root.classList.remove("light", "dark", "oled", "system");
 
 	if (validatedTheme === "system") {
-		const systemTheme = getSystemTheme();
-		root.classList.add(systemTheme, "system");
+		root.classList.add(appTheme, "system");
 	} else if (validatedTheme === "oled") {
 		root.classList.add("dark", "oled");
 	} else {
 		root.classList.add(validatedTheme);
 	}
-});
+}
 
-/**
- * Set up a listener to handle changes in the system theme preference.
- * When the system theme changes, update the user theme to "system".
- */
-const setupPreferredListener = createClientOnlyFn(() => {
-	const mediaQuery = window.matchMedia("(prefers-color-scheme: dark)");
-	const handler = () => handleThemeChange("system");
-	mediaQuery.addEventListener("change", handler);
-	return () => mediaQuery.removeEventListener("change", handler);
-});
+function subscribeToTheme(onChange: () => void) {
+	window.addEventListener("storage", onChange);
+	window.addEventListener("familiar-theme-change", onChange);
+	return () => {
+		window.removeEventListener("storage", onChange);
+		window.removeEventListener("familiar-theme-change", onChange);
+	};
+}
+
+function subscribeToSystemTheme(onChange: () => void) {
+	const query = window.matchMedia?.("(prefers-color-scheme: dark)");
+	query?.addEventListener("change", onChange);
+	return () => query?.removeEventListener("change", onChange);
+}
+
+function setTheme(theme: UserTheme) {
+	const validated = UserThemeSchema.parse(theme);
+	localStorage.setItem(themeStorageKey, validated);
+	window.dispatchEvent(new Event("familiar-theme-change"));
+}
 
 const themeScript = (() => {
 	function themeFn() {
@@ -96,49 +97,32 @@ const themeScript = (() => {
 const ThemeContext = createContext<ThemeContextProps | undefined>(undefined);
 
 export function ThemeProvider({ children }: ThemeProviderProps) {
-	const [userTheme, setUserTheme] = useState<UserTheme>("system");
-	const [mounted, setMounted] = useState(false);
-
-	useEffect(() => {
-		setMounted(true);
-		const stored = getStoredUserTheme();
-		if (stored !== "system") {
-			setUserTheme(stored);
-		}
-		handleThemeChange(stored);
-
-		if (stored !== "system") return;
-		return setupPreferredListener();
-	}, []);
-
-	useEffect(() => {
-		if (!mounted) return;
-		handleThemeChange(userTheme);
-		if (userTheme !== "system") return;
-		return setupPreferredListener();
-	}, [userTheme, mounted]);
-
-	const appTheme = !mounted
-		? "light"
-		: userTheme === "system"
-			? getSystemTheme()
-			: userTheme;
-
-	const isDark =
-		appTheme === "dark" ||
-		appTheme === "oled" ||
-		userTheme === "dark" ||
-		userTheme === "oled";
-
-	const setTheme = (newUserTheme: UserTheme) => {
-		const validatedTheme = UserThemeSchema.parse(newUserTheme);
-		setUserTheme(validatedTheme);
-		setStoredTheme(validatedTheme);
-		handleThemeChange(validatedTheme);
-	};
+	const userTheme = useSyncExternalStore(
+		subscribeToTheme,
+		getStoredUserTheme,
+		() => "system" as const,
+	);
+	const systemTheme = useSyncExternalStore(
+		subscribeToSystemTheme,
+		getSystemTheme,
+		() => "light" as const,
+	);
+	const appTheme = userTheme === "system" ? systemTheme : userTheme;
+	useLayoutEffect(() => {
+		handleThemeChange(userTheme, appTheme);
+	}, [userTheme, appTheme]);
+	const value = useMemo(
+		() => ({
+			userTheme,
+			appTheme,
+			setTheme,
+			isDark: appTheme === "dark" || appTheme === "oled",
+		}),
+		[userTheme, appTheme],
+	);
 
 	return (
-		<ThemeContext value={{ userTheme, appTheme, setTheme, isDark }}>
+		<ThemeContext value={value}>
 			<ScriptOnce>{themeScript}</ScriptOnce>
 			{children}
 		</ThemeContext>

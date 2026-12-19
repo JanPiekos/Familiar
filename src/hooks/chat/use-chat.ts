@@ -7,6 +7,7 @@ import {
 
 import {
 	getChatConversations,
+	getRequests,
 	getChatMessages,
 	getChatMessagesSince,
 	postChatMessage,
@@ -39,12 +40,19 @@ export const chatQueryKeys = {
 export function useGetChatConversations(
 	params: TPaginationQuery,
 	viewerId: string | undefined,
+	requests = false,
 ) {
 	return useInfiniteQuery({
-		queryKey: [...chatQueryKeys.conversations(params), viewerId],
+		queryKey: [...chatQueryKeys.conversations(params), viewerId, requests],
 		initialPageParam: 0,
 		queryFn: ({ pageParam }) =>
-			getChatConversations({ ...params, page: pageParam }),
+			(requests ? getRequests : getChatConversations)({
+				...params,
+				page: pageParam,
+			}),
+		// Navigation and the open inbox share the same regular conversation list.
+		staleTime: requests ? 0 : 15_000,
+		refetchInterval: 30_000,
 		getNextPageParam: (last, _pages, page) =>
 			!last.last && last.content.length && page + 1 < last.totalPages
 				? page + 1
@@ -56,16 +64,22 @@ export function useGetChatConversations(
 export function useGetChatMessages(
 	conversationId: string | null | undefined,
 	params: TPaginationQuery,
+	viewerId: string | undefined,
 ) {
 	const query = useQuery<TChatMessagePage, Error>({
-		queryKey: chatQueryKeys.messages(conversationId ?? "", params),
+		queryKey: [
+			...chatQueryKeys.messages(conversationId ?? "", params),
+			viewerId,
+		],
+		gcTime: 0,
+		refetchInterval: 10000,
 		queryFn: () => {
 			if (!conversationId) {
 				throw new Error("conversationId is required");
 			}
 			return getChatMessages(conversationId, params);
 		},
-		enabled: Boolean(conversationId),
+		enabled: Boolean(viewerId && conversationId),
 	});
 
 	return {
@@ -79,19 +93,24 @@ export function useGetChatMessages(
 export function useGetChatMessagesSince(
 	conversationId: string | null | undefined,
 	after: Date | null | undefined,
+	viewerId: string | undefined,
 ) {
-	const query = useQuery<TChatMessagePage, Error>({
-		queryKey: chatQueryKeys.messagesSince(
-			conversationId ?? "",
-			after ?? new Date(0),
-		),
+	const query = useQuery<TChatMessage[], Error>({
+		queryKey: [
+			...chatQueryKeys.messagesSince(
+				conversationId ?? "",
+				after ?? new Date(0),
+			),
+			viewerId,
+		],
+		gcTime: 0,
 		queryFn: () => {
 			if (!conversationId || !after) {
 				throw new Error("conversationId and after date are required");
 			}
 			return getChatMessagesSince(conversationId, after);
 		},
-		enabled: Boolean(conversationId && after),
+		enabled: Boolean(viewerId && conversationId && after),
 	});
 
 	return {
@@ -138,8 +157,14 @@ export function usePostChatMessage(
 export function usePostConversationRead() {
 	const queryClient = useQueryClient();
 
-	return useMutation<void, Error, string>({
-		mutationFn: (conversationId) => postConversationRead(conversationId),
+	return useMutation({
+		mutationFn: ({
+			conversationId,
+			lastMessageId,
+		}: {
+			conversationId: string;
+			lastMessageId: string;
+		}) => postConversationRead(conversationId, lastMessageId),
 		onSuccess: async () => {
 			await queryClient.invalidateQueries({
 				queryKey: chatQueryKeys.conversationsRoot(),

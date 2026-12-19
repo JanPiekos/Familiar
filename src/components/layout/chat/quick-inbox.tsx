@@ -1,12 +1,11 @@
 import { IconExpand } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconExpand";
 import { Link } from "@tanstack/react-router";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import {
 	useGetChatConversations,
 	useGetChatMessages,
-	usePostConversationRead,
 } from "@/hooks/chat/use-chat";
 import { getLocaleParam } from "@/lib/i18n";
 import { ChatPanel } from "./chat-panel";
@@ -14,9 +13,11 @@ import { ChatSidebar } from "./chat-sidebar";
 import { defaultPage } from "./constants";
 
 export default function QuickInbox({
+	inbox,
 	viewerId,
 	onExpand,
 }: {
+	inbox: ReturnType<typeof useGetChatConversations>;
 	viewerId: string;
 	onExpand: () => void;
 }) {
@@ -24,26 +25,28 @@ export default function QuickInbox({
 	const locale = getLocaleParam(i18n.language);
 	const [query, setQuery] = useState("");
 	const [id, setId] = useState<string | null>(null);
-	const inbox = useGetChatConversations(defaultPage, viewerId);
+	const requests = useGetChatConversations(defaultPage, viewerId, true);
 	const conversations = useMemo(
-		() => inbox.data?.pages.flatMap((page) => page.content) ?? [],
-		[inbox.data],
+		() => [
+			...new Map(
+				[...(inbox.data?.pages ?? []), ...(requests.data?.pages ?? [])]
+					.flatMap((page) => page.content)
+					.map((row) => [row.id, row]),
+			).values(),
+		],
+		[inbox.data, requests.data],
 	);
 	const selected = conversations.find((entry) => entry.id === id);
-	const messages = useGetChatMessages(selected?.id ?? null, defaultPage);
-	const { mutate: markRead } = usePostConversationRead();
+	const messages = useGetChatMessages(
+		selected?.id ?? null,
+		defaultPage,
+		viewerId,
+	);
 	const unread = selected?.unreadCount ?? 0;
-	useEffect(() => {
-		if (id && unread > 0) markRead(id);
-	}, [id, unread, markRead]);
 
+	const expandLabel = t("ui.open_full_chat");
 	const expand = (
-		<Button
-			asChild
-			variant="secondary"
-			size="xl"
-			className="h-11 max-w-full gap-2 px-3"
-		>
+		<Button asChild variant="ghost" size="icon-lg">
 			<Link
 				{...(selected
 					? {
@@ -52,16 +55,18 @@ export default function QuickInbox({
 						}
 					: { to: "/{-$locale}/chat" as const, params: { locale } })}
 				search={{}}
+				aria-label={expandLabel}
+				title={expandLabel}
 				onClick={onExpand}
 			>
-				<IconExpand aria-hidden="true" />
-				{t("ui.open_full_chat")}
+				<IconExpand aria-hidden="true" className="size-4.5" />
 			</Link>
 		</Button>
 	);
 	if (selected)
 		return (
 			<ChatPanel
+				conversation={selected}
 				key={selected.id}
 				headerAction={expand}
 				hasSelection
@@ -78,6 +83,7 @@ export default function QuickInbox({
 		);
 	return (
 		<ChatSidebar
+			requests={requests}
 			headerAction={expand}
 			conversations={conversations}
 			activeConversationId={null}

@@ -1,3 +1,7 @@
+import { RegistrationError } from "@/lib/registration-error";
+import { IconUserAdd } from "@central-icons-react/round-filled-radius-3-stroke-2/IconUserAdd";
+import { IconArrowLeft } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconArrowLeft";
+import { IconArrowRight } from "@central-icons-react/round-filled-radius-3-stroke-2/IconArrowRight";
 import {
 	type FormEvent,
 	type KeyboardEvent,
@@ -24,7 +28,7 @@ import useFormValidation from "@/hooks/form/use-form-validation";
 import { normalizeInviteKey } from "@/lib/invite-key";
 import { checkRegistrationVerification } from "@/lib/registration-verification";
 import { cn } from "@/lib/utils";
-import { RegistrationError, useAuth } from "@/providers/auth";
+import { useAuth } from "@/providers/auth";
 import { register } from "@/schemas/auth/register";
 import type {
 	RegisterFormProps,
@@ -50,7 +54,7 @@ const REGISTER_STAGE_BY_STEP: Record<FormStep, RegisterStage> = {
 const STEP_FIELDS = {
 	0: ["account_type", "email", "password", "confirm_password", "invite_key"],
 	1: ["display_name", "username", "bio", "avatar", "cover"],
-	2: ["socials"],
+	2: ["links"],
 } as const satisfies Record<FormStep, ReadonlyArray<keyof RegisterData>>;
 
 function stepHasErrors(errors: FieldErrors<RegisterData>, step: FormStep) {
@@ -82,17 +86,11 @@ function getFirstFocusableError(
 	for (const field of STEP_FIELDS[step]) {
 		if (!errors[field]) continue;
 
-		if (field !== "socials" && field !== "avatar" && field !== "cover") {
+		if (field !== "links" && field !== "avatar" && field !== "cover") {
 			return field as FieldPath<RegisterData>;
 		}
 
-		if (field === "socials" && typeof errors.socials === "object") {
-			const socialPlatform = Object.keys(errors.socials)[0];
-
-			if (socialPlatform) {
-				return `socials.${socialPlatform}` as FieldPath<RegisterData>;
-			}
-		}
+		if (field === "links") return undefined;
 	}
 
 	return undefined;
@@ -103,23 +101,13 @@ function RegisterForm({
 	onStageChange,
 	onModeChange,
 }: RegisterFormProps) {
-	const [step, setStep] = useState<FormStep>(0);
-	const [furthestFormStep, setFurthestFormStep] = useState<FormStep>(0);
-	const [isChangingStep, setIsChangingStep] = useState(false);
+	const { t } = useTranslation();
 	const [isAwaitingVerification, setIsAwaitingVerification] = useState(false);
+	const [verificationError, setVerificationError] = useState("");
 	const [registeredEmail, setRegisteredEmail] = useState("");
 	const [responseEmailVerified, setResponseEmailVerified] = useState(false);
-	const [isCheckingVerification, setIsCheckingVerification] = useState(false);
-	const [verificationError, setVerificationError] = useState("");
-	const verificationPending = useRef(false);
 
-	const { t } = useTranslation();
-	const {
-		authEmail,
-		isEmailVerified,
-		isPending: isAuthPending,
-		register: authRegister,
-	} = useAuth();
+	const { isPending: isAuthPending, register: authRegister } = useAuth();
 
 	const emailRef = useRef<HTMLInputElement | null>(null);
 
@@ -134,7 +122,7 @@ function RegisterForm({
 			display_name: "",
 			username: "",
 			bio: "",
-			socials: {},
+			links: [],
 			avatar: null,
 			cover: null,
 		},
@@ -155,18 +143,10 @@ function RegisterForm({
 	const showInviteKey = true;
 
 	const normalizedRegisteredEmail = registeredEmail.trim().toLowerCase();
-	const registeredEmailVerified =
-		responseEmailVerified ||
-		(Boolean(normalizedRegisteredEmail) &&
-			authEmail === normalizedRegisteredEmail &&
-			isEmailVerified);
-	const currentStage = isAwaitingVerification
-		? "verify"
-		: REGISTER_STAGE_BY_STEP[step];
-
-	useEffect(() => {
-		onStageChange?.(currentStage);
-	}, [currentStage, onStageChange]);
+	const registeredEmailVerified = useRegistrationVerified(
+		normalizedRegisteredEmail,
+		responseEmailVerified,
+	);
 
 	const handleAccountTypeChange = useCallback(
 		(accountType: AccountType) => {
@@ -175,9 +155,260 @@ function RegisterForm({
 				shouldValidate: true,
 			});
 		},
-		[setValue, t],
+		[setValue],
 	);
 
+	const {
+		step,
+		furthestFormStep,
+		isChangingStep,
+		changeStep,
+		setFurthestFormStep,
+		goNext,
+		handleStepChange,
+		goBack,
+	} = useRegistrationSteps({ trigger, isPending, onStageChange });
+
+	const onFinalSubmit = useCallback(
+		async (data: RegisterData) => {
+			try {
+				const response = await authRegister({
+					...data,
+					invite_key: normalizeInviteKey(data.invite_key) ?? "",
+				});
+
+				setRegisteredEmail(data.email.trim().toLowerCase());
+				setResponseEmailVerified(Boolean(response.user.email_confirmed_at));
+				setVerificationError("");
+				if (response.user.email_confirmed_at) {
+					setValue("password", "");
+					setValue("confirm_password", "");
+				}
+				setIsAwaitingVerification(true);
+				onStageChange?.("verify");
+			} catch (error) {
+				if (error instanceof RegistrationError && error.field) {
+					const errorField = error.field;
+
+					setError(errorField, {
+						type: "server",
+						message: error.message,
+					});
+
+					const errorStep = getStepForField(errorField);
+					changeStep(errorStep);
+					setFurthestFormStep(LAST_FORM_STEP);
+
+					if (
+						errorField !== "links" &&
+						errorField !== "avatar" &&
+						errorField !== "cover"
+					) {
+						window.setTimeout(() => setFocus(errorField), 0);
+					}
+				}
+			}
+		},
+		[
+			authRegister,
+			changeStep,
+			onStageChange,
+			setError,
+			setFurthestFormStep,
+			setFocus,
+			setValue,
+		],
+	);
+
+	const handleInvalidSubmit = useCallback(
+		(submitErrors: FieldErrors<RegisterData>) => {
+			const errorStep = getFirstErrorStep(submitErrors);
+			const errorField = getFirstFocusableError(submitErrors, errorStep);
+
+			changeStep(errorStep);
+			setFurthestFormStep(LAST_FORM_STEP);
+			toast.error(
+				t(
+					"auth.register.validation_error_title",
+					"Check the highlighted fields",
+				),
+				{
+					description: t(
+						"auth.register.validation_error_description",
+						"Some details need your attention before the account can be created.",
+					),
+				},
+			);
+
+			if (errorField) {
+				window.setTimeout(() => setFocus(errorField), 0);
+			}
+		},
+		[changeStep, setFocus, setFurthestFormStep, t],
+	);
+
+	const submitRegistration = useCallback(() => {
+		if (step !== LAST_FORM_STEP || isPending || isChangingStep) {
+			return;
+		}
+
+		void handleSubmit(onFinalSubmit, handleInvalidSubmit)();
+	}, [
+		handleInvalidSubmit,
+		handleSubmit,
+		isChangingStep,
+		isPending,
+		onFinalSubmit,
+		step,
+	]);
+
+	const { checkVerification, isCheckingVerification } =
+		useRegistrationVerification({
+			normalizedRegisteredEmail,
+			registeredEmailVerified,
+			isAwaitingVerification,
+			getValues,
+			setValue,
+			setVerificationError,
+			setResponseEmailVerified,
+		});
+
+	const { handleKeyDown, blockNativeSubmit } = useRegistrationKeys({
+		goNext,
+		isChangingStep,
+		isPending,
+		step,
+		submitRegistration,
+	});
+
+	if (isAwaitingVerification) {
+		return (
+			<div className="flex min-w-0 flex-1 flex-col gap-4 px-1 py-1">
+				<RegisterStepVerifyEmail
+					email={registeredEmail}
+					isChecking={isAuthPending || isCheckingVerification}
+					isVerified={registeredEmailVerified}
+					onCheck={() => void checkVerification(true)}
+					onSignIn={() => onModeChange("login")}
+					error={verificationError}
+				/>
+
+				<Button
+					type="button"
+					onClick={onSuccess}
+					className="mt-auto w-full"
+					size="2xl"
+				>
+					<IconArrowRight aria-hidden="true" />
+					{registeredEmailVerified
+						? t("auth.register.verify.continue", "Continue")
+						: t("auth.register.verify.close_for_now", "Close for now")}
+				</Button>
+			</div>
+		);
+	}
+
+	return (
+		<Form {...form.formContext}>
+			<form
+				onSubmit={blockNativeSubmit}
+				onKeyDown={handleKeyDown}
+				className="flex min-w-0 flex-1 flex-col gap-4"
+				noValidate
+			>
+				<RegistrationProgress
+					step={step}
+					furthestFormStep={furthestFormStep}
+					errors={errors}
+					handleStepChange={handleStepChange}
+				/>
+
+				<div
+					className={cn("min-w-0 flex-1 p-1", step === 2 && "flex flex-col")}
+				>
+					{step === 0 && (
+						<RegisterStepAccount
+							control={control}
+							onAccountTypeChange={handleAccountTypeChange}
+							emailRef={emailRef}
+							showInviteKey={showInviteKey}
+						/>
+					)}
+
+					{step === 1 && <RegisterStepProfile />}
+
+					{step === 2 && <RegisterStepSocials control={control} />}
+				</div>
+
+				<div className="shrink-0 px-1">
+					<div className="flex w-full items-center justify-between gap-2">
+						{step > 0 && (
+							<Button
+								type="button"
+								variant="ghost"
+								onClick={goBack}
+								disabled={isPending || isChangingStep}
+								className="w-1/3"
+								size="2xl"
+							>
+								<IconArrowLeft aria-hidden="true" />
+								{t("auth.back", "Back")}
+							</Button>
+						)}
+
+						{step === LAST_FORM_STEP ? (
+							<Button
+								key="register-submit"
+								type="button"
+								onClick={submitRegistration}
+								disabled={isPending || isChangingStep}
+								className="w-full flex-1"
+								size="2xl"
+							>
+								<IconUserAdd aria-hidden="true" />
+								{t("auth.register.submit", "Submit")}
+							</Button>
+						) : (
+							<Button
+								key="register-continue"
+								type="button"
+								onClick={() => void goNext()}
+								disabled={isPending || isChangingStep}
+								className="w-full flex-1"
+								size="2xl"
+							>
+								<IconArrowRight aria-hidden="true" />
+								{t("auth.continue", "Continue")}
+							</Button>
+						)}
+					</div>
+				</div>
+			</form>
+		</Form>
+	);
+}
+
+export default RegisterForm;
+
+function useRegistrationSteps({
+	trigger,
+	isPending,
+	onStageChange,
+}: {
+	trigger: import("react-hook-form").UseFormTrigger<RegisterData>;
+	isPending: boolean;
+	onStageChange: RegisterFormProps["onStageChange"];
+}) {
+	const [step, setStep] = useState<FormStep>(0);
+	const [furthestFormStep, setFurthestFormStep] = useState<FormStep>(0);
+	const [isChangingStep, setIsChangingStep] = useState(false);
+	const changeStep = useCallback(
+		(next: FormStep) => {
+			setStep(next);
+			onStageChange?.(REGISTER_STAGE_BY_STEP[next]);
+		},
+		[onStageChange],
+	);
 	const validateStep = useCallback(
 		async (currentStep: FormStep) => {
 			switch (currentStep) {
@@ -200,7 +431,7 @@ function RegisterForm({
 					);
 
 				case 2:
-					return trigger(["socials"], {
+					return trigger(["links"], {
 						shouldFocus: true,
 					});
 
@@ -208,7 +439,7 @@ function RegisterForm({
 					return true;
 			}
 		},
-		[trigger, t],
+		[trigger],
 	);
 
 	const goNext = useCallback(async () => {
@@ -225,26 +456,15 @@ function RegisterForm({
 				return;
 			}
 
-			setStep((currentStep) => {
-				/*
-				 * Do not advance twice if two clicks or Enter events
-				 * happened while validation was running.
-				 */
-				if (currentStep !== step) {
-					return currentStep;
-				}
-
-				const nextStep = Math.min(currentStep + 1, LAST_FORM_STEP) as FormStep;
-				setFurthestFormStep(
-					(furthestStep) => Math.max(furthestStep, nextStep) as FormStep,
-				);
-
-				return nextStep;
-			});
+			const nextStep = Math.min(step + 1, LAST_FORM_STEP) as FormStep;
+			changeStep(nextStep);
+			setFurthestFormStep(
+				(furthest) => Math.max(furthest, nextStep) as FormStep,
+			);
 		} finally {
 			setIsChangingStep(false);
 		}
-	}, [isChangingStep, step, validateStep, t]);
+	}, [changeStep, isChangingStep, step, validateStep]);
 
 	const handleStepChange = useCallback(
 		async (nextStep: number) => {
@@ -261,7 +481,7 @@ function RegisterForm({
 			const targetStep = nextStep as FormStep;
 
 			if (targetStep < step) {
-				setStep(targetStep);
+				changeStep(targetStep);
 				return;
 			}
 
@@ -271,13 +491,20 @@ function RegisterForm({
 				const valid = await validateStep(step as FormStep);
 
 				if (valid) {
-					setStep(targetStep);
+					changeStep(targetStep);
 				}
 			} finally {
 				setIsChangingStep(false);
 			}
 		},
-		[furthestFormStep, isChangingStep, isPending, step, validateStep, t],
+		[
+			changeStep,
+			furthestFormStep,
+			isChangingStep,
+			isPending,
+			step,
+			validateStep,
+		],
 	);
 
 	const goBack = useCallback(() => {
@@ -285,94 +512,215 @@ function RegisterForm({
 			return;
 		}
 
-		setStep((currentStep) => Math.max(currentStep - 1, 0) as FormStep);
-	}, [isChangingStep, isPending, t]);
-
-	const onFinalSubmit = useCallback(
-		async (data: RegisterData) => {
-			try {
-				const response = await authRegister({
-					...data,
-					invite_key: normalizeInviteKey(data.invite_key) ?? "",
-				});
-
-				setRegisteredEmail(data.email.trim().toLowerCase());
-				setResponseEmailVerified(Boolean(response.user.email_confirmed_at));
-				setVerificationError("");
-				if (response.user.email_confirmed_at) {
-					setValue("password", "");
-					setValue("confirm_password", "");
-				}
-				setIsAwaitingVerification(true);
-			} catch (error) {
-				if (error instanceof RegistrationError && error.field) {
-					const errorField = error.field;
-
-					setError(errorField, {
-						type: "server",
-						message: error.message,
-					});
-
-					const errorStep = getStepForField(errorField);
-					setStep(errorStep);
-					setFurthestFormStep(LAST_FORM_STEP);
-
-					if (
-						errorField !== "socials" &&
-						errorField !== "avatar" &&
-						errorField !== "cover"
-					) {
-						window.setTimeout(() => setFocus(errorField), 0);
-					}
-				}
-			}
-		},
-		[authRegister, setError, setFocus, setValue, t],
-	);
-
-	const handleInvalidSubmit = useCallback(
-		(submitErrors: FieldErrors<RegisterData>) => {
-			const errorStep = getFirstErrorStep(submitErrors);
-			const errorField = getFirstFocusableError(submitErrors, errorStep);
-
-			setStep(errorStep);
-			setFurthestFormStep(LAST_FORM_STEP);
-			toast.error(
-				t(
-					"auth.register.validation_error_title",
-					"Check the highlighted fields",
-				),
-				{
-					description: t(
-						"auth.register.validation_error_description",
-						"Some details need your attention before the account can be created.",
-					),
-				},
-			);
-
-			if (errorField) {
-				window.setTimeout(() => setFocus(errorField), 0);
-			}
-		},
-		[setFocus, t],
-	);
-
-	const submitRegistration = useCallback(() => {
-		if (step !== LAST_FORM_STEP || isPending || isChangingStep) {
-			return;
-		}
-
-		void handleSubmit(onFinalSubmit, handleInvalidSubmit)();
-	}, [
-		handleInvalidSubmit,
-		handleSubmit,
-		isChangingStep,
-		isPending,
-		onFinalSubmit,
+		changeStep(Math.max(step - 1, 0) as FormStep);
+	}, [changeStep, isChangingStep, isPending, step]);
+	return {
 		step,
-		t,
-	]);
+		furthestFormStep,
+		isChangingStep,
+		changeStep,
+		setFurthestFormStep,
+		goNext,
+		handleStepChange,
+		goBack,
+	};
+}
 
+function useRegistrationKeys({
+	goNext,
+	isChangingStep,
+	isPending,
+	step,
+	submitRegistration,
+}: Pick<
+	ReturnType<typeof useRegistrationSteps>,
+	"goNext" | "isChangingStep" | "step"
+> & {
+	isPending: boolean;
+	submitRegistration: () => void;
+}) {
+	const blockNativeSubmit = useCallback((event: FormEvent<HTMLFormElement>) => {
+		/*
+		 * Native form submission is always disabled.
+		 * Registration is started only by submitRegistration().
+		 */
+		event.preventDefault();
+		event.stopPropagation();
+	}, []);
+
+	const handleKeyDown = useCallback(
+		(event: KeyboardEvent<HTMLFormElement>) => {
+			if (event.key !== "Enter") {
+				return;
+			}
+
+			const target = event.target as HTMLElement;
+
+			// Preserve native activation for controls and new lines inside bio.
+			if (
+				target.tagName === "TEXTAREA" ||
+				target.closest("button, a, [role='combobox']")
+			) {
+				return;
+			}
+
+			event.preventDefault();
+			event.stopPropagation();
+
+			if (isChangingStep || isPending) {
+				return;
+			}
+
+			if (step === LAST_FORM_STEP) {
+				submitRegistration();
+				return;
+			}
+
+			void goNext();
+		},
+		[goNext, isChangingStep, isPending, step, submitRegistration],
+	);
+	return { handleKeyDown, blockNativeSubmit };
+}
+
+function RegistrationProgress({
+	step,
+	furthestFormStep,
+	errors,
+	handleStepChange,
+}: Pick<
+	ReturnType<typeof useRegistrationSteps>,
+	"step" | "furthestFormStep" | "handleStepChange"
+> & {
+	errors: FieldErrors<RegisterData>;
+}) {
+	const { t } = useTranslation();
+	const steps = [
+		{
+			title: t("auth.register.steps.account", "Account"),
+		},
+		{
+			title: t("auth.register.steps.profile", "Profile"),
+		},
+		{
+			title: t("auth.register.steps.socials", "Socials"),
+		},
+	] as const;
+	return (
+		<Stepper
+			value={step}
+			onValueChange={(nextStep) => void handleStepChange(nextStep)}
+			className="w-full shrink-0 px-1"
+		>
+			<StepperNav className="grid w-full grid-cols-3 gap-3">
+				{steps.map((item, stepIndex) => {
+					const formStep = stepIndex as FormStep;
+					const hasError = stepHasErrors(errors, formStep);
+					const isDisabled = formStep > furthestFormStep;
+
+					return (
+						<StepperItem
+							key={item.title}
+							step={stepIndex}
+							completed={step > stepIndex}
+							disabled={isDisabled}
+							data-error={hasError || undefined}
+							className="min-w-0"
+						>
+							<StepperTrigger
+								type="button"
+								aria-label={item.title}
+								className="flex w-full flex-col items-center justify-start gap-2 text-center"
+							>
+								<StepperIndicator
+									className={cn(
+										"h-1 w-full rounded-full bg-border data-[state=active]:bg-primary data-[state=completed]:bg-primary",
+										hasError &&
+											"bg-destructive data-[state=active]:bg-destructive data-[state=completed]:bg-destructive",
+									)}
+								/>
+
+								<StepperTitle
+									className={cn(
+										"block w-full text-center text-xs leading-tight text-muted-foreground data-[state=active]:text-primary data-[state=completed]:text-primary md:text-sm",
+										hasError &&
+											"text-destructive data-[state=active]:text-destructive data-[state=completed]:text-destructive",
+									)}
+								>
+									{item.title}
+								</StepperTitle>
+							</StepperTrigger>
+						</StepperItem>
+					);
+				})}
+			</StepperNav>
+		</Stepper>
+	);
+}
+
+function useRegistrationVerified(
+	normalizedRegisteredEmail: string,
+	responseEmailVerified: boolean,
+) {
+	const { authEmail, isEmailVerified } = useAuth();
+	return (
+		responseEmailVerified ||
+		Boolean(
+			normalizedRegisteredEmail &&
+				authEmail === normalizedRegisteredEmail &&
+				isEmailVerified,
+		)
+	);
+}
+
+function useVerificationPolling(
+	enabled: boolean,
+	checkVerification: () => Promise<void>,
+) {
+	useEffect(() => {
+		if (!enabled) return;
+
+		const checkWhenVisible = () => {
+			if (document.visibilityState === "visible") {
+				void checkVerification();
+			}
+		};
+
+		const checkSession = () => void checkVerification();
+		const intervalId = window.setInterval(checkSession, 5_000);
+		window.addEventListener("focus", checkSession);
+		window.addEventListener("storage", checkSession);
+		document.addEventListener("visibilitychange", checkWhenVisible);
+
+		return () => {
+			window.clearInterval(intervalId);
+			window.removeEventListener("focus", checkSession);
+			window.removeEventListener("storage", checkSession);
+			document.removeEventListener("visibilitychange", checkWhenVisible);
+		};
+	}, [enabled, checkVerification]);
+}
+
+function useRegistrationVerification({
+	normalizedRegisteredEmail,
+	registeredEmailVerified,
+	isAwaitingVerification,
+	getValues,
+	setValue,
+	setVerificationError,
+	setResponseEmailVerified,
+}: {
+	normalizedRegisteredEmail: string;
+	registeredEmailVerified: boolean;
+	isAwaitingVerification: boolean;
+	getValues: import("react-hook-form").UseFormGetValues<RegisterData>;
+	setValue: import("react-hook-form").UseFormSetValue<RegisterData>;
+	setVerificationError: (message: string) => void;
+	setResponseEmailVerified: (value: boolean) => void;
+}) {
+	const { t } = useTranslation();
+	const [isCheckingVerification, setIsCheckingVerification] = useState(false);
+	const verificationPending = useRef(false);
 	const checkVerification = useCallback(
 		async (completeSignIn = false) => {
 			if (
@@ -418,233 +766,15 @@ function RegisterForm({
 			normalizedRegisteredEmail,
 			registeredEmailVerified,
 			setValue,
+			setResponseEmailVerified,
+			setVerificationError,
 			t,
 		],
 	);
 
-	useEffect(() => {
-		if (!isAwaitingVerification || registeredEmailVerified) {
-			return;
-		}
-
-		const checkWhenVisible = () => {
-			if (document.visibilityState === "visible") {
-				void checkVerification();
-			}
-		};
-
-		const checkSession = () => void checkVerification();
-		const intervalId = window.setInterval(checkSession, 5_000);
-		window.addEventListener("focus", checkSession);
-		window.addEventListener("storage", checkSession);
-		document.addEventListener("visibilitychange", checkWhenVisible);
-
-		return () => {
-			window.clearInterval(intervalId);
-			window.removeEventListener("focus", checkSession);
-			window.removeEventListener("storage", checkSession);
-			document.removeEventListener("visibilitychange", checkWhenVisible);
-		};
-	}, [checkVerification, isAwaitingVerification, registeredEmailVerified]);
-
-	const blockNativeSubmit = useCallback(
-		(event: FormEvent<HTMLFormElement>) => {
-			/*
-			 * Native form submission is always disabled.
-			 * Registration is started only by submitRegistration().
-			 */
-			event.preventDefault();
-			event.stopPropagation();
-		},
-		[t],
+	useVerificationPolling(
+		isAwaitingVerification && !registeredEmailVerified,
+		checkVerification,
 	);
-
-	const handleKeyDown = useCallback(
-		(event: KeyboardEvent<HTMLFormElement>) => {
-			if (event.key !== "Enter") {
-				return;
-			}
-
-			const target = event.target as HTMLElement;
-
-			// Preserve native activation for controls and new lines inside bio.
-			if (
-				target.tagName === "TEXTAREA" ||
-				target.closest("button, a, [role='combobox']")
-			) {
-				return;
-			}
-
-			event.preventDefault();
-			event.stopPropagation();
-
-			if (isChangingStep || isPending) {
-				return;
-			}
-
-			if (step === LAST_FORM_STEP) {
-				submitRegistration();
-				return;
-			}
-
-			void goNext();
-		},
-		[goNext, isChangingStep, isPending, step, submitRegistration, t],
-	);
-
-	const steps = [
-		{
-			title: t("auth.register.steps.account", "Account"),
-		},
-		{
-			title: t("auth.register.steps.profile", "Profile"),
-		},
-		{
-			title: t("auth.register.steps.socials", "Socials"),
-		},
-	] as const;
-
-	if (isAwaitingVerification) {
-		return (
-			<div className="flex min-w-0 flex-1 flex-col gap-4 px-1 py-1">
-				<RegisterStepVerifyEmail
-					email={registeredEmail}
-					isChecking={isAuthPending || isCheckingVerification}
-					isVerified={registeredEmailVerified}
-					onCheck={() => void checkVerification(true)}
-					onSignIn={() => onModeChange("login")}
-					error={verificationError}
-				/>
-
-				<Button
-					type="button"
-					onClick={onSuccess}
-					className="mt-auto w-full"
-					size="2xl"
-				>
-					{registeredEmailVerified
-						? t("auth.register.verify.continue", "Continue")
-						: t("auth.register.verify.close_for_now", "Close for now")}
-				</Button>
-			</div>
-		);
-	}
-
-	return (
-		<Form {...form}>
-			<form
-				onSubmit={blockNativeSubmit}
-				onKeyDown={handleKeyDown}
-				className="flex min-w-0 flex-1 flex-col gap-4"
-				noValidate
-			>
-				<Stepper
-					value={step}
-					onValueChange={(nextStep) => void handleStepChange(nextStep)}
-					className="w-full shrink-0 px-1"
-				>
-					<StepperNav className="grid w-full grid-cols-3 gap-3">
-						{steps.map((item, stepIndex) => {
-							const formStep = stepIndex as FormStep;
-							const hasError = stepHasErrors(errors, formStep);
-							const isDisabled = formStep > furthestFormStep;
-
-							return (
-								<StepperItem
-									key={item.title}
-									step={stepIndex}
-									completed={step > stepIndex}
-									disabled={isDisabled}
-									data-error={hasError || undefined}
-									className="min-w-0"
-								>
-									<StepperTrigger
-										type="button"
-										aria-label={item.title}
-										className="flex w-full flex-col items-center justify-start gap-2 text-center"
-									>
-										<StepperIndicator
-											className={cn(
-												"h-1 w-full rounded-full bg-border data-[state=active]:bg-primary data-[state=completed]:bg-primary",
-												hasError &&
-													"bg-destructive data-[state=active]:bg-destructive data-[state=completed]:bg-destructive",
-											)}
-										/>
-
-										<StepperTitle
-											className={cn(
-												"block w-full text-center text-xs leading-tight text-muted-foreground data-[state=active]:text-primary data-[state=completed]:text-primary md:text-sm",
-												hasError &&
-													"text-destructive data-[state=active]:text-destructive data-[state=completed]:text-destructive",
-											)}
-										>
-											{item.title}
-										</StepperTitle>
-									</StepperTrigger>
-								</StepperItem>
-							);
-						})}
-					</StepperNav>
-				</Stepper>
-
-				<div className="min-w-0 flex-1 px-1 py-1">
-					{step === 0 && (
-						<RegisterStepAccount
-							control={control}
-							onAccountTypeChange={handleAccountTypeChange}
-							emailRef={emailRef}
-							showInviteKey={showInviteKey}
-						/>
-					)}
-
-					{step === 1 && <RegisterStepProfile />}
-
-					{step === 2 && <RegisterStepSocials control={control} />}
-				</div>
-
-				<div className="shrink-0 px-1">
-					<div className="flex w-full items-center justify-between gap-2">
-						{step > 0 && (
-							<Button
-								type="button"
-								variant="ghost"
-								onClick={goBack}
-								disabled={isPending || isChangingStep}
-								className="w-1/3"
-								size="2xl"
-							>
-								{t("auth.back", "Back")}
-							</Button>
-						)}
-
-						{step === LAST_FORM_STEP ? (
-							<Button
-								key="register-submit"
-								type="button"
-								onClick={submitRegistration}
-								disabled={isPending || isChangingStep}
-								className="w-full flex-1"
-								size="2xl"
-							>
-								{t("auth.register.submit", "Submit")}
-							</Button>
-						) : (
-							<Button
-								key="register-continue"
-								type="button"
-								onClick={() => void goNext()}
-								disabled={isPending || isChangingStep}
-								className="w-full flex-1"
-								size="2xl"
-							>
-								{t("auth.continue", "Continue")}
-							</Button>
-						)}
-					</div>
-				</div>
-			</form>
-		</Form>
-	);
+	return { checkVerification, isCheckingVerification };
 }
-
-export default RegisterForm;
