@@ -1,5 +1,8 @@
+import { IconFloppyDisk1 } from "@central-icons-react/round-filled-radius-3-stroke-2/IconFloppyDisk1";
 import { IconEyeOpen } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconEyeOpen";
 import { IconEyeSlash } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconEyeSlash";
+import { IconKey1 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconKey1";
+import { IconLoadingCircle } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconLoadingCircle";
 import { IconLock } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconLock";
 import { type FormEvent, useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -10,8 +13,12 @@ import {
 	InputGroupButton,
 	InputGroupInput,
 } from "@/components/ui/input-group";
-import { passwordErrorKey } from "@/lib/password";
+import {
+	MorphingButtonContent,
+	MorphingIcon,
+} from "@/components/ui/morphing-button-content";
 import { localizePath } from "@/lib/i18n";
+import { passwordErrorKey } from "@/lib/password";
 import { getPasswordRecoveryAuth, supabase } from "@/lib/supabase";
 
 const emptyValues = { current: "", password: "", confirm: "", nonce: "" };
@@ -148,11 +155,11 @@ export function PasswordUpdateForm({
 										setVisible({ ...visible, [name]: !visible[name] })
 									}
 								>
-									{visible[name] ? (
-										<IconEyeSlash aria-hidden="true" />
-									) : (
-										<IconEyeOpen aria-hidden="true" />
-									)}
+									<MorphingIcon
+										active={!!visible[name]}
+										from={<IconEyeOpen />}
+										to={<IconEyeSlash />}
+									/>
 								</InputGroupButton>
 							</InputGroupAddon>
 						</InputGroup>
@@ -203,13 +210,26 @@ export function PasswordUpdateForm({
 				type="submit"
 				disabled={busy}
 				size="2xl"
-				className="w-full sm:w-auto"
+				className="w-full active:translate-y-0! sm:w-auto @max-sm:px-2 @max-sm:text-sm"
+				aria-busy={busy}
 			>
-				{t(busy ? "auth.reset.saving" : "auth.reset.submit")}
+				<MorphingButtonContent
+					active={busy}
+					from={{ label: t("auth.reset.submit"), icon: <IconFloppyDisk1 /> }}
+					to={{
+						label: t("auth.reset.saving"),
+						icon: (
+							<IconLoadingCircle
+								className={busy ? "animate-spin" : undefined}
+							/>
+						),
+					}}
+				/>
 			</Button>
 			{!recoveryUser && (
 				<Button asChild variant="link">
 					<a href={localizePath("/auth/forgot", i18n.language)}>
+						<IconKey1 aria-hidden="true" />
 						{t("auth.forgot.cta")}
 					</a>
 				</Button>

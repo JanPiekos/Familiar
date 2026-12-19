@@ -1,5 +1,7 @@
 {
 	"clear": "Wyczyść",
+	"clearTitle": "Wyczyścić wszystkie filtry?",
+	"clearDetail": "Wszystkie filtry w tym widoku zostaną usunięte.",
 	"back": "Wstecz",
 	"search": "Szukaj...",
 	"noresults": "Brak wyników.",

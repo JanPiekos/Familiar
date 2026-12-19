@@ -1,33 +1,25 @@
-import { useMemo } from "react";
-import { useTranslation } from "react-i18next";
+import { IconBookmark as FilledBookmark } from "@central-icons-react/round-filled-radius-3-stroke-2/IconBookmark";
+import { IconImages1 as FilledImages } from "@central-icons-react/round-filled-radius-3-stroke-2/IconImages1";
 import { IconBookmark } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconBookmark";
-import { IconDribbble } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconDribbble";
-import { IconHeart } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconHeart";
+import { IconImages1 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconImages1";
+import { useTranslation } from "react-i18next";
 
 export function useAvailableFeeds(isMe: boolean) {
 	const { t } = useTranslation();
-
-	const availableFeeds = useMemo(() => {
-		const feeds = [];
-		feeds.push({
+	const feeds = [
+		{
 			id: "portfolio",
-			label: t("components.profile.tabs.portfolio", "Portfolio"),
-			icon: IconDribbble,
+			label: t("components.profile.tabs.portfolio"),
+			icon: IconImages1,
+			activeIcon: FilledImages,
+		},
+	];
+	if (isMe)
+		feeds.push({
+			id: "bookmarks",
+			label: t("community.bookmarks"),
+			icon: IconBookmark,
+			activeIcon: FilledBookmark,
 		});
-		if (isMe) {
-			feeds.push({
-				id: "saved",
-				label: t("components.profile.tabs.saved", "Saved"),
-				icon: IconBookmark,
-			});
-			feeds.push({
-				id: "liked",
-				label: t("components.profile.tabs.liked", "Liked"),
-				icon: IconHeart,
-			});
-		}
-		return feeds;
-	}, [isMe, t]);
-
-	return availableFeeds;
+	return feeds;
 }

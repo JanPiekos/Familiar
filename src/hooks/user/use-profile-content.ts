@@ -83,6 +83,8 @@ export function useProfileContent(
 		userId,
 		tab,
 		isCurrentUser,
+		// Portfolio tiles include the current viewer's private bookmark state.
+		authenticatedUser?.userId,
 	] as const;
 
 	const createCatalogMutation = useCreateCatalog();

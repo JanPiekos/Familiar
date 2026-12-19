@@ -55,10 +55,10 @@ export function normalizeProfileBadges(
 	value: readonly unknown[],
 	available: readonly ProfileBadgeId[],
 ): ProfileBadgeId[] {
+	const allowed = new Set(available);
 	return [...new Set(value)]
 		.filter(
-			(id): id is ProfileBadgeId =>
-				isProfileBadgeId(id) && available.includes(id),
+			(id): id is ProfileBadgeId => isProfileBadgeId(id) && allowed.has(id),
 		)
 		.slice(0, PROFILE_BADGE_LIMIT);
 }
@@ -105,11 +105,11 @@ export function saveProfileBadgePreference(
 ) {
 	if (!account.userId || typeof window === "undefined")
 		throw new Error("Badge preferences require an account and browser.");
-	const available = availableProfileBadges(account);
+	const available = new Set(availableProfileBadges(account));
 	if (
 		ids.length > PROFILE_BADGE_LIMIT ||
 		new Set(ids).size !== ids.length ||
-		ids.some((id) => !available.includes(id))
+		ids.some((id) => !available.has(id))
 	) {
 		throw new Error("Choose up to three available badges without duplicates.");
 	}
