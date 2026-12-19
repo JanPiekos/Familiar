@@ -37,26 +37,45 @@ export type UserBan =
 			reason?: string;
 	  };
 
+export type ProfileLink = { label: string; url: string };
+export type ProfileThoughtData = {
+	text: string;
+	createdAt: string;
+	updatedAt: string;
+};
+export type ProfilePayment = { label: string; host: string; url?: string };
 export type TUserResponse = {
+	links?: ProfileLink[];
+	paymentLinks?: ProfilePayment[];
+	spokenLanguages?: SpokenLanguage[];
+	thought?: ProfileThoughtData | null;
+	timeZone?: string | null;
+	avatarMediaId?: string;
+	coverMediaId?: string;
 	userId: string;
 	username: string;
 	displayName: string;
 	pronouns: string | null;
 	bio: string | null;
+	dateOfBirth?: string | null;
 	avatarPath: string | null;
 	coverPath: string | null;
 	accentColor: string | null;
 	isVerified: boolean;
 	isPremium: boolean;
+	followersCount?: number | null;
+	followingCount?: number | null;
 	roles: TRoles[];
-	socials: UserSocials;
+	socials?: UserSocials;
 	createdAt: string;
 };
 
 export type TUserProfile = TUserResponse;
 
 export type UserIdentity = Pick<TUserResponse, "displayName" | "username"> &
-	Partial<Pick<TUserResponse, "accentColor" | "avatarPath" | "userId" | "isPremium">>;
+	Partial<
+		Pick<TUserResponse, "accentColor" | "avatarPath" | "userId" | "isPremium">
+	>;
 
 // export type User = {
 // 	uuid: UUID;

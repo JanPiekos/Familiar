@@ -1,3 +1,6 @@
+import { buttonVariants } from "@/components/ui/button-variants";
+import { ConfirmAction } from "@/components/layout/confirm-dialog";
+import { IconTrashCan as FilledIconTrashCan } from "@central-icons-react/round-filled-radius-3-stroke-2/IconTrashCan";
 import { useEffect, useId, useState } from "react";
 import { useFormContext } from "react-hook-form";
 import { useTranslation } from "react-i18next";
@@ -8,9 +11,8 @@ import {
 import { PROFILE_COVER_CLASS_NAME } from "@/lib/image-crop";
 import { IconAt } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconAt";
 import { IconPencil } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconPencil";
-import { IconTrashCan } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconTrashCan";
 import { IconUser } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconUser";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import {
 	FormControl,
 	FormField,
@@ -25,6 +27,7 @@ import {
 	InputGroupTextArea,
 } from "@/components/ui/input-group";
 import { cn } from "@/lib/utils";
+import { PROFILE_LIMITS } from "@/schemas/user/profile";
 import type { RegisterData } from "@/types/auth/schema/register";
 
 const ACCEPTED_IMAGE_TYPES =
@@ -142,23 +145,25 @@ export function RegisterStepProfile() {
 						</label>
 
 						{cover ? (
-							<Button
-								type="button"
-								variant="destructive"
-								size="icon"
-								aria-label={t(
-									"auth.register.images.remove_cover",
-									"Remove cover image",
-								)}
-								onClick={() =>
-									setValue("cover", null, {
-										shouldDirty: true,
-										shouldTouch: true,
-									})
-								}
+							<ConfirmAction
+								title={t("community.removeCoverTitle")}
+								description={t("community.removeCoverDetail")}
+								confirmText={t("community.remove")}
+								confirmIcon={<FilledIconTrashCan aria-hidden="true" />}
+								onConfirm={() => setValue("cover", null, { shouldDirty: true, shouldTouch: true })}
 							>
-								<IconTrashCan />
-							</Button>
+								<Button
+									type="button"
+									variant="destructive"
+									size="icon"
+									aria-label={t(
+										"auth.register.images.remove_cover",
+										"Remove cover image",
+									)}
+								>
+									<FilledIconTrashCan />
+								</Button>
+							</ConfirmAction>
 						) : null}
 					</div>
 				</div>
@@ -208,24 +213,26 @@ export function RegisterStepProfile() {
 							</label>
 
 							{avatar ? (
-								<Button
-									type="button"
-									variant="destructive"
-									size="icon"
-									className="absolute -bottom-1 -left-1"
-									aria-label={t(
-										"auth.register.images.remove_avatar",
-										"Remove avatar",
-									)}
-									onClick={() =>
-										setValue("avatar", null, {
-											shouldDirty: true,
-											shouldTouch: true,
-										})
-									}
+								<ConfirmAction
+									title={t("community.removeAvatarTitle")}
+									description={t("community.removeAvatarDetail")}
+									confirmText={t("community.remove")}
+									confirmIcon={<FilledIconTrashCan aria-hidden="true" />}
+									onConfirm={() => setValue("avatar", null, { shouldDirty: true, shouldTouch: true })}
 								>
-									<IconTrashCan />
-								</Button>
+									<Button
+										type="button"
+										variant="destructive"
+										size="icon"
+										className="absolute -bottom-1 -left-1"
+										aria-label={t(
+											"auth.register.images.remove_avatar",
+											"Remove avatar",
+										)}
+									>
+										<FilledIconTrashCan />
+									</Button>
+								</ConfirmAction>
 							) : null}
 						</div>
 					</div>
@@ -273,7 +280,7 @@ export function RegisterStepProfile() {
 											"auth.display_name.placeholder",
 											"Your name",
 										)}
-										maxLength={100}
+										maxLength={PROFILE_LIMITS.displayName}
 										{...field}
 									/>
 								</InputGroup>

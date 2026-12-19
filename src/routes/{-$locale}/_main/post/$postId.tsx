@@ -7,13 +7,12 @@ type PostSearch = {
 };
 
 export const Route = createFileRoute("/{-$locale}/_main/post/$postId")({
-	loaderDeps: ({ search }) => ({ username: search.username }),
-	loader: ({ params, deps, context }) =>
-		loadPostSeo(context.queryClient, { ...params, username: deps.username }),
-
 	validateSearch: (search: Record<string, unknown>): PostSearch => ({
 		username: typeof search.username === "string" ? search.username : undefined,
 	}),
+	loaderDeps: ({ search }) => ({ username: search.username }),
+	loader: ({ params, deps, context }) =>
+		loadPostSeo(context.queryClient, { ...params, username: deps.username }),
 	component: RouteComponent,
 });
 

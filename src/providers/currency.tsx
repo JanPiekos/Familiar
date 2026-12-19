@@ -1,5 +1,5 @@
 import { createClientOnlyFn } from "@tanstack/react-start";
-import { createContext, use, useSyncExternalStore } from "react";
+import { createContext, use, useMemo, useSyncExternalStore } from "react";
 import { UserCurrencySchema } from "@/schemas/currency";
 import type {
 	CurrencyContextProps,
@@ -62,6 +62,14 @@ const CurrencyContext = createContext<CurrencyContextProps | undefined>(
 	undefined,
 );
 
+const setCurrency = (newUserCurrency: UserCurrency) => {
+	const validatedCurrency = UserCurrencySchema.parse(newUserCurrency);
+
+	currencySnapshot = validatedCurrency;
+	setStoredCurrency(validatedCurrency);
+	emitCurrencyChange();
+};
+
 export function CurrencyProvider({ children }: CurrencyProviderProps) {
 	const userCurrency = useSyncExternalStore(
 		subscribeToCurrencyStore,
@@ -69,19 +77,8 @@ export function CurrencyProvider({ children }: CurrencyProviderProps) {
 		getServerCurrencySnapshot,
 	);
 
-	const setCurrency = (newUserCurrency: UserCurrency) => {
-		const validatedCurrency = UserCurrencySchema.parse(newUserCurrency);
-
-		currencySnapshot = validatedCurrency;
-		setStoredCurrency(validatedCurrency);
-		emitCurrencyChange();
-	};
-
-	return (
-		<CurrencyContext value={{ userCurrency, setCurrency }}>
-			{children}
-		</CurrencyContext>
-	);
+	const value = useMemo(() => ({ userCurrency, setCurrency }), [userCurrency]);
+	return <CurrencyContext value={value}>{children}</CurrencyContext>;
 }
 
 export const useCurrency = () => {

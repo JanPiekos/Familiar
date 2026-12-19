@@ -1,3 +1,6 @@
+import { matchesSearchText } from "@/lib/search";
+import { dateFormatter } from "@/lib/formatters";
+import { IconTrashCan as FilledIconTrashCan } from "@central-icons-react/round-filled-radius-3-stroke-2/IconTrashCan";
 import { createFileRoute } from "@tanstack/react-router";
 import { Surface } from "@heroui/react";
 import { IconCalendarDays } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconCalendarDays";
@@ -5,8 +8,7 @@ import { IconClock3OClock } from "@central-icons-react/round-outlined-radius-3-s
 import { IconLoadingCircle } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconLoadingCircle";
 import { IconMagnifyingGlass } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconMagnifyingGlass";
 import { IconPencil } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconPencil";
-import { IconPlusLarge } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconPlusLarge";
-import { IconTrashCan } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconTrashCan";
+import { IconPlusLarge } from "@central-icons-react/round-filled-radius-3-stroke-2/IconPlusLarge";
 import { useCallback, useMemo, useReducer } from "react";
 import { toast } from "sonner";
 
@@ -267,7 +269,7 @@ function formatRelativeDate(date?: string) {
 		return `${days}d ago`;
 	}
 
-	return value.toLocaleDateString();
+	return dateFormatter(appI18n.resolvedLanguage ?? "en", {}).format(value);
 }
 
 function getFieldPreviewLabel(field: TemplateField, index: number) {
@@ -369,9 +371,10 @@ function useFilteredTemplates(
 			: undefined;
 
 		const filtered = templates.filter((template) => {
-			const matchesSearch = query
-				? createTemplateSearchText(template).includes(query)
-				: true;
+			const matchesSearch = matchesSearchText(
+				createTemplateSearchText(template),
+				query,
+			);
 
 			const matchesDate = matchSubmittedDate(
 				template.updatedAt || template.createdAt,
@@ -474,10 +477,10 @@ function DashboardFormsPage({
 	onDelete,
 }: DashboardFormsPageProps) {
 	return (
-		<div className="flex h-full flex-1 flex-col bg-muted/40">
+		<div className="flex min-w-0 flex-col gap-5">
 			<FormsHeader onCreate={actions.openCreateModal} />
 
-			<main className="flex-1 overflow-y-auto p-6">
+			<main className="min-w-0">
 				{templatesPending ? (
 					<TemplatesLoadingState />
 				) : (
@@ -526,7 +529,7 @@ function FormsHeader({ onCreate }: { onCreate: () => void }) {
 			actions={
 				<Button onClick={onCreate} className="gap-2" size="xl">
 					<IconPlusLarge className="size-4" />
-					<span className="hidden sm:inline">
+					<span className="max-sm:sr-only">
 						{t("ui.new_template", "New Template")}
 					</span>
 				</Button>
@@ -786,10 +789,12 @@ function TemplateCardHeader({ template }: { template: FormTemplateItem }) {
 					<h3 className="truncate text-base font-semibold text-foreground">
 						{template.name}
 					</h3>
-					<p className="mt-1 flex items-center gap-1.5 text-xs text-muted-foreground">
+					<p className="icon-row-3.5 mt-1 flex gap-1.5 text-xs text-muted-foreground">
 						<IconClock3OClock className="size-3.5" />
-						{t("ui.updated", "Updated")}{" "}
-						{formatRelativeDate(template.updatedAt)}
+						<span>
+							{t("ui.updated", "Updated")}{" "}
+							{formatRelativeDate(template.updatedAt)}
+						</span>
 					</p>
 				</div>
 			</div>
@@ -825,7 +830,7 @@ function TemplateFieldsPreview({ template }: { template: FormTemplateItem }) {
 						<Badge
 							size="sm"
 							variant="secondary"
-							key={field.id || `${template.id}-${index}`}
+							key={field.id || `${template.id}-${field.type}-${field.label}`}
 						>
 							{getFieldPreviewLabel(field, index)}
 						</Badge>
@@ -869,7 +874,7 @@ function TemplateCardActions({
 				onClick={onDelete}
 				disabled={deleteDisabled}
 			>
-				<IconTrashCan />
+				<FilledIconTrashCan />
 				{t("ui.delete", "Delete")}
 			</Button>
 		</div>
