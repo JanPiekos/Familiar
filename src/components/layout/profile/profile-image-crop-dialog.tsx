@@ -1,7 +1,9 @@
+import { IconRotate360Left } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconRotate360Left";
 import { IconArrowRotateClockwise } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconArrowRotateClockwise";
 import { IconArrowRotateCounterClockwise } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconArrowRotateCounterClockwise";
 import { IconCrossMedium } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconCrossMedium";
 import { IconLoadingCircle } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconLoadingCircle";
+import { IconLoadingCircle as IconLoadingCircleFilled } from "@central-icons-react/round-filled-radius-3-stroke-2/IconLoadingCircle";
 import { IconMinusLarge } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconMinusLarge";
 import { IconPhone } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconPhone";
 import { IconPlusLarge } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconPlusLarge";
@@ -10,6 +12,8 @@ import { IconTablet } from "@central-icons-react/round-outlined-radius-3-stroke-
 import { useEffect, useId, useRef, useState } from "react";
 import Cropper from "react-easy-crop";
 import "react-easy-crop/react-easy-crop.css";
+import { IconCheckmark1 } from "@central-icons-react/round-filled-radius-3-stroke-2/IconCheckmark1";
+import { getReadableTextColor } from "@/lib/colors";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import {
@@ -98,9 +102,7 @@ export function ProfileImageCropDialog({
 	const [zoom, setZoom] = useState(1);
 	const [rotation, setRotation] = useState(0);
 	const [cropSize, setCropSize] = useState({ width: 0, height: 0 });
-	const [activeGuide, setActiveGuide] = useState<
-		(typeof COVER_GUIDES)[number]["id"] | null
-	>("mobile");
+	const [activeGuide, setActiveGuide] = useState<GuideId | null>("mobile");
 	const [ready, setReady] = useState(false);
 	const [animated, setAnimated] = useState(false);
 	const [busy, setBusy] = useState(false);
@@ -197,40 +199,11 @@ export function ProfileImageCropDialog({
 				</header>
 				<div className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain bg-muted/25">
 					{kind === "cover" && (
-						<div className="flex shrink-0 justify-center px-3 pt-5">
-							<fieldset
-								aria-label={t("image_crop.guides")}
-								className="inline-flex min-w-0 gap-1 rounded-full border bg-card p-1 shadow-xs"
-							>
-								{COVER_GUIDES.map((guide) => {
-									const Icon =
-										guide.id === "desktop"
-											? IconStudioDisplay
-											: guide.id === "tablet"
-												? IconTablet
-												: IconPhone;
-									return (
-										<Button
-											key={guide.id}
-											type="button"
-											variant={activeGuide === guide.id ? "secondary" : "ghost"}
-											size="lg"
-											className="h-10 gap-1.5 px-3 lg:h-9"
-											aria-pressed={activeGuide === guide.id}
-											disabled={disabled}
-											onClick={() =>
-												setActiveGuide(
-													activeGuide === guide.id ? null : guide.id,
-												)
-											}
-										>
-											<Icon className="size-4 max-[360px]:hidden" />
-											{t(`image_crop.${guide.id}`)}
-										</Button>
-									);
-								})}
-							</fieldset>
-						</div>
+						<CropGuidePicker
+							activeGuide={activeGuide}
+							setActiveGuide={setActiveGuide}
+							disabled={disabled}
+						/>
 					)}
 					<div
 						className="relative min-h-64 flex-1 sm:h-[min(48dvh,24rem)] sm:flex-none"
@@ -285,39 +258,7 @@ export function ProfileImageCropDialog({
 								/>
 							)}
 							{kind === "cover" && ready && activeGuide && (
-								<div
-									aria-hidden="true"
-									className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2"
-									style={{ width: cropSize.width, height: cropSize.height }}
-								>
-									{COVER_GUIDES.filter((guide) => guide.id === activeGuide).map(
-										(guide) => {
-											const bounds = coverGuideBounds(guide.aspect);
-											return (
-												<div
-													key={guide.id}
-													data-crop-guide={guide.id}
-													className="absolute border-2"
-													style={{
-														left: `${bounds.left * 100}%`,
-														top: `${bounds.top * 100}%`,
-														width: `${bounds.width * 100}%`,
-														height: `${bounds.height * 100}%`,
-														borderColor: guide.color,
-														boxShadow: `0 0 0 1px rgb(0 0 0 / 15%), inset 0 0 0 1px rgb(0 0 0 / 15%)`,
-													}}
-												>
-													<span
-														className="absolute -top-3 left-1/2 -translate-x-1/2 rounded-full px-2.5 py-0.5 text-[11px] font-semibold text-slate-950 shadow-xs"
-														style={{ backgroundColor: guide.color }}
-													>
-														{t(`image_crop.${guide.id}`)}
-													</span>
-												</div>
-											);
-										},
-									)}
-								</div>
+								<CropGuide activeGuide={activeGuide} cropSize={cropSize} />
 							)}
 						</div>
 						{!ready && !error && (
@@ -331,82 +272,16 @@ export function ProfileImageCropDialog({
 						)}
 					</div>
 					<div className="shrink-0 space-y-3 px-4 pb-5 sm:px-6">
-						<div className="flex flex-wrap items-center justify-center gap-2">
-							<div className="flex w-full max-w-80 items-center gap-2 rounded-full border bg-card p-1 shadow-xs">
-								<Button
-									type="button"
-									size="icon-lg"
-									variant="ghost"
-									className="size-10 lg:size-9"
-									aria-label={t("image_crop.zoom_out")}
-									disabled={disabled || zoom <= 1}
-									onClick={() => setZoom(Math.max(1, zoom - 0.1))}
-								>
-									<IconMinusLarge />
-								</Button>
-								<Slider
-									min={1}
-									max={4}
-									step={0.01}
-									value={[zoom]}
-									onValueChange={([value]) => setZoom(value)}
-									disabled={disabled}
-									className="h-10 min-w-0 flex-1 lg:h-9 [&_[data-slot=slider-track]]:bg-foreground/15"
-									thumbProps={{
-										className:
-											"block size-4 shrink-0 rounded-full border-2 border-card bg-primary shadow-sm ring-ring/50 hover:ring-4 focus-visible:ring-4 focus-visible:outline-hidden",
-										"aria-label": t("image_crop.zoom"),
-										"aria-valuetext": `${Math.round(zoom * 100)}%`,
-									}}
-								/>
-								<output
-									className="w-10 text-center text-xs tabular-nums text-muted-foreground"
-									aria-live="off"
-								>
-									{Math.round(zoom * 100)}%
-								</output>
-								<Button
-									type="button"
-									size="icon-lg"
-									variant="ghost"
-									className="size-10 lg:size-9"
-									aria-label={t("image_crop.zoom_in")}
-									disabled={disabled || zoom >= 4}
-									onClick={() => setZoom(Math.min(4, zoom + 0.1))}
-								>
-									<IconPlusLarge />
-								</Button>
-							</div>
-							<div className="flex gap-2">
-								<Button
-									type="button"
-									variant="outline"
-									size="icon-lg"
-									className="size-10 bg-card shadow-xs lg:size-9"
-									aria-label={t("image_crop.rotate")}
-									title={t("image_crop.rotate")}
-									disabled={disabled}
-									onClick={() => {
-										setRotation((rotation + 90) % 360);
-										setCrop({ x: 0, y: 0 });
-									}}
-								>
-									<IconArrowRotateClockwise />
-								</Button>
-								<Button
-									type="button"
-									variant="outline"
-									size="icon-lg"
-									className="size-10 bg-card shadow-xs lg:size-9"
-									aria-label={t("image_crop.reset")}
-									title={t("image_crop.reset")}
-									disabled={disabled}
-									onClick={reset}
-								>
-									<IconArrowRotateCounterClockwise />
-								</Button>
-							</div>
-						</div>
+						<CropTools
+							zoom={zoom}
+							disabled={disabled}
+							setZoom={setZoom}
+							reset={reset}
+							rotate={() => {
+								setRotation((rotation + 90) % 360);
+								setCrop({ x: 0, y: 0 });
+							}}
+						/>
 						<p
 							id={helpId}
 							className="mx-auto max-w-md text-center text-xs leading-5 text-muted-foreground"
@@ -428,6 +303,7 @@ export function ProfileImageCropDialog({
 									disabled={disabled}
 									onClick={() => void apply(true)}
 								>
+									<IconRotate360Left aria-hidden="true" />
 									{t("image_crop.original")}
 								</Button>
 							</div>
@@ -439,30 +315,240 @@ export function ProfileImageCropDialog({
 						)}
 					</div>
 				</div>
-				<footer className="flex shrink-0 justify-end gap-2 border-t bg-card px-4 py-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:px-6 [&>button]:max-sm:flex-1">
-					<Button
-						type="button"
-						variant="outline"
-						size="xl"
-						className="h-10 lg:h-9"
-						disabled={busy}
-						onClick={onCancel}
-					>
-						{t("image_crop.cancel")}
-					</Button>
-					<Button
-						type="button"
-						size="xl"
-						className="h-10 lg:h-9"
-						disabled={disabled}
-						aria-busy={busy}
-						onClick={() => void apply()}
-					>
-						{busy && <IconLoadingCircle className="animate-spin" />}
-						{t("image_crop.apply")}
-					</Button>
-				</footer>
+				<CropFooter {...{ busy, disabled, onCancel, apply }} />
 			</DialogContent>
 		</Dialog>
+	);
+}
+
+type GuideId = (typeof COVER_GUIDES)[number]["id"];
+
+function CropGuidePicker({
+	activeGuide,
+	setActiveGuide,
+	disabled,
+}: {
+	activeGuide: GuideId | null;
+	setActiveGuide: (guide: GuideId | null) => void;
+	disabled: boolean;
+}) {
+	const { t } = useTranslation();
+	return (
+		<div className="flex shrink-0 justify-center px-3 pt-5">
+			<fieldset
+				data-slot="button-group"
+				aria-label={t("image_crop.guides")}
+				className="inline-flex min-w-0 gap-1 rounded-full border bg-card p-1 shadow-xs"
+			>
+				{COVER_GUIDES.map((guide) => {
+					const Icon =
+						guide.id === "desktop"
+							? IconStudioDisplay
+							: guide.id === "tablet"
+								? IconTablet
+								: IconPhone;
+					return (
+						<Button
+							key={guide.id}
+							type="button"
+							variant={activeGuide === guide.id ? "secondary" : "ghost"}
+							size="lg"
+							className="h-10 gap-1.5 px-3 lg:h-9"
+							aria-pressed={activeGuide === guide.id}
+							disabled={disabled}
+							onClick={() =>
+								setActiveGuide(activeGuide === guide.id ? null : guide.id)
+							}
+						>
+							<Icon className="size-4 max-[360px]:hidden" />
+							{t(`image_crop.${guide.id}`)}
+						</Button>
+					);
+				})}
+			</fieldset>
+		</div>
+	);
+}
+
+function CropGuide({
+	activeGuide,
+	cropSize,
+}: {
+	activeGuide: GuideId;
+	cropSize: { width: number; height: number };
+}) {
+	const { t } = useTranslation();
+	const guide = COVER_GUIDES.find(({ id }) => id === activeGuide);
+	if (!guide) return null;
+	const bounds = coverGuideBounds(guide.aspect);
+	return (
+		<div
+			aria-hidden="true"
+			className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2"
+			style={{ width: cropSize.width, height: cropSize.height }}
+		>
+			<div
+				key={guide.id}
+				data-crop-guide={guide.id}
+				className="absolute border-2"
+				style={{
+					left: `${bounds.left * 100}%`,
+					top: `${bounds.top * 100}%`,
+					width: `${bounds.width * 100}%`,
+					height: `${bounds.height * 100}%`,
+					borderColor: guide.color,
+					boxShadow: `0 0 0 1px rgb(0 0 0 / 15%), inset 0 0 0 1px rgb(0 0 0 / 15%)`,
+				}}
+			>
+				<span
+					className="absolute -top-3 left-1/2 -translate-x-1/2 rounded-full px-2.5 py-0.5 text-[11px] font-semibold shadow-xs"
+					style={{
+						backgroundColor: guide.color,
+						color: getReadableTextColor(guide.color),
+					}}
+				>
+					{t(`image_crop.${guide.id}`)}
+				</span>
+			</div>
+		</div>
+	);
+}
+
+function CropTools({
+	zoom,
+	disabled,
+	setZoom,
+	rotate,
+	reset,
+}: {
+	zoom: number;
+	disabled: boolean;
+	setZoom: (zoom: number) => void;
+	rotate: () => void;
+	reset: () => void;
+}) {
+	const { t } = useTranslation();
+	return (
+		<div className="flex flex-wrap items-center justify-center gap-2">
+			<div
+				data-slot="button-group"
+				className="flex w-full max-w-80 items-center gap-2 rounded-full border bg-card p-1 shadow-xs"
+			>
+				<Button
+					type="button"
+					size="icon-lg"
+					variant="ghost"
+					className="size-10 lg:size-9"
+					aria-label={t("image_crop.zoom_out")}
+					disabled={disabled || zoom <= 1}
+					onClick={() => setZoom(Math.max(1, zoom - 0.1))}
+				>
+					<IconMinusLarge />
+				</Button>
+				<Slider
+					min={1}
+					max={4}
+					step={0.01}
+					value={[zoom]}
+					onValueChange={([value]) => setZoom(value)}
+					disabled={disabled}
+					className="h-10 min-w-0 flex-1 lg:h-9 [&_[data-slot=slider-track]]:bg-foreground/15"
+					thumbProps={{
+						className:
+							"block size-4 shrink-0 rounded-full border-2 border-card bg-primary shadow-sm ring-ring/50 hover:ring-4 focus-visible:ring-4 focus-visible:outline-hidden",
+						"aria-label": t("image_crop.zoom"),
+						"aria-valuetext": `${Math.round(zoom * 100)}%`,
+					}}
+				/>
+				<output
+					className="w-10 text-center text-xs tabular-nums text-muted-foreground"
+					aria-live="off"
+				>
+					{Math.round(zoom * 100)}%
+				</output>
+				<Button
+					type="button"
+					size="icon-lg"
+					variant="ghost"
+					className="size-10 lg:size-9"
+					aria-label={t("image_crop.zoom_in")}
+					disabled={disabled || zoom >= 4}
+					onClick={() => setZoom(Math.min(4, zoom + 0.1))}
+				>
+					<IconPlusLarge />
+				</Button>
+			</div>
+			<div className="flex gap-2">
+				<Button
+					type="button"
+					variant="outline"
+					size="icon-lg"
+					className="size-10 bg-card shadow-xs lg:size-9"
+					aria-label={t("image_crop.rotate")}
+					title={t("image_crop.rotate")}
+					disabled={disabled}
+					onClick={rotate}
+				>
+					<IconArrowRotateClockwise />
+				</Button>
+				<Button
+					type="button"
+					variant="outline"
+					size="icon-lg"
+					className="size-10 bg-card shadow-xs lg:size-9"
+					aria-label={t("image_crop.reset")}
+					title={t("image_crop.reset")}
+					disabled={disabled}
+					onClick={reset}
+				>
+					<IconArrowRotateCounterClockwise />
+				</Button>
+			</div>
+		</div>
+	);
+}
+
+function CropFooter({
+	busy,
+	disabled,
+	onCancel,
+	apply,
+}: {
+	busy: boolean;
+	disabled: boolean;
+	onCancel: () => void;
+	apply: () => Promise<void>;
+}) {
+	const { t } = useTranslation();
+	return (
+		<footer
+			data-slot="dialog-footer"
+			className="flex shrink-0 justify-end gap-2 border-t bg-card px-4 py-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:px-6 [&>button]:max-sm:flex-1"
+		>
+			<Button
+				type="button"
+				variant="outline"
+				size="xl"
+				disabled={busy}
+				onClick={onCancel}
+			>
+				<IconCrossMedium aria-hidden="true" />
+				{t("image_crop.cancel")}
+			</Button>
+			<Button
+				type="button"
+				size="xl"
+				disabled={disabled}
+				aria-busy={busy}
+				onClick={() => void apply()}
+			>
+				{busy ? (
+					<IconLoadingCircleFilled className="animate-spin" />
+				) : (
+					<IconCheckmark1 aria-hidden="true" />
+				)}
+				{t("image_crop.apply")}
+			</Button>
+		</footer>
 	);
 }

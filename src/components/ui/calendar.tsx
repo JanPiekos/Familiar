@@ -1,3 +1,4 @@
+import { buttonVariants } from "@/components/ui/button-variants";
 import { IconChevronBottom } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconChevronBottom";
 import { IconChevronLeft } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconChevronLeft";
 import { IconChevronRight } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconChevronRight";
@@ -8,7 +9,7 @@ import {
 	getDefaultClassNames,
 	type Locale,
 } from "react-day-picker";
-import { Button, buttonVariants } from "src/components/ui/button";
+import { Button } from "src/components/ui/button";
 import { cn } from "src/lib/utils";
 
 function Calendar({
@@ -86,7 +87,7 @@ function Calendar({
 						: "cn-calendar-caption-label flex items-center gap-1 rounded-(--cell-radius) text-sm [&>svg]:size-3.5 [&>svg]:text-muted-foreground",
 					defaultClassNames.caption_label,
 				),
-				table: "w-full border-collapse",
+				month_grid: "w-full border-collapse",
 				weekdays: cn("flex", defaultClassNames.weekdays),
 				weekday: cn(
 					"flex-1 rounded-(--cell-radius) text-[0.8rem] font-normal text-muted-foreground select-none",

@@ -1,3 +1,4 @@
+import { IconQuestionmarkCircle } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconQuestionmarkCircle";
 import UserAvatar from "@/components/layout/profile/avatar";
 import type { TUserProfile } from "@/types/user";
 import { Surface } from "@heroui/react";
@@ -22,7 +23,7 @@ export function DeliveryTab({ artist }: { artist: TUserProfile }) {
 						<div className="flex size-8 items-center justify-center overflow-hidden rounded-full border border-border/70 bg-background shadow-sm">
 							<UserAvatar user={artist} />
 						</div>
-						<div className="flex items-center gap-2">
+						<div className="icon-row-4 flex gap-2 text-sm">
 							<IconThumbsUp className="size-4 text-emerald-600 dark:text-emerald-400" />
 							<span className="text-sm font-semibold text-emerald-700 dark:text-emerald-400">
 								{t("ui.recommend", "Recommend")}
@@ -47,7 +48,8 @@ export function DeliveryTab({ artist }: { artist: TUserProfile }) {
 							</span>
 						))}
 					</div>
-					<button className="text-xs text-violet-600 hover:underline dark:text-violet-400">
+					<button className="icon-row-4 inline-flex gap-1 text-xs text-violet-600 hover:underline dark:text-violet-400">
+						<IconQuestionmarkCircle aria-hidden="true" className="size-4" />
 						{t("ui.difficulties", "Difficulties:")}
 					</button>
 					<p className="mt-3 text-xs text-muted-foreground">

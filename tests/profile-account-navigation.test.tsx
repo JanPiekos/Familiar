@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
+	act,
 	cleanup,
 	fireEvent,
 	render,
@@ -19,6 +20,7 @@ import { I18nextProvider } from "react-i18next";
 import type { TUserResponse } from "@/types/user";
 import { TRoles } from "@/types/user/roles";
 import i18n, { localizePath, resolveLocale, syncLanguage } from "@/lib/i18n";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ThemeProvider } from "@/providers/theme";
 
 const state = vi.hoisted(() => ({
@@ -34,6 +36,12 @@ vi.mock("@/providers/auth", () => ({
 		logout: state.logout,
 	}),
 }));
+const notifications = vi.hoisted(() => ({
+	getUnread: vi.fn(),
+	getInbox: vi.fn(),
+	readAllNotifications: vi.fn(),
+}));
+vi.mock("@/api/notifications", () => notifications);
 vi.mock("@/hooks/ui/use-mobile", () => ({
 	useIsMobile: () => state.compact,
 	useIsTablet: () => state.compact,
@@ -43,7 +51,16 @@ vi.mock("@/components/layout/profile/avatar", () => ({
 		<img alt={user.displayName} src="/avatar.png" />
 	),
 }));
+vi.mock("@/hooks/chat/use-chat", async (importOriginal) => ({
+	...await importOriginal<typeof import("@/hooks/chat/use-chat")>(),
+	useGetChatConversations: () => ({ data: { pages: [{ content: [{
+		id: "chat-1", otherParticipant: { userId: "other", username: "artist", displayName: "Artist", avatarPath: null },
+		commissionRequestId: null, createdAt: "2026-01-01", lastMessageAt: "2026-01-02", lastMessagePreview: "Hello", unreadCount: 0,
+	}] }] }, hasNextPage: false, error: null, isLoading: false }),
+	useGetChatMessages: () => ({ messagesData: { content: [] }, isLoading: false, error: null }),
+}));
 import Header from "@/components/layout/header";
+import { Route as NotificationsRoute } from "@/routes/{-$locale}/_chat/notifications";
 import { Route as DashboardIndexRoute } from "@/routes/{-$locale}/dashboard/index";
 
 async function renderNavigation(locale = "pl", path = "/pl/user/hasira") {
@@ -65,6 +82,10 @@ async function renderNavigation(locale = "pl", path = "/pl/user/hasira") {
 	});
 	const router = createRouter({
 		routeTree: root.addChildren([
+			NotificationsRoute.update({
+				getParentRoute: () => root,
+				path: "/{-$locale}/notifications",
+			} as never),
 			DashboardIndexRoute.update({
 				getParentRoute: () => root,
 				path: "/{-$locale}/dashboard",
@@ -76,7 +97,7 @@ async function renderNavigation(locale = "pl", path = "/pl/user/hasira") {
 	});
 	render(
 		<I18nextProvider i18n={i18n}>
-			<RouterProvider router={router as never} />
+			<QueryClientProvider client={new QueryClient()}><RouterProvider router={router as never} /></QueryClientProvider>
 		</I18nextProvider>,
 	);
 	await screen.findByRole("heading", { name: "Page content" });
@@ -89,6 +110,10 @@ async function renderNavigation(locale = "pl", path = "/pl/user/hasira") {
 }
 
 beforeEach(() => {
+	notifications.getUnread.mockReset().mockResolvedValue({ unreadCount: 0 });
+	notifications.getInbox.mockReset().mockResolvedValue({ content: [], number: 0, last: true });
+	notifications.readAllNotifications.mockReset().mockResolvedValue(undefined);
+	vi.stubGlobal("ResizeObserver", class { observe() {} unobserve() {} disconnect() {} });
 	state.user = {
 		userId: "me",
 		username: "hasira",
@@ -119,12 +144,32 @@ beforeEach(() => {
 });
 afterEach(async () => {
 	cleanup();
+	vi.unstubAllGlobals();
 	localStorage.clear();
 	await syncLanguage("en");
 	document.documentElement.lang = "en";
 });
 
 describe("mobile account dock", () => {
+	it.each([true, false])("asks before logging out from the account menu (compact=%s)", async (compact) => {
+		state.logout.mockClear();
+		state.compact = compact;
+		const { navigation } = await renderNavigation("en", "/user/hasira");
+		const openPrompt = async () => {
+			const trigger = within(navigation).getByRole("button", { name: "Hasira" });
+			if (compact) fireEvent.click(trigger);
+			else fireEvent.keyDown(trigger, { key: "ArrowDown" });
+			fireEvent.click(await screen.findByRole(compact ? "button" : "menuitem", { name: "Logout" }));
+			return screen.findByRole("alertdialog", { name: "Log out of Familiar?" });
+		};
+		const prompt = await openPrompt();
+		fireEvent.click(within(prompt).getByRole("button", { name: "Cancel" }));
+		await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull());
+		expect(state.logout).not.toHaveBeenCalled();
+		fireEvent.click(within(await openPrompt()).getByRole("button", { name: "Logout" }));
+		await waitFor(() => expect(state.logout).toHaveBeenCalledOnce());
+	});
+
 	it.each([TRoles.Admin, TRoles.Artist, TRoles.Moderator, TRoles.User])(
 		"only exposes administration to the admin role: %s",
 		async (role) => {
@@ -142,6 +187,56 @@ describe("mobile account dock", () => {
 			else expect(link).toBeNull();
 		},
 	);
+	it("opens the full localized feed from the bell and refreshes new activity", async () => {
+		const { router, navigation } = await renderNavigation();
+		fireEvent.click(within(navigation).getByRole("button", { name: "Powiadomienia (0)" }));
+		const popup = await screen.findByRole("dialog", { name: "Powiadomienia" });
+		await within(popup).findByText("Jesteś na bieżąco.");
+		const link = within(popup).getByRole("link", { name: "Zobacz wszystkie powiadomienia" });
+		expect(link.getAttribute("href")).toBe("/pl/notifications");
+		fireEvent.click(link);
+		await screen.findByRole("heading", { name: "Powiadomienia", level: 1 });
+		expect(router.state.location.pathname).toBe("/pl/notifications");
+		expect(screen.queryByRole("dialog")).toBeNull();
+		expect(within(navigation).getByRole("link", { name: "Powiadomienia (0)" }).getAttribute("aria-current")).toBe("page");
+		await screen.findByText("Jesteś na bieżąco.");
+		expect(notifications.readAllNotifications).not.toHaveBeenCalled();
+		notifications.getInbox.mockResolvedValue({
+			content: [{
+				id: "notice", type: "NEW_MESSAGE", actorUserIds: [],
+				targetType: "CONVERSATION", targetId: "thread", createdAt: new Date().toISOString(),
+			}],
+			number: 0, last: true,
+		});
+		fireEvent.click(screen.getByRole("button", { name: "Odśwież powiadomienia" }));
+		const message = await screen.findByRole("link", { name: /Nowa wiadomość/ });
+		expect(message.getAttribute("href")).toBe("/pl/chat/conversation/thread");
+		await waitFor(() => expect(notifications.readAllNotifications).toHaveBeenCalledTimes(1));
+		fireEvent.click(screen.getByRole("button", { name: "Obserwacje" }));
+		expect(screen.queryByRole("listitem")).toBeNull();
+		fireEvent.click(screen.getByRole("button", { name: "Wszystkie" }));
+		expect(screen.getByRole("link", { name: /Nowa wiadomość/ })).toBeTruthy();
+		expect(notifications.readAllNotifications).toHaveBeenCalledTimes(1);
+
+		// An immediate refresh can return unchanged rows, including their unread state.
+		fireEvent.click(screen.getByRole("button", { name: "Odśwież powiadomienia" }));
+		await waitFor(() => expect(notifications.readAllNotifications).toHaveBeenCalledTimes(2));
+	});
+
+	it("keeps the notifications page private when signed out", async () => {
+		state.user = null;
+		const { router } = await renderNavigation("en", "/");
+		await act(() => router.navigate({
+			to: "/{-$locale}/notifications",
+			params: { locale: undefined },
+		}));
+		await screen.findByText("Sign in to see your notifications.");
+		expect(screen.getAllByRole("link").some((link) => link.getAttribute("href") === "/auth/login")).toBe(true);
+		expect(notifications.getInbox).not.toHaveBeenCalled();
+		expect(notifications.getUnread).not.toHaveBeenCalled();
+		expect(notifications.readAllNotifications).not.toHaveBeenCalled();
+	});
+
 	it("keeps one set of artist controls without a top hamburger, with localized chat navigation", async () => {
 		const { router, navigation } = await renderNavigation();
 		expect(
@@ -150,9 +245,23 @@ describe("mobile account dock", () => {
 		expect(
 			screen.queryByRole("button", { name: "Otwórz nawigację" }),
 		).toBeNull();
-		const chat = within(navigation).getByRole("link", { name: "Wiadomości" });
-		expect(chat.getAttribute("href")).toBe("/pl/chat");
-		fireEvent.click(chat);
+		const chat = within(navigation).getByRole("button", { name: "Wiadomości" });
+		await act(async () => {
+			fireEvent.click(chat);
+			await vi.dynamicImportSettled();
+		});
+		const popup = await screen.findByRole("dialog");
+		const thread = await within(popup).findByRole("button", { name: /Artist,/ });
+		fireEvent.click(thread);
+		expect(router.state.location.pathname).toBe("/pl/user/hasira");
+		await waitFor(() => expect(within(popup).getByRole("link", { name: "Otwórz pełny czat" }).getAttribute("href")).toBe("/pl/chat/conversation/chat-1"));
+		fireEvent.click(within(popup).getByRole("button", { name: i18n.t("ui.back") }));
+		const expand = await within(popup).findByRole("link", { name: "Otwórz pełny czat" });
+		expect(expand.getAttribute("href")).toBe("/pl/chat");
+		expect(expand.getAttribute("title")).toBe("Otwórz pełny czat");
+		expect(expand.textContent).toBe("");
+		expect(expand.querySelector("svg")).toBeTruthy();
+		fireEvent.click(expand);
 		await waitFor(() =>
 			expect(router.state.location.pathname).toBe("/pl/chat"),
 		);
@@ -161,6 +270,27 @@ describe("mobile account dock", () => {
 				.getByRole("link", { name: "Wiadomości" })
 				.getAttribute("aria-current"),
 		).toBe("page");
+	});
+
+	it("dismisses the open thread when the desktop account menu takes over", async () => {
+		state.compact = false;
+		const { navigation } = await renderNavigation();
+		const chat = within(navigation).getByRole("button", { name: "Wiadomości" });
+		await act(async () => {
+			fireEvent.click(chat);
+			await vi.dynamicImportSettled();
+		});
+		const inbox = await screen.findByRole("dialog");
+		fireEvent.click(await within(inbox).findByRole("button", { name: /Artist,/ }));
+		const expand = await within(inbox).findByRole("link", { name: "Otwórz pełny czat" });
+		expect(expand.textContent).toBe("");
+		await waitFor(() => expect(expand.getAttribute("href")).toContain("/conversation/chat-1"));
+		const account = within(navigation).getByRole("button", { name: "Hasira" });
+		fireEvent.pointerDown(account, { button: 0, ctrlKey: false, pointerType: "mouse" });
+		await screen.findByRole("menu");
+		await waitFor(() => expect(inbox.isConnected).toBe(false));
+		expect(chat.getAttribute("aria-expanded")).toBe("false");
+		expect(account.getAttribute("aria-expanded")).toBe("true");
 	});
 
 	it.each([
@@ -242,7 +372,7 @@ describe("mobile account dock", () => {
 		state.user!.roles = [TRoles.User];
 		const { navigation } = await renderNavigation("en", "/user/hasira");
 		expect(
-			within(navigation).getByRole("link", { name: "Messages" }),
+			within(navigation).getByRole("button", { name: "Messages" }),
 		).toBeDefined();
 		expect(
 			within(navigation).getByRole("button", { name: "Hasira" }),
@@ -262,7 +392,7 @@ describe("mobile account dock", () => {
 			state.user = null;
 			const { navigation } = await renderNavigation();
 			expect(
-				within(navigation).queryByRole("link", { name: "Wiadomości" }),
+				within(navigation).queryByRole("button", { name: "Wiadomości" }),
 			).toBeNull();
 			expect(
 				screen.queryByRole("button", { name: "Dodaj do portfolio" }),
@@ -286,7 +416,7 @@ describe("mobile account dock", () => {
 		const { navigation } = await renderNavigation();
 		expect(navigation.getAttribute("aria-busy")).toBe("true");
 		expect(
-			within(navigation).queryByRole("link", { name: "Wiadomości" }),
+			within(navigation).queryByRole("button", { name: "Wiadomości" }),
 		).toBeNull();
 		expect(
 			within(navigation).queryByRole("link", { name: "Zaloguj" }),

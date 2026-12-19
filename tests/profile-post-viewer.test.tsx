@@ -30,6 +30,9 @@ const data = vi.hoisted(() => ({
 		],
 	},
 }));
+vi.mock("@/api/portfolio/posts/engagement", () => ({
+	listComments: async () => ({ content: [], last: true }),
+}));
 vi.mock("@/hooks/portfolio/use-portfolio", () => ({
 	useArtistPortfolioPost: () => ({
 		data: data.post,
@@ -75,6 +78,14 @@ import { PostViewerLayout } from "@/components/layout/modal/portfolio-post/post-
 const clients: QueryClient[] = [];
 const defaultImages = [...data.post.images];
 beforeEach(() => {
+	vi.stubGlobal(
+		"ResizeObserver",
+		class {
+			observe() {}
+			unobserve() {}
+			disconnect() {}
+		},
+	);
 	data.pending = false;
 	data.remove.mockReset().mockResolvedValue(undefined);
 	data.update.mockReset().mockResolvedValue(undefined);
@@ -327,6 +338,28 @@ it.each([
 		expect(second.getAttribute("aria-current")).toBe("true");
 	},
 );
+it("keeps the arrows usable when a refresh removes the selected image", async () => {
+	data.post.images = [
+		...defaultImages,
+		{ id: "last", mediaType: "IMAGE", fullSize: { path: "/last.png" } },
+	];
+	const viewer = () => (
+		<PortfolioPostModal
+			postId="first"
+			username="artist"
+			open
+			onOpenChange={() => {}}
+		/>
+	);
+	const view = await mount(viewer());
+	fireEvent.click(screen.getByRole("button", { name: "Previous image" }));
+	expect(screen.getByRole("img").getAttribute("src")).toBe("/last.png");
+	data.post.images = [...defaultImages];
+	view.rerender(viewer());
+	expect(screen.getByRole("img").getAttribute("src")).toBe("/wide.png");
+	fireEvent.click(screen.getByRole("button", { name: "Next image" }));
+	expect(screen.getByRole("img").getAttribute("src")).toBe("/tall.png");
+});
 it("omits slider controls when a post only has one image", async () => {
 	data.post.images = [defaultImages[0]];
 	await mount(

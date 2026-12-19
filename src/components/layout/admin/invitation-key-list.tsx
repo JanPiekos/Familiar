@@ -1,31 +1,16 @@
+import { dateFormatter } from "@/lib/formatters";
 import { IconClipboard } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconClipboard";
 import { useTranslation } from "react-i18next";
-import { toast } from "sonner";
+import { copyInvitationKeys } from "./invitation-key-utils";
 import type { InvitationKey } from "@/api/admin/invitation-keys";
 import { Button } from "@/components/ui/button";
 
-export function invitationDate(
-	value: string | null | undefined,
-	locale: string,
-) {
+function invitationDate(value: string | null | undefined, locale: string) {
 	if (!value || Number.isNaN(Date.parse(value))) return "—";
-	return new Intl.DateTimeFormat(locale, {
+	return dateFormatter(locale, {
 		dateStyle: "medium",
 		timeStyle: "short",
 	}).format(new Date(value));
-}
-
-export async function copyInvitationKeys(
-	codes: string[],
-	copied: string,
-	failed: string,
-) {
-	try {
-		await navigator.clipboard.writeText(codes.join("\n"));
-		toast.success(copied);
-	} catch {
-		toast.error(failed);
-	}
 }
 
 export function InvitationKeyList({ keys }: { keys: InvitationKey[] }) {
@@ -52,13 +37,13 @@ export function InvitationKeyList({ keys }: { keys: InvitationKey[] }) {
 							<code className="block break-all text-sm font-semibold tracking-wide text-foreground">
 								{key.code}
 							</code>
-							<span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
+							<span className="icon-row-1.5 inline-flex gap-1.5 text-xs text-muted-foreground">
 								<span
 									aria-hidden="true"
 									className={
 										key.isUsed
-											? "size-1.5 rounded-full bg-muted-foreground/60"
-											: "size-1.5 rounded-full bg-emerald-600 dark:bg-emerald-400"
+											? "row-icon size-1.5 rounded-full bg-muted-foreground/60"
+											: "row-icon size-1.5 rounded-full bg-emerald-600 dark:bg-emerald-400"
 									}
 								/>
 								{t(key.isUsed ? "admin_keys.used" : "admin_keys.available")}

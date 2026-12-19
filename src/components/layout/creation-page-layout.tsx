@@ -30,7 +30,7 @@ export function CreationPageLayout({
 				<div className="mx-auto flex min-h-16 w-full max-w-3xl items-center gap-3 px-4 py-3">
 					<Button
 						type="button"
-						variant="ghost"
+						variant="secondary"
 						size="icon-xl"
 						disabled={isBusy}
 						onClick={onBack}
@@ -38,25 +38,23 @@ export function CreationPageLayout({
 					>
 						<IconArrowLeft aria-hidden="true" />
 					</Button>
-					<h1
-						ref={heading}
-						tabIndex={-1}
-						className="min-w-0 text-lg font-semibold outline-none"
-					>
-						{title}
-					</h1>
+					<div className="min-w-0">
+						<h1
+							ref={heading}
+							tabIndex={-1}
+							className="text-xl leading-tight font-semibold tracking-tight outline-none"
+						>
+							{title}
+						</h1>
+						{description && <p className="text-sm leading-5 text-muted-foreground">{description}</p>}
+					</div>
 				</div>
 			</header>
-			<main className="mx-auto w-full max-w-3xl [&_input]:text-base [&_textarea]:text-base pb-[calc(5rem+max(1rem,env(safe-area-inset-bottom)))]">
-				{description && (
-					<p className="px-4 pt-5 text-sm leading-relaxed text-muted-foreground">
-						{description}
-					</p>
-				)}
+			<main className="mx-auto w-full max-w-3xl [&_input]:text-base [&_textarea]:text-base pt-4 pb-[calc(5rem+max(1rem,env(safe-area-inset-bottom)))]">
 				{children}
 			</main>
-			<footer className="fixed inset-x-0 bottom-0 z-40 border-t bg-background/95 backdrop-blur-xl">
-				<div className="mx-auto w-full max-w-3xl [&_button]:h-11 [&_button]:flex-1">
+			<footer data-slot="dialog-footer" className="fixed inset-x-0 bottom-0 z-40 border-t bg-background/95 backdrop-blur-xl">
+				<div className="mx-auto w-full max-w-3xl [&_button]:flex-1">
 					{footer}
 				</div>
 			</footer>

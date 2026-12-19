@@ -1,29 +1,22 @@
-import { Button } from "@/components/ui/button";
-import { localizePath } from "@/lib/i18n";
-import { Typography } from "@heroui/react";
 import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
+import { getLocaleParam } from "@/lib/i18n";
 
-export function AuthLegalFooter() {
+export function AuthLegalFooter({ openInNewTab = false }: { openInNewTab?: boolean }) {
 	const { t, i18n } = useTranslation();
+	const linkProps = {
+		params: { locale: getLocaleParam(i18n.language) },
+		target: openInNewTab ? "_blank" : undefined,
+		rel: openInNewTab ? "noopener noreferrer" : undefined,
+		className: "font-medium text-foreground underline decoration-foreground/30 underline-offset-2 hover:decoration-current",
+	};
 
 	return (
-		<footer className="mt-auto flex flex-col gap-4 pt-6 text-center text-sm">
-			<Typography.Paragraph size="sm" className="text-muted-foreground">
-				{t("auth.terms_agree.label")}{" "}
-				<Button asChild variant="link" className="h-auto p-0">
-					<Link to={localizePath("/tos", i18n.language) as any}>
-						{t("auth.terms_agree.terms")}
-					</Link>
-				</Button>{" "}
-				{t("auth.terms_agree.and")}{" "}
-				<Button asChild variant="link" className="h-auto p-0">
-					<Link to={localizePath("/privacy", i18n.language) as any}>
-						{t("auth.terms_agree.privacy")}
-					</Link>
-				</Button>
-				.
-			</Typography.Paragraph>
+		<footer className="px-1 pt-3 text-start text-sm leading-5 text-muted-foreground">
+			{t("auth.terms_agree.label")}{" "}
+			<Link to="/{-$locale}/tos" {...linkProps}>{t("auth.terms_agree.terms")}</Link>{" "}
+			{t("auth.terms_agree.and")}{" "}
+			<Link to="/{-$locale}/privacy" {...linkProps}>{t("auth.terms_agree.privacy")}</Link>.
 		</footer>
 	);
 }
