@@ -1,3 +1,4 @@
+import { IconRotate360Left } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconRotate360Left";
 import { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
@@ -44,6 +45,7 @@ export function PortfolioPagination({
 				disabled={isFetching}
 				onClick={() => void fetchNextPage({ cancelRefetch: false })}
 			>
+				<IconRotate360Left aria-hidden="true" />
 				{isFetching
 					? t("ui.loading")
 					: isFetchNextPageError

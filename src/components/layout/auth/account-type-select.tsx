@@ -43,31 +43,13 @@ export function AccountTypeSelector({
 						<label
 							key={opt.key}
 							className={cn(
-								"group relative w-full cursor-pointer rounded-2xl border p-3 text-left outline-none transition-all sm:p-2",
-
-								// Shared keyboard focus state
-								"has-focus-visible:ring-2 has-focus-visible:ring-offset-2 has-focus-visible:ring-offset-background",
-
-								selected
-									? [
-											"border-blue-500! bg-blue-50 dark:bg-blue-950",
-
-											// Focus when selected
-											"has-focus-visible:border-blue-600",
-											"has-focus-visible:ring-blue-500/40",
-											"dark:has-focus-visible:border-blue-300",
-											"dark:has-focus-visible:ring-blue-300/30",
-										]
-									: [
-											"border-border hover:border-blue-300! hover:bg-blue-50",
-											"dark:hover:border-blue-900! dark:hover:bg-blue-950/50",
-
-											// Focus when not selected
-											"has-focus-visible:border-input",
-											"has-focus-visible:ring-input/50",
-										],
-								isInvalid &&
-									"border-destructive! bg-destructive/5 has-focus-visible:ring-destructive/30",
+								"group relative w-full cursor-pointer rounded-2xl border p-3 text-left outline-none transition-colors sm:p-2",
+								"has-focus-visible:ring-2 has-focus-visible:ring-primary/50 has-focus-visible:ring-offset-2 has-focus-visible:ring-offset-background",
+								isInvalid
+									? "border-destructive! bg-destructive/5 has-focus-visible:ring-destructive/30"
+									: selected
+										? "border-primary! bg-primary/5"
+										: "border-border hover:border-primary/40! hover:bg-primary/5",
 							)}
 						>
 							<input
@@ -78,58 +60,25 @@ export function AccountTypeSelector({
 								onChange={() => onChange(opt.key)}
 								className={"sr-only"}
 							/>
-							{/* subtle animated border glow when selected */}
-							<span
-								className={cn(
-									"pointer-events-none absolute inset-0 rounded-xl transition-opacity",
-								)}
-								aria-hidden
-							/>
-
-							<div className={"flex items-start gap-2"}>
+							<div className="icon-row-5 flex gap-2 text-sm">
 								{/* custom radio mark */}
 								<span
 									className={cn(
-										"mt-0.5 flex relative size-5 items-center justify-center rounded-full border transition-all duraton-75",
+										"row-icon flex size-5 items-center justify-center rounded-full border transition-colors",
 										selected
-											? "border-blue-600! bg-blue-600 dark:border-blue-400 dark:bg-blue-400"
-											: "border-border group-hover:border-blue-700! group-hover:dark:border-blue-300!",
+											? "border-primary! bg-primary text-primary-foreground"
+											: "border-border group-hover:border-primary/40!",
 									)}
 									aria-hidden
 								>
 									{selected && (
-										<IconCheckmark1
-											size={13}
-											className={
-												"absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 text-blue-50 dark:text-blue-950"
-											}
-										/>
+										<IconCheckmark1 size={13} />
 									)}
 								</span>
 
 								<div className={"min-w-0 flex-1"}>
-									<div className={"flex items-center justify-between gap-2"}>
-										<span
-											className={cn(
-												"font-medium",
-												selected
-													? "text-blue-950 dark:text-blue-50"
-													: "text-primary group-hover:text-blue-950 group-hover:dark:text-blue-50",
-												"text-sm",
-											)}
-										>
-											{opt.title}
-										</span>
-									</div>
-
-									<p
-										className={cn(
-											"mt-1 text-muted-foreground text-xs leading-relaxed",
-											selected
-												? "text-blue-700 dark:text-blue-300"
-												: "text-muted-foreground group-hover:text-blue-700 group-hover:dark:text-blue-300 ",
-										)}
-									>
+									<span className="block text-sm font-medium text-foreground">{opt.title}</span>
+									<p className="mt-1 text-xs leading-relaxed text-muted-foreground">
 										{opt.description}
 									</p>
 								</div>

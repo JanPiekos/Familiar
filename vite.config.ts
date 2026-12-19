@@ -24,6 +24,8 @@ const config = defineConfig({
 	optimizeDeps: {
 		include: ["@hookform/resolvers/zod", "react-hook-form", "zod", "zod/v4"],
 		exclude: [
+			// The profile card renderer loads a native Node binary on the server.
+			"@napi-rs/canvas",
 			"@tanstack/start-server-core",
 			"@tanstack/react-start",
 			"@tanstack/react-router",

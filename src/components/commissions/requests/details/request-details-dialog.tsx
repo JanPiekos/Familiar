@@ -1,3 +1,8 @@
+import { IconFileZip as FilledIconFileZip } from "@central-icons-react/round-filled-radius-3-stroke-2/IconFileZip";
+import { IconImages } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconImages";
+import { IconFileDownload } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconFileDownload";
+import { IconArrowLeft } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconArrowLeft";
+import { IconArrowRight } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconArrowRight";
 import { Surface } from "@heroui/react";
 import { Link } from "@tanstack/react-router";
 import { IconBubble2 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconBubble2";
@@ -7,7 +12,6 @@ import { IconCrossLarge } from "@central-icons-react/round-outlined-radius-3-str
 import { IconCrossMedium } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconCrossMedium";
 import { IconDollar } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconDollar";
 import { IconExclamationTriangle } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconExclamationTriangle";
-import { IconFileZip } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconFileZip";
 import { IconImport } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconImport";
 import { IconPlusLarge } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconPlusLarge";
 import { IconQuestionmarkCircle } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconQuestionmarkCircle";
@@ -377,24 +381,7 @@ function useRequestDetailsModel(
 	const listingCurrency = commission?.currencyCode || "USD";
 	const listingPrice = commissionPrice ?? 0;
 
-	const isAccepted = request.status === TCommissionRequestStatus.Accepted;
-	const isPaid = payment === TPaymentStatus.Completed;
-	const isCancelled = request.status === TCommissionRequestStatus.Cancelled;
-	const isDeliveredAndPaid =
-		request.status === TCommissionRequestStatus.Delivered && isPaid;
-
-	const shouldShowPayButton = isAccepted && !isPaid;
-	const shouldShowTipButton = isAccepted && isPaid && !isCancelled;
-	const shouldShowArchiveAction = isDeliveredAndPaid || isCancelled;
-	const shouldShowInvoiceButton = isPaid && !isCancelled;
-
-	const overviewStatus = getOverviewStatus({
-		isCancelled,
-		isPaid,
-		requestStatus: request.status,
-		shouldShowPayButton,
-		viewType,
-	});
+	const actions = requestActions(request, payment, viewType);
 
 	return {
 		request,
@@ -406,13 +393,7 @@ function useRequestDetailsModel(
 		commissionDescription,
 		listingCurrency,
 		listingPrice,
-		isPaid,
-		isCancelled,
-		shouldShowPayButton,
-		shouldShowTipButton,
-		shouldShowArchiveAction,
-		shouldShowInvoiceButton,
-		overviewStatus,
+		...actions,
 	};
 }
 
@@ -473,6 +454,7 @@ function SecondaryActionCard({
 				disabled={!onClick}
 				onClick={onClick}
 			>
+				<IconArrowRight aria-hidden="true" />
 				{buttonLabel}
 			</Button>
 		</div>
@@ -710,7 +692,7 @@ function ArchiveRequestButton() {
 				// TODO: handle archive
 			}}
 		>
-			<IconFileZip className="size-4" />
+			<FilledIconFileZip className="size-4" />
 			{t("ui.hold_to_archive", "Hold to archive")}
 		</Button>
 	);
@@ -845,9 +827,10 @@ function MobileRequestHeader({
 					<button
 						type="button"
 						onClick={onBack}
-						className="text-sm text-muted-foreground hover:text-foreground"
+						className="icon-row-4 inline-flex gap-1 text-sm text-muted-foreground hover:text-foreground"
 					>
-						{t("ui.back_88c197", "← Back")}
+						<IconArrowLeft aria-hidden="true" className="size-4" />
+						{t("ui.back", "Back")}
 					</button>
 					<StatusBadge status={model.request.status} className="w-fit" />
 				</div>
@@ -927,7 +910,7 @@ function AllowedUsesList() {
 
 function AllowedUseItem({ item }: { item: (typeof ALLOWED_USES)[number] }) {
 	return (
-		<div className="flex items-center gap-3">
+		<div className="icon-row-4 flex gap-3 text-sm">
 			{item.allowed ? (
 				<IconCheckmark1 className="size-4 text-emerald-600 dark:text-emerald-400" />
 			) : (
@@ -960,8 +943,9 @@ function DeliveryFiles({ request }: { request: RequestItem }) {
 			</div>
 			<button
 				type="button"
-				className="mt-3 w-full rounded-2xl border border-border/70 bg-background py-3 text-sm font-medium text-muted-foreground shadow-sm transition-colors hover:bg-muted hover:text-primary"
+				className="mt-3 icon-row-4 flex w-full justify-center gap-1 rounded-2xl border border-border/70 bg-background py-3 text-sm font-medium text-muted-foreground shadow-sm transition-colors hover:bg-muted hover:text-primary"
 			>
+				<IconFileDownload aria-hidden="true" className="size-4" />
 				{t("ui.download_all_files", "Download all files")}
 			</button>
 		</div>
@@ -1093,8 +1077,9 @@ function VerifiedMediaCard({
 
 			<button
 				type="button"
-				className="w-full rounded-2xl border border-border/70 bg-background py-3 text-sm font-medium text-muted-foreground shadow-sm transition-colors hover:bg-muted hover:text-primary"
+				className="icon-row-4 flex w-full justify-center gap-1 rounded-2xl border border-border/70 bg-background py-3 text-sm font-medium text-muted-foreground shadow-sm transition-colors hover:bg-muted hover:text-primary"
 			>
+				<IconImages aria-hidden="true" className="size-4" />
 				{viewType === "artist"
 					? t("ui.manage_media", "Manage media")
 					: t("ui.report_issue", "Report issue")}
@@ -1106,7 +1091,7 @@ function VerifiedMediaCard({
 function VerifiedMediaWarning({ viewType }: { viewType: ViewType }) {
 	const { t } = useTranslation();
 	return (
-		<div className="mb-4 flex items-center gap-2 rounded-2xl border border-amber-500/20 bg-amber-500/10 px-4 py-3">
+		<div className="icon-row-4 mb-4 flex gap-2 rounded-2xl border border-amber-500/20 bg-amber-500/10 px-4 py-3 text-xs">
 			<IconExclamationTriangle className="size-4 text-amber-600 dark:text-amber-400" />
 			<span className="text-xs text-amber-700 dark:text-amber-400">
 				{viewType === "artist"
@@ -1272,4 +1257,34 @@ export function RequestDetailsModal({
 			</DialogContent>
 		</Dialog>
 	);
+}
+
+function requestActions(request:RequestItem, payment: TPaymentStatus, viewType:ViewType) {
+	const isAccepted = request.status === TCommissionRequestStatus.Accepted;
+	const isPaid = payment === TPaymentStatus.Completed;
+	const isCancelled = request.status === TCommissionRequestStatus.Cancelled;
+	const isDeliveredAndPaid =
+		request.status === TCommissionRequestStatus.Delivered && isPaid;
+
+	const shouldShowPayButton = isAccepted && !isPaid;
+	const shouldShowTipButton = isAccepted && isPaid && !isCancelled;
+	const shouldShowArchiveAction = isDeliveredAndPaid || isCancelled;
+	const shouldShowInvoiceButton = isPaid && !isCancelled;
+
+	const overviewStatus = getOverviewStatus({
+		isCancelled,
+		isPaid,
+		requestStatus: request.status,
+		shouldShowPayButton,
+		viewType,
+	});
+	return {
+		isPaid,
+		isCancelled,
+		shouldShowPayButton,
+		shouldShowTipButton,
+		shouldShowArchiveAction,
+		shouldShowInvoiceButton,
+		overviewStatus,
+	};
 }

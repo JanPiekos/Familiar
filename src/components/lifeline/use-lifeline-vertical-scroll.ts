@@ -1,3 +1,4 @@
+import { startAnimationLoop } from "./animation-loop";
 import {
 	useCallback,
 	useEffect,
@@ -61,19 +62,20 @@ export function useLifelineVerticalScroll(
 	const onIntroScrollStartRef = useRef(options.onIntroScrollStart);
 	const introGetTrackProgressRef = useRef(options.introGetTrackProgress);
 	const introStartedRef = useRef(false);
-	const introScrollId = useRef(0);
 	const introScrollStart = useRef(0);
 	const introWasAnimatingRef = useRef(false);
 	const scheduleMeasureRef = useRef<() => void>(() => {});
 	const [isLayoutReady, setIsLayoutReady] = useState(false);
 
-	introLockedRef.current = options.introLocked ?? false;
-	introAnimatingRef.current = options.introAnimating ?? false;
-	introSkippedRef.current = options.introSkipped ?? false;
-	isEmbedRef.current = options.isEmbed ?? false;
-	onIntroSettleCompleteRef.current = options.onIntroSettleComplete;
-	onIntroScrollStartRef.current = options.onIntroScrollStart;
-	introGetTrackProgressRef.current = options.introGetTrackProgress;
+	useLayoutEffect(() => {
+		introLockedRef.current = options.introLocked ?? false;
+		introAnimatingRef.current = options.introAnimating ?? false;
+		introSkippedRef.current = options.introSkipped ?? false;
+		isEmbedRef.current = options.isEmbed ?? false;
+		onIntroSettleCompleteRef.current = options.onIntroSettleComplete;
+		onIntroScrollStartRef.current = options.onIntroScrollStart;
+		introGetTrackProgressRef.current = options.introGetTrackProgress;
+	}, [options]);
 
 	const setEntryRef = useCallback(
 		(index: number, node: HTMLLIElement | null) => {
@@ -140,8 +142,6 @@ export function useLifelineVerticalScroll(
 	useEffect(() => {
 		if (!isLayoutReady) return;
 		if (options.introSkipped || !options.introAnimating) {
-			cancelAnimationFrame(introScrollId.current);
-			introScrollId.current = 0;
 			introStartedRef.current = false;
 			return;
 		}
@@ -174,21 +174,16 @@ export function useLifelineVerticalScroll(
 				applyScroll(progress * max);
 			}
 
-			if (progress < 1) {
-				introScrollId.current = requestAnimationFrame(step);
-				return;
-			}
+			if (progress < 1) return true;
 
 			sectionRef.current?.style.setProperty("--lifeline-intro-progress", "1");
 			if (max > 0) applyScroll(max);
-			introScrollId.current = 0;
+			return false;
 		};
 
-		introScrollId.current = requestAnimationFrame(step);
-
+		const stop = startAnimationLoop(step);
 		return () => {
-			cancelAnimationFrame(introScrollId.current);
-			introScrollId.current = 0;
+			stop();
 			introStartedRef.current = false;
 		};
 	}, [
@@ -243,10 +238,9 @@ export function useLifelineVerticalScroll(
 
 		scheduleMeasureRef.current = scheduleMeasure;
 
-		scheduleMeasure();
 		frameId = requestAnimationFrame(() => {
 			measure();
-			requestAnimationFrame(measure);
+			scheduleMeasure();
 		});
 
 		resizeObserver = new ResizeObserver(scheduleMeasure);
