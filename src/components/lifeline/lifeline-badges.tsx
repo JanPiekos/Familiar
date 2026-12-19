@@ -15,12 +15,12 @@ export function LifelineBadges({
 
 	return (
 		<div className={cn("flex items-center justify-start gap-2", className)}>
-			{badges.map((badge, index) => {
+			{badges.map((badge) => {
 				const Icon = badge.icon;
 
 				return (
 					<span
-						key={`${badge.label}-${index}`}
+						key={badge.label}
 						title={badge.label}
 						aria-label={badge.label}
 						className={cn(

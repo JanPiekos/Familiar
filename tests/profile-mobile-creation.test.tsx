@@ -15,6 +15,7 @@ import {
 	createRouter,
 	Outlet,
 	RouterProvider,
+	useParams,
 } from "@tanstack/react-router";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { createInstance } from "i18next";
@@ -22,6 +23,7 @@ import { I18nextProvider } from "react-i18next";
 import type { TTagResponse } from "@/types/commissions";
 import type { TUserResponse } from "@/types/user";
 import { TRoles } from "@/types/user/roles";
+import { ApiFetchError } from "@/lib/fetch";
 import en from "@/i18n/en";
 import pl from "@/i18n/pl";
 
@@ -60,14 +62,17 @@ vi.mock("@/api/commissions/categories", () => ({
 vi.mock("@/components/layout/filter-bar", () => ({
 	FilterBar: ({
 		endAction,
+		searchQuery,
 		onSearchChange,
 	}: {
 		endAction: React.ReactNode;
+		searchQuery: string;
 		onSearchChange?: (value: string) => void;
 	}) => (
 		<section aria-label="Portfolio filters">
 			<input
 				aria-label="Search portfolio"
+				value={searchQuery}
 				onChange={(event) => onSearchChange?.(event.target.value)}
 			/>
 			{endAction}
@@ -146,27 +151,28 @@ async function app(path = "/user/artist/portfolio", locale = "en") {
 	const profile = createRoute({
 		getParentRoute: () => root,
 		path: "/{-$locale}/user/$username/portfolio",
-		component: () => (
-			<PortfolioCreationProvider>
-				<Header />
-				<h1>Portfolio</h1>
-				<ProfilePortfolio
-					username={profile.useParams().username}
-					posts={[]}
-					folders={[]}
-					canManageCatalogs={
-						state.user?.username === profile.useParams().username &&
-						state.user?.roles?.includes(TRoles.Artist)
-					}
-					canCreatePosts={
-						state.user?.username === profile.useParams().username &&
-						state.user?.roles?.includes(TRoles.Artist)
-					}
-					onCreateCatalog={state.createFolder}
-					onCreatePost={state.createPost}
-				/>
-			</PortfolioCreationProvider>
-		),
+		component: function TestPortfolio() {
+			const { username } = useParams({ strict: false });
+			const viewer = state.user;
+			const canCreate = Boolean(
+				viewer && viewer.username === username && viewer.roles?.includes(TRoles.Artist),
+			);
+			return (
+				<PortfolioCreationProvider>
+					<Header />
+					<h1>Portfolio</h1>
+					<ProfilePortfolio
+						username={username}
+						posts={[]}
+						folders={[]}
+						canManageCatalogs={canCreate}
+						canCreatePosts={canCreate}
+						onCreateCatalog={state.createFolder}
+						onCreatePost={state.createPost}
+					/>
+				</PortfolioCreationProvider>
+			);
+		},
 	});
 	const creation = createRoute({
 		getParentRoute: () => root,
@@ -238,6 +244,17 @@ const openFolder = () => {
 };
 
 describe("mobile creation pages", () => {
+	it("shows a recoverable search result when an artist's portfolio has no matches", async () => {
+		await app();
+		const search = screen.getByRole("textbox", { name: "Search portfolio" });
+		fireEvent.change(search, { target: { value: "landscape" } });
+		expect(screen.getByText("No matching posts")).toBeDefined();
+		expect(screen.queryByText("No posts yet.")).toBeNull();
+		fireEvent.click(screen.getByRole("button", { name: "Clear search and filters" }));
+		expect((search as HTMLInputElement).value).toBe("");
+		expect(screen.getByText("No posts yet.")).toBeDefined();
+	});
+
 	it("keeps creation in its own container to the right of account navigation", async () => {
 		await app();
 		const dock = screen.getByRole("navigation", { name: "Account navigation" });
@@ -427,7 +444,110 @@ describe("mobile creation pages", () => {
 		await screen.findByRole("heading", { name: "Portfolio" });
 	});
 
-	it("keeps image previews valid when adding files and releases them on exit", async () => {
+	it("checks each image on selection and replaces the failed file in place", async () => {
+		let height = 500;
+		vi.stubGlobal(
+			"Image",
+			class {
+				naturalWidth = 1500;
+				naturalHeight = height;
+				async decode() {}
+			},
+		);
+		await app("/create/post");
+		const title = await screen.findByRole("textbox", { name: "Title *" });
+		fireEvent.change(title, { target: { value: "Panorama" } });
+		const input = document.querySelector('input[type="file"][multiple]')!;
+		const video = new File(["video"], "intro.mp4", { type: "video/mp4" });
+		const small = new File(["small"], "cover.png", { type: "image/png" });
+		fireEvent.change(input, { target: { files: [video, small] } });
+		const alert = await screen.findByRole("alert");
+		expect(alert.textContent).toContain("Increase height by 12 px");
+		expect(alert.textContent).toContain("1500 × 500 px");
+		expect(alert.textContent).not.toContain("4096");
+		expect(screen.getByRole("button", { name: /Preview 2/ }).getAttribute("aria-invalid")).toBe("true");
+		fireEvent.click(screen.getByRole("button", { name: /Preview 1/ }));
+		fireEvent.click(screen.getByRole("button", { name: "Review media" }));
+		expect(screen.getByRole("img", { name: "Preview cover.png" })).toBeDefined();
+		fireEvent.submit(title.closest("form")!);
+		expect(state.createPost).not.toHaveBeenCalled();
+		expect(state.upload).not.toHaveBeenCalled();
+
+		height = 512;
+		const fixed = new File(["fixed"], "cover.png", { type: "image/png" });
+		fireEvent.change(document.querySelector('input[type="file"]:not([multiple])')!, {
+			target: { files: [fixed] },
+		});
+		await waitFor(() => expect(screen.queryByRole("alert")).toBeNull());
+		expect(URL.revokeObjectURL).toHaveBeenCalledWith("blob:preview-2");
+		expect((title as HTMLInputElement).value).toBe("Panorama");
+		fireEvent.click(screen.getByRole("button", { name: "Create post" }));
+		await waitFor(() => expect(state.upload).toHaveBeenCalledTimes(2));
+		expect(state.createPost).toHaveBeenCalledTimes(1);
+		expect(state.upload.mock.calls[0][1]).toBe(video);
+		expect(state.upload.mock.calls[1][1]).toBe(fixed);
+	});
+
+	it("blocks submission while a file is being checked and ignores a late result after removal", async () => {
+		let finish!: () => void;
+		const pending = new Promise<void>((resolve) => {
+			finish = resolve;
+		});
+		vi.stubGlobal(
+			"Image",
+			class {
+				naturalWidth = 250;
+				naturalHeight = 250;
+				decode() {
+					return pending;
+				}
+			},
+		);
+		await app("/create/post");
+		const title = await screen.findByRole("textbox", { name: "Title *" });
+		fireEvent.change(title, { target: { value: "Landscape" } });
+		fireEvent.change(document.querySelector('input[type="file"]')!, {
+			target: { files: [new File(["file"], "image.png", { type: "image/png" })] },
+		});
+		const submit = screen.getByRole("button", { name: "Create post" }) as HTMLButtonElement;
+		expect(submit.disabled).toBe(true);
+		fireEvent.submit(title.closest("form")!);
+		expect(state.createPost).not.toHaveBeenCalled();
+		fireEvent.click(screen.getByRole("button", { name: "Remove selected media" }));
+		await act(async () => finish());
+		expect(screen.queryByRole("alert")).toBeNull();
+		expect(screen.queryByText("image.png")).toBeNull();
+		expect(submit.disabled).toBe(false);
+		expect(URL.revokeObjectURL).toHaveBeenCalledWith("blob:preview-1");
+	});
+
+	it("resumes a rejected upload without creating another post or repeating successful files", async () => {
+		state.upload.mockResolvedValueOnce({}).mockRejectedValueOnce(
+			new ApiFetchError(new Response(null, { status: 422 }), JSON.stringify({
+				code: "MEDIA_DIMENSIONS_OUT_OF_RANGE",
+				detected: { width: 4100, height: 900 },
+			})),
+		);
+		await app("/create/post");
+		const title = await screen.findByRole("textbox", { name: "Title *" });
+		fireEvent.change(title, { target: { value: "Triptych" } });
+		const files = ["first", "wide", "last"].map(
+			(name) => new File(["image"], name + ".png", { type: "image/png" }),
+		);
+		fireEvent.change(document.querySelector('input[type="file"]')!, { target: { files } });
+		await waitFor(() => expect((screen.getByRole("button", { name: "Create post" }) as HTMLButtonElement).disabled).toBe(false));
+		fireEvent.click(screen.getByRole("button", { name: "Create post" }));
+		expect((await screen.findByRole("alert")).textContent).toContain("Reduce width by 4 px");
+		expect(screen.queryByText("first.png")).toBeNull();
+		expect(screen.getByText("wide.png")).toBeDefined();
+		fireEvent.click(screen.getByRole("button", { name: "Remove selected media" }));
+		fireEvent.click(screen.getByRole("button", { name: "Finish upload" }));
+		await waitFor(() => expect(state.upload).toHaveBeenCalledTimes(3));
+		expect(state.createPost).toHaveBeenCalledTimes(1);
+		expect(state.upload.mock.calls[2]).toEqual(["post-1", files[2]]);
+	});
+
+	it("labels media previews and releases their object URLs on removal and exit", async () => {
 		await app();
 		openPost();
 		await screen.findByRole("heading", { name: "Create post", level: 1 });
@@ -437,12 +557,43 @@ describe("mobile creation pages", () => {
 			target: { files: [new File(["one"], "one.png", { type: "image/png" })] },
 		});
 		fireEvent.change(input, {
-			target: { files: [new File(["two"], "two.png", { type: "image/png" })] },
+			target: { files: [
+				new File(["two"], "two.gif", { type: "image/gif" }),
+				new File(["three"], "three.mp4", { type: "video/mp4" }),
+			] },
 		});
-		expect(screen.getAllByRole("img", { name: /Preview/ })).toHaveLength(2);
+		expect(screen.getByRole("img", { name: "Preview one.png" }).getAttribute("src")).toBe("blob:preview-1");
+		expect(screen.getByRole("img", { name: "Photo" })).toBeDefined();
+		const preview = screen.getByRole("button", { name: /Preview 2.*two.gif/ });
+		const grip = screen.getByRole("button", { name: "Reorder two.gif" });
+		expect(preview.closest("[data-slot=sortable-item-handle]")).toBeNull();
+		expect(grip.getAttribute("data-slot")).toBe("sortable-item-handle");
+		fireEvent.click(grip);
+		expect(screen.getByRole("img", { name: "Preview one.png" })).toBeDefined();
+		fireEvent.click(preview);
+		expect(screen.getByRole("img", { name: "GIF" })).toBeDefined();
+		expect(screen.getByRole("img", { name: "Preview two.gif" }).getAttribute("src")).toBe("blob:preview-2");
+		fireEvent.click(screen.getByRole("button", { name: /Preview 3.*three.mp4/ }));
+		expect(screen.getByRole("img", { name: "Video" })).toBeDefined();
+		expect(screen.getByLabelText("Preview three.mp4").tagName).toBe("VIDEO");
 		expect(URL.revokeObjectURL).not.toHaveBeenCalled();
-		fireEvent.click(screen.getAllByRole("button", { name: "Remove image" })[0]);
+		const thumbnailRemove = screen.getByRole("button", { name: "Remove one.png" });
+		const selectedRemove = screen.getByRole("button", { name: "Remove selected media" });
+		expect(thumbnailRemove.getAttribute("data-variant")).toBe("on-media");
+		expect(selectedRemove.getAttribute("data-variant")).toBe("secondary");
+		for (const button of [thumbnailRemove, selectedRemove]) {
+			expect(button.className).not.toMatch(/(?:text|bg)-destructive/);
+			expect(button.getAttribute("aria-invalid")).not.toBe("true");
+			expect(button.hasAttribute("aria-haspopup")).toBe(false);
+		}
+		fireEvent.click(thumbnailRemove);
+		expect(screen.getByLabelText("Preview three.mp4").tagName).toBe("VIDEO");
+		fireEvent.click(selectedRemove);
+		expect(screen.queryByRole("alertdialog")).toBeNull();
+		expect(screen.getByRole("img", { name: "Preview two.gif" }).getAttribute("src")).toBe("blob:preview-2");
+		expect(screen.queryByRole("button", { pressed: true, name: /Preview/ })).toBeNull();
 		expect(URL.revokeObjectURL).toHaveBeenCalledWith("blob:preview-1");
+		expect(URL.revokeObjectURL).toHaveBeenCalledWith("blob:preview-3");
 		fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
 		await screen.findByRole("heading", { name: "Portfolio" });
 		expect(URL.revokeObjectURL).toHaveBeenCalledWith("blob:preview-2");
@@ -503,17 +654,16 @@ describe("mobile creation pages", () => {
 				),
 			},
 		});
-		expect(
-			within(dialog).getAllByRole("img", { name: /Preview/ }),
-		).toHaveLength(7);
-		expect(within(dialog).getByText("7 selected")).toBeDefined();
-		expect(within(dialog).getByText("artwork-7.png")).toBeDefined();
-		fireEvent.click(
-			within(dialog).getAllByRole("button", { name: "Remove image" })[0],
-		);
-		expect(
-			within(dialog).getAllByRole("img", { name: /Preview/ }),
-		).toHaveLength(6);
+		const composer = within(dialog);
+		expect(composer.getAllByRole("button", { name: /Preview/ })).toHaveLength(7);
+		expect(composer.getByText("7 selected")).toBeDefined();
+		fireEvent.click(composer.getByRole("button", { name: /Preview 7.*artwork-7/ }));
+		expect(composer.getByRole("button", { name: /Preview 7/, pressed: true })).toBeDefined();
+		expect(composer.getByRole("img", { name: "Preview artwork-7.png" }).getAttribute("src")).toBe("blob:preview-7");
+		fireEvent.click(composer.getByRole("button", { name: "Remove artwork-7.png" }));
+		expect(URL.revokeObjectURL).toHaveBeenCalledWith("blob:preview-7");
+		expect(composer.getAllByRole("button", { name: /Preview/ })).toHaveLength(6);
+		expect(composer.getByRole("img", { name: "Preview artwork-6.png" })).toBeDefined();
 		fireEvent.click(within(dialog).getByRole("button", { name: "Close" }));
 		await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
 		expect(router.state.location.pathname).toBe("/user/artist/portfolio");
@@ -617,9 +767,19 @@ describe("post warning selection", () => {
 		fireEvent.change(screen.getByRole("textbox", { name: "Title *" }), {
 			target: { value: "Artwork" },
 		});
-		fireEvent.click(screen.getByRole("combobox", { name: "Tags" }));
-		fireEvent.click(await screen.findByRole("option", { name: /Fantasy/ }));
-		fireEvent.click(screen.getByRole("combobox", { name: "Tags" }));
+		const tags = screen.getByRole("combobox", { name: "Tags" });
+		fireEvent.click(tags);
+		const fantasy = await screen.findByRole("option", { name: "Fantasy" });
+		expect(fantasy.getAttribute("aria-checked")).toBe("false");
+		fireEvent.click(fantasy);
+		expect(fantasy.getAttribute("aria-checked")).toBe("true");
+		fireEvent.click(tags);
+		fireEvent.click(screen.getByRole("button", { name: "Remove Fantasy" }));
+		expect(tags.getAttribute("aria-expanded")).toBe("false");
+		expect(document.activeElement).toBe(tags);
+		fireEvent.click(tags);
+		fireEvent.click(await screen.findByRole("option", { name: "Fantasy" }));
+		fireEvent.click(tags);
 		fireEvent.click(screen.getByRole("combobox", { name: "Warnings" }));
 		fireEvent.click(await screen.findByRole("option", { name: /Violence/ }));
 		fireEvent.click(screen.getByRole("combobox", { name: "Warnings" }));

@@ -1,3 +1,4 @@
+import { invitationUsedFilter } from "@/components/layout/admin/invitation-key-utils";
 import {
 	act,
 	cleanup,
@@ -43,7 +44,7 @@ vi.mock("@tanstack/react-router", () => ({
 }));
 vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 import { AdminDashboard } from "@/components/layout/admin/admin-dashboard";
-import { invitationUsedFilter } from "@/components/layout/admin/invitation-key-filters";
+
 const key = {
 	id: "key-1",
 	code: "FAM-TEST-KEYS-001",

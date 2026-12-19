@@ -1,10 +1,8 @@
+import { hasArtistPortfolio } from "@/components/layout/profile/feed/artist-portfolio";
 import { createFileRoute } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { ProfilePortfolio } from "@/components/layout/profile/feed/portfolio";
-import {
-	hasArtistPortfolio,
-	PortfolioUnavailable,
-} from "@/components/layout/profile/feed/portfolio-unavailable";
+import { PortfolioUnavailable } from "@/components/layout/profile/feed/portfolio-unavailable";
 import { TabContentSkeleton } from "@/components/layout/profile/profile";
 import { useProfileContent } from "@/hooks/user/use-profile-content";
 import { useUserByUsername } from "@/hooks/user/use-user";
@@ -63,7 +61,7 @@ export function FolderContent({
 	}
 
 	if (tab === "portfolio" && content?.hasPortfolio === false) {
-		return <PortfolioUnavailable />;
+		return <PortfolioUnavailable isArtist />;
 	}
 
 	if (tab !== "portfolio") {

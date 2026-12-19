@@ -74,24 +74,31 @@ function TooltipRoot({
 		[group, close],
 	);
 
-	function change(next: boolean) {
-		const current = group.current;
-		if (next) {
-			if (current.closeActive === close && open) return;
-			const switching = current.skipExit && current.skipExit !== skipExit;
-			if (switching) current.skipExit?.();
-			setTransition(switching ? "switch-in" : "normal");
-			current.closeActive?.();
-			current.closeActive = close;
-		} else if (current.closeActive === close) {
-			current.closeActive = null;
-			current.closedAt = performance.now();
-		}
-		setLocal(next);
-		onOpenChange?.(next);
-	}
+	const change = React.useCallback(
+		(next: boolean) => {
+			const current = group.current;
+			if (next) {
+				if (current.closeActive === close && open) return;
+				const switching = current.skipExit && current.skipExit !== skipExit;
+				if (switching) current.skipExit?.();
+				setTransition(switching ? "switch-in" : "normal");
+				current.closeActive?.();
+				current.closeActive = close;
+			} else if (current.closeActive === close) {
+				current.closeActive = null;
+				current.closedAt = performance.now();
+			}
+			setLocal(next);
+			onOpenChange?.(next);
+		},
+		[close, group, onOpenChange, open, skipExit],
+	);
+	const trigger = React.useMemo(
+		() => ({ open, change, transition, skipExit }),
+		[open, change, transition, skipExit],
+	);
 	return (
-		<TriggerContext.Provider value={{ open, change, transition, skipExit }}>
+		<TriggerContext.Provider value={trigger}>
 			<TooltipPrimitive.Root {...props} open={open} onOpenChange={change} />
 		</TriggerContext.Provider>
 	);
@@ -200,7 +207,7 @@ function TooltipPosition() {
 		}
 		if (
 			previous &&
-			surface.animate &&
+			typeof surface.animate === "function" &&
 			!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches &&
 			document.documentElement.dataset.a11yReduceMotion !== "true"
 		) {

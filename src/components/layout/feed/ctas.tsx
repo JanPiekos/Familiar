@@ -1,12 +1,11 @@
 import { useTranslation } from "react-i18next";
-import NumberFlow from "@number-flow/react";
 import type { MouseEvent } from "react";
 import { memo, useCallback, useEffect, useRef, useState } from "react";
-import { IconBookmark as FilledIconBookmark } from "@central-icons-react/round-filled-radius-3-stroke-2/IconBookmark";
-import { IconBookmark } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconBookmark";
+import { getBookmarkActionIcon } from "@/components/icons/bookmark-action-icon";
 import { IconEyeOpen } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconEyeOpen";
 import { IconHeart as FilledIconHeart } from "@central-icons-react/round-filled-radius-3-stroke-2/IconHeart";
 import { IconHeart } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconHeart";
+import { AnimatedCount } from "@/components/ui/animated-count";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
@@ -41,14 +40,9 @@ export const ViewIndicator = memo(function ViewIndicator({
 				className={cn(
 					"text-sm transition-opacity",
 					isOverlay ? "text-white dark:text-white" : "text-primary",
-					views === 0
-						? "opacity-0"
-						: shouldAnimate
-							? "opacity-100"
-							: "opacity-100", // Force visible if animation not required or static context
 				)}
 			>
-				<NumberFlow value={views} />
+				<AnimatedCount value={views} animate={shouldAnimate} />
 			</div>
 		</div>
 	);
@@ -156,14 +150,9 @@ export const LikeButton = memo(function LikeButton({
 							: isOverlay
 								? "text-white"
 								: "text-muted-foreground",
-						likesCount === 0 || !likesCount
-							? "opacity-0"
-							: shouldAnimate
-								? "opacity-100"
-								: "opacity-100",
 					)}
 				>
-					<NumberFlow value={likesCount} />
+					<AnimatedCount value={likesCount} animate={shouldAnimate} />
 				</div>
 			)}
 		</div>
@@ -194,11 +183,14 @@ export const BookmarkButton = memo(function BookmarkButton({
 		[handleAction, onBookmark],
 	);
 
+	const { t } = useTranslation();
+	const BookmarkIcon = getBookmarkActionIcon(bookmarked);
 	const isOverlay = variant === "overlay";
 
 	return (
 		<Button
 			disabled
+			aria-label={t(bookmarked ? "ui.remove_bookmark" : "ui.save_bookmark")}
 			variant="ghost"
 			size="icon-xl"
 			className={cn(
@@ -216,7 +208,7 @@ export const BookmarkButton = memo(function BookmarkButton({
 			onClick={handleBookmarkClick}
 			style={{ transition: "none" }}
 		>
-			{bookmarked ? <FilledIconBookmark /> : <IconBookmark />}
+			<BookmarkIcon />
 		</Button>
 	);
 });
@@ -293,14 +285,14 @@ export const CTAs = memo(function CTAs({
 						isLiked={isLiked}
 						onLike={onLike}
 						showLikesCount={showLikesCount}
-						shouldAnimate={shouldAnimate}
+						shouldAnimate={!animateGate || shouldAnimate}
 						variant={variant}
 					/>
 				)}
 				{views !== undefined && (
 					<ViewIndicator
 						views={views}
-						shouldAnimate={shouldAnimate}
+						shouldAnimate={!animateGate || shouldAnimate}
 						variant={variant}
 					/>
 				)}

@@ -1,3 +1,4 @@
+import { dateFormatter } from "@/lib/formatters";
 import type { DateRange } from "react-day-picker";
 import {
 	type TCommissionRequest,
@@ -24,7 +25,7 @@ export const ITEMS_PER_PAGE = 10;
 function localizedDate(options: Intl.DateTimeFormatOptions) {
 	return {
 		format: (date: Date) =>
-			new Intl.DateTimeFormat(appI18n.resolvedLanguage ?? "en", options).format(
+			dateFormatter(appI18n.resolvedLanguage ?? "en", options).format(
 				date,
 			),
 	};

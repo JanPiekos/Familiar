@@ -1,3 +1,5 @@
+import { useImageSource } from "@/hooks/use-image-source";
+import { folderImage, mediaPreview } from "@/api/media/preview";
 import type { CatalogResponse } from "@/api/portfolio/catalogs/catalog-types";
 import { ContentWarningOverlay } from "@/components/layout/content-warning-overlay";
 import { Badge } from "@/components/ui/badge";
@@ -38,7 +40,11 @@ export function FolderCard({
 	const { name, description, thumbnail, fullSize } = folder;
 	const coverSrc = coverPending
 		? undefined
-		: (fullSize?.path ?? thumbnail?.path ?? fallbackCoverSrc);
+		: (folderImage(fullSize, thumbnail) ?? fallbackCoverSrc);
+	const image = useImageSource(
+		coverSrc,
+		fullSize?.id ? mediaPreview(fullSize.id, 1024) : undefined,
+	);
 	const savedAppearance = useFolderAppearance(folder.id);
 	const { icon: iconId, color } = appearance ?? savedAppearance;
 	const TabIcon = folderIcons[iconId];
@@ -60,7 +66,7 @@ export function FolderCard({
 				>
 					{coverSrc && (
 						<img
-							src={coverSrc}
+							{...image}
 							alt=""
 							loading="lazy"
 							decoding="async"

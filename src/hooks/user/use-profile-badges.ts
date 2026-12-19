@@ -50,7 +50,7 @@ export function useProfileBadges(account?: BadgeAccount | null) {
 		[userId, isPremium, isVerified],
 	);
 	const collection = useMemo(
-		() => [...selected, ...available.filter((id) => !selected.includes(id))],
+		() => Array.from(new Set([...selected, ...available])),
 		[selected, available],
 	);
 	return { available, selected, collection, save };

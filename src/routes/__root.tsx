@@ -9,8 +9,10 @@ import {
 	Scripts,
 } from "@tanstack/react-router";
 import { TanStackRouterDevtoolsPanel } from "@tanstack/react-router-devtools";
+import { createIsomorphicFn } from "@tanstack/react-start";
+import { getRequestUrl } from "@tanstack/react-start/server";
 import { Analytics } from "@vercel/analytics/react";
-import type { ReactNode } from "react";
+import { type ReactNode, useEffect } from "react";
 import {
 	RouteErrorPage,
 	RouteNotFoundPage,
@@ -21,6 +23,7 @@ import { RouteFavicon } from "@/components/layout/route-favicon";
 import { Toaster } from "@/components/ui/sonner";
 import { useIsTablet } from "@/hooks/ui/use-mobile";
 import TanStackQueryDevtools from "@/integrations/tanstack-query/devtools";
+import { showConsoleWarning } from "@/lib/console-warning";
 import i18n, { isSupportedLocale, setSSRLanguage } from "@/lib/i18n";
 import { getRouteSeo } from "@/lib/route-seo";
 import { AccessibilityEffects } from "@/providers/accessibility";
@@ -30,6 +33,10 @@ import { CurrencyProvider } from "@/providers/currency";
 import { MotionProvider } from "@/providers/motion";
 import { ThemeProvider } from "@/providers/theme";
 import appCss from "../styles.css?url";
+
+const getPageOrigin = createIsomorphicFn()
+	.server(() => getRequestUrl().origin)
+	.client(() => window.location.origin);
 
 /**
  * TODO: for multiple language SEO, we need to make Domain/{language}/routes, where default is Domain/routes (EN)
@@ -50,8 +57,9 @@ export const Route = createRootRouteWithContext<{
 		);
 		if (locale && !isSupportedLocale(locale)) throw notFound();
 	},
-	head: ({ matches }) => {
-		const page = getRouteSeo(matches);
+	loader: () => ({ pageOrigin: getPageOrigin() }),
+	head: ({ matches, loaderData }) => {
+		const page = getRouteSeo(matches, loaderData?.pageOrigin);
 		return {
 			meta: [
 				{
@@ -121,6 +129,8 @@ function RootApp() {
 
 /** Keep the document, stylesheet and theme available even if the root route fails. */
 function RootDocument({ children }: { children: ReactNode }) {
+	useEffect(showConsoleWarning, []);
+
 	return (
 		<html lang={i18n.language || "en"} suppressHydrationWarning>
 			<head>

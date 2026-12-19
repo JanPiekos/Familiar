@@ -187,31 +187,33 @@ describe("SEO coverage and localization", () => {
 		]);
 	});
 
-	it("uses the actual profile route and public bio", () => {
-		const result = getRouteSeo([
-			{
-				routeId: "/{-$locale}/_main/user/$username",
-				params: { username: "artist" },
-				loaderData: {
-					user: {
-						bio: "Independent illustrator",
-						avatarPath: "https://images.example/avatar.webp",
-					},
+	it.each([
+		"http://localhost:3000",
+		"https://beta.familiar.art",
+		"https://www.familiar.art",
+	])("serves the profile card from %s", (pageOrigin) => {
+		const head = AppRoot.options.head!({
+			loaderData: { pageOrigin },
+			matches: [
+				{
+					routeId: "/{-$locale}/_main/user/$username",
+					params: { username: "artist" },
+					loaderData: { user: { bio: "Independent illustrator" } },
 				},
-			},
-			{
-				routeId: "/{-$locale}/_main/user/$username/$tab",
-				pathname: "/user/artist/portfolio",
-				params,
-			},
-		]);
-		expect(result.links[0].href).toBe(
-			getLocalizedUrl("/user/artist/portfolio", "en"),
-		);
-		expect(value(result.meta, "description")).toBe("Independent illustrator");
-		expect(value(result.meta, "og:image")).toBe(
-			"https://images.example/avatar.webp",
-		);
+				{
+					routeId: "/{-$locale}/_main/user/$username/$tab",
+					pathname: "/user/artist/portfolio",
+					params: { username: "artist", tab: "portfolio" },
+				},
+			],
+		} as never) as ReturnType<typeof getRouteSeo>;
+		expect(head.links[0].href).toBe(getLocalizedUrl("/user/artist/portfolio", "en"));
+		expect(value(head.meta, "description")).toBe("Independent illustrator");
+		const card = new URL("/api/profile-card?username=artist", pageOrigin).href;
+		expect(value(head.meta, "og:image")).toBe(card);
+		expect(value(head.meta, "twitter:image")).toBe(card);
+		expect(value(head.meta, "og:image:width")).toBe("1200");
+		expect(value(head.meta, "og:image:height")).toBe("630");
 	});
 });
 
@@ -224,7 +226,7 @@ describe("portfolio content previews", () => {
 				title: "Forest <b>study</b>",
 				description: "A woodland painting",
 				visibility: "PUBLIC",
-				images: [{ fullSize: { path: "https://images.example/forest.webp" } }],
+				images: [{ id: "forest-image", mediaType: "IMAGE", fullSize: { id: "forest", path: "https://images.example/forest.webp" } }],
 			},
 		);
 		const data = await loadPostSeo(client, params);
@@ -245,8 +247,8 @@ describe("portfolio content previews", () => {
 	});
 
 	it.each([
-		{ visibility: "PRIVATE" },
-		{ visibility: "PUBLIC", contentWarnings: ["sensitive"] },
+		{ visibility: "PRIVATE" as const },
+		{ visibility: "PUBLIC" as const, contentWarnings: ["sensitive"] },
 		{},
 	])(
 		"does not disclose private, sensitive, or unverified content",
@@ -259,7 +261,7 @@ describe("portfolio content previews", () => {
 					title: "Secret title",
 					description: "Secret description",
 					images: [
-						{ fullSize: { path: "https://images.example/secret.webp" } },
+						{ id: "secret-image", mediaType: "IMAGE", fullSize: { id: "secret", path: "https://images.example/secret.webp" } },
 					],
 				},
 			);
@@ -297,7 +299,7 @@ describe("portfolio content previews", () => {
 				id: "sketches",
 				name: "Sketchbook",
 				description: "Studies and sketches",
-				fullSize: { path: "https://images.example/unreviewed.webp" },
+				fullSize: { id: "unreviewed", path: "https://images.example/unreviewed.webp" },
 			},
 		]);
 		const data = await loadFolderSeo(client, {
