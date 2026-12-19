@@ -1,0 +1,36 @@
+@media (prefers-reduced-motion: no-preference) {
+	:root:not([data-a11y-reduce-motion="true"])
+		[data-slot="tooltip-content"]:not([data-state="closed"]):not(
+			[data-switching]
+		) {
+		animation: tooltip-enter 120ms ease-out;
+	}
+
+	:root:not([data-a11y-reduce-motion="true"])
+		[data-slot="tooltip-content"][data-state="closed"] {
+		pointer-events: none;
+		animation: tooltip-exit 90ms ease-in forwards;
+	}
+}
+
+@keyframes tooltip-enter {
+	from {
+		opacity: 0;
+		scale: 0.98;
+	}
+	to {
+		opacity: 1;
+		scale: 1;
+	}
+}
+
+@keyframes tooltip-exit {
+	from {
+		opacity: 1;
+		scale: 1;
+	}
+	to {
+		opacity: 0;
+		scale: 0.98;
+	}
+}

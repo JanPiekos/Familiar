@@ -1,6 +1,7 @@
-import { IconCrossLarge } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconCrossLarge";
-import { IconImport } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconImport";
-import { IconSquareArrowTopRight } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconSquareArrowTopRight";
+import { ConfirmAction } from "@/components/layout/confirm-dialog";
+import { IconCrossLarge as FilledIconCrossLarge } from "@central-icons-react/round-filled-radius-3-stroke-2/IconCrossLarge";
+import { IconImport } from "@central-icons-react/round-filled-radius-3-stroke-2/IconImport";
+import { IconSquareArrowTopRight } from "@central-icons-react/round-filled-radius-3-stroke-2/IconSquareArrowTopRight";
 import { Button } from "@/components/ui/button";
 import type { TCommission, TCommissionRequest } from "@/types/commissions";
 import { Surface } from "@heroui/react";
@@ -127,7 +128,7 @@ export function RequestSectionCard({
 						{t("ui.licence", "Licence")}
 					</p>
 					<p className="text-sm font-medium text-foreground">
-						{commission?.usageLabel ||
+						{(commission && "usageLabel" in commission && typeof commission.usageLabel === "string" && commission.usageLabel) ||
 							t("ui.no_usage_label_provided", "No usage label provided.")}
 						{/* TODO: here's go licences */}
 					</p>
@@ -227,15 +228,22 @@ export function RequestSectionCard({
 											) : null}
 
 											{onRemoveMedia ? (
-												<Button
-													aria-label={t("ui.remove_attachment")}
-													size="icon-lg"
-													variant="destructive"
-													className="shadow-sm"
-													onClick={() => onRemoveMedia(media.id)}
+												<ConfirmAction
+													title={t("community.removeAttachmentTitle")}
+													description={t("community.removeAttachmentDetail")}
+													confirmText={t("community.remove")}
+													confirmIcon={<FilledIconCrossLarge aria-hidden="true" />}
+													onConfirm={() => onRemoveMedia(media.id)}
 												>
-													<IconCrossLarge />
-												</Button>
+													<Button
+														aria-label={t("ui.remove_attachment")}
+														size="icon-lg"
+														variant="destructive"
+														className="shadow-sm"
+													>
+														<FilledIconCrossLarge />
+													</Button>
+												</ConfirmAction>
 											) : null}
 										</div>
 									</div>

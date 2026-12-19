@@ -1,0 +1,35 @@
+/* On short screens the thumbnail strip can use the space beside the artwork. */
+@media (min-width: 48rem) and (max-height: 36rem) {
+	.post-media-gallery:has(> [data-slot="sortable"]) {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+		grid-template-rows: minmax(0, 1fr) auto;
+	}
+
+	.post-media-gallery:has(> [data-slot="sortable"]) > :first-child {
+		grid-area: 1 / 1;
+		height: 100%;
+	}
+
+	.post-media-gallery > [data-slot="sortable"] {
+		grid-area: 1 / 2 / span 2;
+		align-self: center;
+		grid-auto-columns: min(6rem, 46%);
+	}
+
+	.post-media-gallery:has(> [data-slot="sortable"]) > figcaption {
+		grid-area: 2 / 1;
+	}
+}
+
+@media (min-width: 48rem) and (max-height: 28rem) {
+	.create-post-dialog > header,
+	.create-post-dialog > footer > div {
+		padding-block: 0.375rem;
+	}
+
+	.create-post-dialog {
+		height: calc(100dvh - 0.5rem);
+		max-height: calc(100dvh - 0.5rem);
+	}
+}

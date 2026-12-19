@@ -1,6 +1,5 @@
 import { Surface } from "@heroui/react";
 import type {
-	Column,
 	ColumnFiltersState,
 	RowData,
 	SortingState,
@@ -18,17 +17,6 @@ declare module "@tanstack/react-table" {
 		skeleton?: ReactNode;
 		expandedContent?: (row: TData) => ReactNode;
 	}
-}
-
-/** Label for headers / column visibility: `meta.headerTitle`, string `columnDef.header`, or `column.id`. */
-export function getColumnHeaderLabel<TData, TValue>(
-	column: Column<TData, TValue>,
-): string {
-	const meta = column.columnDef.meta as { headerTitle?: string } | undefined;
-	if (typeof meta?.headerTitle === "string") return meta.headerTitle;
-	const defHeader = column.columnDef.header;
-	if (typeof defHeader === "string") return defHeader;
-	return String(column.id);
 }
 
 export type DataGridApiFetchParams = {

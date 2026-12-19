@@ -1,41 +1,21 @@
-import { domAnimation, LazyMotion, m, useReducedMotion } from "framer-motion";
-import { useEffect, useRef, useState } from "react";
+import { domMax, LazyMotion, m, useReducedMotion } from "framer-motion";
 import { cn } from "@/lib/utils";
 
-function AnimateChangeInHeight(
-	props: React.ComponentPropsWithRef<typeof m.div> & {
-		children: React.ReactNode;
-	},
-) {
-	const [height, setHeight] = useState<number | "auto">("auto");
-	const containerRef = useRef<HTMLDivElement>(null);
-	const shouldReduceMotion = useReducedMotion();
-
-	useEffect(() => {
-		if (!containerRef.current) return;
-
-		const resizeObserver = new ResizeObserver(([entry]) => {
-			const observedHeight = entry.contentRect.height;
-			setHeight(observedHeight);
-		});
-
-		resizeObserver.observe(containerRef.current);
-
-		return () => {
-			resizeObserver.disconnect();
-		};
-	}, []);
-
+function AnimateChangeInHeight({
+	className,
+	children,
+	...props
+}: React.ComponentPropsWithRef<typeof m.div>) {
+	const reduceMotion = useReducedMotion();
 	return (
-		<LazyMotion features={domAnimation}>
+		<LazyMotion features={domMax}>
 			<m.div
-				style={{ height }}
-				animate={{ height: shouldReduceMotion ? "auto" : height }}
-				transition={{ duration: 0.3 }}
+				layout={reduceMotion ? false : "size"}
+				transition={{ layout: { duration: 0.3 } }}
 				{...props}
-				className={cn(props.className, "overflow-hidden")}
+				className={cn(className, "overflow-hidden")}
 			>
-				<div ref={containerRef}>{props.children}</div>
+				<m.div layout={reduceMotion ? false : "position"}>{children}</m.div>
 			</m.div>
 		</LazyMotion>
 	);

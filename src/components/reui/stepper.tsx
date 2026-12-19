@@ -231,10 +231,10 @@ function StepperItem({
 
 	const isLoading = loading && step === activeStep;
 
+	const context = useMemo(() => ({ step, state, isDisabled: disabled, isLoading }),
+		[step, state, disabled, isLoading]);
 	return (
-		<StepItemContext.Provider
-			value={{ step, state, isDisabled: disabled, isLoading }}
-		>
+		<StepItemContext.Provider value={context}>
 			<div
 				data-slot="stepper-item"
 				className={cn(

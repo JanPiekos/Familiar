@@ -1,32 +1,6 @@
-import type { ComponentType } from "react";
+import { type CompanyIconId, findCompanyIcon } from "./company-icons";
+export type { CompanyIconId, CompanyIconEntry } from "./company-icons";
 import { cn } from "@/lib/utils";
-
-export type CompanyIconId = string;
-
-export interface CompanyIconEntry {
-	icon: ComponentType<{ className?: string }>;
-	/** Tailwind size for the mark — wordmarks want a wide box. */
-	sizeClassName?: string;
-}
-
-const registry: Record<string, CompanyIconEntry> = {};
-
-/**
- * Map your organization ids to icon components. Call once at module
- * scope, from a module that loads before the timeline renders:
- *
- *   registerCompanyIcons({
- *     acme: { icon: AcmeIcon, sizeClassName: "h-4 w-4" },
- *   })
- *
- * Unregistered ids fall back to the name's initial in a small ring,
- * so a timeline reads cleanly before you've drawn a single logo.
- */
-export function registerCompanyIcons(
-	entries: Record<string, CompanyIconEntry>,
-) {
-	Object.assign(registry, entries);
-}
 
 export function CompanyIcon({
 	id,
@@ -37,7 +11,7 @@ export function CompanyIcon({
 	label: string;
 	className?: string;
 }) {
-	const entry = registry[id];
+	const entry = findCompanyIcon(id);
 
 	if (entry) {
 		const Icon = entry.icon;

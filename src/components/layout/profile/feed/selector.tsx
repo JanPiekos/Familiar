@@ -55,7 +55,6 @@ export function TabSelector<T extends string>({
 							<TabsTrigger
 								key={item.id}
 								value={item.id}
-								size={size}
 								disabled={item.disabled}
 								className="gap-2 bg-transparent! data-[state=active]:text-primary"
 							>
