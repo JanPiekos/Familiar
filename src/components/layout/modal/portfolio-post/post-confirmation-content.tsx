@@ -10,6 +10,22 @@ import {
 	ConfirmTarget,
 } from "@/components/layout/confirm-dialog";
 
+export function PostTarget({ post }: { post: PortfolioPostResponse }) {
+	const first = post.images?.[0];
+	if (!post.title) return null;
+	return (
+		<ConfirmTarget
+			name={post.title}
+			icon={<IconImages className="size-5" />}
+			image={
+				post.contentWarnings?.length
+					? undefined
+					: first?.thumbnail?.path || postPreview(first)
+			}
+		/>
+	);
+}
+
 export function PostConfirmation({
 	post,
 	removeFromFolder,
@@ -20,7 +36,6 @@ export function PostConfirmation({
 	removeFromFolder?: boolean;
 	error?: ReactNode;
 }) {
-	const first = post?.images?.[0];
 	return (
 		<ConfirmDialog
 			{...props}
@@ -32,17 +47,7 @@ export function PostConfirmation({
 				)
 			}
 		>
-			{post?.title && (
-				<ConfirmTarget
-					name={post.title}
-					icon={<IconImages className="size-5" />}
-					image={
-						post.contentWarnings?.length
-							? undefined
-							: first?.thumbnail?.path || postPreview(first)
-					}
-				/>
-			)}
+			{post && <PostTarget post={post} />}
 			{error}
 		</ConfirmDialog>
 	);

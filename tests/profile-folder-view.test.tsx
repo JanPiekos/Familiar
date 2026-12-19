@@ -127,6 +127,11 @@ beforeEach(() => {
 	state.remove.mockReset();
 	state.delete.mockReset();
 	state.add.mockReset().mockResolvedValue(undefined);
+	vi.stubGlobal("ResizeObserver", class {
+		observe() {}
+		unobserve() {}
+		disconnect() {}
+	});
 	window.scrollTo = vi.fn();
 	window.HTMLElement.prototype.scrollIntoView = vi.fn();
 });

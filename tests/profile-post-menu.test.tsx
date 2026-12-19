@@ -82,6 +82,11 @@ beforeEach(async () => {
 	auth.user = { userId: "viewer" };
 	await i18n.changeLanguage("en");
 	Object.values(mutations).forEach((mock) => mock.mockResolvedValue(undefined));
+	vi.stubGlobal("ResizeObserver", class {
+		observe() {}
+		unobserve() {}
+		disconnect() {}
+	});
 	window.HTMLElement.prototype.scrollIntoView = vi.fn();
 });
 afterEach(() => {
@@ -342,6 +347,30 @@ describe("owner post management", () => {
 			[{ postId: "post-1", catalogId: "old-1" }],
 		]);
 		expect(mutations.remove).not.toHaveBeenCalled();
+		expect(mutations.add).not.toHaveBeenCalled();
+	});
+	it("shows the post title safely and lets the artist search a long list of folders", async () => {
+		dialog("move", [
+			...folders,
+			...Array.from({ length: 8 }, (_, index) => ({
+				id: `folder-${index}`,
+				name: `Sketches ${index}`,
+			})),
+		]);
+		const content = screen.getByRole("dialog");
+		expect(content.textContent).toContain("Artwork");
+		expect(content.querySelector("img")).toBeNull();
+		const submit = screen.getByRole("button", { name: "Move to folder" });
+		expect(submit).toHaveProperty("disabled", true);
+		const picker = screen.getByRole("combobox", { name: "Destination folder" });
+		fireEvent.click(picker);
+		fireEvent.change(await screen.findByPlaceholderText("Search folders..."), {
+			target: { value: "illustr" },
+		});
+		expect(screen.queryByRole("option", { name: "Sketches 0" })).toBeNull();
+		fireEvent.click(screen.getByRole("option", { name: "Illustrations" }));
+		expect(picker.textContent).toContain("Illustrations");
+		expect(submit).toHaveProperty("disabled", false);
 		expect(mutations.add).not.toHaveBeenCalled();
 	});
 	it("adds the destination before removing other folder memberships", async () => {
