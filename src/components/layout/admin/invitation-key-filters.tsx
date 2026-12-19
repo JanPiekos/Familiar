@@ -1,3 +1,5 @@
+import { IconCheckmark1 } from "@central-icons-react/round-filled-radius-3-stroke-2/IconCheckmark1";
+import { IconEraser } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconEraser";
 import { IconCheckCircle2 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconCheckCircle2";
 import { IconCrossLarge } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconCrossLarge";
 import { IconUser } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconUser";
@@ -16,18 +18,6 @@ import {
 	PopoverContent,
 	PopoverTrigger,
 } from "@/components/ui/popover";
-
-export function invitationUsedFilter(filter?: ManagedFilterValue) {
-	const selected = Array.isArray(filter?.value) ? filter.value.map(String) : [];
-	const negated =
-		filter?.operator === "is not" || filter?.operator === "is none of";
-	if (selected.includes("true") && selected.includes("false"))
-		return negated ? null : undefined;
-	if (selected.length !== 1 || !["true", "false"].includes(String(selected[0])))
-		return undefined;
-	const used = selected[0] === "true";
-	return negated ? !used : used;
-}
 
 export function InvitationKeyFilters({
 	data,
@@ -171,9 +161,11 @@ export function InvitationKeyFilters({
 											setOpen(false);
 										}}
 									>
+										<IconEraser aria-hidden="true" />
 										{t("admin_keys.clear")}
 									</Button>
 									<Button type="submit" size="xl" className="h-11 px-5 lg:h-10">
+										<IconCheckmark1 aria-hidden="true" />
 										{t("admin_keys.apply")}
 									</Button>
 								</div>

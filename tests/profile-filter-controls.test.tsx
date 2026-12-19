@@ -113,11 +113,18 @@ describe("filter control translations", () => {
 			await waitFor(() =>
 				expect(screen.queryByPlaceholderText(search)).toBeNull(),
 			);
-			fireEvent.click(
-				screen.getByRole("button", {
-					name: locale === "pl" ? "Wyczyść" : "Clear",
-				}),
-			);
+			const label = locale === "pl" ? "Wyczyść" : "Clear";
+			const clear = screen.getByRole("button", { name: label });
+			fireEvent.click(clear);
+			const prompt = screen.getByRole("alertdialog", {
+				name: locale === "pl" ? "Wyczyścić wszystkie filtry?" : "Clear all filters?",
+			});
+			fireEvent.click(within(prompt).getByRole("button", {
+				name: locale === "pl" ? "Anuluj" : "Cancel",
+			}));
+			expect(change).toHaveBeenLastCalledWith("tags", ["horror"], "exclude");
+			fireEvent.click(clear);
+			fireEvent.click(within(screen.getByRole("alertdialog")).getByRole("button", { name: label }));
 			await waitFor(() =>
 				expect(screen.queryByRole("button", { name: exclude })).toBeNull(),
 			);
@@ -170,6 +177,8 @@ describe("filter option picker", () => {
 		const fantasy = screen.getByRole("option", { name: /^Fantasy/ });
 		expect(horror.getAttribute("aria-checked")).toBe("true");
 		expect(fantasy.getAttribute("aria-checked")).toBe("false");
+		expect(horror.lastElementChild?.tagName).toBe("svg");
+		expect(fantasy.querySelector("svg")).toBeNull();
 
 		fireEvent.click(fantasy);
 		await waitFor(() =>

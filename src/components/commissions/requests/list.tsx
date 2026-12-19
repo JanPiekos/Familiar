@@ -1,10 +1,13 @@
+import { IconFileZip as FilledIconFileZip } from "@central-icons-react/round-filled-radius-3-stroke-2/IconFileZip";
+import { IconSend } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconSend";
+import { IconHourglass } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconHourglass";
+import { IconEyeOpen } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconEyeOpen";
 import {
 	type ColumnDef,
 	getCoreRowModel,
 	useReactTable,
 } from "@tanstack/react-table";
 import { IconBubble2 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconBubble2";
-import { IconFileZip } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconFileZip";
 import { IconFlag1 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconFlag1";
 import { IconImport } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconImport";
 import { useMemo } from "react";
@@ -261,6 +264,7 @@ function RequestRowActions({
 								onAction?.("review", request);
 							}}
 						>
+							<IconEyeOpen aria-hidden="true" />
 							{t("ui.review", "Review")}
 						</Button>
 					)}
@@ -276,6 +280,7 @@ function RequestRowActions({
 								onAction?.("set_wip", request);
 							}}
 						>
+							<IconHourglass aria-hidden="true" />
 							{t("ui.set_to_wip", "Set to WIP")}
 						</Button>
 					)}
@@ -291,6 +296,7 @@ function RequestRowActions({
 								onAction?.("final_delivery", request);
 							}}
 						>
+							<IconSend aria-hidden="true" />
 							{t("ui.final_delivery", "Final delivery")}
 						</Button>
 					)}
@@ -324,7 +330,7 @@ function RequestRowActions({
 						// TODO: archive action
 					}}
 				>
-					<IconFileZip />
+					<FilledIconFileZip />
 				</Button>
 			)}
 		</div>

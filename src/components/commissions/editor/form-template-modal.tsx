@@ -1,3 +1,4 @@
+import { IconTrashCan as FilledIconTrashCan } from "@central-icons-react/round-filled-radius-3-stroke-2/IconTrashCan";
 import { Surface } from "@heroui/react";
 import { memo, useState } from "react";
 import { useFieldArray, useFormContext, useWatch } from "react-hook-form";
@@ -5,17 +6,17 @@ import { IconAlignmentLeft } from "@central-icons-react/round-outlined-radius-3-
 import { IconCalendarDays } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconCalendarDays";
 import { IconCheckmark1 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconCheckmark1";
 import { IconCircleRecord } from "@central-icons-react/round-filled-radius-3-stroke-2/IconCircleRecord";
+import { IconFloppyDisk1 } from "@central-icons-react/round-filled-radius-3-stroke-2/IconFloppyDisk1";
 import { IconCrossMedium } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconCrossMedium";
 import { IconDotGrid2x3 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconDotGrid2x3";
 import { IconEyeOpen } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconEyeOpen";
 import { IconHashtag } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconHashtag";
 import { IconListBullets } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconListBullets";
-import { IconLoadingCircle } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconLoadingCircle";
+import { IconLoadingCircle } from "@central-icons-react/round-filled-radius-3-stroke-2/IconLoadingCircle";
 import { IconPlusLarge } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconPlusLarge";
 import { IconSquareCheck } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconSquareCheck";
 import { IconSquareChecklist } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconSquareChecklist";
 import { IconText1 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconText1";
-import { IconTrashCan } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconTrashCan";
 import { toast } from "sonner";
 import { ConfirmDialog } from "@/components/layout/confirm-dialog";
 import { CommissionRequestModal } from "../request-form/request-dialog";
@@ -50,6 +51,7 @@ import {
 import {
 	InputGroup,
 	InputGroupInput,
+	InputGroupTextArea,
 	InputGroupNumberInput,
 } from "@/components/ui/input-group";
 import {
@@ -60,7 +62,6 @@ import {
 	SelectValue,
 } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
-import { Textarea } from "@/components/ui/textarea";
 import {
 	useCreateFormTemplate,
 	useUpdateFormTemplate,
@@ -75,7 +76,7 @@ import { useTranslation } from "react-i18next";
 import appI18n from "@/lib/i18n";
 
 const FLOATING_LABEL_CLASSES =
-	"absolute left-3 top-3 z-10 origin-left -translate-y-2 scale-75 transform text-muted-foreground duration-200 peer-has-placeholder-shown:translate-y-0 peer-has-placeholder-shown:scale-100 peer-focus-within:-translate-y-2! peer-focus-within:scale-75! cursor-text pointer-events-none";
+	"absolute left-3 top-3 z-10 origin-left -translate-y-2 scale-75 transform text-muted-foreground transition-[color,translate,scale] duration-200 peer-has-placeholder-shown:translate-y-0 peer-has-placeholder-shown:scale-100 peer-focus-within:-translate-y-2! peer-focus-within:scale-75! cursor-text pointer-events-none";
 
 const FIELD_TYPES_WITH_OPTIONS = ["RADIO", "CHECKBOX", "SELECT"];
 
@@ -338,7 +339,7 @@ function DeleteOptionAction({
 				onClick={() => setIsDeleteOpen(true)}
 				disabled={isBusy}
 			>
-				<IconTrashCan />
+				<FilledIconTrashCan />
 			</Button>
 
 			<ConfirmDialog
@@ -498,7 +499,7 @@ function DeleteFieldAction({
 				disabled={isBusy}
 				type="button"
 			>
-				<IconTrashCan />
+				<FilledIconTrashCan />
 			</Button>
 
 			<ConfirmDialog
@@ -567,7 +568,7 @@ function FieldTextInput({
 					<FormControl>
 						<InputGroup variant="floating" className="peer">
 							{textarea ? (
-								<Textarea
+								<InputGroupTextArea
 									placeholder=" "
 									disabled={isBusy}
 									className="peer min-h-[120px] resize-none border-none pt-6 pb-2"
@@ -855,7 +856,7 @@ function TemplateSidebarActions({
 }) {
 	const { t } = useTranslation();
 	return (
-		<div className="mt-auto flex gap-2 pt-6">
+		<div data-slot="dialog-footer" className="mt-auto flex gap-2 pt-6">
 			<Button
 				variant="outline"
 				onClick={onClose}
@@ -863,6 +864,7 @@ function TemplateSidebarActions({
 				size="xl"
 				type="button"
 			>
+				<IconCrossMedium aria-hidden="true" />
 				{t("ui.cancel", "Cancel")}
 			</Button>
 
@@ -879,7 +881,10 @@ function TemplateSidebarActions({
 						{t("ui.saving", "Saving…")}
 					</span>
 				) : (
-					"Save"
+					<>
+						<IconFloppyDisk1 aria-hidden="true" />
+						{t("ui.save_changes")}
+					</>
 				)}
 			</Button>
 		</div>
@@ -1268,7 +1273,7 @@ function FormTemplateModalContent({
 					showCloseButton={false}
 					className="flex max-h-[70vh] min-w-5xl w-[95vw] flex-col overflow-hidden p-0"
 				>
-					<Form {...form}>
+					<Form {...form.formContext}>
 						<form
 							onSubmit={handleFormSubmit}
 							className="flex h-full min-h-[600px] overflow-hidden"

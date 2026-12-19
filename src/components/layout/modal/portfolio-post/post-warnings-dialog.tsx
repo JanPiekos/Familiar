@@ -1,3 +1,6 @@
+import { IconFloppyDisk1 as FilledIconFloppyDisk1 } from "@central-icons-react/round-filled-radius-3-stroke-2/IconFloppyDisk1";
+import { IconRotate360Left } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconRotate360Left";
+import { IconCrossMedium } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconCrossMedium";
 import { useQuery } from "@tanstack/react-query";
 import { useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -21,7 +24,7 @@ export function PostWarningsDialog({
 	const existingWarnings = (post.tagDetails ?? []).filter(
 		(tag) => tag.hasContentWarning,
 	);
-	const [selected, setSelected] = useState(
+	const [selected, setSelected] = useState(() =>
 		existingWarnings.map((tag) => tag.id),
 	);
 	const [error, setError] = useState(false);
@@ -39,9 +42,10 @@ export function PostWarningsDialog({
 			].map((tag) => [tag.id, tag]),
 		).values(),
 	);
+	const selectedIds = new Set(selected);
 	const changed =
 		selected.length !== existingWarnings.length ||
-		selected.some((id) => !existingWarnings.some((tag) => tag.id === id));
+		existingWarnings.some((tag) => !selectedIds.has(tag.id));
 	const save = async () => {
 		if (
 			lock.current ||
@@ -83,6 +87,7 @@ export function PostWarningsDialog({
 						disabled={update.isPending}
 						onClick={() => onOpenChange(false)}
 					>
+						<IconCrossMedium aria-hidden="true" />
 						{t("ui.cancel")}
 					</Button>
 					<Button
@@ -95,7 +100,11 @@ export function PostWarningsDialog({
 						}
 						onClick={() => void save()}
 					>
-						{update.isPending ? <Spinner aria-hidden="true" /> : null}
+						{update.isPending ? (
+							<Spinner aria-hidden="true" />
+						) : (
+							<FilledIconFloppyDisk1 aria-hidden="true" />
+						)}
 						{t("ui.save_changes")}
 					</Button>
 				</div>
@@ -110,6 +119,7 @@ export function PostWarningsDialog({
 					<div role="alert" className="space-y-3 text-sm">
 						<p>{t("components.portfolio.post.warnings.load_error")}</p>
 						<Button variant="secondary" onClick={() => void catalog.refetch()}>
+							<IconRotate360Left aria-hidden="true" />
 							{t("components.portfolio.post.warnings.retry")}
 						</Button>
 					</div>
@@ -123,7 +133,7 @@ export function PostWarningsDialog({
 							<Checkbox
 								id={id + tag.id}
 								aria-label={tag.name}
-								checked={selected.includes(tag.id)}
+								checked={selectedIds.has(tag.id)}
 								disabled={update.isPending}
 								onCheckedChange={(checked) =>
 									setSelected((current) =>

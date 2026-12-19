@@ -2,7 +2,9 @@ export type PortfolioVisibility = "PUBLIC" | "PRIVATE";
 
 export interface MultimediaDto {
 	id: string; // UUID
-	path: string;
+	path?: string;
+	widthPx?: number;
+	heightPx?: number;
 }
 
 export interface PortfolioPostImageResponse {
@@ -22,6 +24,7 @@ export interface PortfolioPostTag {
 
 export interface PortfolioPostResponse {
 	id?: string; // UUID
+	authorId?: string | null; // Original creator, including on bookmarked posts
 	userId?: string; // UUID
 	title?: string;
 	description?: string;
@@ -33,6 +36,7 @@ export interface PortfolioPostResponse {
 	images?: PortfolioPostImageResponse[];
 	catalogIds?: string[]; // UUIDs
 	likeCount?: number;
+	commentCount?: number;
 	viewCount?: number;
 	likedByCurrentUser?: boolean;
 	bookmarkedByCurrentUser?: boolean;
@@ -95,6 +99,8 @@ export interface PostPageableParams {
 }
 
 export type PortfolioPostApiResponse = Omit<PortfolioPostResponse, "tags"> & {
+	author?: { userId?: string };
+	artistId?: string;
 	tags?: (string | PortfolioPostTag)[];
 };
 export type PagePortfolioPostApiResponse = Omit<

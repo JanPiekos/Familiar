@@ -4,10 +4,14 @@ import type {
 	PortfolioPostTag,
 } from "./post-types";
 
-/** Convert the API's tag metadata into the labels used by the UI. */
+/** Normalize explicit author IDs and the API's tag metadata for the UI. */
 export function normalizePortfolioPost(
 	post: PortfolioPostApiResponse,
 ): PortfolioPostResponse {
+	// Older responses used other fields for the creator. An explicit authorId
+	// always wins, even when the API says the author is unavailable.
+	const { authorId = post.author?.userId || post.artistId || post.userId } =
+		post;
 	const tags = post.tags ?? [];
 	const details = Array.from(
 		new Map(
@@ -22,6 +26,7 @@ export function normalizePortfolioPost(
 	);
 	return {
 		...post,
+		authorId,
 		tags: Array.from(
 			new Set(
 				tags

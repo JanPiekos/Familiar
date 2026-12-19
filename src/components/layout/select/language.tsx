@@ -92,46 +92,53 @@ export default function LanguageSelect() {
 				align="end"
 				className="w-50 overflow-hidden rounded-(--command-content-radius) p-0"
 			>
-				<Command>
-					<CommandInput
-						placeholder={t(
-							"components.language_select.search",
-							"Search language",
-						)}
-					/>
-					<CommandList>
-						<CommandEmpty>
-							{t(
-								"components.language_select.no_results",
-								"No language found",
-							)}
-						</CommandEmpty>
-						<CommandGroup>
-							{languages.map((language) => (
-								<CommandItem
-									key={language.value}
-									value={language.label}
-									keywords={getLanguageSearchKeywords(language.value)}
-									onSelect={() => {
-										void handleLanguageChange(language.value);
-									}}
-								>
-									<LanguageFlag flag={language.flag} />
-									{language.label}
-									<IconCheckmark1
-										className={cn(
-											"ml-auto",
-											selectedLanguage?.value === language.value
-												? "opacity-100"
-												: "opacity-0",
-										)}
-									/>
-								</CommandItem>
-							))}
-						</CommandGroup>
-					</CommandList>
-				</Command>
+				<LanguageOptions
+					selectedLanguage={selectedLanguage}
+					handleLanguageChange={handleLanguageChange}
+				/>
 			</PopoverContent>
 		</Popover>
+	);
+}
+
+export function LanguageOptions({
+	selectedLanguage,
+	handleLanguageChange,
+}: ReturnType<typeof useLanguageSelection>) {
+	const { t } = useTranslation();
+	return (
+		<Command>
+			<CommandInput
+				placeholder={t("components.language_select.search", "Search language")}
+			/>
+			<CommandList>
+				<CommandEmpty>
+					{t("components.language_select.no_results", "No language found")}
+				</CommandEmpty>
+				<CommandGroup>
+					{languages.map((language) => (
+						<CommandItem
+							key={language.value}
+							value={language.label}
+							keywords={getLanguageSearchKeywords(language.value)}
+							onSelect={() => {
+								void handleLanguageChange(language.value);
+							}}
+						>
+							<LanguageFlag flag={language.flag} />
+							{language.label}
+							<IconCheckmark1
+								className={cn(
+									"ml-auto",
+									selectedLanguage?.value === language.value
+										? "opacity-100"
+										: "opacity-0",
+								)}
+							/>
+						</CommandItem>
+					))}
+				</CommandGroup>
+			</CommandList>
+		</Command>
 	);
 }

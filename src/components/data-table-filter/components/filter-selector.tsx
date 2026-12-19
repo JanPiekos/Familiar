@@ -12,6 +12,7 @@ import React, {
 	useState,
 } from "react";
 import { Button } from "src/components/ui/button";
+import { OptionCheck } from "src/components/ui/checkbox";
 import {
 	Command,
 	CommandEmpty,
@@ -37,7 +38,6 @@ import { isAnyOf } from "../lib/array";
 import { getColumn } from "../lib/helpers";
 import { type Locale, t } from "../lib/i18n";
 import {
-	FilterOptionCheck,
 	FilterValueController,
 	FloatingBackButton,
 } from "./filter-value";
@@ -306,6 +306,7 @@ function QuickSearchFiltersComponent<TData>({
 			{cols.map((column) => {
 				const filter = filters.find((f) => f.columnId === column.id);
 				const options = column.getOptions();
+				const selected = new Set<string>(filter?.values);
 				const optionsCount = column.getFacetedUniqueValues();
 
 				function handleOptionSelect(value: string, check: boolean) {
@@ -316,7 +317,7 @@ function QuickSearchFiltersComponent<TData>({
 				return (
 					<React.Fragment key={column.id}>
 						{options.map((v) => {
-							const checked = Boolean(filter?.values.includes(v.value));
+							const checked = selected.has(v.value);
 							const count = optionsCount?.get(v.value) ?? 0;
 
 							return (
@@ -330,16 +331,13 @@ function QuickSearchFiltersComponent<TData>({
 									}}
 									className="group"
 								>
-									<div className="icon-row-4 group flex items-center gap-1.5">
-										<FilterOptionCheck checked={checked} />
-										<div className="row-icon flex w-4 items-center justify-center">
-											{v.icon &&
-												(isValidElement(v.icon) ? (
-													v.icon
-												) : (
-													<v.icon className="size-4 text-primary" />
-												))}
-										</div>
+									<div className="icon-row-4 group flex min-w-0 items-center gap-1.5">
+										{v.icon &&
+											(isValidElement(v.icon) ? (
+												v.icon
+											) : (
+												<v.icon className="size-4 text-primary" />
+											))}
 										<div className="icon-row-3.5 flex items-center gap-0.5">
 											<span className="text-muted-foreground">
 												{column.displayName}
@@ -359,6 +357,7 @@ function QuickSearchFiltersComponent<TData>({
 											</span>
 										</div>
 									</div>
+									<OptionCheck checked={checked} />
 								</CommandItem>
 							);
 						})}

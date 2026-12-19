@@ -240,7 +240,7 @@ export function LifelineHoverImageProvider({
 			<div
 				ref={containerRef}
 				// aria-hidden="true"
-				className="pointer-events-none fixed left-0 top-0 z-60 opacity-0 transition-opacity duration-200 ease-out will-change-transform"
+				className="pointer-events-none fixed left-0 top-0 z-60 opacity-0 transition-opacity duration-200 ease-out"
 			>
 				{/* eslint-disable-next-line @next/next/no-img-element */}
 				<img

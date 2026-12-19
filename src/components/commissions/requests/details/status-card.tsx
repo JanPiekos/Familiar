@@ -1,3 +1,4 @@
+import { IconArrowRight } from "@central-icons-react/round-filled-radius-3-stroke-2/IconArrowRight";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { IconExclamationTriangle } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconExclamationTriangle";
@@ -84,6 +85,7 @@ export function StatusCard({
 							disabled={!action.onClick}
 							onClick={action.onClick}
 						>
+							<IconArrowRight aria-hidden="true" />
 							{action.label}
 						</Button>
 					) : null}

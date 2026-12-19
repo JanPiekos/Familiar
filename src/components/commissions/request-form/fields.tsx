@@ -111,6 +111,7 @@ export function CommissionRequestFields({
 											variant="secondary"
 											className="mr-1.5 px-4 font-medium"
 										>
+											<IconEmail1 aria-hidden="true" />
 											{t("ui.verify_email", "Verify email")}
 										</InputGroupButton>
 									</InputGroup>

@@ -1,5 +1,6 @@
+import { IconArrowUpRight as FilledIconArrowUpRight } from "@central-icons-react/round-filled-radius-3-stroke-2/IconArrowUpRight";
+import { IconArrowLeft } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconArrowLeft";
 import { Surface } from "@heroui/react";
-import { IconArrowUpRight } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconArrowUpRight";
 import { IconShieldCheck } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconShieldCheck";
 import { IconSquareArrowTopRight } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconSquareArrowTopRight";
 import { useEffect, useRef, useState } from "react";
@@ -14,28 +15,7 @@ import {
 	AlertDialogHeader,
 	AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-
-function getTrustedOrigins() {
-	const origins = new Set(["https://secure.przelewy24.pl"]);
-	const configured: string =
-		import.meta.env.VITE_EXTERNAL_LINK_ALLOWED_ORIGINS ?? "";
-	for (const entry of configured.split(",")) {
-		if (!entry.trim()) continue;
-		try {
-			const url = new URL(entry.trim());
-			if (
-				url.protocol === "https:" &&
-				url.href === `${url.origin}/` &&
-				!url.hostname.includes("*")
-			) {
-				origins.add(url.origin);
-			}
-		} catch {
-			// An invalid entry leaves the warning enabled for that destination.
-		}
-	}
-	return origins;
-}
+import { isTrustedExternalLink } from "@/lib/trusted-links";
 
 /** One listener also covers links rendered in markdown, menus and dialog portals. */
 export function ExternalLinkGuard() {
@@ -45,7 +25,6 @@ export function ExternalLinkGuard() {
 	const source = useRef<HTMLAnchorElement | null>(null);
 
 	useEffect(() => {
-		const trustedOrigins = getTrustedOrigins();
 		const intercept = (event: MouseEvent) => {
 			if (event.defaultPrevented || event.button > 1) return;
 			if (event.type === "auxclick" && event.button !== 1) return;
@@ -63,7 +42,7 @@ export function ExternalLinkGuard() {
 			if (
 				!/^https?:$/.test(url.protocol) ||
 				url.origin === window.location.origin ||
-				(!url.username && !url.password && trustedOrigins.has(url.origin))
+				isTrustedExternalLink(url)
 			)
 				return;
 
@@ -148,12 +127,13 @@ export function ExternalLinkGuard() {
 					</div>
 					<Surface className="shrink-0">
 						<AlertDialogFooter className="p-4">
-							<AlertDialogCancel size="xl" className="h-12 min-w-0">
+							<AlertDialogCancel size="xl" className="min-w-0">
+								<IconArrowLeft aria-hidden="true" />
 								{t("external_link_guard.stay")}
 							</AlertDialogCancel>
 							<AlertDialogAction
 								size="xl"
-								className="h-12 min-w-0"
+								className="min-w-0"
 								onClick={() => {
 									if (destination)
 										window.open(
@@ -164,7 +144,7 @@ export function ExternalLinkGuard() {
 								}}
 							>
 								{t("external_link_guard.continue")}
-								<IconArrowUpRight aria-hidden="true" />
+								<FilledIconArrowUpRight aria-hidden="true" />
 							</AlertDialogAction>
 						</AlertDialogFooter>
 					</Surface>
