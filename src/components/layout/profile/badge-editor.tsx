@@ -199,7 +199,7 @@ export function ProfileBadgePicker({
 	}
 	return (
 		<section className="space-y-4 border-t pt-6" aria-labelledby={titleId}>
-			<div className="flex items-start justify-between gap-4">
+			<div className="settings-copy flex items-start justify-between gap-4">
 				<div>
 					<h3 id={titleId} className="text-base font-semibold text-foreground">
 						{t("profile_badges.title")}
@@ -227,7 +227,7 @@ export function ProfileBadgePicker({
 				aria-label={t("profile_badges.browse.pinned")}
 				className="space-y-2"
 			>
-				<p className="text-xs font-medium text-muted-foreground">
+				<p className="settings-copy text-xs font-medium text-muted-foreground">
 					{t("profile_badges.browse.featured")}
 				</p>
 				{selected.length ? (
@@ -333,13 +333,13 @@ export function ProfileBadgePicker({
 						</DndContext>
 					</div>
 				) : (
-					<p className="text-xs text-muted-foreground">
+					<p className="settings-copy text-xs text-muted-foreground">
 						{t("profile_badges.empty")}
 					</p>
 				)}
 			</div>
 			<div className="space-y-3">
-				<div className="flex items-baseline justify-between gap-3">
+				<div className="settings-copy flex items-baseline justify-between gap-3">
 					<p className="text-sm font-medium text-foreground" aria-live="polite">
 						<BadgePickerStatus
 							candidate={pending ? candidate : null}

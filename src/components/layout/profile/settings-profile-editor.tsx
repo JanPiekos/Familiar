@@ -173,7 +173,7 @@ export function SettingsProfileEditor({
 		>
 			{cropDialog}
 			{submitError && (
-				<p role="alert" className="mb-4 text-sm text-destructive">
+				<p role="alert" className="settings-copy mb-4 text-sm text-destructive">
 					{submitError}
 				</p>
 			)}
@@ -204,7 +204,7 @@ export function SettingsProfileEditor({
 
 													return (
 														<Field data-invalid={isInvalid}>
-															<div className="flex items-center justify-between gap-2">
+															<div className="settings-copy flex items-center justify-between gap-2">
 																<FieldLabel htmlFor={field.name}>
 																	{t("auth.display_name.label", "Display name")}
 																</FieldLabel>
@@ -278,7 +278,7 @@ export function SettingsProfileEditor({
 																	maxLength={maxBio}
 																/>
 															</InputGroup>
-															<div className="flex items-start justify-between gap-3 text-xs text-muted-foreground">
+															<div className="settings-copy flex items-start justify-between gap-3 text-xs text-muted-foreground">
 																<span id={bioFormatId}>
 																	{t("auth.bio.format_hint")}
 																</span>
@@ -297,7 +297,7 @@ export function SettingsProfileEditor({
 											</form.Field>
 											<div className="grid min-w-0 gap-4 sm:grid-cols-2">
 												<Field className="min-w-0">
-													<div className="flex items-center justify-between gap-2">
+													<div className="settings-copy flex items-center justify-between gap-2">
 														<FieldLabel htmlFor={fieldId + "-pronouns"}>
 															{t("components.profile.info.pronouns")}
 														</FieldLabel>
@@ -663,7 +663,7 @@ function UsernameField({
 				const countId = fieldId + "-username-count";
 				return (
 					<Field data-invalid={!!error}>
-						<div className="flex items-center justify-between gap-2">
+						<div className="settings-copy flex items-center justify-between gap-2">
 							<FieldLabel htmlFor={field.name}>
 								{t("auth.username.label", "Username")}
 							</FieldLabel>
@@ -703,7 +703,7 @@ function UsernameField({
 							/>
 						</InputGroup>
 						{changed && (
-							<div id={helpId} className="space-y-1">
+							<div id={helpId} className="settings-copy space-y-1">
 								{checked && !error && usernameCheck.status && (
 									<p role="status" className="text-sm">
 										{usernameCheck.status}
@@ -776,7 +776,7 @@ function ProfileExtras({
 			/>
 			{attempted &&
 				!paymentLinksSchema.safeParse(values.paymentLinks ?? []).success && (
-					<p role="alert" className="text-sm text-destructive">
+					<p role="alert" className="settings-copy text-sm text-destructive">
 						{t("settings.payment_links.incomplete")}
 					</p>
 				)}

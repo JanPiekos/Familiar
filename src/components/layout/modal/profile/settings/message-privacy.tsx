@@ -151,7 +151,7 @@ export function MessagePrivacy() {
 							{t(`community.policyHint.${policy}`)}
 						</FieldDescription>
 					</Field>
-					<div className="flex items-center justify-between gap-3 border-t pt-5">
+					<div className="flex items-center justify-between gap-3 border-t ps-(--settings-text-inset) pt-5">
 						<div className="grid gap-1">
 							<FieldLabel htmlFor={`${id}-receipts`} className="font-semibold">
 								{t("community.receipt")}
@@ -181,7 +181,7 @@ export function MessagePrivacy() {
 			) : (
 				t("ui.loading")
 			)}
-			<section className="grid min-w-0 gap-3 border-t pt-5">
+			<section className="grid min-w-0 gap-3 border-t ps-(--settings-text-inset) pt-5">
 				<h4 className="text-sm font-semibold">{t("community.blocked")}</h4>
 				{blocks.isError ? (
 					<Button onClick={() => void blocks.refetch()}>

@@ -59,7 +59,7 @@ export function PaymentLinkFields({
 						size="xl"
 						aria-labelledby={sectionId}
 						aria-describedby={`${sectionId}-summary`}
-						className="group/payment-links grid h-auto min-h-11 w-full grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2.5 rounded-xl px-2 py-2 text-start whitespace-normal hover:bg-muted/60 aria-expanded:bg-transparent"
+						className="group/payment-links grid h-auto min-h-11 w-full grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2.5 rounded-xl px-4 py-2 text-start whitespace-normal hover:bg-muted/60 aria-expanded:bg-transparent"
 					>
 						<IconWallet1
 							aria-hidden="true"
@@ -116,9 +116,9 @@ function PaymentLinkEditor({
 	}
 
 	return (
-		<div className="grid gap-3 px-1 pt-3 pb-1">
+		<div className="grid gap-3 pt-3 pb-1">
 			<div className="flex flex-wrap items-center justify-between gap-3">
-				<p className="min-w-0 flex-1 basis-52 text-sm leading-5 text-muted-foreground">
+				<p className="min-w-0 flex-1 basis-52 ps-(--settings-text-inset) text-sm leading-5 text-muted-foreground">
 					{t("settings.payment_links.public_description")}
 				</p>
 				<Button
@@ -217,7 +217,7 @@ function PaymentLinkEditor({
 				{links.length ? (
 					<PaymentMethodList methods={links} />
 				) : (
-					<p className="mt-2 text-sm text-muted-foreground">
+					<p className="settings-copy mt-2 text-sm text-muted-foreground">
 						{t("settings.payment_links.empty")}
 					</p>
 				)}
@@ -265,7 +265,7 @@ function PaymentAddress({
 			{invalid && (
 				<FieldError
 					id={`${id}-error`}
-					className="col-span-full @lg:col-span-1 @lg:col-start-2"
+					className="settings-copy col-span-full @lg:col-span-1 @lg:col-start-2"
 				>
 					{t("settings.payment_links.invalid")}
 				</FieldError>
