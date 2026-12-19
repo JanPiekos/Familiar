@@ -1,3 +1,5 @@
+import { IconChecklist as FilledIconChecklist } from "@central-icons-react/round-filled-radius-3-stroke-2/IconChecklist";
+import { IconSettingsGear5 as FilledIconSettingsGear5 } from "@central-icons-react/round-filled-radius-3-stroke-2/IconSettingsGear5";
 import { Link, useLocation } from "@tanstack/react-router";
 import { IconFileText as FilledIconFileText } from "@central-icons-react/round-filled-radius-3-stroke-2/IconFileText";
 import { IconChecklist } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconChecklist";
@@ -54,23 +56,23 @@ export function SiteNavigationLinks({
 		primary.push({
 			path: "/my-requests",
 			label: t("ui.requests", "Requests"),
-			icon: <IconChecklist aria-hidden="true" />,
+			icon: isActive("/my-requests") ? <FilledIconChecklist aria-hidden="true" /> : <IconChecklist aria-hidden="true" />,
 		});
 	const dashboard: NavigationItem[] = [
 		{
 			path: "/dashboard/commissions_requests",
 			label: t("ui.commissions_requests", "Commissions Requests"),
-			icon: <IconChecklist aria-hidden="true" />,
+			icon: isActive("/dashboard/commissions_requests") ? <FilledIconChecklist aria-hidden="true" /> : <IconChecklist aria-hidden="true" />,
 		},
 		{
 			path: "/dashboard/services",
 			label: t("ui.services", "Services"),
-			icon: <IconSettingsGear5 aria-hidden="true" />,
+			icon: isActive("/dashboard/services") ? <FilledIconSettingsGear5 aria-hidden="true" /> : <IconSettingsGear5 aria-hidden="true" />,
 		},
 		{
 			path: "/dashboard/forms_templates",
 			label: t("ui.forms", "Forms"),
-			icon: <IconFileText aria-hidden="true" />,
+			icon: isActive("/dashboard/forms_templates") ? <FilledIconFileText aria-hidden="true" /> : <IconFileText aria-hidden="true" />,
 		},
 	];
 	const renderLinks = (items: NavigationItem[]) =>

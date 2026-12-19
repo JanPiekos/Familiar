@@ -1,3 +1,9 @@
+import {
+	getLifelineEventEffect,
+	getLifelineEventImage,
+	getLifelineEventKey,
+} from "@/components/lifeline/event-helpers";
+import { aggregateLifelinePeople } from "@/components/lifeline/people";
 import { IconImages1 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconImages1";
 import { IconVideoRoll } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconVideoRoll";
 import { type CSSProperties, forwardRef, type KeyboardEvent } from "react";
@@ -6,15 +12,10 @@ import { cn } from "@/lib/utils";
 
 import { LifelineBadges } from "./lifeline-badges";
 import { CompanyIcon } from "./company-icon";
-import {
-	getLifelineEventEffect,
-	getLifelineEventImage,
-	getLifelineEventKey,
-	LifelineEventText,
-} from "./lifeline-event";
+import { LifelineEventText } from "./lifeline-event";
 import { useLifelineFireworks } from "./lifeline-fireworks";
 import { useLifelineHoverImage } from "./lifeline-hover-image";
-import { aggregateLifelinePeople, LifelinePeople } from "./lifeline-people";
+import { LifelinePeople } from "./lifeline-people";
 import type { LifelineMarker } from "./types";
 
 interface LifelineMarkerColumnProps {
@@ -48,7 +49,7 @@ export const LifelineMarkerColumn = forwardRef<
 	return (
 		<div
 			ref={ref}
-			className="group relative shrink-0 pr-8 transition-opacity duration-300 ease-out will-change-opacity"
+			className="group relative shrink-0 pr-8 transition-opacity duration-300 ease-out"
 			style={{ width: minWidth }}
 			aria-label={marker.label ?? `${marker.year}`}
 		>

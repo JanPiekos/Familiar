@@ -13,6 +13,7 @@ import { cn } from "@/lib/utils";
 export function CreationDialogLayout({
 	open,
 	onOpenChange,
+	onCloseAutoFocus,
 	title,
 	description,
 	isBusy,
@@ -23,8 +24,9 @@ export function CreationDialogLayout({
 }: {
 	open: boolean;
 	onOpenChange: (open: boolean) => void;
+	onCloseAutoFocus?: (event: Event) => void;
 	title: string;
-	description: string;
+	description: ReactNode;
 	isBusy: boolean;
 	children: ReactNode;
 	footer: ReactNode;
@@ -40,6 +42,7 @@ export function CreationDialogLayout({
 		<Dialog open={open} onOpenChange={changeOpen}>
 			<DialogContent
 				ref={content}
+				onCloseAutoFocus={onCloseAutoFocus}
 				tabIndex={-1}
 				showCloseButton={false}
 				onOpenAutoFocus={(event) => {
@@ -53,13 +56,13 @@ export function CreationDialogLayout({
 					if (isBusy) event.preventDefault();
 				}}
 				className={cn(
-					"flex max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-3xl flex-col gap-0 overflow-hidden rounded-3xl bg-background p-0 sm:max-w-3xl",
+					"flex max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-3xl flex-col gap-0 overflow-hidden rounded-[1.75rem] bg-background p-0 sm:max-w-3xl",
 					className,
 				)}
 			>
-				<header className="flex shrink-0 items-start gap-4 border-b p-5 sm:p-6">
-					<div className="min-w-0 flex-1 space-y-2">
-						<DialogTitle className="leading-snug">{title}</DialogTitle>
+				<header className="flex shrink-0 items-center gap-4 border-b px-5 py-4 sm:px-6">
+					<div className="min-w-0 flex-1 space-y-1">
+						<DialogTitle className="text-xl leading-tight tracking-tight">{title}</DialogTitle>
 						<DialogDescription className="text-pretty leading-relaxed">
 							{description}
 						</DialogDescription>
@@ -68,7 +71,7 @@ export function CreationDialogLayout({
 						type="button"
 						variant="ghost"
 						size="icon-xl"
-						className="-mt-1 -mr-2 shrink-0"
+						className="shrink-0"
 						disabled={isBusy}
 						aria-label={t("ui.close", "Close")}
 						onClick={() => changeOpen(false)}
@@ -84,7 +87,7 @@ export function CreationDialogLayout({
 				>
 					{children}
 				</div>
-				<footer className="shrink-0 border-t bg-background">{footer}</footer>
+				<footer data-slot="dialog-footer" className="shrink-0 border-t bg-background">{footer}</footer>
 			</DialogContent>
 		</Dialog>
 	);

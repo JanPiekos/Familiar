@@ -199,10 +199,8 @@ export function PreviewCustomFields({ fields }: { fields: FormFieldDto[] }) {
 
 	return (
 		<div className="space-y-10">
-			{fields.map((field, index) => {
-				const fieldKey =
-					field.fieldId ||
-					`${field.type}-${field.label || "untitled"}-${field.options?.length ?? 0}-${index}`;
+			{fields.map((field) => {
+				const fieldKey = field.fieldId || `${field.type}-${field.label}`;
 
 				return (
 					<PreviewField key={fieldKey} field={field} minDate={clientToday} />

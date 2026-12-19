@@ -1,16 +1,14 @@
+import {
+	getColumnHeaderLabel,
+	getColumnHeaderButtonClassName,
+	getColumnHeaderLabelClassName,
+} from "@/components/reui/data-grid/column-headers";
 import type { Column } from "@tanstack/react-table";
 import { IconUnpin } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconUnpin";
 import { type HTMLAttributes, memo, type ReactNode } from "react";
-import {
-	getColumnHeaderLabel,
-	useDataGrid,
-} from "src/components/reui/data-grid/data-grid";
+import { useDataGrid } from "src/components/reui/data-grid/data-grid";
 import { DataGridColumnHeaderDropdown } from "src/components/reui/data-grid/data-grid-column-header-menu";
-import {
-	ColumnSortIcon,
-	getColumnHeaderButtonClassName,
-	getColumnHeaderLabelClassName,
-} from "src/components/reui/data-grid/data-grid-column-header-utils";
+import { ColumnSortIcon } from "src/components/reui/data-grid/data-grid-column-header-utils";
 import { Button } from "src/components/ui/button";
 import { cn } from "src/lib/utils";
 import { useTranslation } from "react-i18next";
@@ -42,20 +40,13 @@ function DataGridColumnHeaderInner<TData, TValue>({
 	filter,
 	visibility = false,
 }: DataGridColumnHeaderProps<TData, TValue>) {
-	const { t } = useTranslation();
-	const { isLoading, table, props, recordCount } = useDataGrid();
+	const { isLoading, recordCount, props } = useDataGrid();
 	const resolvedTitle = title ?? getColumnHeaderLabel(column);
 
-	const columnOrder = table.getState().columnOrder;
 	const isSorted = column.getIsSorted();
-	const isPinned = column.getIsPinned();
 	const canSort = column.getCanSort();
-	const canPin = column.getCanPin();
 	const canResize = column.getCanResize();
-
-	const columnIndex = columnOrder.indexOf(column.id);
-	const canMoveLeft = columnIndex > 0;
-	const canMoveRight = columnIndex < columnOrder.length - 1;
+	const canPin = props.tableLayout?.columnsPinnable && column.getCanPin();
 
 	const headerLabelClassName = getColumnHeaderLabelClassName(className);
 	const headerButtonClassName = getColumnHeaderButtonClassName();
@@ -64,7 +55,7 @@ function DataGridColumnHeaderInner<TData, TValue>({
 	const hasControls =
 		props.tableLayout?.columnsMovable ||
 		(props.tableLayout?.columnsVisibility && visibility) ||
-		(props.tableLayout?.columnsPinnable && canPin) ||
+		canPin ||
 		filter;
 
 	function handleSort() {
@@ -77,72 +68,17 @@ function DataGridColumnHeaderInner<TData, TValue>({
 		}
 	}
 
-	if (hasControls) {
-		const pinState = normalizePinState(isPinned);
-
+	if (hasControls)
 		return (
-			<div
-				className={cn(
-					"flex h-full items-center justify-between gap-1.5",
-					className,
-				)}
-			>
-				<DataGridColumnHeaderDropdown
-					column={column}
-					table={table}
-					filter={filter}
-					trigger={{
-						icon,
-						title: resolvedTitle,
-						sortIcon,
-						className: headerButtonClassName,
-						state: isLoading || recordCount === 0 ? "disabled" : "enabled",
-					}}
-					sort={canSort ? { state: normalizeSortState(isSorted) } : undefined}
-					pin={
-						props.tableLayout?.columnsPinnable && canPin
-							? { state: pinState }
-							: undefined
-					}
-					move={
-						props.tableLayout?.columnsMovable
-							? {
-									columnIndex,
-									columnOrder,
-									left: canMoveLeft ? "enabled" : "disabled",
-									right: canMoveRight ? "enabled" : "disabled",
-									pinState,
-								}
-							: undefined
-					}
-					columnVisibility={
-						props.tableLayout?.columnsVisibility && visibility
-							? "enabled"
-							: undefined
-					}
-				/>
-
-				{props.tableLayout?.columnsPinnable && canPin && isPinned && (
-					<Button
-						size="icon-sm"
-						variant="ghost"
-						className="-me-1 size-7 rounded-md"
-						onClick={() => column.pin(false)}
-						aria-label={t("ui.unpin_value0_column", {
-							defaultValue: "Unpin {{value0}} column",
-							value0: resolvedTitle,
-						})}
-						title={t("ui.unpin_value0_column", {
-							defaultValue: "Unpin {{value0}} column",
-							value0: resolvedTitle,
-						})}
-					>
-						<IconUnpin className="size-3.5! opacity-50!" aria-hidden="true" />
-					</Button>
-				)}
-			</div>
+			<ColumnControls
+				column={column}
+				className={className}
+				title={resolvedTitle}
+				icon={icon}
+				filter={filter}
+				visibility={visibility}
+			/>
 		);
-	}
 
 	if (canSort || (props.tableLayout?.columnsResizable && canResize)) {
 		return (
@@ -174,3 +110,84 @@ const DataGridColumnHeader = memo(
 ) as typeof DataGridColumnHeaderInner;
 
 export { DataGridColumnHeader, type DataGridColumnHeaderProps };
+
+function ColumnControls<TData, TValue>({
+	column,
+	title: resolvedTitle,
+	icon,
+	className,
+	filter,
+	visibility,
+}: DataGridColumnHeaderProps<TData, TValue> & { title: string }) {
+	const { t } = useTranslation();
+	const { isLoading, table, props, recordCount } = useDataGrid();
+	const columnOrder = table.getState().columnOrder;
+	const isSorted = column.getIsSorted();
+	const isPinned = column.getIsPinned();
+	const canSort = column.getCanSort();
+	const canPin = column.getCanPin();
+	const columnIndex = columnOrder.indexOf(column.id);
+	const canMoveLeft = columnIndex > 0;
+	const canMoveRight = columnIndex < columnOrder.length - 1;
+	const headerButtonClassName = getColumnHeaderButtonClassName();
+	const sortIcon = <ColumnSortIcon canSort={canSort} isSorted={isSorted} />;
+	const movable = props.tableLayout?.columnsMovable;
+	const pinnable = props.tableLayout?.columnsPinnable && canPin;
+	const showVisibility = props.tableLayout?.columnsVisibility && visibility;
+	const pinState = normalizePinState(isPinned);
+
+	return (
+		<div
+			className={cn(
+				"flex h-full items-center justify-between gap-1.5",
+				className,
+			)}
+		>
+			<DataGridColumnHeaderDropdown
+				column={column}
+				table={table}
+				filter={filter}
+				trigger={{
+					icon,
+					title: resolvedTitle,
+					sortIcon,
+					className: headerButtonClassName,
+					state: isLoading || recordCount === 0 ? "disabled" : "enabled",
+				}}
+				sort={canSort ? { state: normalizeSortState(isSorted) } : undefined}
+				pin={pinnable ? { state: pinState } : undefined}
+				move={
+					movable
+						? {
+								columnIndex,
+								columnOrder,
+								left: canMoveLeft ? "enabled" : "disabled",
+								right: canMoveRight ? "enabled" : "disabled",
+								pinState,
+							}
+						: undefined
+				}
+				columnVisibility={showVisibility ? "enabled" : undefined}
+			/>
+
+			{pinnable && isPinned && (
+				<Button
+					size="icon-sm"
+					variant="ghost"
+					className="-me-1 size-7 rounded-md"
+					onClick={() => column.pin(false)}
+					aria-label={t("ui.unpin_value0_column", {
+						defaultValue: "Unpin {{value0}} column",
+						value0: resolvedTitle,
+					})}
+					title={t("ui.unpin_value0_column", {
+						defaultValue: "Unpin {{value0}} column",
+						value0: resolvedTitle,
+					})}
+				>
+					<IconUnpin className="size-3.5! opacity-50!" aria-hidden="true" />
+				</Button>
+			)}
+		</div>
+	);
+}

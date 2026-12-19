@@ -29,12 +29,12 @@ import User from "../profile/user";
 import { useTranslation } from "react-i18next";
 
 export function ShopItemCard({ item }: { item: MockShopItem }) {
-	const { t } = useTranslation();
+	const { t, i18n } = useTranslation();
 	const [currentImageIndex, setCurrentImageIndex] = useState(0);
 	const [hoverPlaying, setHoverPlaying] = useState(false);
 	const [isAutoPlayPaused, setIsAutoPlayPaused] = useState(false);
 	const isTablet = useIsTablet();
-	const locale = getLocaleParam(document.documentElement.lang);
+	const locale = getLocaleParam(i18n.language);
 
 	const displayImages =
 		item.images && item.images.length > 0 ? item.images : [item.coverImage];

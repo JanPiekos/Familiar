@@ -11,7 +11,7 @@ import {
 } from "react-hook-form";
 import { Label } from "src/components/ui/label";
 import { cn } from "@/lib/utils";
-import { createContext, use, useId } from "react";
+import { createContext, use, useId, useMemo } from "react";
 
 const Form = FormProvider;
 
@@ -32,8 +32,9 @@ const FormField = <
 >({
 	...props
 }: ControllerProps<TFieldValues, TName>) => {
+	const value = useMemo(() => ({ name: props.name }), [props.name]);
 	return (
-		<FormFieldContext.Provider value={{ name: props.name }}>
+		<FormFieldContext.Provider value={value}>
 			<Controller {...props} />
 		</FormFieldContext.Provider>
 	);
@@ -72,9 +73,10 @@ const FormItemContext = createContext<FormItemContextValue>(
 
 function FormItem({ className, ...props }: React.ComponentProps<"div">) {
 	const id = useId();
+	const value = useMemo(() => ({ id }), [id]);
 
 	return (
-		<FormItemContext.Provider value={{ id }}>
+		<FormItemContext.Provider value={value}>
 			<div
 				data-slot="form-item"
 				className={cn("grid gap-2", className)}

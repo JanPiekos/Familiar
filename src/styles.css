@@ -2,6 +2,7 @@
 @import "shadcn/tailwind.css";
 @plugin "@tailwindcss/typography";
 @import 'tw-animate-css';
+@import "@sfinterface/numbers/styles.css";
 @import "./accessibility.css";
 
 /* Base requirements */
@@ -21,6 +22,26 @@
 @import "@heroui/styles/utilities";
 
 @custom-variant dark (&:where(.dark, .oled, .dark *, .oled *));
+
+/* Center an adjacent glyph on the first line. The scale matches its Tailwind size. */
+@utility icon-row-* {
+  --row-icon-size: calc(--value(number) * var(--spacing));
+
+  &:has(> :is(svg, .row-icon, [role="checkbox"], [role="radio"])) {
+    align-items: flex-start;
+
+    /* A large icon needs room above the first line, inside the row. */
+    & > .row-copy > :first-child {
+      margin-block-start: max(0px, calc((var(--row-icon-size) - 1lh) / 2));
+    }
+  }
+
+  & > :is(svg, .row-icon, [role="checkbox"], [role="radio"]) {
+    align-self: flex-start;
+    flex-shrink: 0;
+    margin-block-start: max(0px, calc((1lh - var(--row-icon-size)) / 2));
+  }
+}
 
 @media (prefers-reduced-motion: no-preference) {
   :root:not([data-a11y-reduce-motion="true"]) .folder-icon-choice:active {
@@ -48,6 +69,67 @@
 
 .has-site-footer [data-slot="site-footer"] {
   padding-bottom: var(--mobile-dock-space);
+}
+
+@media (min-width: 64rem) {
+	.settings-page,
+	.dashboard-page {
+		--workspace-rail-width: 15rem;
+		--workspace-column-gap: clamp(2rem, 4vw, 4rem);
+		--workspace-page-gutter: clamp(1.5rem, 3vw, 2.5rem);
+		--workspace-width: calc(var(--workspace-rail-width) + var(--workspace-column-gap) + var(--container-3xl));
+	}
+
+	.settings-page > header,
+	.settings-page > main,
+	.dashboard-page > header {
+		padding-inline: var(--workspace-page-gutter);
+	}
+
+	.settings-page > header > div,
+	.dashboard-page > header > div,
+	.settings-page .settings-panel {
+		max-inline-size: var(--workspace-width);
+		margin-inline: auto;
+	}
+
+	.dashboard-page .dashboard-grid {
+		width: calc(100% - 2 * var(--workspace-page-gutter));
+		max-inline-size: var(--workspace-width);
+		margin-inline: auto;
+		padding-inline: 0;
+		grid-template-columns: var(--workspace-rail-width) minmax(0, 1fr);
+	}
+
+	.dashboard-page .dashboard-grid,
+	.settings-page .settings-panel {
+		column-gap: var(--workspace-column-gap);
+	}
+}
+
+.workspace-navigation {
+	--workspace-nav-padding: 0.375rem;
+	--workspace-nav-radius: 1.75rem;
+	--workspace-nav-item-radius: calc(var(--workspace-nav-radius) - var(--workspace-nav-padding) - 1px);
+	padding: var(--workspace-nav-padding);
+	border: 1px solid var(--border);
+	border-radius: var(--workspace-nav-radius);
+}
+
+.chat-surface {
+  --chat-inset: 0.75rem;
+  --chat-radius: 1.75rem;
+}
+
+[data-quick-inbox] [data-slot="conversation-row"] {
+  border-radius: var(--radius-xl);
+}
+
+/* Only nest the last row into the panel corners when there is no footer. */
+[data-quick-inbox] > [data-slot="tabs"]:last-child [data-slot="conversation-row"]:last-child {
+  --inner-radius: calc(var(--chat-radius) - var(--chat-row-inset) - 1px);
+  border-bottom-left-radius: var(--inner-radius);
+  border-bottom-right-radius: var(--inner-radius);
 }
 
 @font-face {
@@ -126,6 +208,46 @@ body {
 
 body, .toaster[data-sonner-toaster] {
   font-family: var(--font-sans);
+}
+
+/* Center each notification at its own width while Sonner positions the stack. */
+.toaster[data-sonner-toaster][data-x-position="center"] {
+  inset-inline: 0;
+  width: min(var(--width), calc(100% - var(--mobile-offset-left) - var(--mobile-offset-right)));
+  margin-inline: auto;
+  transform: none;
+}
+
+.toaster .familiar-toast[data-sonner-toast] {
+  width: max-content;
+  max-width: 100%;
+  --normal-text: var(--muted-foreground);
+  --normal-bg: transparent;
+  --normal-bg-hover: var(--surface-2);
+}
+
+.toaster .familiar-toast[data-x-position="center"] {
+  inset-inline: 0;
+  margin-inline: auto;
+}
+
+.familiar-toast [data-icon] {
+  background: color-mix(in oklab, var(--toast-tone, var(--primary)) 13%, var(--elevated));
+  color: color-mix(in oklab, var(--toast-tone, var(--primary)) 68%, var(--elevated-foreground));
+}
+
+.toaster .familiar-toast [data-content] [data-description] {
+  color: color-mix(in oklab, var(--elevated-foreground) 75%, var(--elevated));
+}
+
+.familiar-toast[data-dismissible="false"] [data-close-button] {
+  display: none;
+}
+
+/* Promise results also need to be visible when status animations are disabled. */
+.toaster .familiar-toast[data-promise="true"] [data-icon] > svg {
+  opacity: 1;
+  transform: none;
 }
 
 code {
@@ -582,18 +704,29 @@ code {
 			transform 180ms cubic-bezier(0.23, 1, 0.32, 1);
 	}
 
+	.portfolio-folder-options,
 	.portfolio-post-options {
 		opacity: 1;
 	}
 
 	@media (min-width: 64rem) and (hover: hover) and (pointer: fine) {
+		.portfolio-folder-options,
 		.portfolio-post-options {
 			opacity: 0;
 			pointer-events: none;
 		}
 
-		.portfolio-feed-item:hover .portfolio-post-options,
-		.portfolio-feed-item:focus-within .portfolio-post-options,
+		:where(body:not(:has(.portfolio-folder-options[data-state="open"], .portfolio-post-options[data-open="true"]))) {
+			.portfolio-folder-item:hover:not([data-card-input="keyboard"] *) .portfolio-folder-options,
+			.portfolio-feed-item:hover:not([data-card-input="keyboard"] *) .portfolio-post-options,
+			.portfolio-folder-item:has(:focus-visible):not([data-card-input="pointer"] *) .portfolio-folder-options,
+			.portfolio-feed-item:has(:focus-visible):not([data-card-input="pointer"] *) .portfolio-post-options {
+				opacity: 1;
+				pointer-events: auto;
+			}
+		}
+
+		.portfolio-folder-options[data-state="open"],
 		.portfolio-post-options[data-open="true"] {
 			opacity: 1;
 			pointer-events: auto;
@@ -611,8 +744,8 @@ code {
 			transform: translateY(4px);
 		}
 
-		.portfolio-feed-item:hover .portfolio-title-overlay,
-		.portfolio-feed-item:focus-within .portfolio-title-overlay {
+		.portfolio-feed-item:hover:not([data-card-input="keyboard"] *) .portfolio-title-overlay,
+		.portfolio-feed-item:has(:focus-visible):not([data-card-input="pointer"] *) .portfolio-title-overlay {
 			opacity: 1;
 			filter: blur(0);
 			transform: translateY(0);
@@ -629,6 +762,21 @@ code {
 }
 
 /* Auth controls share a comfortable size across pages and dialogs. */
+/* Shared action sizing for dialogs and their full-page equivalents. */
+:where(
+	[data-slot="dialog-footer"],
+	[data-slot="alert-dialog-footer"],
+	[data-slot="drawer-footer"],
+	[data-slot="sheet-footer"]
+) :is(button, a)[data-size]:not([data-size^="icon"]),
+[data-modal-action] {
+	@apply min-h-12 gap-1.5 px-4 text-sm;
+
+	& svg:not([class*="size-"]) {
+		@apply size-4.5;
+	}
+}
+
 .auth-form [data-slot="input-group"]:has(> input),
 .auth-form [data-slot="form-control"]:has(> input[data-slot="input-group-control"]),
 .auth-form [data-slot="select-trigger"],
@@ -671,4 +819,21 @@ code {
   > [role="group"]:not([hidden], .hidden) > :nth-child(2 of :not([hidden], .hidden))
 )) {
   --dropdown-menu-radius: 9999px !important;
+}
+
+@media (hover: hover) and (pointer: fine) {
+	[data-drag-scroll][data-can-drag] {
+		cursor: grab;
+		user-select: none;
+		scroll-snap-type: none;
+	}
+
+	[data-drag-scroll][data-can-drag] :is(button:enabled, a[href], [role="option"]) {
+		cursor: inherit;
+	}
+
+	[data-drag-scroll][data-dragging="true"] {
+		cursor: grabbing;
+		scroll-behavior: auto;
+	}
 }

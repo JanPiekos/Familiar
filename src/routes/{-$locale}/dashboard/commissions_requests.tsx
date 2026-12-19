@@ -1,3 +1,5 @@
+import { matchesSearchText } from "@/lib/search";
+import { getSelectedValues } from "@/components/commissions/requests/filtering";
 import { createFileRoute } from "@tanstack/react-router";
 import { IconCalendarDays } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconCalendarDays";
 import { IconCheckmark1 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconCheckmark1";
@@ -5,7 +7,7 @@ import { IconClock3OClock } from "@central-icons-react/round-outlined-radius-3-s
 import { IconCreditCard1 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconCreditCard1";
 import { IconCrossLarge } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconCrossLarge";
 import { IconFlag1 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconFlag1";
-import { IconPlusLarge } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconPlusLarge";
+import { IconPlusLarge } from "@central-icons-react/round-filled-radius-3-stroke-2/IconPlusLarge";
 import { IconSettingsSliderThree } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconSettingsSliderThree";
 import { useCallback, useMemo, useReducer } from "react";
 import type { DateFilterOperator } from "@/components/data-table-filter/core/types";
@@ -403,18 +405,6 @@ function resolveOptionOperator(
 	return valueCount <= 1 ? "is" : "is any of";
 }
 
-export function getSelectedValues(value: FilterValue | undefined): string[] {
-	if (Array.isArray(value)) {
-		return value.filter((item): item is string => typeof item === "string");
-	}
-
-	if (typeof value === "string") {
-		return [value];
-	}
-
-	return [];
-}
-
 function useDashboardRequestsController() {
 	const [state, dispatch] = useReducer(
 		dashboardRequestsReducer,
@@ -572,9 +562,10 @@ function useFilteredRequests(
 			const paymentLabel = getPaymentStatus(request);
 			const timeline = getRequestTimelineFilterValue(request);
 
-			const matchesSearch = query
-				? createSearchText(request, payment, paymentLabel).includes(query)
-				: true;
+			const matchesSearch = matchesSearchText(
+				createSearchText(request, payment, paymentLabel),
+				query,
+			);
 
 			const matchesStatus = matchesSelectFilter(
 				request.status,
@@ -709,32 +700,28 @@ function DashboardCommissionsRequestsPage({
 				console.log("Final delivery clicked for", request.id);
 			}
 		},
-		[actions, t],
+		[actions],
 	);
 
 	return (
-		<div className="flex h-full flex-1 flex-col bg-muted/40">
-			<CommissionsRequestsHeader />
-
-			<div className="flex flex-1 flex-col gap-4 p-6">
-				<div className="flex items-center justify-between mb-2">
-					<h1 className="text-3xl font-semibold tracking-tight text-foreground">
-						{t("ui.commissions_requests", "Commissions Requests")}
-					</h1>
-					<div className="flex items-center gap-3">
-						<Button
-							size="xl"
-							onClick={() =>
-								dispatch({ type: "setCreateModalOpen", open: true })
-							}
-						>
-							<IconPlusLarge className="size-4 mr-2" />
-							<span className="hidden sm:inline">
-								{t("ui.create_commission", "Create Commission")}
-							</span>
-						</Button>
-					</div>
-				</div>
+		<div className="min-w-0">
+			<div className="flex min-w-0 flex-col gap-5">
+				<DashboardHeader
+					title={t("ui.commissions_requests", "Commissions Requests")}
+					actions={
+						<div className="flex flex-wrap items-center gap-2">
+							<Button
+								size="xl"
+								onClick={() => actions.setCreateModalOpen(true)}
+							>
+								<IconPlusLarge className="size-4" />
+								<span className="max-sm:sr-only">
+									{t("ui.create_commission", "Create Commission")}
+								</span>
+							</Button>
+						</div>
+					}
+				/>
 
 				<RequestsErrorBanner error={pageModel.requestsError} />
 
@@ -780,15 +767,6 @@ function DashboardCommissionsRequestsPage({
 	);
 }
 
-function CommissionsRequestsHeader() {
-	const { t } = useTranslation();
-	return (
-		<DashboardHeader
-			title={t("ui.commissions_requests", "Commissions Requests")}
-		/>
-	);
-}
-
 function RequestsErrorBanner({ error }: { error: unknown }) {
 	const { t } = useTranslation();
 	if (!error) {
@@ -820,9 +798,5 @@ function CreateCommissionDialog({
 		return null;
 	}
 
-	return (
-		<CommissionForm
-			onClose={() => onOpenChange(false)}
-		/>
-	);
+	return <CommissionForm onClose={() => onOpenChange(false)} />;
 }

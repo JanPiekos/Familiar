@@ -1,6 +1,7 @@
+import { buttonVariants } from "@/components/ui/button-variants";
 import type { ComponentType } from "react";
 import type { CompanyIconId } from "./company-icon";
-import { buttonVariants } from "@/components/ui/button";
+
 import type { VariantProps } from "class-variance-authority";
 
 export interface LifelineMentor {

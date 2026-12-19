@@ -1,7 +1,8 @@
+import { getQueryClient } from "@/lib/query-client";
 import { createRouter as createTanStackRouter } from "@tanstack/react-router";
 import { setupRouterSsrQueryIntegration } from "@tanstack/react-router-ssr-query";
 import { RouteErrorPage } from "@/components/layout/error-page";
-import { getQueryClient } from "@/providers/query-client";
+
 import { routeTree } from "./routeTree.gen";
 
 export function getRouter() {

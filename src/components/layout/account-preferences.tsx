@@ -1,3 +1,4 @@
+import { languageNamesFor } from "@/lib/formatters";
 import { IconAppearanceLightMode } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconAppearanceLightMode";
 import { IconCheckmark1 } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconCheckmark1";
 import { IconChevronRight } from "@central-icons-react/round-outlined-radius-3-stroke-2/IconChevronRight";
@@ -84,7 +85,7 @@ function useLanguageSearch(preference: Preference) {
 			.normalize("NFD")
 			.replace(/\p{Diacritic}/gu, "")
 			.toLowerCase();
-	const names = new Intl.DisplayNames([i18n.language], { type: "language" });
+	const names = languageNamesFor(i18n.language);
 	const options =
 		preference.id === "language"
 			? preference.options.filter((option) =>
@@ -129,7 +130,7 @@ function PreferenceMenu({ preference }: { preference: Preference }) {
 				<preference.icon />
 				<span className="shrink-0">{preference.label}</span>
 				<OptionLabel
-					className="ml-auto text-xs leading-4 text-muted-foreground"
+					className="ml-auto min-h-5 text-xs leading-4 text-muted-foreground"
 					option={preference.options.find(
 						(option) => option.value === preference.value,
 					)}
@@ -246,7 +247,7 @@ export function AccountPreferenceControls({
 						<preference.icon className="size-4 text-muted-foreground" />
 						<span className="shrink-0">{preference.label}</span>
 						<OptionLabel
-							className="ml-auto text-xs leading-4 text-muted-foreground"
+							className="ml-auto min-h-5 text-xs leading-4 text-muted-foreground"
 							option={preference.options.find(
 								(option) => option.value === preference.value,
 							)}
