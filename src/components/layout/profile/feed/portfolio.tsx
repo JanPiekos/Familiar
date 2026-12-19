@@ -1119,7 +1119,7 @@ function PortfolioCatalogs({
 							role="group"
 							aria-label={folder.name}
 							tabIndex={-1}
-							className="group portfolio-folder-item relative"
+							className="group portfolio-folder-item relative scroll-mt-24 self-start"
 						>
 							<Link
 								to="/{-$locale}/user/$username/$tab/folder/$folderSlug"
@@ -1129,7 +1129,7 @@ function PortfolioCatalogs({
 									tab: "portfolio",
 									folderSlug: folder.id,
 								}}
-								className="block h-full cursor-inherit rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+								className="portfolio-folder-link block cursor-inherit rounded-t-2xl rounded-b-lg"
 							>
 								<FolderCard
 									folder={folder}
