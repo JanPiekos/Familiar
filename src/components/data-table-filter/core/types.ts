@@ -115,6 +115,8 @@ export type ColumnConfig<
 	displayName: string;
 	icon: IconComponent;
 	type: TType;
+	/** A single true/false choice, without an operator menu. */
+	isBoolean?: boolean;
 	options?: TType extends OptionBasedColumnDataType ? ColumnOption[] : never;
 	facetedOptions?: TType extends OptionBasedColumnDataType
 		? Map<string, number>

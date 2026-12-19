@@ -394,6 +394,33 @@ it.each([
 		expect(screen.getByText("Cloud study")).toBeTruthy();
 	},
 );
+it("switches between liked and unliked bookmarks without an operator or a second menu", async () => {
+	await mount();
+	await screen.findByText("May Fox");
+	fireEvent.click(screen.getByRole("button", { name: "Load more" }));
+	await screen.findByText("Garden");
+	fireEvent.click(screen.getByRole("button", { name: "Filter" }));
+	fireEvent.click(await screen.findByRole("option", { name: "Liked by me" }));
+	const no = await screen.findByRole("option", { name: /^No/ });
+	expect(screen.queryByRole("combobox")).toBeNull();
+	fireEvent.click(no);
+	const group = within(await screen.findByRole("radiogroup", { name: "Liked by me" }));
+	expect(group.getByRole("radio", { name: "No", checked: true })).toBeTruthy();
+	expect(screen.queryByRole("button", { name: "Liked by me" })).toBeNull();
+	expect(screen.queryByRole("button", { name: "is" })).toBeNull();
+	expect(screen.queryByText("Cloud study")).toBeNull();
+	expect(screen.getByText("Garden")).toBeTruthy();
+
+	fireEvent.click(group.getByRole("radio", { name: "Yes" }));
+	expect(group.getByRole("radio", { name: "Yes", checked: true })).toBeTruthy();
+	expect(screen.queryByText("Garden")).toBeNull();
+	expect(screen.getByText("Cloud study")).toBeTruthy();
+	fireEvent.click(screen.getByRole("button", { name: "Liked by me: Clear" }));
+	expect(screen.queryByRole("radiogroup")).toBeNull();
+	expect(screen.getByText("Garden")).toBeTruthy();
+	expect(screen.getByText("Cloud study")).toBeTruthy();
+});
+
 it("can find saved posts by display name or handle", async () => {
 	await mount();
 	await screen.findByText("May Fox");
