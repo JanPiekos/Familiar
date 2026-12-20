@@ -115,7 +115,7 @@ export function ProfileCardBody({
 							joined
 						)}
 					</div>
-					<div className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1">
+					<div className="mt-4 flex flex-wrap items-center gap-x-2 gap-y-1">
 						<h3 className="text-2xl leading-tight font-semibold [overflow-wrap:anywhere]">
 							{name}
 						</h3>
@@ -128,7 +128,7 @@ export function ProfileCardBody({
 					</div>
 				</div>
 			</header>
-			<div className="space-y-4 px-5 pt-3 pb-5 sm:px-6 sm:pb-6">
+			<div className="flex flex-col gap-5 p-5 empty:pt-0 sm:gap-6 sm:p-6">
 				{user.bio?.trim() && (
 					<section aria-label={t("components.profile.details.bio")}>
 						<ProfileBio
