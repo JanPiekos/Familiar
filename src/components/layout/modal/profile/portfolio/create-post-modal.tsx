@@ -135,7 +135,7 @@ function MultiSelectPopover({
 						aria-label={title}
 						aria-expanded={open}
 						className={cn(
-							"col-start-1 row-start-1 flex min-h-12 w-full cursor-pointer justify-end border border-input bg-transparent px-3 text-muted-foreground outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 dark:bg-input/30 dark:hover:bg-input/50",
+							"col-start-1 row-start-1 flex min-h-12 w-full cursor-pointer justify-end border border-input bg-transparent px-4 text-muted-foreground outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 dark:bg-input/30 dark:hover:bg-input/50",
 							fits
 								? "items-center rounded-full"
 								: "items-start rounded-2xl pt-3",
@@ -146,7 +146,7 @@ function MultiSelectPopover({
 				</PopoverTrigger>
 				<div
 					ref={textRef}
-					className="pointer-events-none relative col-start-1 row-start-1 ms-3 me-10 flex min-w-0 flex-wrap items-center gap-1.5 self-center py-2"
+					className="pointer-events-none relative col-start-1 row-start-1 ms-[calc(1rem+1px)] me-11 flex min-h-12 min-w-0 flex-wrap content-center items-center gap-1.5 self-center py-2"
 				>
 					{selected.length > 0 ? (
 						selected.map((val) => {
@@ -158,7 +158,7 @@ function MultiSelectPopover({
 									asChild
 									variant="secondary"
 									className={cn(
-										"group/chip pointer-events-auto max-w-full cursor-pointer gap-1 pe-1 outline-none",
+										"group/chip pointer-events-auto h-7 max-w-full cursor-pointer items-center gap-1 bg-primary/8 py-0 pe-1.5 text-foreground outline-none [text-box-trim:none]",
 										chipClassName,
 									)}
 								>
@@ -170,7 +170,9 @@ function MultiSelectPopover({
 											triggerRef.current?.focus({ preventScroll: true });
 										}}
 									>
-										<span className="truncate">{label}</span>
+										<span className="truncate leading-5 [text-box-trim:none]">
+											{label}
+										</span>
 										<span className="grid size-4 shrink-0 place-items-center rounded-full text-current opacity-65 transition-[background-color,opacity] duration-150 group-hover/chip:bg-current/15 group-hover/chip:opacity-100 group-focus-visible/chip:bg-current/15 group-focus-visible/chip:opacity-100">
 											<IconCrossMedium aria-hidden="true" className="size-3" />
 										</span>
