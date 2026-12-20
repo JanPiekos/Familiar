@@ -142,7 +142,10 @@ export function NotificationPanel({
 	});
 	const { inbox, markingRead, failed, retry } = view;
 	return (
-		<div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
+		<div
+			data-quick-inbox={popover ? "" : undefined}
+			className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden"
+		>
 			<InboxHeader
 				page={!popover}
 				title={t("community.inbox")}
@@ -240,7 +243,7 @@ export function NotificationPanel({
 				<HorizontalScrollShadow
 					hideScrollBar
 					size={24}
-					className="flex min-w-0 gap-1.5 pt-1 pb-3"
+					className="flex min-h-10 min-w-0 items-center gap-1.5 pb-2"
 					aria-label={t("community.filters")}
 				>
 					{filters.map((value) => (
@@ -275,7 +278,10 @@ export function NotificationPanel({
 					{t("community.onlyUnread")} ×
 				</Button>
 			)}
-			<div className="min-h-0 flex-1 overflow-hidden">
+			<div
+				data-slot="notification-list"
+				className="min-h-0 flex-1 overflow-hidden"
+			>
 				<ScrollArea key={filter} className="h-full min-h-0">
 					<InboxResults
 						{...{
