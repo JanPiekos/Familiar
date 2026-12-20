@@ -1,7 +1,14 @@
 import i18n, { resolveLocale } from "@/lib/i18n";
 import { getMissingProfileUsername, getPageError } from "@/lib/page-error";
-import { getProfileShareImageUrl, getSeoLinks, seo } from "@/lib/seo";
+import {
+	getLocalizedUrl,
+	getProfileShareImageUrl,
+	getSeoLinks,
+	getShareImageUrl,
+	seo,
+} from "@/lib/seo";
 import type { Meta } from "@/types/seo";
+import { TRoles } from "@/types/user/roles";
 
 export const ROUTE_SEO = {
 	"/{-$locale}/_main/admin": { key: "admin", private: true },
@@ -13,7 +20,10 @@ export const ROUTE_SEO = {
 	"/{-$locale}/_main/auth/login": { key: "login", private: true },
 	"/{-$locale}/_main/auth/register": { key: "register", private: true },
 	"/{-$locale}/_main/auth/forgot": { key: "forgot", private: true },
-	"/{-$locale}/_main/auth/reset-password": { key: "reset_password", private: true },
+	"/{-$locale}/_main/auth/reset-password": {
+		key: "reset_password",
+		private: true,
+	},
 	"/{-$locale}/_main/auth/email-confirmed": {
 		key: "email_confirmed",
 		private: true,
@@ -85,8 +95,14 @@ type SeoMatch = {
 	globalNotFound?: boolean;
 	_notFound?: boolean;
 };
-export type PageSeoData = Partial<Meta> & { canonicalPath?: string };
+export type PageSeoData = Partial<Meta> & {
+	canonicalPath?: string;
+	work?: string;
+	creator?: { username: string; displayName?: string };
+};
 type ProfileSeoUser = {
+	displayName?: string;
+	roles?: string[];
 	username?: string;
 	bio?: string | null;
 };
@@ -94,13 +110,192 @@ type ProfileSeoUser = {
 export function seoText(value?: string | null, limit = 160) {
 	const text =
 		value
-			?.replace(/<[^>]*>/g, " ")
+			?.replace(/<\/?[a-z][^>]*>/gi, " ")
+			.replace(/!?\[([^\]\n]+)\]\([^)\n]*\)/g, "$1")
+			.replace(/(\*\*|__|\*|~~|`)([^\n]+?)\1/g, "$2")
+			.replace(/\{age\}/gi, "")
 			.replace(/\s+/g, " ")
 			.trim() ?? "";
 	const characters = Array.from(text);
 	return characters.length > limit
 		? `${characters.slice(0, limit - 1).join("")}…`
 		: text;
+}
+
+const profileRoute = "/{-$locale}/_main/user/$username";
+
+function publicIdentity(
+	owner: ProfileSeoUser | undefined,
+	handle: string,
+	locale: string,
+	pageOrigin?: string,
+) {
+	const username = owner?.username || handle;
+	const name = seoText(owner?.displayName, 32);
+	const creator =
+		name && name.toLowerCase() !== username.toLowerCase()
+			? `${name} (@${username})`
+			: `@${username}`;
+	const profilePath = `/user/${encodeURIComponent(username)}/portfolio`;
+	const profileImage =
+		owner && username
+			? getProfileShareImageUrl(username, pageOrigin)
+			: undefined;
+	const person =
+		owner && username
+			? {
+					"@type": "Person",
+					name: name || username,
+					alternateName: `@${username}`,
+					url: getLocalizedUrl(profilePath, locale),
+				}
+			: undefined;
+	return { username, creator, profilePath, profileImage, person };
+}
+
+function profileHead(
+	leaf: SeoMatch,
+	user: ProfileSeoUser | undefined,
+	locale: string,
+	pageOrigin?: string,
+) {
+	const t = i18n.getFixedT(locale);
+	const params = leaf.params ?? {};
+	const standalone = leaf.routeId === "/{-$locale}/_main/post/$postId";
+	const tab = params.tab || "portfolio";
+	const handle = user?.username || params.username || "";
+	const base = `/user/${encodeURIComponent(handle)}`;
+	const pathname = leaf.pathname || "/";
+	const loaded = (leaf.loaderData as { seoMeta?: PageSeoData } | undefined)
+		?.seoMeta;
+
+	// These tabs are visible only to the owner. Never reuse a parent share card
+	// or allow a nested post to contribute metadata to a private view.
+	if (tab === "bookmarks" || tab === "saved" || tab === "liked") {
+		const key = tab === "liked" ? "liked" : "bookmarks";
+		return {
+			title: t(`seo.${key}.title`),
+			description: t(`seo.${key}.description`),
+			pathname: `${base}/${key}`,
+			noIndex: true,
+		};
+	}
+
+	const isPost = standalone || (tab === "portfolio" && !!params.postId);
+	const isFolder = !isPost && !!params.folderSlug;
+	const isArtist = !user?.roles || user.roles.includes(TRoles.Artist);
+	const { username, creator, profilePath, profileImage, person } =
+		publicIdentity(
+			standalone ? loaded?.creator : user,
+			handle,
+			locale,
+			pageOrigin,
+		);
+	if (isPost || isFolder) {
+		const key = isPost ? "post" : "folder";
+		if (!loaded?.canonicalPath || loaded.noIndex || !isArtist) {
+			return {
+				title: t(`seo.${key}.title`),
+				description: t(`seo.${key}.description`),
+				pathname,
+				noIndex: true,
+			};
+		}
+		const work = loaded.work;
+		const detailKey = isPost && username ? "artist_post" : key;
+		const title =
+			work && person
+				? `${work} — ${creator}`
+				: loaded.title || t(`seo.${detailKey}.title`, { creator });
+		const description =
+			loaded.description ||
+			(username && work
+				? seoText(t(`seo.${detailKey}.named`, { work, creator }))
+				: t(`seo.${detailKey}.description`, { creator }));
+		const canonical =
+			!standalone && params.postId
+				? `${profilePath}/${encodeURIComponent(params.postId)}`
+				: isFolder && params.folderSlug
+					? `${profilePath}/folder/${encodeURIComponent(params.folderSlug)}`
+					: loaded.canonicalPath;
+		const artwork = isPost
+			? getShareImageUrl(loaded.image, pageOrigin)
+			: undefined;
+		// Catalogs have no content warning information for their covers.
+		const image = artwork || profileImage;
+		return {
+			title,
+			description,
+			pathname: canonical,
+			type: isPost ? ("article" as const) : ("website" as const),
+			image,
+			isProfileCard: !!image && !artwork,
+			imageAlt: artwork ? title : profileImage ? creator : undefined,
+			keywords: loaded.keywords,
+			structuredData: {
+				"@context": "https://schema.org",
+				"@type": isPost ? "VisualArtwork" : "CollectionPage",
+				url: getLocalizedUrl(canonical, locale),
+				name: work || title,
+				description,
+				inLanguage: locale,
+				...(person && { creator: person }),
+				...(artwork && { image: artwork }),
+				...(loaded.keywords && { keywords: loaded.keywords }),
+			},
+		};
+	}
+
+	if (tab !== "portfolio") {
+		const key = tab === "commissions" && params.postId ? "commission" : tab;
+		const known = [
+			"commissions",
+			"commission",
+			"characters",
+			"reviews",
+		].includes(key);
+		return {
+			title: known
+				? t(`seo.${key}.title`, { username })
+				: t("error_pages.not_found.title"),
+			description: known
+				? t(`seo.${key}.description`, { username })
+				: t("error_pages.not_found.description"),
+			pathname,
+			noIndex: !known || params.postId === "new",
+			image: known ? profileImage : undefined,
+			isProfileCard: known && !!profileImage,
+			imageAlt: known ? creator : undefined,
+		};
+	}
+
+	const title = isArtist ? t("seo.portfolio.title", { creator }) : creator;
+	const description =
+		seoText(user?.bio) ||
+		t(isArtist ? "seo.portfolio.description" : "seo.profile.description", {
+			creator,
+			username,
+		});
+	return {
+		title,
+		description,
+		pathname: profilePath,
+		type: "profile" as const,
+		image: profileImage,
+		imageAlt: creator,
+		isProfileCard: !!profileImage,
+		structuredData: person
+			? {
+					"@context": "https://schema.org",
+					"@type": "ProfilePage",
+					url: person.url,
+					inLanguage: locale,
+					name: title,
+					description,
+					mainEntity: person,
+				}
+			: undefined,
+	};
 }
 
 /** One head owner prevents parent/child routes from publishing conflicting canonicals. */
@@ -140,66 +335,31 @@ export function getRouteSeo(matches: readonly SeoMatch[], pageOrigin?: string) {
 			links: getSeoLinks(path, locale),
 		};
 	}
+	if (
+		leaf &&
+		(leaf.routeId.startsWith(profileRoute) ||
+			leaf.routeId === "/{-$locale}/_main/post/$postId")
+	) {
+		const profile = matches.find((match) => match.routeId === profileRoute)
+			?.loaderData as { user?: ProfileSeoUser } | undefined;
+		const page = profileHead(leaf, profile?.user, locale, pageOrigin);
+		return {
+			meta: seo({ ...page, locale }),
+			links: getSeoLinks(page.pathname, locale),
+		};
+	}
+
 	const recipe = ROUTE_SEO[leaf?.routeId as keyof typeof ROUTE_SEO];
-	let key = recipe?.key ?? "defaults";
-	const username = params.username ?? "";
-	const profile = matches.find(
-		(match) => match.routeId === "/{-$locale}/_main/user/$username",
-	)?.loaderData as { user?: ProfileSeoUser } | undefined;
-	const user = profile?.user;
-	const isProfile = leaf?.routeId === "/{-$locale}/_main/user/$username";
-	const isTab = leaf?.routeId === "/{-$locale}/_main/user/$username/$tab";
-	if (isTab)
-		key = [
-			"portfolio",
-			"commissions",
-			"characters",
-			"reviews",
-			"liked",
-		].includes(params.tab ?? "")
-			? (params.tab ?? "profile")
-			: "profile";
-	if (params.postId && params.tab && params.tab !== "portfolio")
-		key = "commission";
-	const values = {
-		username,
-		category: seoText(params.slug?.replace(/[-_]+/g, " "), 60),
-	};
-	const loaded = (leaf?.loaderData as { seoMeta?: PageSeoData } | undefined)
-		?.seoMeta;
-	const path =
-		loaded?.canonicalPath ??
-		(isProfile
-			? `/user/${encodeURIComponent(username)}/portfolio`
-			: (leaf?.pathname ?? "/"));
-	const title = loaded?.title || t(`seo.${key}.title`, values);
-	const description =
-		loaded?.description ||
-		((isProfile || (isTab && key === "portfolio")) && seoText(user?.bio)) ||
-		t(`seo.${key}.description`, values);
-	const profileImage =
-		user && username && (isProfile || isTab)
-			? getProfileShareImageUrl(user.username || username, pageOrigin)
-			: undefined;
-	const noIndex =
-		(recipe && "private" in recipe && recipe.private) ||
-		params.tab === "liked" ||
-		params.tab === "bookmarks" ||
-		params.tab === "saved" ||
-		loaded?.noIndex;
+	const key = recipe?.key ?? "defaults";
+	const values = { category: seoText(params.slug?.replace(/[-_]+/g, " "), 60) };
+	const path = leaf?.pathname ?? "/";
 	return {
 		meta: seo({
-			title,
-			description,
+			title: t(`seo.${key}.title`, values),
+			description: t(`seo.${key}.description`, values),
 			pathname: path,
 			locale,
-			image: loaded?.image || profileImage,
-			isProfileCard: Boolean(profileImage && !loaded?.image),
-			imageAlt:
-				loaded?.imageAlt ||
-				(profileImage ? t("seo.profile.title", { username }) : undefined),
-			type: loaded?.type || (isProfile || isTab ? "profile" : "website"),
-			noIndex: Boolean(noIndex),
+			noIndex: Boolean(recipe && "private" in recipe && recipe.private),
 			keywords: key === "shop" ? t("seo.shop.keywords") : undefined,
 		}),
 		links: getSeoLinks(path, locale),

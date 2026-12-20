@@ -69,10 +69,10 @@ export const Route = createRootRouteWithContext<{
 					name: "viewport",
 					content: "width=device-width, initial-scale=1",
 				},
-				{
-					name: "robots",
-					content: "noindex, nofollow",
-				},
+				// The closed beta also excludes otherwise public pages from indexing.
+				...(!page.meta.some((tag) => "name" in tag && tag.name === "robots")
+					? [{ name: "robots", content: "noindex, nofollow" }]
+					: []),
 				...page.meta,
 			],
 			links: [
