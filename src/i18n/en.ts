@@ -1848,6 +1848,9 @@ const en = {
 		v0_11_0: "Find saved artwork by creator, media type or whether you’ve liked it.",
 	},
 	releaseNotes: {
+		search: "Search release notes…",
+		version: "Version",
+		empty: "No updates match your filters.",
 		title: "What's new with Familiar",
 		eyebrow: "Changelog",
 		latest: "Latest",

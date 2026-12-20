@@ -1857,6 +1857,9 @@ const pl = {
 		v0_11_0: "Wyszukuj zapisane prace według twórcy, typu multimediów lub polubienia.",
 	},
 	releaseNotes: {
+		search: "Szukaj w historii zmian…",
+		version: "Wersja",
+		empty: "Żadne zmiany nie pasują do filtrów.",
 		title: "Nowinki Familiarowe",
 		eyebrow: "Lista zmian",
 		latest: "Najnowsze",
