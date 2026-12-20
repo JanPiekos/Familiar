@@ -256,7 +256,12 @@ function EngagementCounts({
 			)}
 		>
 			<div className="flex items-center gap-1.5 text-sm font-semibold @md/tile:text-base">
-				<IconHeart className="size-5 @md/tile:size-6" />
+				<IconHeart
+					className={cn(
+						"size-5 @md/tile:size-6",
+						post.likedByCurrentUser && "text-rose-500",
+					)}
+				/>
 				<span>{formatCount(likeCount)}</span>
 			</div>
 			<div className="flex items-center gap-1.5 text-sm font-semibold @md/tile:text-base">

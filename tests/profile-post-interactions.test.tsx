@@ -160,9 +160,12 @@ it("shows a like immediately, accepts the server count, and rolls back a failed 
 	const saved = ["bookmarks", "me"];
 	const others = ["bookmarks", "someone-else"];
 	const grid = ["profile-content", "may", "artist", "portfolio", false];
+	const myGrid = [...grid, "me"];
+	const otherGrid = [...grid, "someone-else"];
 	for (const key of [saved, others])
 		client.setQueryData(key, { pages: [{ content: [post] }] });
-	client.setQueryData(grid, { pages: [{ portfolioPosts: [post] }] });
+	for (const key of [grid, myGrid, otherGrid])
+		client.setQueryData(key, { pages: [{ portfolioPosts: [post] }] });
 	let finish!: (value: unknown) => void;
 	let fail!: (reason: Error) => void;
 	like
@@ -194,9 +197,13 @@ it("shows a like immediately, accepts the server count, and rolls back a failed 
 	expect(client.getQueryData(others)).toMatchObject({
 		pages: [{ content: [post] }],
 	});
-	expect(client.getQueryData(grid)).toMatchObject({
-		pages: [{ portfolioPosts: [{ likeCount: 16 }] }],
+	expect(client.getQueryData(myGrid)).toMatchObject({
+		pages: [{ portfolioPosts: [{ likeCount: 16, likedByCurrentUser: true }] }],
 	});
+	for (const key of [grid, otherGrid])
+		expect(client.getQueryData(key)).toMatchObject({
+			pages: [{ portfolioPosts: [{ likeCount: 16, likedByCurrentUser: false }] }],
+		});
 	fireEvent.click(heart);
 	await within(heart).findByText("15 likes");
 	expect(heart.getAttribute("aria-pressed")).toBe("false");
