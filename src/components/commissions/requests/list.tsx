@@ -14,6 +14,7 @@ import { useMemo } from "react";
 import { DataGridColumnHeader } from "@/components/reui/data-grid/data-grid-column-header";
 import { DataGridList } from "@/components/reui/data-grid/data-grid-list";
 import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 import {
 	Pagination,
 	PaginationContent,
@@ -105,6 +106,16 @@ function UserIdentity({
 	);
 }
 
+function RequestUserSkeleton({ label }: { label?: string }) {
+	return (
+		<div className="flex items-center gap-2" role={label ? "status" : undefined}>
+			{label && <span className="sr-only">{label}</span>}
+			<Skeleton className="size-8 shrink-0 rounded-full" />
+			<Skeleton className="h-3 w-24 max-w-full" />
+		</div>
+	);
+}
+
 function RequestIdentityCell({ request }: { request: RequestListItem }) {
 	const { t } = useTranslation();
 	const commissionQuery = useCommission(request.commissionId);
@@ -148,9 +159,9 @@ function RequestIdentityCell({ request }: { request: RequestListItem }) {
 
 				<div className="mt-1">
 					{artistQuery.isPending && !artist ? (
-						<span className="text-xs text-muted-foreground">
-							{t("ui.loading_artist", "Loading artist…")}
-						</span>
+						<RequestUserSkeleton
+							label={t("ui.loading_artist", "Loading artist…")}
+						/>
 					) : (
 						<UserIdentity user={artist} showUsername={false} />
 					)}
@@ -177,9 +188,9 @@ function ArtistRequestIdentityCell({ request }: { request: RequestListItem }) {
 	return (
 		<div className="flex min-w-0 flex-col justify-center py-0">
 			{clientQuery.isPending && !client ? (
-				<span className="text-sm text-muted-foreground">
-					{t("ui.loading_client", "Loading client…")}
-				</span>
+				<RequestUserSkeleton
+					label={t("ui.loading_client", "Loading client…")}
+				/>
 			) : (
 				<UserIdentity
 					user={client}
@@ -351,6 +362,7 @@ function useRequestListColumns({
 				{
 					accessorKey: "id",
 					id: "client",
+					meta: { skeleton: <RequestUserSkeleton /> },
 					header: ({ column }) => (
 						<DataGridColumnHeader
 							title={t("ui.client", "Client")}
@@ -459,6 +471,17 @@ function useRequestListColumns({
 			{
 				accessorKey: "id",
 				id: "artist",
+				meta: {
+					skeleton: (
+						<div className="flex items-center gap-4">
+							<Skeleton className="h-20 w-32 shrink-0 rounded-2xl" />
+							<div className="min-w-0 space-y-2">
+								<Skeleton className="h-4 w-32 max-w-full" />
+								<RequestUserSkeleton />
+							</div>
+						</div>
+					),
+				},
 				header: () => null,
 				cell: ({ row }) => <RequestIdentityCell request={row.original} />,
 				size: 320,
@@ -558,11 +581,13 @@ function useRequestListColumns({
 
 function RequestListTable({
 	requests,
+	loading,
 	totalCount,
 	onRequestClick,
 	columns,
 }: {
 	requests: RequestListItem[];
+	loading: boolean;
 	totalCount?: number;
 	onRequestClick: (requestId: string) => void;
 	columns: ColumnDef<RequestListItem>[];
@@ -578,6 +603,7 @@ function RequestListTable({
 	return (
 		<DataGridList
 			table={table}
+			isLoading={loading}
 			recordCount={totalCount ?? requests.length}
 			onRowClick={(row: RequestListItem) => onRequestClick(row.id)}
 			tableClassNames={{
@@ -774,6 +800,7 @@ export function RequestList({
 }: RequestListProps) {
 	const { t } = useTranslation();
 	const columns = useRequestListColumns({ viewType, onAction });
+	const loading = isPending && requests.length === 0;
 
 	if (requests.length === 0 && !isPending) {
 		return (
@@ -788,21 +815,29 @@ export function RequestList({
 			<div className="overflow-hidden">
 				<RequestListTable
 					requests={requests}
+					loading={loading}
 					totalCount={totalCount}
 					onRequestClick={onRequestClick}
 					columns={columns}
 				/>
 
-				<RequestListFooter
-					requests={requests}
-					totalCount={totalCount}
-					currentPage={currentPage}
-					totalPages={totalPages}
-					startItem={startItem}
-					endItem={endItem}
-					isRefreshing={isRefreshing}
-					onPageChange={onPageChange}
-				/>
+				{loading ? (
+					<div role="status" className="px-4 py-3">
+						<span className="sr-only">{t("ui.loading")}</span>
+						<Skeleton className="h-4 w-32" />
+					</div>
+				) : (
+					<RequestListFooter
+						requests={requests}
+						totalCount={totalCount}
+						currentPage={currentPage}
+						totalPages={totalPages}
+						startItem={startItem}
+						endItem={endItem}
+						isRefreshing={isRefreshing}
+						onPageChange={onPageChange}
+					/>
+				)}
 			</div>
 		</div>
 	);

@@ -1,4 +1,3 @@
-import { Badge } from "@/components/ui/badge";
 import { Skeleton, SkeletonText } from "@/components/ui/skeleton";
 import { cn, createStaticList } from "@/lib/utils";
 import { FolderCardArtwork } from "./folder-artwork";
@@ -10,12 +9,7 @@ export function PortfolioFolderCardSkeleton() {
 		<article className="flex h-full min-w-0 flex-col gap-3">
 			<FolderCardArtwork tabIcon={<Skeleton className="size-5 rounded-md" />}>
 				<Skeleton className="size-full rounded-none" />
-				<Badge
-					size="sm"
-					className="absolute right-2 bottom-2 z-20 shrink-0 border border-border/60 bg-background/90 text-foreground tabular-nums shadow-sm backdrop-blur-md"
-				>
-					<span className="invisible">0</span>
-				</Badge>
+				<Skeleton className="absolute right-2 bottom-2 z-20 size-5 rounded-full [--skullet-base:var(--background)]" />
 			</FolderCardArtwork>
 			<div className="min-w-0 space-y-1 px-0.5">
 				<h3 className="text-sm leading-snug font-semibold">

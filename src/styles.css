@@ -695,6 +695,24 @@ code {
 
 
 @layer components {
+	[data-slot="skeleton"] {
+		--skullet-base: var(--input);
+		--skullet-highlight: rgb(255 255 255 / 55%);
+	}
+
+	:is(.dark, .oled) [data-slot="skeleton"] {
+		--skullet-highlight: rgb(255 255 255 / 8%);
+	}
+
+	:root[data-a11y-reduce-motion="true"] [data-slot="skeleton"] {
+		--skullet-animation: none;
+	}
+
+	/* Also stop the visible sweep if the preference changes during loading. */
+	:root[data-a11y-reduce-motion="true"] [skullet-bar] {
+		background-image: none !important;
+	}
+
 	.portfolio-title-overlay {
 		opacity: 1;
 		filter: blur(0);
